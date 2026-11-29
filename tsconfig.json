@@ -44,7 +44,9 @@
     ".next-unt-pricing-3030/types/**/*.ts",
     ".next-unt-pricing-3030/dev/types/**/*.ts",
     ".next-3030/types/**/*.ts",
-    ".next-3030/dev/types/**/*.ts"
+    ".next-3030/dev/types/**/*.ts",
+    ".next-unt-contact-recovered-3000/types/**/*.ts",
+    ".next-unt-contact-recovered-3000/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

@@ -26,7 +26,7 @@ it("shows three relevant highlights on every book, with a safe fallback", () => 
     };
     for (const [slug, expected] of Object.entries(cases)) {
         const html = renderToStaticMarkup(<NextIntlClientProvider locale="en" timeZone="America/Denver" messages={messages}>
-            <ProductHero id="book" slug={slug} title="Existing book" subtitle="Existing description" image="" defaultPrice={29} format="digital" editions={null} samplePages={null} />
+            <ProductHero id="book" slug={slug} title="Existing book" subtitle="Existing description" image="" editions={null} samplePages={null} />
         </NextIntlClientProvider>);
         const strip = html.match(/<ul data-book-highlights[\s\S]*?<\/ul>/)?.[0] || "";
         expect((strip.match(/<li\b/g) || []).length).toBe(3);
@@ -38,7 +38,7 @@ it("shows three relevant highlights on every book, with a safe fallback", () => 
 it.each(["en", "es"] as const)("uses manuscript topic callouts for construction in %s", locale => {
     const translated = locale === "es" ? spanishMessages : messages;
     const html = renderToStaticMarkup(<NextIntlClientProvider locale={locale} timeZone="America/Denver" messages={translated}>
-        <ProductHero id="book" slug="the-money-making-blueprint-for-construction-companies" title="Existing book" subtitle={translated.Shop.Desktop.books.construction.description} image="" defaultPrice={27} format="digital" />
+        <ProductHero id="book" slug="the-money-making-blueprint-for-construction-companies" title="Existing book" subtitle={translated.Shop.Desktop.books.construction.description} image="" />
     </NextIntlClientProvider>);
     const strip = html.match(/<ul data-book-highlights[\s\S]*?<\/ul>/)?.[0] || "";
     expect((strip.match(/<li\b/g) || []).length).toBe(3);
@@ -47,4 +47,8 @@ it.each(["en", "es"] as const)("uses manuscript topic callouts for construction 
         expect(strip).toContain(highlight.body);
     }
     expect(strip).not.toMatch(/depreciation|depreciación|Tax planning|Planificación fiscal/);
+    expect(html).toContain(translated.ConstructionBlueprint.offerLine.replace("{price}", "29").replace("&", "&amp;"));
+    expect(html).toContain(translated.ConstructionBlueprint.offerUnavailable);
+    expect(html).not.toContain("$27");
+    expect(html).not.toContain("product-add-to-cart");
 });

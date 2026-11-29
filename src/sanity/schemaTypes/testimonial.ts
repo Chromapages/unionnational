@@ -1,12 +1,13 @@
 import { defineField, defineType } from "sanity";
 import { MessageSquareQuote } from "lucide-react";
+import { isGoogleReviewUrl } from "../../lib/testimonials/googleReviewUrl";
 
 const hasText = (value: unknown): boolean => {
     if (typeof value === "string") return value.trim().length > 0;
     if (!value || typeof value !== "object" || Array.isArray(value)) return false;
 
-    return Object.values(value as Record<string, unknown>).some(
-        (translation) => typeof translation === "string" && translation.trim().length > 0,
+    return Object.entries(value as Record<string, unknown>).some(
+        ([key, translation]) => !key.startsWith("_") && typeof translation === "string" && translation.trim().length > 0,
     );
 };
 
@@ -15,9 +16,9 @@ const validateAttribution = (_value: unknown, context: { parent?: unknown }) => 
     if (testimonial?.format === "case-study") return true;
     const hasRoleAndCompany = hasText(testimonial?.clientTitle) && hasText(testimonial?.clientCompany);
 
-    return hasRoleAndCompany || testimonial?.verifiedClient === true
+    return hasRoleAndCompany || testimonial?.verifiedClient === true || isGoogleReviewUrl(testimonial?.googleReviewUrl)
         ? true
-        : "Provide both a client role and company, or mark this as a Verified Client before publishing.";
+        : "Provide a Google Maps review source, both a client role and company, or explicit Verified Client attribution before publishing.";
 };
 
 export const testimonial = defineType({
@@ -53,6 +54,13 @@ export const testimonial = defineType({
             validation: (Rule) => Rule.custom(validateAttribution),
         }),
         defineField({
+            name: "googleReviewUrl",
+            title: "Google Review Source URL",
+            type: "url",
+            description: "Link to the Google Maps business listing or review. This attributes the quote without marking the reviewer as a Verified Client.",
+            validation: (Rule) => Rule.custom((value) => value == null || isGoogleReviewUrl(value) || "Enter a direct HTTPS Google Maps listing or review URL."),
+        }),
+        defineField({
             name: "quote",
             title: "Quote",
             type: "localizedText",
@@ -61,7 +69,6 @@ export const testimonial = defineType({
         defineField({ name: "eyebrowLabel", title: "Case Study Eyebrow", type: "localizedString", validation: (Rule) => Rule.custom((value, context) => (context.parent as Record<string, unknown> | undefined)?.format !== "case-study" || hasText(value) || "Case studies require an eyebrow label.") }),
         defineField({ name: "before", title: "Case Study: Before", type: "localizedText", validation: (Rule) => Rule.custom((value, context) => (context.parent as Record<string, unknown> | undefined)?.format !== "case-study" || hasText(value) || "Case studies require a Before field.") }),
         defineField({ name: "after", title: "Case Study: After", type: "localizedText", validation: (Rule) => Rule.custom((value, context) => (context.parent as Record<string, unknown> | undefined)?.format !== "case-study" || hasText(value) || "Case studies require an After field.") }),
-        defineField({ name: "outcome", title: "Case Study: Outcome", type: "localizedText", validation: (Rule) => Rule.custom((value, context) => (context.parent as Record<string, unknown> | undefined)?.format !== "case-study" || hasText(value) || "Case studies require an Outcome field.") }),
         defineField({
             name: "rating",
             title: "Rating (1-5)",
@@ -118,15 +125,14 @@ export const testimonial = defineType({
             name: "verifiedClient",
             title: "Verified Client?",
             type: "boolean",
-            description: "Required when the client role and company cannot be disclosed. Displays the localized Verified Client attribution.",
-            validation: (Rule) => Rule.required(),
-            initialValue: true,
+            description: "Enable only if client status has been independently verified. A Google review link does not establish this status.",
         }),
         defineField({
             name: "outcome",
             title: "Succinct Outcome",
             type: "localizedString",
             description: "ej. 'Ahorró $23k con elección de S-Corp'. Breve y fácil de leer.",
+            validation: (Rule) => Rule.custom((value, context) => (context.parent as Record<string, unknown> | undefined)?.format !== "case-study" || hasText(value) || "Case studies require an Outcome field."),
         }),
         defineField({
             name: "displayOrder",

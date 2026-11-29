@@ -5,10 +5,9 @@ import type { SanityBlogPost } from "@/types/sanity";
 
 interface RelatedNavigatorProps {
     posts: SanityBlogPost[];
-    locale: string;
 }
 
-export function RelatedNavigator({ posts, locale }: RelatedNavigatorProps) {
+export function RelatedNavigator({ posts }: RelatedNavigatorProps) {
     if (!posts || posts.length === 0) return null;
 
     return (
@@ -33,7 +32,7 @@ export function RelatedNavigator({ posts, locale }: RelatedNavigatorProps) {
 
             <div className="mt-8 grid gap-8 md:grid-cols-2">
                 {posts.filter(Boolean).map((post) => (
-                    <BlogCard key={post._id} post={post} locale={locale} />
+                    <BlogCard key={post._id} post={post} />
                 ))}
             </div>
 

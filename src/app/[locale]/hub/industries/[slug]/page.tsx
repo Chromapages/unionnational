@@ -9,7 +9,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { urlFor } from "@/sanity/lib/image";
 import { ArrowRight, BookOpen, FileText } from "lucide-react";
-import { IndustryVertical, PlaybookChapter, Playbook } from "@/types/sanity";
+import type { SanityImage } from "@/types/sanity";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 
 export const revalidate = 60;
@@ -18,9 +18,43 @@ interface PageProps {
     params: Promise<{ locale: string; slug: string }>;
 }
 
-type IndustryData = Omit<IndustryVertical, "featuredPlaybookChapters" | "relatedPlaybooks"> & {
-    featuredPlaybookChapters?: Array<Pick<PlaybookChapter, "_id" | "title" | "chapterNumber"> & { slug: string; playbookSlug: string | null }>;
-    relatedPlaybooks?: Array<Pick<Playbook, "_id" | "title" | "coverImage"> & { slug: string }>;
+// Shape of the INDUSTRY_VERTICAL_QUERY projection.
+// Declared explicitly: `Omit<IndustryVertical, ...>` degrades to
+// `{ [key: string]: unknown }` because SanityDocument carries an index signature.
+type IndustryChapter = {
+    _id: string;
+    title: string;
+    slug: string;
+    playbookSlug: string | null;
+    chapterNumber: number;
+};
+
+type IndustryPlaybook = {
+    _id: string;
+    title: string;
+    slug: string;
+    coverImage?: SanityImage;
+};
+
+type IndustryData = {
+    _id: string;
+    title: string;
+    description: string;
+    seo?: { noIndex?: boolean };
+    heroImage?: SanityImage;
+    heroVideo?: string;
+    painPoints?: string[];
+    stats?: { label: string; value: string }[];
+    clientTestimonials?: {
+        _id: string;
+        clientName: string;
+        clientTitle?: string;
+        quote: string;
+        clientCompany?: string;
+        rating?: number;
+    }[];
+    featuredPlaybookChapters?: IndustryChapter[];
+    relatedPlaybooks?: IndustryPlaybook[];
 };
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {

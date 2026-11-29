@@ -31,8 +31,8 @@ const publicRoutes = {
 
 const documents = await client.fetch(`*[_type == "service"]{
   _id, title, slug, category, targetAudience, accentColor, shortDescription, keyBenefit,
-  heroHeadline, heroHighlight, heroCta, heroSecondaryCta, heroTrustStats, heroMicrocopy, heroVisual,
-  eligibilityPros, roadmap, features, startingPrice, strategyVideoUrl, videoThumbnail,
+  heroHeadline, heroHighlight, heroCta, heroSecondaryCta,
+  eligibilityPros, roadmap, features, strategyVideoUrl, videoThumbnail,
   faq, pageSections, seo
 }`);
 
@@ -59,14 +59,11 @@ const pages = documents.map((service) => {
             subheadline: loc(service.keyBenefit || service.shortDescription, "localizedText"),
             primaryCta: service.heroCta ? { _type: "object", label: loc(service.heroCta.label), href: service.heroCta.href } : undefined,
             secondaryCta: service.heroSecondaryCta ? { _type: "object", label: loc(service.heroSecondaryCta.label), href: service.heroSecondaryCta.anchorTarget } : undefined,
-            trustItems: service.heroTrustStats,
-            microcopy: loc(service.heroMicrocopy),
-            visual: service.heroVisual ? { ...service.heroVisual, _type: "object" } : { _type: "object", type: "none" },
         },
         eligibility: sections.eligibility ? { ...sections.eligibility, _type: "object", items: service.eligibilityPros } : undefined,
         comparison: sections.comparison ? { ...sections.comparison, _type: "object" } : undefined,
         process: sections.process ? { ...sections.process, _type: "object", steps: service.roadmap } : undefined,
-        included: sections.included ? { ...sections.included, _type: "object", items: service.features, pricing: sections.pricing ? { ...sections.pricing, _type: "object" } : undefined } : undefined,
+        included: sections.included ? { _type: "object", eyebrow: sections.included.eyebrow, heading: sections.included.heading, description: sections.included.description, items: service.features, pricingOffers: sections.included.pricingOffers } : undefined,
         video: {
             ...sections.video,
             _type: "object",
@@ -76,8 +73,7 @@ const pages = documents.map((service) => {
             url: service.strategyVideoUrl,
             poster: service.videoThumbnail,
         },
-        proof: sections.proof ? { ...sections.proof, _type: "object" } : undefined,
-        faqSection: { ...sections.faq, _type: "object", items: service.faq },
+        faqSection: { _type: "object", heading: sections.faq?.heading, items: service.faq },
         closing: sections.closing ? { ...sections.closing, _type: "object" } : undefined,
         seo: service.seo,
     };

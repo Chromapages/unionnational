@@ -253,3 +253,16 @@ export const mapCategory = (category?: string): string => {
       return "Compliance Support";
   }
 };
+
+export const serviceLabelKeys: Record<string, string> = {
+    "/tax-planning": "serviceLabels.taxPlanning",
+    "/s-corp-tax-advantage": "serviceLabels.sCorp",
+    "/strategic-bookkeeping": "serviceLabels.bookkeeping",
+    "/fractional-cfo": "serviceLabels.fractionalCfo",
+    "/new-business-formation": "serviceLabels.formation",
+    "/payroll-services": "serviceLabels.payroll",
+    "/tax-preparation-and-filing": "serviceLabels.taxPreparation",
+    "/back-taxes-irs-tax-resolution": "serviceLabels.taxResolution",
+};
+
+export const getServiceLabelKey = (href: string): string | undefined => serviceLabelKeys[href];

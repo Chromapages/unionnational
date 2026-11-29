@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { getMediaUrl, getVideoEmbedUrl } from "@/lib/security/content-urls";
 
@@ -13,6 +14,7 @@ interface VideoEmbedProps {
 }
 
 export default function VideoEmbed({ videoUrl, posterImage, autoPlay = false }: VideoEmbedProps) {
+    const t = useTranslations("Video");
     const [isPlaying, setIsPlaying] = useState(autoPlay);
     const contentRef = useRef<HTMLDivElement>(null);
     const activatedByVisitor = useRef(false);
@@ -56,7 +58,7 @@ export default function VideoEmbed({ videoUrl, posterImage, autoPlay = false }: 
                             type="button"
                             className="absolute inset-0 z-10 cursor-pointer group"
                             onClick={handlePlay}
-                            aria-label="Play video"
+                            aria-label={t("playVideo")}
                         >
                             <Image
                                 src={posterImage}
@@ -80,7 +82,7 @@ export default function VideoEmbed({ videoUrl, posterImage, autoPlay = false }: 
                 <>
                     {(isPlaying || !posterImage) && (
                         <iframe
-                            title="Video player"
+                            title={t("embedTitle")}
                             src={embedUrl!}
                             className="w-full h-full"
                             allow="autoplay; encrypted-media; picture-in-picture"
@@ -94,7 +96,7 @@ export default function VideoEmbed({ videoUrl, posterImage, autoPlay = false }: 
                             type="button"
                             className="absolute inset-0 z-10 cursor-pointer group"
                             onClick={handlePlay}
-                            aria-label="Play video"
+                            aria-label={t("playVideo")}
                         >
                             <Image
                                 src={posterImage}
@@ -119,7 +121,7 @@ export default function VideoEmbed({ videoUrl, posterImage, autoPlay = false }: 
                     {posterImage ? (
                         <Image
                             src={posterImage}
-                            alt="Video Thumbnail"
+                            alt={t("thumbnail")}
                             fill
                             className="object-cover"
                         />
@@ -128,7 +130,7 @@ export default function VideoEmbed({ videoUrl, posterImage, autoPlay = false }: 
                     )}
                     <div className="absolute inset-0 bg-black/55 flex items-center justify-center p-6 text-center">
                         <p className="max-w-md text-sm md:text-base text-white/85">
-                            This video file format is not supported in the browser. Upload an `mp4` or `webm` file to display it here.
+                            {t("unsupported")}
                         </p>
                     </div>
                 </>

@@ -104,22 +104,6 @@ export interface ServicePage extends SanityDocument {
     subheadline: string;
     primaryCta: { label: string; href: string };
     secondaryCta?: { label?: string; href?: string };
-    trustItems?: Array<{ value: string; label: string }>;
-    microcopy?: string;
-    visual?: {
-      type?: "dashboard-mockup" | "image" | "video" | "none";
-      image?: SanityImage;
-      imageAlt?: string;
-      videoUrl?: string;
-      videoMimeType?: string;
-      videoPoster?: SanityImage;
-      videoPosterAlt?: string;
-      videoLabel?: string;
-      dashboardEyebrow?: string;
-      dashboardTitle?: string;
-      dashboardStatus?: string;
-      dashboardMetrics?: Array<{ label: string; value: string; emphasized?: boolean }>;
-    };
   };
   eligibility?: {
     eyebrow?: string;
@@ -145,19 +129,18 @@ export interface ServicePage extends SanityDocument {
     href?: string;
   };
   process: { eyebrow?: string; heading: string; description?: string; steps: Array<{ title: string; duration?: string; description: string }> };
-  included: { eyebrow?: string; heading: string; description?: string; items: string[]; pricingOffers?: PricingTier[]; pricing?: { headline?: string; detail?: string } };
+  included: { eyebrow?: string; heading: string; description?: string; items: string[]; pricingOffers?: PricingTier[] };
   video?: {
     eyebrow?: string;
     heading?: string;
     description?: string;
     url?: string;
-    poster?: SanityImage;
+    posterUrl?: string;
     posterAlt?: string;
     captionsUrl?: string;
     caption?: string;
   };
-  proof?: { eyebrow?: string; heading?: string; quote?: string; attribution?: string; linkLabel?: string; href?: string };
-  faqSection: { eyebrow?: string; heading: string; items: Array<{ question: string; answer: string }> };
+  faqSection: { heading: string; items: Array<{ question: string; answer: string }> };
   closing: { heading: string; description?: string; label: string; href: string; disclaimer?: string };
   seo?: SanitySEO;
 }
@@ -189,10 +172,8 @@ export interface Service extends SanityDocument {
   startingPrice?: string;
   pricingOffers?: PricingTier[];
   targetAudience?: string;
-  targetKeyword?: string;
   category?: string;
   accentColor?: string;
-  strategyVideoUrl?: string;
   heroHeadline?: string;
   heroHighlight?: string;
   heroCta?: { label?: string; href?: string };
@@ -213,7 +194,6 @@ export interface Service extends SanityDocument {
     dashboardMetrics?: Array<{ label: string; value: string; emphasized?: boolean }>;
   };
   features?: string[];
-  schema_faq?: Array<{ question: string; answer: string }>;
   pageSections?: {
     eligibility?: { eyebrow?: string; heading?: string; description?: string };
     comparison?: {
@@ -291,7 +271,6 @@ export interface PlaybookChapter extends SanityDocument {
 
 export interface Playbook extends SanityDocument {
   title: string;
-  seo?: SanitySEO;
   slug: { current: string };
   description: string;
   coverImage?: SanityImage;
@@ -334,7 +313,6 @@ export interface SanityBlogPostAuthor {
   role?: string;
   description?: string;
   linkedinUrl?: string;
-  image?: SanityImage;
 }
 
 export interface SanityBlogPost extends SanityDocument {
@@ -342,11 +320,10 @@ export interface SanityBlogPost extends SanityDocument {
   title: string;
   slug: string;
   excerpt?: string;
-  body?: string;
+  body?: SanityBlock[];
   publishedAt?: string;
   readingTime?: number;
   isFeatured?: boolean;
-  featuredImage?: SanityImage & { asset: { url?: string } };
   categories?: SanityBlogPostCategory[];
   author?: SanityBlogPostAuthor;
 }

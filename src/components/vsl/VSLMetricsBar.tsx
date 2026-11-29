@@ -1,5 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 interface StatItem {
     value: string;
@@ -11,12 +12,8 @@ interface VSLMetricsBarProps {
 }
 
 export function VSLMetricsBar({ stats }: VSLMetricsBarProps) {
-    const defaultStats: StatItem[] = [
-        { value: "$847M+", label: "Tax Debt Resolved" },
-        { value: "12,400+", label: "Clients Helped" },
-        { value: "97%", label: "Success Rate" },
-        { value: "4.9★", label: "Average Rating" },
-    ];
+    const t = useTranslations("VSL");
+    const defaultStats = t.raw("metrics") as StatItem[];
 
     const items = stats && stats.length > 0 ? stats : defaultStats;
 

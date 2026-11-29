@@ -60,7 +60,7 @@ export function applyPreviewServiceOffers<T extends { slug: { current: string };
   return services.map(service => ({ ...service, pricingOffers: offersForService(tiers, service.slug.current) }));
 }
 
-export async function applyServicePricing<T extends ServicePageContent>(page: T, locale: string): Promise<T> {
+export async function applyServicePricing<T extends ServicePageContent>(page: T, locale: string): Promise<T & ServicePageContent> {
   if (!["fractional-cfo", "strategic-bookkeeping", "payroll-services", "tax-planning", "tax-preparation-and-filing", "back-taxes-irs-tax-resolution"].includes(page.slug.current)) return page;
   const preview = isPricingDraftPreview();
   const offers = preview
@@ -82,6 +82,7 @@ export async function applyServicePricing<T extends ServicePageContent>(page: T,
         answer: [offer.includes, offer.priceNote].filter(Boolean).join(" "),
       })),
     } } : {}),
+    pricingInquiry: offers.length ? undefined : locale === "es" ? "Consulte los precios" : "Contact us for pricing",
     included: {
       ...page.included, pricingOffers: offers,
       ...(previewScope ? {
@@ -89,7 +90,6 @@ export async function applyServicePricing<T extends ServicePageContent>(page: T,
         description: locale === "es" ? "El alcance comercial mostrado corresponde al borrador del 12 de octubre y está pendiente de aprobación." : "The commercial scope below comes from the October 12 draft and is pending approval.",
         items: [],
       } : {}),
-      pricing: offers.length ? undefined : { headline: locale === "es" ? "Consulte los precios" : "Contact us for pricing" },
     },
   };
 }

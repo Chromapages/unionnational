@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus, Minus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 
 const faqs = [
@@ -12,14 +13,6 @@ const faqs = [
     {
         q: "How is this different from other business books?",
         a: "Most business books are written for generic industries. This book is written specifically for construction — the job costing, the crew dynamics, the cash flow timing, the seasonal swings. Every example, every system, every recommendation is built around how construction businesses actually operate.",
-    },
-    {
-        q: "When will I receive the physical book?",
-        a: "Physical books ship within 3–5 business days via standard US shipping (free). You'll receive an order confirmation with tracking. All digital formats are available immediately after purchase.",
-    },
-    {
-        q: "Do I get digital access with the physical book?",
-        a: "Yes. Every physical book purchase includes a complimentary digital PDF download so you can reference the material on your phone or tablet while you wait for the book to arrive.",
     },
     {
         q: "Is this the same as working with Jason directly?",
@@ -35,7 +28,9 @@ const faqs = [
     },
 ];
 
-export function BlueprintFAQ() {
+export function BlueprintFAQ({ checkoutEnabled }: { checkoutEnabled: boolean }) {
+    const t = useTranslations("ConstructionBlueprint");
+    const questions = [{ q: t("offerShippingQuestion"), a: t(checkoutEnabled ? "offerFulfillment" : "offerShippingAnswer") }, ...faqs];
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     const handleToggle = (i: number) => {
@@ -63,7 +58,7 @@ export function BlueprintFAQ() {
                     </div>
 
                     <div className="space-y-4">
-                        {faqs.map((faq, i) => {
+                        {questions.map((faq, i) => {
                             const isOpen = openIndex === i;
                             return (
                                 <RevealOnScroll key={i} delay={i * 60}>

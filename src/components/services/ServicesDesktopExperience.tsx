@@ -15,11 +15,12 @@ import { formatOfferPrice, getOfferHref, pricingOffersSchema } from "@/lib/prici
 import { TaxResolutionSection } from "./TaxResolutionSection";
 import { IndustryDiscovery } from "@/components/industries/IndustryDiscovery";
 
-type ChallengeKey = "tax" | "numbers" | "decisions" | "operations";
+type ChallengeKey = "tax" | "numbers" | "notice" | "decisions" | "operations";
 
-const challenges: { key: ChallengeKey; icon: LucideIcon; services: string[] }[] = [
-  { key: "tax", icon: Coins, services: ["tax-planning", "s-corp-tax-advantage", "tax-preparation-and-filing"] },
-  { key: "numbers", icon: ChartNoAxesCombined, services: ["strategic-bookkeeping", "fractional-cfo", "payroll-services"] },
+const challenges: { key: ChallengeKey; icon: LucideIcon; services: string[]; firstStep?: string }[] = [
+  { key: "tax", icon: Coins, firstStep: "/tax-planning", services: ["tax-planning", "s-corp-tax-advantage", "tax-preparation-and-filing"] },
+  { key: "numbers", icon: ChartNoAxesCombined, firstStep: "/strategic-bookkeeping", services: ["strategic-bookkeeping", "fractional-cfo", "payroll-services"] },
+  { key: "notice", icon: FileText, firstStep: "/back-taxes-irs-tax-resolution", services: [] },
   { key: "decisions", icon: BriefcaseBusiness, services: ["fractional-cfo", "strategic-bookkeeping", "tax-planning"] },
   { key: "operations", icon: Network, services: ["new-business-formation", "payroll-services", "tax-preparation-and-filing"] },
 ];
@@ -54,6 +55,7 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
   const [activeFaq, setActiveFaq] = useState(0);
   const faqGuidePoints = pageT.raw(`FAQ.guide.points.${activeFaq}`) as { title: string; body: string }[];
   const active = challenges[selected];
+  const Recommendations = active.firstStep ? "details" : "div";
   const advisoryTiers = pricingOffersSchema.parse(tiers).filter(tier => tier.category === "advisory");
   const contactPrice = locale === "es" ? "Contáctenos para conocer los precios" : "Contact us for pricing";
 
@@ -77,9 +79,9 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
         <div className="mb-3 flex items-center gap-3"><p className="text-xs font-semibold uppercase tracking-[.14em] text-gold-700 sm:text-sm">{t("challenge.eyebrow")}</p><span className="h-px w-20 bg-gold-600" aria-hidden="true" /></div>
         <h2 id="challenge-heading" className={sectionHeading}>{t("challenge.title")}</h2>
         <p className="mt-3 max-w-[45rem] text-base leading-relaxed text-slate-700 sm:text-lg">{t("challenge.subtitle")}</p>
-        <div role="tablist" aria-label={t("challenge.title")} className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
-          {challenges.map(({ key, icon: Icon }, index) => (
-            <button key={key} id={`services-problem-${key}`} type="button" role="tab" aria-label={t(`challenge.options.${key}.title`)} aria-selected={selected === index} aria-controls="challenge-recommendations" tabIndex={selected === index ? 0 : -1} onClick={() => setSelected(index)}
+        <div role="tablist" aria-labelledby="challenge-heading" className="mt-6 grid grid-cols-6 gap-2 sm:gap-3 lg:grid-cols-5">
+          {challenges.map(({ key, icon: Icon, firstStep }, index) => (
+            <button key={key} id={`services-problem-${key}`} type="button" role="tab" aria-selected={selected === index} aria-controls="challenge-recommendations" tabIndex={selected === index ? 0 : -1} onClick={() => setSelected(index)}
               onKeyDown={event => {
                 let next: number | undefined;
                 if (event.key === "ArrowRight") next = (index + 1) % challenges.length;
@@ -91,73 +93,105 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
                 setSelected(next);
                 document.getElementById(`services-problem-${challenges[next].key}`)?.focus();
               }}
-              className={`flex min-h-20 min-w-0 items-center gap-3 rounded-xl border p-4 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 sm:gap-5 sm:text-base lg:px-6 ${selected === index ? "border-brand-900 bg-[linear-gradient(125deg,#0c3931,#06352f)] text-white" : "border-slate-200 bg-white text-brand-950 hover:border-gold-600"}`}>
-              <Icon className={`size-6 shrink-0 sm:size-8 ${selected === index ? "text-gold-200" : "text-gold-800"}`} strokeWidth={1.6} aria-hidden="true" />
-              <span className="min-w-0 break-words sm:hidden">{t(`challenge.options.${key}.shortLabel`)}</span>
-              <span className="hidden min-w-0 break-words sm:block">{t(`challenge.options.${key}.title`)}</span>
+              className={`flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-xl border p-2 text-center text-sm font-semibold leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 sm:px-4 sm:text-base lg:col-span-1 lg:flex-row lg:justify-start lg:gap-3 lg:text-left ${firstStep ? "col-span-2" : "col-span-3"} ${selected === index ? "border-brand-900 bg-brand-900 text-white" : "border-brand-100 bg-white text-brand-950 hover:border-gold-700"}`}>
+              <Icon className={`size-5 shrink-0 sm:size-6 ${selected === index ? "text-gold-200" : "text-gold-800"}`} strokeWidth={1.6} aria-hidden="true" />
+              <span className="min-w-0 break-words">{t(`challenge.options.${key}.title`)}</span>
             </button>
           ))}
         </div>
 
         <div id="challenge-recommendations" role="tabpanel" tabIndex={0} aria-labelledby={`services-problem-${active.key}`} className="@container mt-6 rounded-xl bg-[#f4f8f5] p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 sm:p-6">
-          <div className="grid gap-6 @min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,23rem)]">
-            <div className="min-w-0">
-              <div className="flex items-center gap-3"><p className="text-xs font-semibold uppercase tracking-[.12em] text-gold-700 sm:text-sm">{t("challenge.priorityLabel")}</p><span className="h-px w-20 bg-gold-600" aria-hidden="true" /></div>
-              <h3 className="mt-3 font-heading text-[1.75rem] font-bold leading-[1.15] tracking-tight text-[#071923] sm:text-[2rem]">{t(`challenge.options.${active.key}.panelTitle`)}</h3>
-              <p className="mt-2 max-w-[50rem] text-base leading-relaxed text-[#596d77] sm:text-lg">{t(`challenge.options.${active.key}.panelDescription`)}</p>
+          {active.firstStep && (
+            <div className="grid gap-5 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:items-end">
+              <div className="min-w-0">
+                <h3 className="font-heading text-2xl font-bold leading-tight tracking-tight text-brand-950 sm:text-3xl">{t(`challenge.options.${active.key}.firstStep.offering`)}</h3>
+                <p className="mt-4 font-semibold text-brand-950">{t("challenge.firstConversation")}</p>
+                <p className="mt-1 max-w-[65ch] text-base leading-relaxed text-slate-700">{t(`challenge.options.${active.key}.firstStep.conversation`)}</p>
+              </div>
+              <Link href={active.firstStep} className="inline-flex min-h-12 w-full scroll-mb-20 items-center justify-center gap-3 rounded-lg bg-gold-500 px-5 py-3 text-center font-heading font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 @min-[48rem]:w-auto">
+                <span className="min-w-0">{t(`challenge.options.${active.key}.firstStep.action`)}</span>
+                <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+              </Link>
             </div>
-            <div className="flex min-w-0 items-center gap-4 border-t border-[#cbd8d3] pt-5 @min-[56rem]:border-t-0 @min-[56rem]:border-l @min-[56rem]:pt-0 @min-[56rem]:pl-6">
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#dfeee7] text-[#0b5749]" aria-hidden="true"><Target className="size-9" strokeWidth={1.6} /></span>
-              <div className="min-w-0"><p className="text-xs font-bold uppercase tracking-[.1em] text-[#294641]">{t("challenge.goalLabel")}</p><p className="mt-2 text-sm leading-relaxed text-[#596d77]">{t(`challenge.options.${active.key}.goal`)}</p></div>
+          )}
+          {active.services.length > 0 && <Recommendations key={active.key} className={active.firstStep ? "group mt-5 border-t border-brand-100 pt-1" : undefined}>
+            {active.firstStep && (
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm text-sm font-semibold text-brand-900 underline decoration-brand-500 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 [&::-webkit-details-marker]:hidden">
+                {t("challenge.compareServices")}<ChevronDown className="size-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
+              </summary>
+            )}
+            <div className="grid gap-6 group-open:mt-4 @min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,23rem)]">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3"><p className="text-xs font-semibold uppercase tracking-[.12em] text-gold-700 sm:text-sm">{t("challenge.priorityLabel")}</p><span className="h-px w-20 bg-gold-600" aria-hidden="true" /></div>
+                <h3 className="mt-3 font-heading text-[1.75rem] font-bold leading-[1.15] tracking-tight text-[#071923] sm:text-[2rem]">{t(`challenge.options.${active.key}.panelTitle`)}</h3>
+                <p className="mt-2 max-w-[50rem] text-base leading-relaxed text-[#596d77] sm:text-lg">{t(`challenge.options.${active.key}.panelDescription`)}</p>
+              </div>
+              <div className="flex min-w-0 items-center gap-4 border-t border-[#cbd8d3] pt-5 @min-[56rem]:border-t-0 @min-[56rem]:border-l @min-[56rem]:pt-0 @min-[56rem]:pl-6">
+                <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#dfeee7] text-[#0b5749]" aria-hidden="true"><Target className="size-9" strokeWidth={1.6} /></span>
+                <div className="min-w-0"><p className="text-xs font-bold uppercase tracking-[.1em] text-[#294641]">{t("challenge.goalLabel")}</p><p className="mt-2 text-sm leading-relaxed text-[#596d77]">{t(`challenge.options.${active.key}.goal`)}</p></div>
+              </div>
             </div>
-          </div>
-          <div className="mt-6 grid gap-4 @min-[56rem]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            {active.services.map((slug, index) => {
-              const service = services.find(item => getServiceHref(item).replace(/^\//, "") === slug);
-              const href = service ? getServiceHref(service) : `/${slug}`;
-              const featured = index === 0;
-              const rank = recommendationRanks[index];
-              const Icon = serviceIcons[slug];
-              const offers = pricingOffersSchema.parse(service?.pricingOffers);
-              return (
-                <article key={`${active.key}-${slug}`} data-priority-service={rank} className={`flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white ${featured ? "border-gold-500" : "border-slate-200"}`}>
-                  <div className={`flex min-h-[3.25rem] flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b px-5 py-3 ${featured ? "border-brand-900 bg-[linear-gradient(125deg,#0c3931,#06352f)] text-white" : "border-slate-200 bg-[#f0f5f2] text-[#0b3531]"}`}>
-                    <p className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.08em] ${featured ? "text-gold-200" : ""}`}>{featured ? <Star className="size-4 fill-current" aria-hidden="true" /> : null}{t(`challenge.ranks.${rank}.label`)}</p>
-                    <p className={`text-xs leading-relaxed ${featured ? "text-white/80" : "text-[#596d77]"}`}>{t(`challenge.ranks.${rank}.detail`)}</p>
-                  </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex min-w-0 items-start gap-4">
-                      <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-[#dfeee7] text-[#0b5749]" aria-hidden="true"><Icon className="size-7" strokeWidth={1.6} /></span>
-                      <div className="min-w-0"><h4 className="font-heading text-xl font-bold leading-[1.2] text-[#071923]">{t(`challenge.options.${active.key}.serviceNames.${index}`)}</h4><p className="mt-2 text-base leading-[1.5] text-[#596d77]">{t(`challenge.options.${active.key}.taglines.${index}`)}</p><p className="mt-3 text-sm leading-relaxed text-[#596d77]">{t(`challenge.options.${active.key}.serviceDescriptions.${index}`)}</p></div>
+            <div className="mt-6 grid gap-4 @min-[56rem]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)]">
+              {active.services.map((slug, index) => {
+                const service = services.find(item => getServiceHref(item).replace(/^\//, "") === slug);
+                const href = service ? getServiceHref(service) : `/${slug}`;
+                const featured = index === 0;
+                const rank = recommendationRanks[index];
+                const Icon = serviceIcons[slug];
+                const offers = pricingOffersSchema.parse(service?.pricingOffers);
+                return (
+                  <article key={`${active.key}-${slug}`} data-priority-service={rank} className={`flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white ${featured ? "border-gold-500" : "border-slate-200"}`}>
+                    <div className={`flex min-h-[3.25rem] flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b px-5 py-3 ${featured ? "border-brand-900 bg-[linear-gradient(125deg,#0c3931,#06352f)] text-white" : "border-slate-200 bg-[#f0f5f2] text-[#0b3531]"}`}>
+                      <p className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.08em] ${featured ? "text-gold-200" : ""}`}>{featured ? <Star className="size-4 fill-current" aria-hidden="true" /> : null}{t(`challenge.ranks.${rank}.label`)}</p>
+                      <p className={`text-xs leading-relaxed ${featured ? "text-white/80" : "text-[#596d77]"}`}>{t(`challenge.ranks.${rank}.detail`)}</p>
                     </div>
-                    <div className="mt-auto pt-5">
-                      <div className={`border-t border-slate-200 pt-4 ${featured ? "flex flex-wrap items-end justify-between gap-4" : ""}`}>
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold uppercase tracking-[.06em] text-[#596d77]">{t("challenge.pricingLabel")}</p>
-                          {offers.length ? offers.map(offer => <div key={offer._id} className="mt-3 first:mt-0">
-                            {offers.length > 1 && <p className="mt-2 text-sm font-semibold text-[#294641]">{offer.name}</p>}
-                            <p data-service-price className="mt-1 font-heading text-2xl font-bold leading-tight tracking-tight text-[#071923]">{formatOfferPrice(offer, locale)}</p>
-                            {offer.priceNote && <p className="mt-2 text-sm leading-relaxed text-[#596d77]">{offer.priceNote}</p>}
-                          </div>) : <p data-service-price className="mt-1 font-heading text-xl font-bold leading-tight text-[#071923]">{contactPrice}</p>}
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex min-w-0 items-start gap-4">
+                        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-[#dfeee7] text-[#0b5749]" aria-hidden="true"><Icon className="size-7" strokeWidth={1.6} /></span>
+                        <div className="min-w-0"><h4 className="font-heading text-xl font-bold leading-[1.2] text-[#071923]">{t(`challenge.options.${active.key}.serviceNames.${index}`)}</h4><p className="mt-2 text-base leading-[1.5] text-[#596d77]">{t(`challenge.options.${active.key}.taglines.${index}`)}</p><p className="mt-3 text-sm leading-relaxed text-[#596d77]">{t(`challenge.options.${active.key}.serviceDescriptions.${index}`)}</p></div>
+                      </div>
+                      <div className="mt-auto pt-5">
+                        <div className={`border-t border-slate-200 pt-4 ${featured ? "flex flex-wrap items-end justify-between gap-4" : ""}`}>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold uppercase tracking-[.06em] text-[#596d77]">{t("challenge.pricingLabel")}</p>
+                            {offers.length ? offers.map(offer => <div key={offer._id} className="mt-3 first:mt-0">
+                              {offers.length > 1 && <p className="mt-2 text-sm font-semibold text-[#294641]">{offer.name}</p>}
+                              <p data-service-price className="mt-1 font-heading text-2xl font-bold leading-tight tracking-tight text-[#071923]">{formatOfferPrice(offer, locale)}</p>
+                              {offer.priceNote && <p className="mt-2 text-sm leading-relaxed text-[#596d77]">{offer.priceNote}</p>}
+                            </div>) : <p data-service-price className="mt-1 font-heading text-xl font-bold leading-tight text-[#071923]">{contactPrice}</p>}
+                          </div>
+                          <Link href={href} data-service-href={slug} className={`inline-flex min-h-14 items-center justify-center gap-3 rounded-full px-5 py-3 text-center font-heading text-sm font-bold text-[#071923] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 ${featured && !active.firstStep ? "bg-[linear-gradient(110deg,#f0c54b,#dfb236)] hover:brightness-105" : "border border-gold-500 hover:bg-gold-50"} ${featured ? "" : "mt-4 w-full"}`}><span className="min-w-0">{t(`challenge.actions.${slug}`)}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link>
                         </div>
-                        <Link href={href} data-service-href={slug} className={`inline-flex min-h-14 items-center justify-center gap-3 rounded-full px-5 py-3 text-center font-heading text-sm font-bold text-[#071923] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 ${featured ? "bg-[linear-gradient(110deg,#f0c54b,#dfb236)] hover:brightness-105" : "mt-4 w-full border border-gold-500 hover:bg-gold-50"}`}><span className="min-w-0">{t(`challenge.actions.${slug}`)}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link>
                       </div>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          <div className="mt-7 grid gap-5 border-t border-[#d5e0db] pt-5 @min-[56rem]:grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)]">
-            <div><h4 className="font-heading text-xl font-bold text-[#071923]">{t("challenge.whyTitle")}</h4><p className="mt-2 text-sm leading-relaxed text-[#596d77]">{t(`challenge.options.${active.key}.whyBody`)}</p></div>
-            <ul className="grid gap-4 sm:grid-cols-3">{active.services.map((slug, index) => { const Icon = serviceIcons[slug]; return <li key={slug} className="flex min-w-0 items-start gap-3 border-t border-[#d5e0db] pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4"><Icon className="size-6 shrink-0 text-[#0b5749]" strokeWidth={1.6} aria-hidden="true" /><div className="min-w-0"><p className="text-sm font-semibold leading-snug text-[#071923]">{t(`challenge.options.${active.key}.serviceNames.${index}`)}</p><p className="mt-1 text-sm leading-relaxed text-[#596d77]">{t(`challenge.options.${active.key}.roles.${index}`)}</p></div></li>; })}</ul>
-          </div>
-          <p className="mt-5 flex items-start gap-3 border-t border-[#d5e0db] pt-4 text-sm leading-relaxed text-[#596d77]"><Info className="size-5 shrink-0 text-[#294641]" aria-hidden="true" />{t("challenge.priceScope")}</p>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="mt-7 grid gap-5 border-t border-[#d5e0db] pt-5 @min-[56rem]:grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)]">
+              <div><h4 className="font-heading text-xl font-bold text-[#071923]">{t("challenge.whyTitle")}</h4><p className="mt-2 text-sm leading-relaxed text-[#596d77]">{t(`challenge.options.${active.key}.whyBody`)}</p></div>
+              <ul className="grid gap-4 sm:grid-cols-3">{active.services.map((slug, index) => { const Icon = serviceIcons[slug]; return <li key={slug} className="flex min-w-0 items-start gap-3 border-t border-[#d5e0db] pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4"><Icon className="size-6 shrink-0 text-[#0b5749]" aria-hidden="true" /><div className="min-w-0"><p className="text-sm font-semibold leading-snug text-[#071923]">{t(`challenge.options.${active.key}.serviceNames.${index}`)}</p><p className="mt-1 text-sm leading-relaxed text-[#596d77]">{t(`challenge.options.${active.key}.roles.${index}`)}</p></div></li>; })}</ul>
+            </div>
+            <p className="mt-5 flex items-start gap-3 border-t border-[#d5e0db] pt-4 text-sm leading-relaxed text-[#596d77]"><Info className="size-5 shrink-0 text-[#294641]" aria-hidden="true" />{t("challenge.priceScope")}</p>
+          </Recommendations>}
         </div>
       </section>
 
       <IndustryDiscovery />
       <TaxResolutionSection />
+
+      <section aria-labelledby="services-health-assessment-heading" className={`${container} py-10 lg:py-12`}>
+          <div className="flex flex-col gap-6 rounded-xl border border-slate-200 bg-[#faf9f6] p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:p-8">
+            <div className="min-w-0 max-w-[52rem]">
+              <h2 id="services-health-assessment-heading" className={sectionHeading}>{t("healthAssessment.heading")}</h2>
+              <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-slate-700 sm:text-lg">{t("healthAssessment.body")}</p>
+            </div>
+            <Link href="/health-check" className="inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-3 rounded-full bg-[#0d4640] px-6 py-3 text-center font-heading text-base font-bold text-white hover:bg-brand-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 sm:w-auto">
+              <span className="min-w-0">{t("healthAssessment.cta")}</span>
+              <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+      </section>
 
       <section id="support-plans" aria-labelledby="packages-heading" className={`${container} border-t border-slate-200 py-10 lg:py-12`}>
         <h2 id="packages-heading" className={sectionHeading}>{locale === "es" ? "Asesoría para su negocio" : "Advisory for your business"}</h2>

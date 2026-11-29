@@ -11,8 +11,9 @@ export function IndustryServiceExperience({ industry, locale }: { industry: Indu
     const copy = getIndustryServiceContent(industry, locale);
     const construction = industry === "construction";
     const Icon = construction ? HardHat : Utensils;
+    const SecondaryArrow = construction ? ArrowRight : ArrowDown;
     const anchor = "#consultation-form";
-    const inquiry = <Link href={anchor} className={`inline-flex min-h-14 max-w-full items-center justify-center gap-3 rounded-full bg-gold-500 px-6 py-3 text-center font-heading text-base font-semibold text-brand-950 transition-colors hover:bg-gold-400 active:bg-gold-300 motion-reduce:transition-none ${focus}`}><span>{copy.cta}</span><ArrowRight aria-hidden="true" className="size-5 shrink-0" /></Link>;
+    const inquiry = <a href={anchor} className={`inline-flex min-h-14 max-w-full items-center justify-center gap-3 rounded-full bg-gold-500 px-6 py-3 text-center font-heading text-base font-semibold text-brand-950 transition-colors hover:bg-gold-400 active:bg-gold-300 motion-reduce:transition-none ${focus}`}><span>{copy.cta}</span><ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a>;
 
     return <>
         <section aria-labelledby="industry-heading" className="border-b border-brand-100 bg-white py-8 lg:py-12">
@@ -25,7 +26,7 @@ export function IndustryServiceExperience({ industry, locale }: { industry: Indu
                         <p className="flex items-center gap-3 font-body text-xs font-semibold uppercase leading-relaxed tracking-[.12em] text-gold-700 sm:text-sm"><Icon aria-hidden="true" className="size-5 shrink-0" />{copy.eyebrow}</p>
                         <h1 id="industry-heading" className="mt-5 max-w-[21ch] text-balance font-heading text-4xl font-bold leading-[1.08] tracking-[-.03em] text-brand-950 sm:text-5xl xl:text-6xl">{copy.title}</h1>
                         <p className="mt-5 max-w-[56ch] font-body text-base leading-relaxed text-slate-700 sm:text-lg xl:text-xl">{copy.intro}</p>
-                        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">{inquiry}<Link href="#industry-topics" className={`inline-flex min-h-11 items-center gap-2 rounded-sm font-heading text-sm font-semibold text-brand-900 underline decoration-gold-700 underline-offset-4 ${focus}`}>{copy.overviewLink}<ArrowDown aria-hidden="true" className="size-4 shrink-0" /></Link></div>
+                        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">{inquiry}<Link href={construction ? "/tax-planning" : "#industry-topics"} className={`inline-flex min-h-11 items-center gap-2 rounded-sm font-heading text-sm font-semibold text-brand-900 underline decoration-gold-700 underline-offset-4 ${focus}`}>{copy.overviewLink}<SecondaryArrow aria-hidden="true" className="size-4 shrink-0" /></Link></div>
                     </div>
                     <div className={`relative min-w-0 overflow-hidden rounded-2xl border border-brand-100 ${construction ? "aspect-[4/3]" : "mx-auto aspect-square w-full max-w-[30rem] bg-gold-50"}`}>
                         <Image src={copy.image} alt={copy.imageAlt} fill loading="eager" fetchPriority="high" sizes={construction ? "(min-width: 1024px) 46vw, 100vw" : "(min-width: 1024px) 40vw, (min-width: 640px) 480px, 100vw"} className={construction ? "object-cover" : "object-contain"} />
@@ -77,11 +78,11 @@ export function IndustryServiceExperience({ industry, locale }: { industry: Indu
             </ServicePageContainer>
         </section>
 
-        <section id="consultation-form" aria-labelledby="industry-inquiry-heading" className="scroll-mt-[calc(var(--header-height)+1.5rem)] border-t border-brand-100 bg-slate-50 py-10 lg:py-14">
+        <section id={construction ? undefined : "consultation-form"} aria-labelledby="industry-inquiry-heading" className="scroll-mt-[calc(var(--header-height)+1.5rem)] border-t border-brand-100 bg-slate-50 py-10 lg:py-14">
             <ServicePageContainer>
                 <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] lg:gap-12">
                     <div className="min-w-0"><ClipboardList aria-hidden="true" className="size-8 text-gold-700" /><h2 id="industry-inquiry-heading" className="mt-5 max-w-[25ch] font-heading text-3xl font-bold leading-tight tracking-tight text-brand-900 sm:text-4xl">{copy.formTitle}</h2><p className="mt-4 max-w-[54ch] text-base leading-relaxed text-slate-700 sm:text-lg">{copy.formIntro}</p><p className="mt-5 rounded-xl border border-brand-100 bg-white p-4 text-sm leading-relaxed text-slate-700">{copy.privacy}</p></div>
-                    <div className="min-w-0"><MultiStepContactForm industry={industry} title={copy.cta} subtitle={copy.formIntro} /></div>
+                    <div id={construction ? "consultation-form" : undefined} tabIndex={construction ? -1 : undefined} role={construction ? "region" : undefined} aria-label={construction ? copy.formTitle : undefined} className="min-w-0 scroll-mt-[calc(var(--header-height)+1.5rem)]"><MultiStepContactForm industry={industry} title={copy.cta} subtitle={copy.formIntro} /></div>
                 </div>
             </ServicePageContainer>
         </section>

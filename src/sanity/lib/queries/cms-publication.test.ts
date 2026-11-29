@@ -6,10 +6,16 @@ vi.mock("next-sanity", () => ({ defineQuery: (query: string) => query }));
 import { BOOK_LANDING_QUERY } from "./book-queries";
 import { PRODUCT_DETAIL_QUERY } from "./shop-queries";
 import { INDUSTRY_VERTICAL_QUERY, INDUSTRY_VERTICALS_QUERY, PLAYBOOK_CHAPTER_QUERY } from "./resource-queries";
-import { FAQ_QUERY, HEADER_SETTINGS_QUERY, SITE_SETTINGS_QUERY, TESTIMONIALS_QUERY } from "./shared-queries";
+import { CLIENT_RESULTS_QUERY, FAQ_QUERY, HEADER_SETTINGS_QUERY, SITE_SETTINGS_QUERY, TESTIMONIALS_QUERY } from "./shared-queries";
 
 const localized = (value: string) => ({ en: `${value} EN`, es: `${value} ES` });
 const references = ["approved", "withdrawn", "legacy", "missing"].map(_ref => ({ _type: "reference", _ref }));
+const googleReviewUrl = "https://www.google.com/maps/place/Union+National+Tax";
+const sourcedTestimonials = [
+    { _id: "sourced", _type: "testimonial", format: "quote", isPublished: true, isFeatured: true, displayOrder: -2, googleReviewUrl, clientName: "Sourced reviewer", quote: localized("sourced"), rating: 5, image: { asset: references[0] }, serviceUsed: references[0] },
+    { _id: "english-only", _type: "testimonial", format: "quote", isPublished: true, displayOrder: -1, googleReviewUrl, clientName: "English reviewer", quote: { en: "Original English" } },
+    { _id: "sourced-withdrawn", _type: "testimonial", format: "quote", isPublished: false, displayOrder: -3, googleReviewUrl, clientName: "Withheld reviewer", quote: localized("withheld") },
+];
 const dataset = [
     ...["approved", "withdrawn", "legacy"].map((id, index) => ({
         _id: id, _type: "testimonial", clientName: id, quote: localized(id),
@@ -25,9 +31,9 @@ const dataset = [
     { _id: "settings", _type: "siteSettings", companyName: "Approved company", phone: "555-0100", tagline: localized("tagline"), ctaButtonText: localized("CTA"), ctaButtonUrl: "/book", footerDisclaimerSummary: localized("approved legal copy"), credentialVerifiedBy: "private-owner-sentinel", credentialVerifiedAt: "2026-10-01", unapprovedFutureField: "internal-sentinel" },
 ];
 
-async function query(queryText: string, locale: string, slug?: string) {
+async function query(queryText: string, locale: string, slug?: string, records: object[] = dataset) {
     const params = { locale, slug };
-    return (await evaluate(parse(queryText, { params }), { dataset, params })).get();
+    return (await evaluate(parse(queryText, { params }), { dataset: records, params })).get();
 }
 
 describe.each(["en", "es"])("public CMS projection (%s)", locale => {
@@ -36,9 +42,19 @@ describe.each(["en", "es"])("public CMS projection (%s)", locale => {
         expect(result.map((item: { question: string }) => item.question)).toEqual([`approved ${locale.toUpperCase()}`, `legacy ${locale.toUpperCase()}`]);
     });
 
-    it("keeps approved legacy testimonials and excludes withheld root records", async () => {
-        const result = await query(TESTIMONIALS_QUERY, locale);
+    it("excludes sourced and withheld testimonials before Contact chooses a featured or first legacy quote", async () => {
+        const result = await query(TESTIMONIALS_QUERY, locale, undefined, [...dataset, ...sourcedTestimonials]);
         expect(result.map((item: { _id: string }) => item._id)).toEqual(["approved", "legacy"]);
+        const selected = result.find((item: { isFeatured?: boolean }) => item.isFeatured) || result[0];
+        expect(selected.quote).toBe(`approved ${locale.toUpperCase()}`);
+    });
+
+    it("projects sourced directory quotes and translation status without including withheld or unused fields", async () => {
+        const result = await query(CLIENT_RESULTS_QUERY, locale, undefined, [...dataset, ...sourcedTestimonials]);
+        expect(result.map((item: { _id: string }) => item._id)).toEqual(["sourced", "english-only", "approved", "legacy"]);
+        expect(result[0]).toMatchObject({ quote: `sourced ${locale.toUpperCase()}`, isSpanishTranslation: locale === "es", googleReviewUrl, isFeatured: true, displayOrder: -2 });
+        expect(result[1]).toMatchObject({ quote: "Original English", isSpanishTranslation: false, googleReviewUrl });
+        for (const field of ["rating", "image", "serviceUsed"]) expect(result[0]).not.toHaveProperty(field);
     });
 
     it.each([BOOK_LANDING_QUERY, PRODUCT_DETAIL_QUERY])("filters testimonials in product references without changing localized approved quotes", async queryText => {

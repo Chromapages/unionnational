@@ -16,3 +16,7 @@ No event may contain names, email addresses, phone numbers, tax or financial inf
 Campaign parameters (`utm_*`, `gclid`, and `fbclid`) are forwarded unchanged from the on-site booking route to the embedded scheduler URL. They are not copied into booking analytics events.
 
 The cross-origin scheduler does not expose documented host-page callbacks for appointment-type selection, date/time selection, submission, confirmation, cancellation, rescheduling, or no availability. Do not infer or send events for those states unless the provider exposes a lawful, documented callback containing no sensitive payload and the privacy owner approves the use. The explicit host return link records `strategy_call_scheduler_abandoned`; it does not represent provider-side cancellation.
+
+## Home strategy brief
+
+The mobile homepage uses in-page booking links, not a floating booking bar. The strategy brief link stays in the normal Tab order. The floating cookie notice supplies its rendered bottom inset for native focus scrolling without requiring a consent choice. Keep first-visit EN/ES keyboard coverage in `src/test/e2e/strategy-brief-focus.spec.ts` when changing the notice or the brief.

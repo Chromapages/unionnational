@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 interface TestimonialData {
   quote: string;
@@ -20,10 +21,11 @@ interface VSLTestimonialProps {
 }
 
 export function VSLTestimonial({ testimonial }: VSLTestimonialProps) {
+  const t = useTranslations("VSL.testimonial");
   const defaultTestimonial: TestimonialData = {
-    quote: "I owed $210,000 to the IRS from my restaurant. Union National settled it for $18,400. I thought I'd lose everything — instead, I kept my business and my home. They're the real deal.",
+    quote: t("quote"),
     name: "Marco R.",
-    company: "Restaurant Owner",
+    company: t("company"),
     rating: 5,
     industryBadge: "Miami, FL",
     beforeVal: "$210,000",
@@ -31,7 +33,7 @@ export function VSLTestimonial({ testimonial }: VSLTestimonialProps) {
   };
 
   const data = testimonial?.quote ? testimonial : defaultTestimonial;
-  const authorName = data.name || data.author || "Client";
+  const authorName = data.name || data.author || t("client");
 
   return (
     <section className="py-16 md:py-20 bg-[#0D1526] border-t border-white/5 relative overflow-hidden">
@@ -59,10 +61,10 @@ export function VSLTestimonial({ testimonial }: VSLTestimonialProps) {
           {(data.beforeVal || data.afterVal) && (
             <div className="inline-flex rounded-full border border-white/10 overflow-hidden font-body text-xs font-bold">
               <div className="px-5 py-2 bg-red-500/10 text-red-400 border-r border-white/10 uppercase tracking-wider">
-                Before: {data.beforeVal}
+                {t("before")} {data.beforeVal}
               </div>
               <div className="px-5 py-2 bg-emerald-500/10 text-emerald-400 uppercase tracking-wider">
-                After: {data.afterVal}
+                {t("after")} {data.afterVal}
               </div>
             </div>
           )}

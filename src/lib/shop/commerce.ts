@@ -10,10 +10,13 @@ export interface CommerceEditionLike {
     stripePriceId?: string;
 }
 
+export const CONSTRUCTION_BLUEPRINT_SLUG = "the-money-making-blueprint-for-construction-companies";
+export const CONSTRUCTION_BLUEPRINT_PRICE = 29;
+
 export const storefrontBookCopyKeys: Record<string, string> = {
     "the-s-corp-playbook": "scorp", "the-3m-s-to-freedom": "growth",
     "the-proactive-cfo-solution": "cfo", "the-retirement-crisis-in-america": "retirement",
-    "the-money-making-blueprint-for-construction-companies": "construction",
+    [CONSTRUCTION_BLUEPRINT_SLUG]: "construction",
     "the-restaurant-profit-blueprint": "restaurant", "why-the-rich-dont-pay-taxes": "realEstate",
 };
 
@@ -55,7 +58,20 @@ export function normalizeEditionId(productId: string, edition: CommerceEditionLi
     return `${productId}-${normalizedName || "default"}`;
 }
 
+export function canonicalBookFormat(format: unknown) {
+    switch (safeLower(format)) {
+        case "digital": case "pdf": case "ebook": case "e-book": return "digital";
+        case "physical": case "print": case "hardcover": return "physical";
+        case "audio": case "audiobook": return "audio";
+        case "bundle": return "bundle";
+        default: return undefined;
+    }
+}
+
 export function classifyFulfillment(format?: unknown, name?: unknown): FulfillmentType {
+    const canonical = canonicalBookFormat(format);
+    if (canonical) return canonical;
+    if (safeLower(format) === "service") return "service";
     const nameText = safeLower(name);
     const formatText = safeLower(format);
     const text = `${formatText} ${nameText}`;

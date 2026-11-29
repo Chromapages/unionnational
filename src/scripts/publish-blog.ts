@@ -19,7 +19,6 @@ interface BlogPostInput {
   excerptEs?: string;
   bodyEn: string; // HTML content
   bodyEs?: string; // HTML content
-  featuredImageUrl?: string;
   categories?: string[];
   targetKeyword?: string;
   publishedAt?: string; // undefined = draft, set to publish
@@ -432,7 +431,6 @@ async function main() {
     else if (args[i] === '--body-es') options.bodyEs = args[++i].replace(/\\n/g, '\n');
     else if (args[i] === '--title-es') options.titleEs = args[++i];
     else if (args[i] === '--excerpt-es') options.excerptEs = args[++i];
-    else if (args[i] === '--image') options.featuredImageUrl = args[++i];
     else if (args[i] === '--date') options.publishedAt = args[++i];
     else if (args[i] === '--publish') publish = true;
     else if (args[i] === '--update') update = true;

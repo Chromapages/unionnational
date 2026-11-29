@@ -12,6 +12,8 @@ describe("env config", () => {
     vi.stubEnv("GHL_SHOP_FULFILLMENT_SECRET", "synthetic-private-receiver-secret-value");
     vi.stubEnv("GHL_SHOP_FULFILLMENT_CONTRACT_CONFIRMED", "true");
     vi.stubEnv("GHL_SHOP_PURCHASE_WEBHOOK_URL", "https://receiver.example.test/order");
+    vi.stubEnv("SHOP_RECEIPT_SIGNING_SECRET", "fixture-independent-current-receipt-key");
+    vi.stubEnv("SHOP_RECEIPT_SIGNING_SECRET_PREV", undefined);
   }
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -47,6 +49,17 @@ describe("env config", () => {
     expect(getMissingReadinessEnv()).toEqual(expect.arrayContaining([
       "SANITY_PAYMENT_PRIVATE_CONFIRMED", "SANITY_PAYMENT_DATASET", "GHL_SHOP_FULFILLMENT_CONTRACT_CONFIRMED", "GHL_SHOP_PURCHASE_WEBHOOK_URL",
     ]));
+  });
+
+  it("holds readiness for missing or invalid independent receipt keys", () => {
+    configureFixtures();
+    vi.stubEnv("SHOP_RECEIPT_SIGNING_SECRET", "short");
+    expect(getMissingReadinessEnv()).toEqual(["SHOP_RECEIPT_SIGNING_SECRET"]);
+    vi.stubEnv("SHOP_RECEIPT_SIGNING_SECRET", "fixture-independent-current-receipt-key");
+    vi.stubEnv("SHOP_RECEIPT_SIGNING_SECRET_PREV", "fixture-independent-current-receipt-key");
+    expect(getMissingReadinessEnv()).toEqual(["SHOP_RECEIPT_SIGNING_SECRET_PREV"]);
+    vi.stubEnv("SHOP_RECEIPT_SIGNING_SECRET_PREV", "fixture-independent-previous-receipt-key");
+    expect(getMissingReadinessEnv()).toEqual([]);
   });
 
   it.each(["", "false", "configured", "TRUE"])("holds readiness for unconfirmed survey migration %s", value => {

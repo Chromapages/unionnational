@@ -77,25 +77,25 @@ describe("bounded pricing source", () => {
     expect(await getServicePricingOffers("back-taxes-irs-tax-resolution", "en")).toEqual([]);
   });
 
-  it("removes affected legacy detail prices while retaining reviewed narrative and explicitly linked offers", async () => {
+  it("offers a neutral pricing inquiry while retaining reviewed narrative and explicitly linked offers", async () => {
     const { page } = getTaxResolutionContent("es");
     const draft = getDraftPricingPage("es");
-    const existing = { ...page, included: { ...page.included, pricing: { headline: "$350-$1,200/year", detail: "obsolete" } } };
-    const neutral = await applyServicePricing(existing, "es");
-    expect(neutral.included.pricing).toEqual({ headline: "Consulte los precios" });
+    const neutral = await applyServicePricing(page, "es");
+    expect(neutral.pricingInquiry).toBe("Consulte los precios");
     expect(neutral.faqSection).toBe(page.faqSection);
     expect(neutral.closing).toBe(page.closing);
-    const shared = await applyServicePricing({ ...existing, included: { ...existing.included, pricingOffers: [draft.irsReviewOffer!] } }, "es");
-    expect(shared.included.pricing).toBeUndefined();
+    const shared = await applyServicePricing({ ...page, included: { ...page.included, pricingOffers: [draft.irsReviewOffer!] } }, "es");
+    expect(shared.pricingInquiry).toBeUndefined();
     expect(shared.included.pricingOffers?.[0].price).toBe("$750");
     vi.stubEnv("NODE_ENV", "development"); vi.stubEnv("UNT_PRICING_PREVIEW", "1");
-    expect((await applyServicePricing(existing, "es")).included.pricingOffers?.[0].price).toBe("$750");
+    expect((await applyServicePricing(page, "es")).included.pricingOffers?.[0].price).toBe("$750");
   });
 
   it("preserves unrelated offers including the separate S-corp advisory program", async () => {
     const { page } = getTaxResolutionContent("en");
-    const unrelated = { ...page, slug: { current: "s-corp-tax-advantage" }, included: { ...page.included, pricing: { headline: "Custom advisory scope" } } };
-    expect(await applyServicePricing(unrelated, "en")).toBe(unrelated);
+    const offer = getDraftPricingPage("en").irsReviewOffer!;
+    const unrelated = { ...page, slug: { current: "s-corp-tax-advantage" }, included: { ...page.included, pricingOffers: [offer] } };
+    expect((await applyServicePricing(unrelated, "en")).included.pricingOffers).toEqual([offer]);
   });
 
   it("does not attach new starting prices to the old unapproved scope, meeting cadence or audit guarantees in preview", async () => {

@@ -10,7 +10,16 @@ const dataset = [
     { _id: 'offer-fixture', _type: 'pricingTier', name: { en: 'Payroll', es: 'Nómina' }, slug: { current: 'payroll' }, price: { en: 'From $250', es: 'Desde $250' }, priceNote: { en: 'Up to 10 employees; setup fee applies.' }, billingPeriod: 'monthly', category: 'optional', displayOrder: 2, features: [{ en: 'Payroll filings', es: 'Declaraciones de nómina' }], relatedService: reference('service-fixture') },
     { _id: 'legacy-fixture', _type: 'pricingTier', name: 'Legacy', price: 'Custom quote', priceNote: 'Quoted before work', category: 'optional', displayOrder: 1 },
     { _id: 'pricing-page-fixture', _type: 'pricingPage', hero: { heading: { en: 'Services', es: 'Servicios' }, description: { en: 'Find your service' } }, offers: [reference('offer-fixture'), reference('legacy-fixture'), reference('missing-fixture')], faq: { heading: { en: 'Questions' }, items: [{ question: { en: 'Setup?', es: '¿Configuración?' }, answer: { en: 'Fee quoted separately.' } }] }, closing: { heading: 'Talk with us', label: { en: 'Book a call' }, href: '/book' }, seo: { metaTitle: { en: 'Pricing', es: 'Precios' } } },
-    { _id: 'service-page-fixture', _type: 'servicePage', slug: { current: 'payroll-services' }, included: { pricingOffers: [reference('offer-fixture')] } },
+    { _id: 'service-page-fixture', _type: 'servicePage', slug: { current: 'payroll-services' }, canonicalPath: '/payroll-services', accentColor: '#D4AF37',
+        hero: { headline: 'Payroll support', visual: { type: 'image' }, trustItems: [], microcopy: { en: 'Old reassurance' } },
+        eligibility: { items: [{ en: 'Legacy fit criterion' }] },
+        included: { pricingOffers: [reference('offer-fixture')], pricing: { headline: 'Obsolete price' } },
+        video: { heading: { en: 'Service overview', es: 'Resumen del servicio' }, url: 'https://content.apisystem.tech/payroll.mp4',
+            poster: { asset: reference('poster-fixture'), alt: { en: 'Payroll overview poster' } }, captionsUrl: 'https://content.apisystem.tech/payroll.en.vtt' },
+        proof: { heading: 'Retired proof' },
+        faqSection: { eyebrow: 'Retired eyebrow', heading: 'Questions', items: [{ question: 'What is covered?', answer: 'Payroll.' }] },
+        closing: { heading: 'Book a review', label: 'Book', href: '/book' } },
+    { _id: 'poster-fixture', _type: 'sanity.imageAsset', url: 'https://cdn.sanity.io/images/example/production/payroll.jpg' },
 ]
 
 async function query(queryText: string, locale = 'es') {
@@ -51,6 +60,23 @@ describe('shared CMS pricing projections', () => {
         const service = Array.isArray(result) ? result[0] : result
         const offers = service.included?.pricingOffers ?? service.pricingOffers
         expect(offers[0]).toMatchObject({ _id: 'offer-fixture', price: 'Desde $250', priceNote: 'Up to 10 employees; setup fee applies.', relatedService: { _id: 'service-fixture' } })
+    })
+
+    it('omits retired landing content without losing video, legacy fit criteria or protected landing data', async () => {
+        const page = await query(SERVICE_PAGE_QUERY)
+        expect(page.hero).toEqual(expect.objectContaining({ headline: 'Payroll support' }))
+        for (const path of ['hero.visual', 'hero.trustItems', 'hero.microcopy', 'proof', 'included.pricing', 'faqSection.eyebrow']) {
+            expect(page).not.toHaveProperty(path)
+        }
+        expect(page).toMatchObject({
+            canonicalPath: '/payroll-services', accentColor: '#D4AF37',
+            eligibility: { items: ['Legacy fit criterion'] },
+            video: { heading: 'Resumen del servicio', url: 'https://content.apisystem.tech/payroll.mp4',
+                posterUrl: 'https://cdn.sanity.io/images/example/production/payroll.jpg', posterAlt: 'Payroll overview poster',
+                captionsUrl: 'https://content.apisystem.tech/payroll.en.vtt' },
+            faqSection: { heading: 'Questions', items: [{ question: 'What is covered?', answer: 'Payroll.' }] },
+            closing: { heading: 'Book a review', label: 'Book', href: '/book' },
+        })
     })
 
     it('returns no page when the type is absent instead of inventing a CMS identity', async () => {

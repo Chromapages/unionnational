@@ -10,7 +10,9 @@ A featured result provides a fast, structured proof point, while quotes provide 
 
 ## Scale rule
 
-Render at most one featured result per testimonial section. It always appears first. Follow it with quote-only testimonials that meet the attribution publication rule (name plus role-and-company, or a verified-client label). Additional testimonials extend the quote list; they do not introduce another format or a second featured-result card.
+Render at most one featured result per testimonial section. It always appears first. On `/client-results`, follow it with approved quotes that have a name plus role and company, explicitly verified client status, or a supported Google Maps source URL. A Google-sourced quote is labeled “Google review” and links to the source (which may be the business listing, not an individual review permalink). Show a translation disclosure when the Spanish version is displayed; do not treat Google authorship as verified client status.
+
+The Contact page selects only unsourced testimonials for its legacy testimonial slot. Homepage review copy and the product, book, and industry reference lists are separate surfaces. Do not attach Google-sourced records to the reference lists unless those surfaces can show their source.
 
 ## Future case studies
 

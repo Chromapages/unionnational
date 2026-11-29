@@ -19,6 +19,7 @@
     "shop:readiness": "node scripts/check-shop-readiness.mjs"
   },
   "dependencies": {
+    "@contentful/rich-text-react-renderer": "^16.2.2",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
     "@hookform/resolvers": "5.2.2",
@@ -31,6 +32,7 @@
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.38.0",
     "clsx": "2.1.1",
+    "contentful": "^11.12.10",
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "12.29.2",

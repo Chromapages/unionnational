@@ -39,5 +39,5 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
     // Dots in CMS slugs are document paths too. Exclude only known assets/metadata.
-    matcher: ["/((?!api(?:/|$)|_next(?:/|$)|_vercel(?:/|$)|images(?:/|$)|videos(?:/|$)|fonts(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$).*)"],
+    matcher: ["/((?!api(?:/|$)|_next(?:/|$)|_vercel(?:/|$)|images(?:/|$)|videos(?:/|$)|fonts(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.(?:webmanifest|json)$|(?:icon|apple-touch-icon|icon-\\d+x\\d+)\\.png$).*)"],
 };

@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
@@ -6,7 +5,7 @@ import { getEnv } from "@/lib/config/env";
 import { createApiHandler } from "@/lib/observability/api-handler";
 import { withLatencyAsync } from "@/lib/observability/request-metrics";
 import { getPaymentStorage } from "@/lib/shop/payment-storage";
-import { isCheckoutSessionId, purchaseReference, readWebhookBody } from "@/lib/shop/payment-security";
+import { isCheckoutSessionId, purchaseReference, readWebhookBody, shopOrderHash } from "@/lib/shop/payment-security";
 import { fulfillmentConfiguration, fulfillmentSignature, validOrderMetadataSignature, verifiedOrderItems } from "@/lib/shop/fulfillment";
 import { checkRateLimit } from "@/lib/security/rate-limiter";
 import { leadRequesterKey } from "@/lib/security/lead-ingress";
@@ -72,7 +71,7 @@ export async function POST(req: NextRequest) {
 
     let record: OrderRecord;
     try {
-        const id = "stripeWebhookIdempotency." + createHash("sha256").update(session.id).digest("hex");
+        const id = `stripeWebhookIdempotency.${shopOrderHash(session.id)}`;
         record = await storage.createIfNotExists({
             _id: id, _type: "stripeWebhookIdempotency", stripeEventId: event.id,
             status: "pending", attempt: 0, updatedAt: new Date().toISOString(),

@@ -6,12 +6,12 @@ import { getDraftPricingPage } from "@/lib/pricing/fixtures";
 describe("service detail shared pricing", () => {
   it.each(["en", "es"])("shows each filing offer, federal/Utah limits and exclusions in %s", locale => {
     const offers = getDraftPricingPage(locale).offers!.filter(offer => offer.category === "business" || offer.category === "individual");
-    const html = renderToStaticMarkup(<ServiceIncludedSection id="included" locale={locale} scopeLabel="Scope" included={{ heading: "Included", items: ["Reviewed scope"], pricingOffers: offers, pricing: { headline: "$1,800", detail: "obsolete" } }} />);
+    const html = renderToStaticMarkup(<ServiceIncludedSection id="included" locale={locale} scopeLabel="Scope" included={{ heading: "Included", items: ["Reviewed scope"], pricingOffers: offers }} pricingInquiry="Contact us for pricing" />);
     expect(html).toContain("$1,495"); expect(html).toContain("$1,795"); expect(html).toContain("$595");
     expect(html).toContain(locale === "es" ? "Desde" : "From");
     expect(html).toContain("Utah");
     expect(html).toContain(locale === "es" ? "alquileres" : "rentals");
-    expect(html).not.toContain("/year"); expect(html).not.toContain("$1,800"); expect(html).not.toContain("obsolete");
+    expect(html).not.toContain("/year"); expect(html).not.toContain("Contact us for pricing");
   });
   it("keeps IRS review credit distinct from the strategy session and shows missing setup amount without inventing it", () => {
     const offers = getDraftPricingPage("en").offers!;

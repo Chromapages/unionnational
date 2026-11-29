@@ -18,19 +18,12 @@ export const BLOG_POSTS_QUERY = defineQuery(`
     publishedAt,
     readingTime,
     isFeatured,
-    featuredImage {
-      asset->,
-      "alt": coalesce(alt[$locale], alt.en, alt)
-    },
     categories[defined(@->_id)]->{
       "title": coalesce(title[$locale], title.en, title),
       "slug": slug.current
     },
     author->{
       name,
-      image {
-        asset->
-      },
       "role": coalesce(role[$locale], role.en, role)
     }
   }
@@ -45,19 +38,12 @@ export const BLOG_RECENT_POSTS_QUERY = defineQuery(`
     publishedAt,
     readingTime,
     isFeatured,
-    featuredImage {
-      asset->,
-      "alt": coalesce(alt[$locale], alt.en, alt)
-    },
     categories[defined(@->_id)]->{
       "title": coalesce(title[$locale], title.en, title),
       "slug": slug.current
     },
     author->{
       name,
-      image {
-        asset->
-      },
       "role": coalesce(role[$locale], role.en, role)
     }
   }
@@ -66,25 +52,19 @@ export const BLOG_RECENT_POSTS_QUERY = defineQuery(`
 export const BLOG_POST_QUERY = defineQuery(`
   *[_type == "blogPost" && slug.current == $slug][0] {
     _id,
+    "hasSpanishTranslation": select(defined(title.es) && title.es != "" && count(body.es[_type == "block"]) > 0 => true, false),
     "title": select(defined(title[$locale]) && title[$locale] != "" => title[$locale], defined(title.en) && title.en != "" => title.en, title),
     "slug": slug.current,
     "excerpt": select(defined(excerpt[$locale]) && excerpt[$locale] != "" => excerpt[$locale], defined(excerpt.en) && excerpt.en != "" => excerpt.en, excerpt),
-    "body": select(count(body[$locale]) > 0 => body[$locale], count(body.en) > 0 => body.en, body),
+    "body": select(count(body[$locale][_type == "block"]) > 0 => body[$locale], count(body.en[_type == "block"]) > 0 => body.en, body)[_type == "block"],
     publishedAt,
     readingTime,
-    featuredImage {
-      asset->,
-      "alt": coalesce(alt[$locale], alt.en, alt)
-    },
     categories[defined(@->_id)]->{
       "title": coalesce(title[$locale], title.en, title),
       "slug": slug.current
     },
     author->{
       name,
-      image {
-        asset->
-      },
       "role": coalesce(role[$locale], role.en, role),
       "description": coalesce(description[$locale], description.en, description),
       linkedinUrl
@@ -102,20 +82,11 @@ export const FEATURED_POSTS_QUERY = defineQuery(`
     publishedAt,
     readingTime,
     isFeatured,
-    featuredImage {
-      asset->,
-      "alt": coalesce(alt[$locale], alt.en, alt)
-    },
     categories[defined(@->_id)]->{
       "title": coalesce(title[$locale], title.en, title),
       "slug": slug.current
     },
-    author->{
-      name,
-      image {
-        asset->
-      }
-    }
+    author->{ name }
   }
 `)
 
@@ -134,10 +105,6 @@ export const RELATED_POSTS_QUERY = defineQuery(`
     "title": coalesce(title[$locale], title.en, title),
     "slug": slug.current,
     publishedAt,
-    featuredImage {
-      asset->,
-      "alt": coalesce(alt[$locale], alt.en, alt)
-    },
     author->{
       name
     }

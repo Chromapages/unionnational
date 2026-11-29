@@ -3,11 +3,12 @@ import { Footer } from "@/components/layout/Footer";
 import { sanityFetch } from "@/sanity/lib/live";
 import { LEGAL_PAGE_QUERY } from "@/sanity/lib/queries";
 import { notFound } from "next/navigation";
-import { format } from "date-fns";
+import { getTranslations } from "next-intl/server";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { client } from "@/sanity/lib/client";
 import { LegalContentClient } from "@/components/legal/LegalContentClient";
 import { PRIVACY_POLICY_DATA } from "@/data/privacy-policy-content";
+import { PRIVACY_POLICY_DATA_ES } from "@/data/privacy-policy-content.es";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 import type { Metadata } from "next";
 
@@ -30,14 +31,15 @@ export async function generateStaticParams() {
 }
 
 async function getLegalPage(slug: string, locale: string) {
+    const fallback = locale === "es" ? PRIVACY_POLICY_DATA_ES : PRIVACY_POLICY_DATA;
     try {
         const { data } = await sanityFetch({
             query: LEGAL_PAGE_QUERY,
             params: { slug, locale },
         });
-        return data || (slug === "privacy-policy" ? PRIVACY_POLICY_DATA : null);
+        return data || (slug === "privacy-policy" ? fallback : null);
     } catch (error) {
-        if (slug === "privacy-policy") return PRIVACY_POLICY_DATA;
+        if (slug === "privacy-policy") return fallback;
         throw error;
     }
 }
@@ -45,12 +47,13 @@ async function getLegalPage(slug: string, locale: string) {
 export async function generateMetadata(props: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
     const { slug, locale } = await props.params;
     const page = await getLegalPage(slug, locale);
+    const t = await getTranslations({ locale, namespace: "LegalPage" });
 
-    if (!page) return { title: 'Page Not Found' };
+    if (!page) return { title: t("notFound") };
 
     return {
         title: `${page.title} | Union National Tax`,
-        description: `Legal documentation: ${page.title} for Union National Tax.`,
+        description: t("metaDescription", { title: page.title }),
         alternates: localizedAlternates(locale, `/legal/${slug}`),
         ...(page.seo?.noIndex ? { robots: { index: false, follow: false } } : {}),
     };
@@ -59,6 +62,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
 export default async function LegalPage(props: { params: Promise<{ locale: string; slug: string }> }) {
     const { slug, locale } = await props.params;
     const page = await getLegalPage(slug, locale);
+    const t = await getTranslations({ locale, namespace: "LegalPage" });
 
     if (!page) {
         notFound();
@@ -73,7 +77,7 @@ export default async function LegalPage(props: { params: Promise<{ locale: strin
                     <RevealOnScroll>
                         <header className="mb-16 border-b border-slate-200 pb-12 max-w-3xl">
                             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em] mb-8 font-sans">
-                                Legal Documentation
+                                {t("badge")}
                             </div>
                             <h1 className="text-4xl sm:text-5xl font-bold text-brand-900 tracking-tight mb-6 font-heading leading-[1.1]">
                                 {page.title}
@@ -81,7 +85,7 @@ export default async function LegalPage(props: { params: Promise<{ locale: strin
                             {page.lastUpdated && (
                                 <div className="flex items-center gap-4 text-sm text-brand-900/50 font-sans">
                                     <span className="w-8 h-px bg-slate-200" />
-                                    <span>Last Updated: {format(new Date(page.lastUpdated), 'MMMM d, yyyy')}</span>
+                                    <span>{t("updated", { date: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(page.lastUpdated)) })}</span>
                                 </div>
                             )}
                         </header>

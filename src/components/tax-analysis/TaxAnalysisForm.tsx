@@ -118,7 +118,7 @@ export function TaxAnalysisForm({ industry, source }: TaxAnalysisFormProps) {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="bg-brand-500 p-6 sm:p-8 text-center">
                 <h3 className="text-xl sm:text-2xl font-heading font-bold text-white mb-2">Get Your Free Tax Savings Analysis</h3>
-                <p className="text-brand-100 text-sm">Delivered by email within one business day.</p>
+                <p className="text-brand-100 text-sm">{locale === "es" ? "Comparte los datos de tu negocio para solicitar un análisis de ahorro fiscal." : "Share your business details to request a tax savings analysis."}</p>
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="p-6 sm:p-8 space-y-5">

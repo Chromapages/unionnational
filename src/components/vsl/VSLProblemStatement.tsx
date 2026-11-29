@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { XCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface PainPoint {
     title: string;
@@ -16,24 +17,8 @@ interface VSLProblemStatementProps {
 }
 
 export function VSLProblemStatement({ headline, painPoints }: VSLProblemStatementProps) {
-    const defaultPainPoints: PainPoint[] = [
-        {
-            title: "Wage Garnishments & Levies",
-            description: "The IRS can seize up to 90% of your paycheck with zero warning."
-        },
-        {
-            title: "Compounding Penalties",
-            description: "Interest and fees grow by the day — making your balance harder to escape."
-        },
-        {
-            title: "Intimidating Collection Calls",
-            description: "Designed to pressure you into bad decisions without professional guidance."
-        },
-        {
-            title: "Tax Liens on Property",
-            description: "Outstanding debts can attach to your home, business, and assets."
-        }
-    ];
+    const t = useTranslations("VSL.problem");
+    const defaultPainPoints = t.raw("points") as PainPoint[];
 
     const items = painPoints && painPoints.length > 0 ? painPoints : defaultPainPoints;
 
@@ -49,10 +34,10 @@ export function VSLProblemStatement({ headline, painPoints }: VSLProblemStatemen
                         className="flex flex-col"
                     >
                         <div className="font-body text-[11px] font-bold text-emerald-500 tracking-[0.2em] uppercase mb-4">
-                            The Real Problem
+                            {t("badge")}
                         </div>
                         <h2 className="text-4xl lg:text-5xl font-black text-white leading-tight mb-10 tracking-tight">
-                            {headline || "The IRS Isn't On Your Side."}
+                            {headline || t("headline")}
                         </h2>
 
                         <div className="space-y-6">
@@ -83,19 +68,19 @@ export function VSLProblemStatement({ headline, painPoints }: VSLProblemStatemen
                     >
                         <div className="relative z-20 bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-2xl shadow-2xl">
                             <div className="font-body text-[10px] text-slate-500 uppercase tracking-widest mb-4">
-                                Client Case Study Breakdown
+                                {t("caseStudy")}
                             </div>
 
                             <div className="mb-8">
                                 <div className="text-[11px] text-slate-400 uppercase tracking-widest mb-1">
-                                    IRS Debt Before Resolution
+                                    {t("before")}
                                 </div>
                                 <div className="text-4xl font-black text-red-500 font-data tabular-nums tracking-tight">
                                     $184,500
                                 </div>
                                 <div className="text-[12px] text-red-500/60 mt-2 flex items-center gap-2">
                                     <div className="w-1 h-1 rounded-full bg-red-500 animate-pulse" />
-                                    +$2,300/mo in compounding penalties
+                                    {t("penalties")}
                                 </div>
                             </div>
 
@@ -103,13 +88,13 @@ export function VSLProblemStatement({ headline, painPoints }: VSLProblemStatemen
 
                             <div>
                                 <div className="text-[11px] text-slate-400 uppercase tracking-widest mb-1">
-                                    Settled Debt After Negotiation
+                                    {t("after")}
                                 </div>
                                 <div className="text-4xl font-black text-emerald-400 font-data tabular-nums tracking-tight">
                                     $24,200
                                 </div>
                                 <div className="text-[13px] text-emerald-400 mt-3 font-semibold">
-                                    87% Reduction · All Liens Removed
+                                    {t("reduction")}
                                 </div>
                             </div>
                         </div>

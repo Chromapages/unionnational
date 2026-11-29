@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { ArrowRight, TrendingDown, TrendingUp, Calculator } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { CONSTRUCTION_BLUEPRINT_PRICE } from "@/lib/shop/commerce";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 
 const LOW_MARGIN = 0.05;
@@ -10,6 +12,7 @@ const HIGH_MARGIN = 0.18;
 const fmt = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
 export function MathSection() {
+    const t = useTranslations("ConstructionBlueprint");
     const [revenue, setRevenue] = useState(750000);
 
     const deltaPerYear = revenue * (HIGH_MARGIN - LOW_MARGIN);
@@ -180,11 +183,11 @@ export function MathSection() {
                             href="#book-sales"
                             className="inline-flex items-center justify-center gap-2 px-6 py-4 xs:px-10 xs:py-5 bg-gold-500 hover:bg-gold-600 text-white font-black uppercase tracking-wider text-xs xs:text-sm sm:text-base rounded-full transition-colors shadow-lg shadow-gold-500/30 w-full xs:w-auto focus:outline-none focus:ring-2 focus:ring-gold-500 cursor-pointer"
                         >
-                            <span>See How to Close the Gap</span>
+                            <span>{t("offerDetails")}</span>
                             <ArrowRight size={18} className="shrink-0" />
                         </a>
-                        <p className="mt-3 text-[10px] xs:text-xs text-slate-500 uppercase tracking-wider font-bold">
-                            The Blueprint · $27 Digital or $39 Print
+                        <p className="mt-3 text-xs font-bold text-slate-600">
+                            {t("offerLine", { price: CONSTRUCTION_BLUEPRINT_PRICE })}
                         </p>
                     </div>
                 </RevealOnScroll>

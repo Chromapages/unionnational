@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { safeHref } from "@/lib/security/content-urls";
+import { useTranslations } from "next-intl";
 
 function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -26,6 +27,7 @@ interface LegalContentClientProps {
 }
 
 export function LegalContentClient({ body, title }: LegalContentClientProps) {
+    const t = useTranslations("LegalPage");
     const [activeId, setActiveId] = useState<string>("");
     const [isMobileTocOpen, setIsMobileTocOpen] = useState(false);
 
@@ -75,7 +77,7 @@ export function LegalContentClient({ body, title }: LegalContentClientProps) {
                         <div className="my-8 p-4 bg-gold-50/50 border-l-4 border-gold-500 rounded-r-lg flex gap-4">
                             <Info className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
                             <div>
-                                <span className="block text-[10px] font-bold uppercase tracking-wider text-gold-700 mb-1">In Plain English</span>
+                                <span className="block text-[10px] font-bold uppercase tracking-wider text-gold-700 mb-1">{t("plainLanguage")}</span>
                                 <p className="text-sm text-gold-900/80 leading-relaxed italic">{text.replace('Plain Language:', '').trim()}</p>
                             </div>
                         </div>
@@ -100,7 +102,7 @@ export function LegalContentClient({ body, title }: LegalContentClientProps) {
 
                 {/* Desktop Sidebar TOC */}
                 <aside className="hidden lg:block sticky top-[calc(var(--header-height)+1.5rem)] self-start border-l border-slate-200 pl-6 py-2">
-                    <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-slate-400 mb-6">Contents</h4>
+                    <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-slate-400 mb-6">{t("contents")}</h4>
                     <nav className="space-y-4">
                         {headings.map((heading) => (
                             <ScrollLink
@@ -127,6 +129,9 @@ export function LegalContentClient({ body, title }: LegalContentClientProps) {
 
                 {/* Mobile Floating TOC Trigger */}
                 <button
+                    type="button"
+                    aria-label={t(isMobileTocOpen ? "closeContents" : "openContents")}
+                    aria-expanded={isMobileTocOpen}
                     onClick={() => setIsMobileTocOpen(!isMobileTocOpen)}
                     className="lg:hidden fixed bottom-8 right-8 z-50 w-12 h-12 bg-brand-900 text-white rounded-full shadow-2xl flex items-center justify-center border border-white/10 active:scale-95 transition-transform"
                 >
@@ -140,7 +145,7 @@ export function LegalContentClient({ body, title }: LegalContentClientProps) {
                         animate={{ opacity: 1, y: 0 }}
                         className="lg:hidden fixed inset-x-4 bottom-24 z-50 bg-white rounded-2xl shadow-2xl border border-slate-100 p-6 max-h-[60vh] overflow-y-auto"
                     >
-                        <h4 className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-6">Jump to section</h4>
+                        <h4 className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-6">{t("jump")}</h4>
                         <div className="grid gap-4">
                             {headings.map((heading) => (
                                 <ScrollLink

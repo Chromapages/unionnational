@@ -5,12 +5,11 @@ import { useCartStore } from "@/store/useCartStore";
 import { beginCheckout } from "@/lib/shop/checkout-client";
 import { CartSidebar } from "./CartSidebar";
 
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string, values: Record<string, string | number> = {}) => {
+vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: () => (key: string, values: Record<string, string | number> = {}) => {
     const copy: Record<string, string> = { title: "Shopping Cart", empty: "Your cart is empty", continueShopping: "Continue Shopping", closeCart: "Close shopping cart", removeItem: "Remove {title} from cart", decreaseQuantity: "Decrease quantity for {title}", increaseQuantity: "Increase quantity for {title}", itemCount: "{count} items in shopping cart", digitalDelivery: "Digital delivery", printDelivery: "Shipping details", included: "Included", checkout: "Proceed to Checkout" };
     return (copy[key] || key).replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ""));
 } }));
 vi.mock("@/lib/shop/checkout-client", () => ({ beginCheckout: vi.fn() }));
-vi.mock("@/components/seo/MetaPixel", () => ({ trackMetaEvent: vi.fn() }));
 vi.mock("@/i18n/navigation", () => ({ Link: ({ onClick, children, ...props }: React.ComponentProps<"a">) => <a {...props} onClick={event => { event.preventDefault(); onClick?.(event); }}>{children}</a> }));
 
 afterEach(() => useCartStore.setState({ items: [], isOpen: false, totalItems: 0, totalPrice: 0 }));
@@ -57,7 +56,7 @@ describe("CartSidebar", () => {
         const { container } = render(<CartSidebar />);
         expect(await screen.findByRole("dialog")).toBeInTheDocument();
         expect(screen.getByRole("heading", { name: "Approved title" })).toBeInTheDocument();
-        expect(screen.getByRole("img", { name: "Approved title" })).toBeInTheDocument();
+        expect(container.querySelector("img")).toHaveAttribute("alt", "");
         expect(screen.getByText(offer.label)).toBeInTheDocument();
         expect(screen.getByText("books.scorp.description")).toBeInTheDocument();
         if (offer.delivery) expect(container.querySelector("[data-cart-delivery]")).toHaveTextContent(offer.delivery);
@@ -75,6 +74,7 @@ describe("CartSidebar", () => {
         expect(container.querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "29");
         await user.click(screen.getByRole("button", { name: "Decrease quantity for Book without suffix" }));
         expect(await screen.findByText("Your cart is empty")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Close shopping cart" })).toHaveFocus();
         useCartStore.getState().addItem(item);
         const fullCart = await screen.findByRole("link", { name: "viewFullCart" });
         fireEvent.click(fullCart);
@@ -132,7 +132,7 @@ describe("CartSidebar", () => {
 
     it("keeps full-cart controls named and announces checkout failure without closing", async () => {
         const user = userEvent.setup();
-        vi.mocked(beginCheckout).mockResolvedValueOnce({ ok: false, message: "Checkout unavailable" });
+        vi.mocked(beginCheckout).mockResolvedValueOnce({ ok: false, code: "CHECKOUT_UNAVAILABLE" });
         useCartStore.getState().addItem({ id: "book", productId: "book", slug: "book", title: "Tax Book", price: 25, image: "", format: "digital" });
         useCartStore.getState().setIsOpen(true);
         render(<CartSidebar />);
@@ -141,7 +141,7 @@ describe("CartSidebar", () => {
         expect(screen.getByRole("button", { name: "Decrease quantity for Tax Book" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Increase quantity for Tax Book" })).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: /checkout/i }));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Checkout unavailable");
+        expect(await screen.findByRole("alert")).toHaveTextContent("checkoutUnavailable");
         expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
     it("updates line totals and switches mixed shipping to digital delivery after removal", async () => {

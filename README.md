@@ -27,6 +27,8 @@ npm run test:e2e      # Run Playwright end-to-end tests
 npm run shop:readiness # Check local Stripe/URL configuration and price map (read only)
 ```
 
+On `/en/services` and `/es/services`, the chooser gives tax planning, bookkeeping catch-up, and IRS notices one localized next step each. Open the related-services comparison for the original tax and bookkeeping recommendations and pricing. The Business Decisions and Business Operations tabs remain available.
+
 ## Quality Gates
 
 Run these source checks before merging or deploying:
@@ -43,9 +45,15 @@ npm audit --audit-level=high  # Security audit
 
 Public `/readyz` returns only `configuration_ready` (200) or `not_ready` (503), with `Cache-Control: no-store`. It checks configuration, not live provider health. Run the local readiness CLI for detailed payment configuration names; use the operational runbooks for authorized provider verification.
 
+The construction Blueprint is inquiry-only by default. Only after UNT confirms the live offer, set the server-only `BLUEPRINT_CHECKOUT_PRICE_ID` and `BLUEPRINT_CHECKOUT_PRODUCT_ID` to the verified Stripe IDs, and `BLUEPRINT_CHECKOUT_SHIPPING=included-us-ca` if standard U.S./Canada shipping is included at $0. The published bundle edition must match those IDs, have format `bundle`, and cost $29 USD. Existing Stripe, receipt, private storage, shared quota and authenticated fulfillment requirements still apply. Confirm print inventory and shipping coverage, edition language, and paid digital and audio delivery before enabling.
+
+The rest of the bookstore is browse-only until the server's `SHOP_VERIFIED_OFFERS` JSON array contains an owner-verified edition. Each row specifies `slug`, exact Sanity `editionId` (`_key`), `stripePriceId`, `stripeProductId`, USD `unitAmount` in integer cents, `format` (`digital`, `audio`, `physical`, or `bundle`), and content `language` (`en`, `es`, or `null`). Physical and bundle rows also require `shipping: "included-us-ca"` after owner confirmation. Published Sanity fields must match; checkout independently verifies the Stripe Price before creating a session. A listing, an old price-map entry, or a CMS `buyLink` cannot authorize a sale. Confirm tax treatment, delivery, and returns with UNT before configuring an edition.
+
 ## Environment Variables
 
 Set the variables for the external integrations you use. A read-only local preview can start with the public CMS defaults in `src/lib/config/env.ts`; lead and payment flows require their own configuration.
+
+The homepage uses local EN/ES messages for hero copy and Sanity for media, trust logos, and site settings. It does not require Contentful credentials.
 
 ### GoHighLevel (GHL)
 
@@ -121,6 +129,16 @@ POST /api/ghl/intake
 
 Schemas are defined under `src/sanity/schemaTypes/`.
 
+Embedded Studio (`/hq`) checks version metadata at `https://sanity-cdn.com/v1/modules/`. Only the Studio's `connect-src` policy allows that path; the public site's policy is unchanged.
+
+Studio hides Structured Data Type and Keywords for individual service pages (`servicePage`) only. The services directory (`servicesPage`) and other document types that use the shared SEO object still show both inputs. Existing values and frontend rendering are unchanged.
+
+Individual service pages use shared pricing offers and keep the legacy fit checklist as a fallback when grouped criteria are absent. The optional standalone overview video accepts a direct HTTPS MP4 or WebM from `content.apisystem.tech` or `cdn.sanity.io`; unsupported URLs omit the entire section. When providing an English WebVTT caption track, host both files with CORS enabled.
+
+### Bilingual blog
+
+`/en/blog` and `/es/blog` read the published Sanity inventory and search the localized article titles and excerpts. Blog authoring and rendering are text-only, including the blog's SEO fields. Author references and non-image metadata remain available; the site does not synthesize bylines, dates or reading times. Shared team photos, playbook covers, site SEO imagery and stored assets are unchanged.
+
 ### GHL Integration
 
 CRM contracts are in `src/lib/ghl/`; durable duplicate-safe delivery is in `src/lib/leads/`. Uncertain delivery stays reserved until an authorized operator reconciles receiver evidence.
@@ -132,3 +150,13 @@ Stripe logic is in `src/lib/stripe.ts` and `src/lib/shop/`. Webhook idempotency 
 ### Observability
 
 `src/lib/observability/` emits bounded redacted structured logs and request metrics to the host log sink. No OpenTelemetry collector is installed. Configure retention, alerts, and recovery ownership on the actual host using the [operations runbook](docs/operations/repository-release-security.md).
+
+## Contact inquiry behavior
+
+The Contact form has two required steps: choose a goal, then provide contact details and consent. **Change** returns to the goal without clearing details already entered. The form does not store an unsent draft. Reloading, leaving, or using browser history may clear it.
+
+Changing languages with an unsent draft opens a warning. Keep editing leaves the draft intact; confirming loads the localized Contact page without transferring the entries or immediately broadcasting the change to other tabs. Passive locale changes are ignored while Contact has a protected draft, an unresolved send, or an open dialog. A send in progress or with an unresolved outcome shows its current status instead of offering to clear the request.
+
+Contact's office links and first-visit cookie choices are in the page flow; optional tracking is not required to use the form. Scheduling appears only after the inquiry is acknowledged and can be skipped.
+
+The submission ID, retry payload, and delivery state stay in the form. An uncertain retry reuses the original ID and payload; an acknowledged inquiry stores only the existing session receipt marker for scheduling. The submission, provider, and calendar contracts are unchanged.

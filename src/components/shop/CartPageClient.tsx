@@ -1,15 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Image from "next/image";
+import { useRef } from "react";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 
-import { beginCheckout } from "@/lib/shop/checkout-client";
+import { CartCover } from "./CartCover";
+import { CartPriceReview } from "./CartPriceReview";
+import { useCartCheckout } from "./useCartCheckout";
 import { useCartStore } from "@/store/useCartStore";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
+import { classifyFulfillment, requiresShippingForFulfillment } from "@/lib/shop/commerce";
 
 interface CartPageClientProps {
     recoveryCta?: {
@@ -24,13 +25,13 @@ const formatPrice = (price: number, locale: string) =>
     new Intl.NumberFormat(locale === "es" ? "es-US" : "en-US", {
         style: "currency",
         currency: "USD",
-        minimumFractionDigits: 0,
+        minimumFractionDigits: 2,
     }).format(price);
 
-const getImageSrc = (image: string) => {
-    const trimmedImage = image.trim();
-    return trimmedImage.length > 0 ? trimmedImage : null;
-};
+const formatKeys = {
+    physical: "printEdition", digital: "digitalEdition", audio: "audioEdition",
+    bundle: "bundleEdition", service: "serviceEdition", unknown: "resourceEdition",
+} as const;
 
 export function CartPageClient({ recoveryCta }: CartPageClientProps) {
     const tCart = useTranslations("Shop.Cart");
@@ -41,38 +42,10 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
     const updateQuantity = useCartStore((state) => state.updateQuantity);
     const removeItem = useCartStore((state) => state.removeItem);
     const setIsOpen = useCartStore((state) => state.setIsOpen);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [checkoutMessage, setCheckoutMessage] = useState<string | null>(null);
-
-    const subtotal = useMemo(
-        () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
-        [items]
-    );
-
-    const handleCheckout = async () => {
-        setCheckoutMessage(null);
-        setIsSubmitting(true);
-
-        try {
-            trackMetaEvent("InitiateCheckout", {
-                value: subtotal,
-                currency: "USD",
-                num_items: items.length,
-            });
-
-            const result = await beginCheckout(items);
-            if (result.ok && result.redirectUrl) {
-                window.location.assign(result.redirectUrl);
-                return;
-            }
-
-            setCheckoutMessage(result.message || tCart("checkoutError"));
-        } catch {
-            setCheckoutMessage(tCart("checkoutError"));
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
+    const subtotal = useCartStore(state => state.totalPrice);
+    const { checkout, prices, isSubmitting, checkoutMessage } = useCartCheckout(items);
+    const heading = useRef<HTMLHeadingElement>(null);
+    const hasPrint = items.some(item => item.requiresShipping || requiresShippingForFulfillment(item.fulfillmentType ?? classifyFulfillment(item.format, item.editionName)));
 
     const handleContinueShopping = () => {
         setIsOpen(false);
@@ -85,7 +58,7 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-600">
                     {tCart("eyebrow")}
                 </p>
-                <h1 className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
+                <h1 ref={heading} tabIndex={-1} className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
                     {tCart("reviewTitle")}
                 </h1>
                 <p className="max-w-2xl text-base leading-relaxed text-slate-600">
@@ -141,7 +114,7 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                 <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
                     <div className="space-y-4">
                         {items.map((item) => {
-                            const imageSrc = getImageSrc(item.image);
+                            const type = item.fulfillmentType ?? classifyFulfillment(item.format, item.editionName);
 
                             return (
                                 <div
@@ -149,19 +122,7 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                                     className="flex gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm"
                                 >
                                     <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-slate-50">
-                                        {imageSrc ? (
-                                            <Image
-                                                src={imageSrc}
-                                                alt={item.title}
-                                                fill
-                                                sizes="80px"
-                                                className="object-contain p-2"
-                                            />
-                                        ) : (
-                                            <div className="flex h-full w-full items-center justify-center text-slate-300">
-                                                <ShoppingBag className="h-7 w-7" aria-hidden="true" />
-                                            </div>
-                                        )}
+                                        <CartCover image={item.image} sizes="80px" />
                                     </div>
 
                                 <div className="flex min-w-0 flex-1 flex-col">
@@ -174,13 +135,15 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                                                 {item.title}
                                             </Link>
                                             <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
-                                                {item.format}
+                                                {tCart(formatKeys[type])}
                                             </p>
+                                            <p className="mt-1 text-xs text-slate-700">{tCart(item.editionLanguage === "es" ? "editionSpanish" : item.editionLanguage === "en" ? "editionEnglish" : "editionLanguageUnknown")}</p>
                                         </div>
 
                                         <button
-                                            onClick={() => removeItem(item.id)}
-                                            className="rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-50 hover:text-red-500"
+                                            type="button"
+                                            onClick={() => { heading.current?.focus(); removeItem(item.id); }}
+                                            className="flex min-h-11 min-w-11 items-center justify-center rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-50 hover:text-red-700 focus-visible:outline-gold-700"
                                             aria-label={tCart("removeItem", { title: item.title })}
                                         >
                                             <Trash2 className="h-4 w-4" />
@@ -190,7 +153,11 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                                     <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-4">
                                         <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-2 py-1">
                                             <button
-                                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                                type="button"
+                                                onClick={() => {
+                                                    if (item.quantity === 1) heading.current?.focus();
+                                                    updateQuantity(item.id, item.quantity - 1);
+                                                }}
                                                 className="flex min-h-11 min-w-11 items-center justify-center rounded-full p-1 text-slate-500 transition-colors hover:bg-white hover:text-brand-900"
                                                 aria-label={tCart("decreaseQuantity", { title: item.title })}
                                             >
@@ -200,6 +167,8 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                                                 {item.quantity}
                                             </span>
                                             <button
+                                                type="button"
+                                                disabled={item.quantity >= 99}
                                                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
                                                 className="flex min-h-11 min-w-11 items-center justify-center rounded-full p-1 text-slate-500 transition-colors hover:bg-white hover:text-brand-900"
                                                 aria-label={tCart("increaseQuantity", { title: item.title })}
@@ -213,7 +182,7 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                                                 {tCart("lineTotal")}
                                             </p>
                                             <p className="text-lg font-bold text-brand-900">
-                                                {formatPrice(item.price * item.quantity, locale)}
+                                                {formatPrice(Math.round(item.price * 100) * item.quantity / 100, locale)}
                                             </p>
                                         </div>
                                     </div>
@@ -232,15 +201,21 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                             </div>
                             <div className="flex items-center justify-between text-slate-600">
                                 <span>{tCart("shipping")}</span>
-                                <span>{tCart("free")}</span>
+                                <span>{tCart(hasPrint ? "shippingAtCheckout" : "notRequired")}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 text-slate-600">
+                                <span>{tCart("tax")}</span>
+                                <span>{tCart("taxCalculated")}</span>
                             </div>
                             <div className="border-t border-slate-200 pt-4">
-                                <div className="flex items-center justify-between text-lg font-bold text-brand-900">
-                                    <span>{tCart("total")}</span>
+                                <div className="flex items-center justify-between gap-4 text-lg font-bold text-brand-900">
+                                    <span>{tCart("estimatedTotal")}</span>
                                     <span>{formatPrice(subtotal, locale)}</span>
                                 </div>
                             </div>
+                            <p className="text-xs text-slate-600">{tCart("taxAtCheckout")}</p>
                         </div>
+                        {prices && <CartPriceReview items={items} prices={prices} />}
 
                         <div className="mt-5 rounded-2xl border border-slate-100 bg-slate-50 p-4">
                             <div className="flex items-center gap-3 mb-2">
@@ -262,15 +237,17 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                         {checkoutMessage && (
                             <div role="alert" className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                                 {checkoutMessage}
+                                <Link href="/contact" className="ml-2 font-semibold underline">{tCart("recoveryCta")}</Link>
                             </div>
                         )}
 
                         <button
-                            onClick={handleCheckout}
+                            type="button"
+                            onClick={checkout}
                             disabled={isSubmitting}
                             className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.16em] text-gold-400 transition-colors hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {isSubmitting ? tCart("startingCheckout") : tCart("checkout")}
+                            {tCart(isSubmitting ? "startingCheckout" : prices ? "confirmQuote" : "checkout")}
                             <ArrowRight className="h-4 w-4" />
                         </button>
 

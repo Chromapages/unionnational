@@ -1128,7 +1128,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "Email: privacy@unionnationaltax.com"
+                    text: "Email: hello@unionnationaltax.com"
                 }
             ]
         },
@@ -1139,7 +1139,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "Physical Address: [Street Address, City, State, ZIP — INSERT ACTUAL ADDRESS]"
+                    text: "Physical Address: 287 E 950 S, Orem, UT 84058"
                 }
             ]
         },

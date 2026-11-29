@@ -36,6 +36,7 @@ type HomePageData = {
 type ContactSettings = {
     heroSubtitle?: string;
     contactPhone?: string;
+    contactEmail?: string;
     officeAddress?: {
         street?: string;
         city?: string;
@@ -103,7 +104,8 @@ export function JsonLd({
     ].filter(Boolean);
 
     const logoUrl = siteSettings.logo ? urlFor(siteSettings.logo).width(400).height(400).url() : undefined;
-    const address = contactSettings?.officeAddress || siteSettings.address;
+    // Owner-approved public facts (TASKS WEB-INT-05); CMS contact fields are not authoritative.
+    const address = { street: "287 E 950 S", city: "Orem", state: "UT", zip: "84058" };
     const hasAddress =
         address && (address.street || address.city || address.state || address.zip);
 
@@ -113,7 +115,8 @@ export function JsonLd({
         name: siteSettings.companyName || "Union National Tax",
         description,
         url: "https://unionnationaltax.com",
-        telephone: contactSettings?.contactPhone || siteSettings.phone,
+        telephone: "+13854255410",
+        email: "hello@unionnationaltax.com",
         image: logoUrl,
         priceRange: siteSettings.priceRange,
         foundingDate: siteSettings.foundingYear ? `${siteSettings.foundingYear}` : undefined,

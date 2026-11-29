@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { formatProductPrice } from "@/lib/shop/commerce";
 
@@ -10,6 +10,7 @@ export interface ProductEdition {
     description?: string;
     price: number;
     format: string;
+    language?: "en" | "es" | null;
 }
 
 interface ProductOfferSelectorProps {
@@ -21,6 +22,7 @@ interface ProductOfferSelectorProps {
 
 export function ProductOfferSelector({ editions, selectedId, groupId, onSelect }: ProductOfferSelectorProps) {
     const t = useTranslations("Shop.ProductPage");
+    const languages = new Intl.DisplayNames(useLocale(), { type: "language" });
     return <fieldset role="radiogroup" aria-labelledby={groupId + "-legend"} className="min-w-0">
         <legend id={groupId + "-legend"} className="mb-3 font-heading text-lg font-bold text-brand-900">{t("chooseFormat")}</legend>
         <div className="grid gap-2.5">
@@ -37,6 +39,7 @@ export function ProductOfferSelector({ editions, selectedId, groupId, onSelect }
                     </span>
                     <span className="min-w-0 flex-1">
                         <span className="block font-heading text-base font-bold leading-snug">{edition.name}</span>
+                        {edition.language && <span className="mt-1 block text-sm text-slate-700">{languages.of(edition.language)}</span>}
                         {edition.description && <span className="mt-1 block text-sm leading-relaxed text-slate-700">{edition.description}</span>}
                         {selected && <span className="sr-only">{t("selected")}</span>}
                     </span>

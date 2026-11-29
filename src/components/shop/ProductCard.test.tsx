@@ -1,13 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ProductCard } from "./ProductCard";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 
 vi.mock("@/i18n/navigation", () => ({
-  Link: ({ children, onClick, ...props }: React.ComponentPropsWithoutRef<"a">) => <a {...props} onClick={event => { event.preventDefault(); onClick?.(event); }}>{children}</a>,
+  Link: ({ children, ...props }: React.ComponentPropsWithoutRef<"a">) => <a {...props}>{children}</a>,
 }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
-vi.mock("@/components/seo/MetaPixel", () => ({ trackMetaEvent: vi.fn() }));
 vi.mock("next/image", () => ({ default: ({ src, alt, onLoad, className, placeholder, blurDataURL }: { src: string; alt: string; onLoad?: () => void; className?: string; placeholder?: string; blurDataURL?: string }) => <img src={src} alt={alt} onLoad={onLoad} className={className} data-placeholder={placeholder} data-blur={blurDataURL} /> }));
 
 describe("ProductCard", () => {
@@ -49,11 +47,9 @@ describe("ProductCard", () => {
     expect(screen.getByText(badge)).toBeInTheDocument();
     expect(container.querySelector(".lucide-file-text")).not.toBeNull();
   });
-  it("tracks the selected published product using public identity", () => {
-    vi.mocked(trackMetaEvent).mockClear();
+  it("links the published product to its canonical storefront detail", () => {
     render(<ProductCard {...props} />);
-    fireEvent.click(screen.getByRole("link"));
-    expect(trackMetaEvent).toHaveBeenCalledWith("SelectContent", { content_type: "product", content_id: props.slug, name: props.title });
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/shop/published-resource");
   });
   it("shows the product without a perpetual image skeleton when its image is missing", () => {
     const { container } = render(

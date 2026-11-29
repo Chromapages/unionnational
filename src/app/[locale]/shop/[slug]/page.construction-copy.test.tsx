@@ -25,7 +25,6 @@ vi.mock("@/components/shop/ProductHero", () => ({ ProductHero: (props: { title: 
 vi.mock("@/components/shop/ProductCard", () => ({ ProductCard: (props: { shortDescription: string }) => {
     mocks.card(props); return <p>{props.shortDescription}</p>;
 } }));
-vi.mock("@/components/seo/ShopViewContent", () => ({ ShopViewContent: () => null }));
 vi.mock("@/i18n/navigation", () => ({ Link: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a> }));
 
 import Page, { generateMetadata } from "./page";
@@ -57,7 +56,7 @@ describe.each(["en", "es"] as const)("construction manuscript copy (%s)", locale
         </NextIntlClientProvider>,
     );
 
-    it("replaces stale CMS topic cards and both accordions while preserving all commerce props", async () => {
+    it("replaces stale CMS topic cards and withholds legacy editions and payment identifiers", async () => {
         const html = await renderPage();
         const description = messages.Shop.Desktop.books.construction.description;
         const overview = messages.Shop.ProductPage.constructionOverview;
@@ -74,13 +73,12 @@ describe.each(["en", "es"] as const)("construction manuscript copy (%s)", locale
         expect(html).not.toMatch(/Section 179|1099|Old tax planning/);
         expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({
             id: product._id, slug, title: product.title, subtitle: description,
-            image: product.imageUrl, author: product.author, defaultPrice: product.price,
-            editions: product.editions, stripeProductId: product.stripeProductId, stripePriceId: product.stripePriceId,
+            image: product.imageUrl, author: product.author, editions: [], blueprintCheckout: undefined,
         }));
         await expect(mocks.live.mock.results[0].value).resolves.toEqual({ data: product });
     });
 
-    it("agrees across hero, social metadata and schema while retaining the original offers", async () => {
+    it("publishes only the inquiry-only $29 bundle in structured data", async () => {
         const metadata = await generateMetadata(props());
         const description = messages.Shop.Desktop.books.construction.description;
         expect(metadata).toMatchObject({ title: product.title, description, openGraph: { description }, twitter: { description } });
@@ -88,8 +86,10 @@ describe.each(["en", "es"] as const)("construction manuscript copy (%s)", locale
         const html = await renderPage();
         const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
         expect(schema).toMatchObject({ name: product.title, description, image: product.imageUrl, sku: product._id });
-        expect(schema.offers.map((offer: { price: number }) => offer.price)).toEqual([27, 27, 39, 59]);
-        expect(schema.offers.every((offer: { url: string }) => offer.url === `https://unionnationaltax.com/${locale}/shop/${slug}`)).toBe(true);
+        expect(schema.offers).toEqual([{
+            "@type": "Offer", name: messages.ConstructionBlueprint.offerFormat, price: 29, priceCurrency: "USD",
+            availability: "https://schema.org/OutOfStock", url: `https://unionnationaltax.com/${locale}/shop/${slug}`,
+        }]);
     });
 
     it("keeps other books on CMS overview copy and uses the construction description in related cards", async () => {
@@ -98,7 +98,8 @@ describe.each(["en", "es"] as const)("construction manuscript copy (%s)", locale
         expect(html).toContain("Section 179 equipment depreciation");
         expect(html).toContain("Old tax planning");
         expect(mocks.card).toHaveBeenCalledWith(expect.objectContaining({
-            shortDescription: messages.Shop.Desktop.books.construction.description, price: 27,
+            shortDescription: messages.Shop.Desktop.books.construction.description, price: 29,
+            format: `${messages.ConstructionBlueprint.offerFormat} · ${messages.ConstructionBlueprint.offerInquiry}`,
         }));
     });
 });

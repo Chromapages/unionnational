@@ -101,6 +101,32 @@ describe("paid-order delivery", () => {
         expect(payload.hasPhysical).toBe(true);
     });
 
+    it("hands off the signed Blueprint bundle and mailing address only after Stripe reports paid", async () => {
+        const items = [{
+            p: "blueprint-fixture", s: "the-money-making-blueprint-for-construction-companies", e: "full-bundle",
+            f: "bundle", t: "bundle", sh: true, pr: "price_test", q: 1,
+        }];
+        mocks.session.metadata = { order_source: "unt_bookstore", ...buildCheckoutItemsMetadata(items), items_signature: orderMetadataSignature(items, "test_signature_secret") };
+        mocks.session.amount_total = 2900;
+        mocks.session.payment_status = "unpaid";
+        const { POST } = await import("./route");
+        expect(await (await POST(request())).json()).toMatchObject({ pendingPayment: true });
+        expect(mocks.delivery).not.toHaveBeenCalled();
+        expect(mocks.updates).toEqual([]);
+
+        mocks.session.payment_status = "paid";
+        expect(await (await POST(request())).json()).toMatchObject({ received: true });
+        expect(mocks.delivery).toHaveBeenCalledTimes(1);
+        const [url, outbound] = mocks.delivery.mock.calls[0];
+        expect(url).toBe("https://fulfillment.example.invalid/");
+        expect(outbound.headers).toMatchObject({ "X-Idempotency-Key": "cs_test_order", "X-UNT-Signature": expect.stringMatching(/^[a-f0-9]{64}$/) });
+        expect(JSON.parse(outbound.body)).toMatchObject({
+            event: "shop_purchase_completed", total: 2900, currency: "usd", hasPhysical: true, hasDigital: true, items,
+            shippingDetails: { name: "Test Recipient", address: { line1: "100 Test Road", country: "US" } },
+        });
+        expect(mocks.updates.at(-1)).toMatchObject({ status: "processed" });
+    });
+
     it("holds physical orders for review when the verified shipping address is missing", async () => {
         mocks.session.collected_information = null;
         const { POST } = await import("./route");

@@ -7,34 +7,16 @@ export function LocalBusinessSchema() {
         "description": "Specialized tax strategy and S-Corp management for contractors and small business owners.",
         "address": {
             "@type": "PostalAddress",
-            "streetAddress": "2950 E Harmony Rd",
+            "streetAddress": "287 E 950 S",
             "addressLocality": "Orem",
             "addressRegion": "UT",
-            "postalCode": "84097",
+            "postalCode": "84058",
             "addressCountry": "US"
         },
-        "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": 40.2969,
-            "longitude": -111.6946
-        },
         "url": "https://unionnationaltax.com",
-        "telephone": "+18015550123",
+        "telephone": "+13854255410",
+        "email": "hello@unionnationaltax.com",
         "priceRange": "$$",
-        "openingHoursSpecification": [
-            {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": [
-                    "Monday",
-                    "Tuesday",
-                    "Wednesday",
-                    "Thursday",
-                    "Friday"
-                ],
-                "opens": "09:00",
-                "closes": "17:00"
-            }
-        ],
         "sameAs": [
             "https://www.linkedin.com/company/union-national-tax",
             "https://www.facebook.com/unionnationaltax"

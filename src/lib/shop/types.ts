@@ -15,6 +15,7 @@ export interface CartLineItem {
     productId: string;
     editionId?: string;
     editionName?: string;
+    editionLanguage?: "en" | "es";
     slug: string;
     title: string;
     price: number;
@@ -34,6 +35,7 @@ export interface CheckoutCartItemPayload {
     editionName?: string;
     slug: string;
     quantity: number;
+    expectedUnitAmount?: number;
     stripePriceId?: string;
     format?: string;
     fulfillmentType?: FulfillmentType;

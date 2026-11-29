@@ -3,7 +3,9 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Phone, ChevronRight, Play } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import NextLink from "next/link";
+import { useTranslations } from "next-intl";
 import VideoEmbed from "@/components/ui/VideoEmbed";
 import { safeHref } from "@/lib/security/content-urls";
 
@@ -28,6 +30,8 @@ export function VSLHero({
     ctaUrl,
     month
 }: VSLHeroProps) {
+    const t = useTranslations("VSL.hero");
+    const CtaLink = /^\/(?:en|es)(?:[/?#]|$)/.test(ctaUrl || "") ? NextLink : Link;
     return (
         <section className="relative overflow-hidden bg-[#050A14] pt-20 pb-24 md:pt-32 md:pb-40 px-4">
             {/* Fintech Grid & Gradient Background */}
@@ -65,7 +69,7 @@ export function VSLHero({
                     className="text-4xl md:text-6xl lg:text-7xl font-black text-white text-center leading-[1.05] mb-8 font-heading tracking-tighter"
                 >
                     <span className="bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-white/70">
-                        {headline || "Achieve Massive Growth with our Proven System"}
+                        {headline || t("headline")}
                     </span>
                 </motion.h1>
 
@@ -76,7 +80,7 @@ export function VSLHero({
                     transition={{ delay: 0.2 }}
                     className="text-lg md:text-xl text-slate-400 text-center max-w-2xl mb-12 leading-relaxed"
                 >
-                    {subheadline || "Specialized financial resolution and strategic planning for elite business owners."}
+                    {subheadline || t("description")}
                 </motion.p>
 
                 {/* Video Embed */}
@@ -90,7 +94,7 @@ export function VSLHero({
                         {videoUrl ? (
                             <VideoEmbed videoUrl={videoUrl} posterImage={videoPoster} />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center">
+                            <div role="img" aria-label={t("videoUnavailable")} className="w-full h-full flex items-center justify-center">
                                 <div className="w-24 h-24 rounded-full bg-emerald-500 flex items-center justify-center text-black shadow-[0_0_40px_rgba(34,197,94,0.4)] hover:scale-110 transition-transform cursor-pointer">
                                     <Play className="w-10 h-10 ml-1 fill-current" />
                                 </div>
@@ -106,20 +110,20 @@ export function VSLHero({
                     transition={{ delay: 0.4 }}
                     className="w-full flex flex-col md:flex-row items-center justify-center gap-4"
                 >
-                    <Link
+                    <CtaLink
                         href={safeHref(ctaUrl) || "#cta"}
                         className="w-full md:w-auto px-12 py-5 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-lg rounded-xl shadow-[0_0_30px_rgba(34,197,94,0.3)] transition-all hover:translate-y-[-2px] flex items-center justify-center gap-2 group"
                     >
-                        {ctaText || "Book Strategy Call"}
+                        {ctaText || t("book")}
                         <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                    </Link>
+                    </CtaLink>
 
                     <Link
-                        href="tel:+18005550123"
+                        href="tel:+13854255410"
                         className="w-full md:w-auto px-12 py-5 bg-white/5 hover:bg-white/10 text-white font-bold text-lg rounded-xl border border-white/15 transition-all flex items-center justify-center gap-2"
                     >
                         <Phone className="w-5 h-5" />
-                        Or Call Now
+                        {t("call")}
                     </Link>
                 </motion.div>
 
@@ -135,7 +139,7 @@ export function VSLHero({
                         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
                     </span>
                     <span className="text-[13px] font-medium text-slate-400">
-                        Limited Strategy Call Spots Available — <span className="text-red-400 font-bold">{month}</span>
+                        {t("availability")} — <span className="text-red-400 font-bold">{month}</span>
                     </span>
                 </motion.div>
             </div>

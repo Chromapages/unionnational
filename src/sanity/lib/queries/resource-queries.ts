@@ -175,14 +175,10 @@ export const RESOURCES_PAGE_QUERY = defineQuery(`
       "title": coalesce(title[$locale], title.en, title),
       "slug": slug.current,
       "description": coalesce(description[$locale], description.en, description),
-      coverImage {
+      "coverImage": select(_type == "playbook" => coverImage {
         asset->,
         "alt": coalesce(alt[$locale], alt.en, alt)
-      },
-      featuredImage {
-        asset->,
-        "alt": coalesce(alt[$locale], alt.en, alt)
-      },
+      }),
       isFeatured,
       "chapterCount": count(chapters)
     },
@@ -231,10 +227,6 @@ export const RESOURCES_BLOG_POSTS_QUERY = defineQuery(`
     publishedAt,
     readingTime,
     isFeatured,
-    featuredImage {
-      asset->,
-      "alt": coalesce(alt[$locale], alt.en, alt)
-    },
     categories[defined(@->_id)]->{
       "title": coalesce(title[$locale], title.en, title),
       "slug": slug.current

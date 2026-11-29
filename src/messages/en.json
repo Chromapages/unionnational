@@ -1,6 +1,93 @@
 {
+    "Video": {
+        "playVideo": "Play video", "embedTitle": "Video player", "thumbnail": "Video Thumbnail",
+        "unsupported": "This video file format is not supported in the browser. Upload an `mp4` or `webm` file to display it here.",
+        "player": "Video Player", "play": "Play", "pause": "Pause", "seek": "Seek video", "position": "{current} of {duration}",
+        "mute": "Mute", "unmute": "Unmute", "volume": "Volume", "speed": "Playback Speed", "speeds": "Playback speeds",
+        "exitPip": "Exit Picture-in-Picture", "enterPip": "Enter Picture-in-Picture", "rewind": "Rewind 10 seconds", "forward": "Forward 10 seconds",
+        "exitFullscreen": "Exit Fullscreen", "enterFullscreen": "Enter Fullscreen"
+    },
+    "VSL": {
+        "metaTitle": "Tax Resolution Program | Union National Tax", "metaDescription": "Get help with IRS tax problems. We negotiate settlements, reduce penalties, and resolve tax debt.",
+        "month": "This Month", "getStarted": "Get Started",
+        "hero": { "headline": "Achieve Massive Growth with our Proven System", "description": "Specialized financial resolution and strategic planning for elite business owners.", "book": "Book Strategy Call", "call": "Or Call Now", "callLabel": "Call now", "availability": "Limited Strategy Call Spots Available", "videoUnavailable": "Video unavailable" },
+        "metrics": [ { "value": "$847M+", "label": "Tax Debt Resolved" }, { "value": "12,400+", "label": "Clients Helped" }, { "value": "97%", "label": "Success Rate" }, { "value": "4.9★", "label": "Average Rating" } ],
+        "problem": {
+            "badge": "The Real Problem", "headline": "The IRS Isn't On Your Side.",
+            "points": [
+                { "title": "Wage Garnishments & Levies", "description": "The IRS can seize up to 90% of your paycheck with zero warning." },
+                { "title": "Compounding Penalties", "description": "Interest and fees grow by the day — making your balance harder to escape." },
+                { "title": "Intimidating Collection Calls", "description": "Designed to pressure you into bad decisions without professional guidance." },
+                { "title": "Tax Liens on Property", "description": "Outstanding debts can attach to your home, business, and assets." }
+            ],
+            "caseStudy": "Client Case Study Breakdown", "before": "IRS Debt Before Resolution", "penalties": "+$2,300/mo in compounding penalties", "after": "Settled Debt After Negotiation", "reduction": "87% Reduction · All Liens Removed"
+        },
+        "process": {
+            "badge": "The Process", "title": "Three Steps to IRS Freedom",
+            "steps": [
+                { "title": "Free Consultation & Analysis", "description": "We review your full IRS account transcripts, calculate your true liability, and identify every legal resolution option available.", "icon": "Search" },
+                { "title": "Negotiate Directly with IRS", "description": "Our enrolled agents handle all communication. We file the right programs (OIC, CNC, IA) to minimize what you legally owe.", "icon": "Shield" },
+                { "title": "Resolution & Clean Slate", "description": "You receive written confirmation from the IRS. Collections stop. You start fresh — with a clear path forward.", "icon": "CheckCircle2" }
+            ]
+        },
+        "results": {
+            "badge": "Proven Performance", "headline": "Real Clients. Real Reductions.", "description": "Every case is unique — but our track record speaks for itself. We've helped thousands of individuals and business owners achieve life-changing IRS resolutions.",
+            "stats": [ { "value": "$847", "suffix": "M+", "label": "Total Debt Resolved" }, { "value": "78", "suffix": "%", "label": "Avg. Debt Reduction" }, { "value": "21", "suffix": "days", "label": "Avg. Protection Time" }, { "value": "12", "suffix": "K+", "label": "Satisfied Clients" } ],
+            "industries": ["CONSTRUCTION GROUP", "RESTAURANT ASSOC.", "REAL ESTATE HUB", "MEDICAL PARTNERS", "TECH SOLUTIONS"]
+        },
+        "testimonial": {
+            "quote": "I owed $210,000 to the IRS from my restaurant. Union National settled it for $18,400. I thought I'd lose everything — instead, I kept my business and my home. They're the real deal.",
+            "company": "Restaurant Owner", "client": "Client", "before": "Before:", "after": "After:"
+        },
+        "faq": {
+            "badge": "Common Questions", "title": "Have questions?", "description": "We've helped thousands navigate the IRS resolution process. Here are the most common questions we receive.",
+            "items": [
+                { "question": "How much can you actually reduce my tax debt?", "answer": "Results vary based on your financial situation, but our clients see an average 78% reduction in total liability. Many qualify for federal programs like Offer in Compromise that allow for settling for cents on the dollar." },
+                { "question": "How long does the resolution process take?", "answer": "We typically stop immediate IRS collections (levies/garnishments) within 21 days. The full negotiation and settlement process usually takes between 4 to 12 months depending on the complexity." },
+                { "question": "Is this legitimate? Can the IRS really settle for less?", "answer": "Absolutely. The Offer in Compromise and Currently Not Collectible programs are federally authorized. As IRS-authorized Enrolled Agents, we have a 97% acceptance rate on filed settlements." },
+                { "question": "What if I haven't filed in multiple years?", "answer": "This is very common. We file all your back returns, negotiate the associated penalties, and get you back into full compliance without maximizing what you owe." },
+                { "question": "What does the strategy call cost?", "answer": "The initial strategy call is 100% free with no obligation. We analyze your situation and tell you exactly what we can achieve for you before you commit to anything." }
+            ]
+        },
+        "final": { "badge": "Final Step", "headline": "Ready to Resolve Your {industry} Once and For All?", "description": "The first step is a 30-minute strategy call. We analyze your situation and tell you exactly what we can achieve. No pressure — just a plan.", "book": "Book Your Free Strategy Call", "obligation": "NO OBLIGATION", "duration": "30-MINUTE CALL", "availability": "SPOTS LIMITED", "industries": { "construction": "Construction Profitability", "restaurants": "Restaurant Operations", "real-estate": "Real Estate Deal Flow", "tax-resolution": "Tax Debt Struggle", "default": "IRS Tax Debt" } },
+        "incentiveDisclosure": "Travel incentive disclosure", "incentiveTerms": "Travel incentives are provided by a third-party provider and are not owned or operated by Union National Tax, LLC. Subject to activation, availability, and separate provider terms. Taxes, fees, and incidental expenses may apply."
+    },
+    "FAQPage": {
+        "metaTitle": "Frequently Asked Questions | Union National Tax",
+        "metaDescription": "Find answers to common questions about our tax services, pricing, and strategies for contractors and business owners.",
+        "badge": "Knowledge Base", "title": "The Strategy", "titleAccent": "Playbook",
+        "description": "Clear, technical answers to help you navigate the complexities of tax strategy, financial growth, and compliance.",
+        "ctaTitle": "Still have", "ctaAccent": "Questions?",
+        "ctaDescription": "Every business is unique. Our team of Enrolled Agents and CPAs is ready to discuss your specific situation.",
+        "book": "Book Free Strategy Call", "email": "Email Our Team"
+    },
+    "LegalPage": {
+        "notFound": "Page Not Found", "metaDescription": "Legal documentation: {title} for Union National Tax.",
+        "badge": "Legal Documentation", "updated": "Last Updated: {date}", "contents": "Contents",
+        "jump": "Jump to section", "openContents": "Open table of contents", "closeContents": "Close table of contents", "plainLanguage": "In Plain English"
+    },
+    "ThankYou": {
+        "badge": "Thank You",
+        "title": "Thank You for Your Interest",
+        "description": "For questions about your inquiry or scheduling a free consultation, contact our team.",
+        "whatToExpectTitle": "Prepare for a Consultation",
+        "step1": "Make a note of your tax questions and business priorities",
+        "step2": "Check any scheduling confirmation for your appointment details",
+        "step3": "Contact our team if you need help with scheduling",
+        "returnHome": "Return to Homepage",
+        "exploreHub": "Explore Tax Playbooks"
+    },
+    "CookieConsent": {
+        "title": "Privacy & Cookie Preferences",
+        "description": "We use essential cookies to ensure our website functions properly, and optional analytics tools to understand how you interact with our tax strategies. You may adjust your choices anytime.",
+        "acceptAll": "Accept All",
+        "essentialOnly": "Essential Only",
+        "preferences": "Preferences"
+    },
     "ServiceDetailPresentation": {
         "processLink": "See how the process works",
+        "videoHeading": "Service overview",
+        "videoUnavailable": "Your browser does not support embedded video.",
         "faqSupport": {
             "eyebrow": "Support",
             "title": "Questions before you choose?",
@@ -68,7 +155,8 @@
         "healthCheck": "Health Check",
         "resources": "Guides & Tools",
         "bookCall": "Book a Strategy Call",
-        "bookShort": "Book",
+        "requestCall": "Request a Strategy Call",
+        "requestShort": "Request",
         "defaultCompanyName": "Union National Tax",
         "logoHomeAria": "{company} home",
         "contactButtonAria": "View contact information",
@@ -170,8 +258,8 @@
         "disclaimerLabel": "Disclaimer:",
         "disclaimerBody": "The information on this website is for general informational purposes only and does not constitute tax, legal, accounting, or financial advice. Use of this site does not create a professional relationship. Please consult a qualified professional for advice specific to your situation.",
         "followOn": "Follow us on {platform} (opens in a new tab)",
-        "fallbackAddress": "Utah, United States",
-        "fallbackPhone": "(801) 555-0123",
+        "fallbackAddress": "287 E 950 S, Orem, UT 84058",
+        "fallbackPhone": "(385) 425-5410",
         "fallbackEmail": "hello@unionnationaltax.com",
         "complianceLinks": {
             "taxResolution": "Back Taxes & IRS Tax Resolution",
@@ -208,6 +296,10 @@
         "readMoreClientResults": "Read more client results and case studies",
         "trustedByBusinessOwners": "1,000+ business owners served",
         "verifiedClient": "Verified Client",
+        "clientResultsEyebrow": "Client results",
+        "googleReview": "Google review",
+        "reviewTranslatedFromEnglish": "Translated from English",
+        "viewGoogleReviewSource": "View source on Google Maps",
         "learnMore": "Learn More",
         "getStarted": "Get Started",
         "viewAll": "View All"
@@ -215,14 +307,19 @@
     "ServicesPage": {
         "Desktop": {
             "bookingLabel": "Book a Strategy Call",
+            "healthAssessment": {
+                "heading": "Not sure where to start?",
+                "body": "Use the free Financial Health Assessment to identify topics to review before choosing the support your business needs.",
+                "cta": "Take the free assessment"
+            },
             "hero": {
-                "eyebrow": "Services for construction businesses",
+                "eyebrow": "Services for business owners",
                 "title": "Tax and financial support for your business.",
                 "subtitle": "Choose focused help for a specific need, or an annual plan for ongoing support."
             },
             "challenge": {
                 "title": "What needs attention right now?",
-                "subtitle": "Choose what’s top of mind and we'll show you the best places to start.",
+                "subtitle": "Choose where to start.",
                 "recommended": "Recommended services",
                 "eyebrow": "Services for your needs",
                 "priorityLabel": "Your priority",
@@ -230,6 +327,8 @@
                 "investmentLabel": "Investment starting at",
                 "pricingLabel": "Pricing",
                 "whyTitle": "Why these services?",
+                "firstConversation": "What we’ll discuss first",
+                "compareServices": "Compare related services and prices",
                 "ranks": {
                     "start": {
                         "label": "Start here",
@@ -263,8 +362,12 @@
                 "priceScope": "These are individual service prices. Scope and the final quote are confirmed before you start.",
                 "options": {
                     "tax": {
-                        "title": "I'm paying too much in taxes",
-                        "shortLabel": "Taxes",
+                        "title": "Plan ahead for taxes",
+                        "firstStep": {
+                            "offering": "Proactive Tax Planning",
+                            "conversation": "We’ll talk about your business structure, income, and which tax decisions you can still make this year.",
+                            "action": "Explore tax planning"
+                        },
                         "panelTitle": "Keep more of what you earn.",
                         "panelDescription": "Review your entity structure and plan tax decisions before deadlines.",
                         "goal": "Help you evaluate opportunities to reduce your tax burden and keep more of what you earn — legally and strategically.",
@@ -296,8 +399,12 @@
                         ]
                     },
                     "numbers": {
-                        "title": "I don't trust my numbers",
-                        "shortLabel": "Numbers",
+                        "title": "Catch up on books",
+                        "firstStep": {
+                            "offering": "Strategic Bookkeeping",
+                            "conversation": "We’ll talk about how you keep your books, which months or accounts are behind, and what needs attention first.",
+                            "action": "Explore bookkeeping support"
+                        },
                         "panelTitle": "Get a clearer view of your numbers.",
                         "panelDescription": "Get current books, clearer reporting, and reliable cash-flow information.",
                         "goal": "Help you understand your financial position with accurate records, useful reports, and clearer cash-flow visibility.",
@@ -328,9 +435,16 @@
                             "Reliable payroll systems, filings, and employee records."
                         ]
                     },
+                    "notice": {
+                        "title": "Get help with an IRS notice",
+                        "firstStep": {
+                            "offering": "Back Taxes & IRS Tax Resolution",
+                            "conversation": "We’ll talk through what the notice is about, any deadline it lists, and whether UNT can help. Keep the notice and sensitive details out of public forms.",
+                            "action": "Explore IRS notice help"
+                        }
+                    },
                     "decisions": {
-                        "title": "I'm making bigger business decisions",
-                        "shortLabel": "Decisions",
+                        "title": "Business decisions",
                         "panelTitle": "Plan your next business decision.",
                         "panelDescription": "Evaluate growth, hiring, and investments with forecasts and financial guidance.",
                         "goal": "Help you weigh options, understand the numbers behind them, and make informed business decisions.",
@@ -362,8 +476,7 @@
                         ]
                     },
                     "operations": {
-                        "title": "I need the business running correctly",
-                        "shortLabel": "Operations",
+                        "title": "Business operations",
                         "panelTitle": "Put the right systems in place.",
                         "panelDescription": "Coordinate business formation, payroll, and tax filing.",
                         "goal": "Help you establish a sound business structure and coordinate the processes needed to keep it running.",
@@ -820,38 +933,38 @@
             "outcomes": {
                 "scorp": {
                     "service": "S-Corp Tax Advantage",
-                    "title": "Lower your tax burden",
-                    "description": "Evaluate whether an S-Corp election and coordinated payroll strategy could reduce avoidable self-employment tax.",
+                    "title": "Stop overpaying because your business is set up wrong",
+                    "description": "The review includes an S-Corp evaluation — whether restructuring owner pay fits your profit and your role — plus a planning calendar for the decisions that can still be changed.",
                     "link": "Explore S-Corp Tax Advantage"
                 },
                 "taxPlanning": {
                     "service": "Proactive Tax Planning",
-                    "title": "Plan before deadlines",
-                    "description": "Plan entity, deduction, retirement, and timing decisions while there is still time to act.",
+                    "title": "Your tax bill is decided by choices you haven't made yet",
+                    "description": "Advisors who only appear in April can only record the past. Year-round planning looks at your entity structure, owner compensation, and timing before the year closes — so you file on a plan, not on whatever the year produced.",
                     "link": "Explore Proactive Tax Planning"
                 },
                 "bookkeeping": {
                     "service": "Strategic Bookkeeping",
-                    "title": "Know your numbers",
-                    "description": "Maintain current, decision-ready books that support tax planning, pricing, cash-flow visibility, and compliance.",
+                    "title": "Books built for decisions — not just for filing.",
+                    "description": "A monthly close, clean categories, and reports you actually use: the numbers your tax strategy depends on, captured correctly all year so problems surface while they are still fixable.",
                     "link": "Explore Strategic Bookkeeping"
                 },
                 "fractionalCfo": {
                     "service": "Fractional CFO",
-                    "title": "Lead with clarity",
-                    "description": "Use forecasting, financial modeling, and leadership-level guidance to make larger business decisions.",
+                    "title": "Financial control should not be an annual event.",
+                    "description": "Senior-level finance guidance on a monthly rhythm: cash flow forecasting, budgeting, reporting you can read in one sitting, and clear numbers behind every major decision — without the cost and commitment of a full-time CFO hire.",
                     "link": "Explore Fractional CFO Services"
                 },
                 "formation": {
                     "service": "New Business Formation",
-                    "title": "Start structured",
-                    "description": "Choose and establish the business entity, registrations, and operating foundation your next stage requires.",
+                    "title": "Start with the structure your business will need in year five.",
+                    "description": "Entity election, EIN, and early compliance decisions set your tax position from day one. We set up LLCs, S-Corps, and C-Corps correctly the first time — including the registration steps and filing deadlines most owners don't learn about until they cost them.",
                     "link": "Explore New Business Formation"
                 },
                 "payroll": {
                     "service": "Payroll Services",
-                    "title": "Pay people accurately",
-                    "description": "Run dependable payroll, filings, and compliance processes without adding administrative drag to your business.",
+                    "title": "Run payroll right the first time — and every time after.",
+                    "description": "Owner salaries, W-2s, quarterly filings, and reasonable compensation alignment, handled on schedule: the payroll tax obligations behind an S-Corp election, or a growing team, without penalty surprises.",
                     "link": "Explore Payroll Services"
                 }
             },
@@ -1581,9 +1694,9 @@
             "title": "Tell us about your business.",
             "subtitle": "Share your contact details and an optional question for our team.",
             "labels": {
-                "firstName": "First name",
-                "lastName": "Last name",
-                "email": "Email",
+                "firstName": "First name (required)",
+                "lastName": "Last name (required)",
+                "email": "Email (required)",
                 "phone": "Phone (optional)",
                 "message": "Your question (optional)"
             },
@@ -1600,9 +1713,11 @@
             "sending": "Sending inquiry…"
         },
         "validation": {
-            "firstNameRequired": "Enter a first name of 2 to 100 characters.",
-            "lastNameRequired": "Enter a last name of 2 to 100 characters.",
+            "firstNameRequired": "Enter your first name.",
+            "lastNameRequired": "Enter your last name.",
+            "nameTooLong": "Use 100 characters or fewer.",
             "emailInvalid": "Enter a valid email address.",
+            "emailTooLong": "Use an email address with 254 characters or fewer.",
             "phoneInvalid": "Use no more than 30 characters for your phone number.",
             "messageInvalid": "Use no more than 2,000 characters for your question.",
             "privacyRequired": "Agree to the privacy policy before sending your inquiry."
@@ -1611,40 +1726,36 @@
     "ContactPage": {
         "metadata": {
             "title": "Contact | Union National Tax",
-            "description": "Get in touch with our team of tax experts. Schedule a consultation or speak directly with a strategist."
+            "description": "Contact Union National Tax with a tax or business question, or request a free consultation."
         },
         "Hero": {
             "eyebrow": "Contact Union National Tax",
-            "consultationTitle": "Tell us your tax issue. We'll match you with the right specialist.",
-            "consultationSubtitle": "Find missed deductions, prepare for an audit, or restructure before tax season. Start with a focused consultation request and hear from our team within two business hours.",
-            "proof": {
-                "label": "Why clients trust Union National Tax",
-                "eaLicensed": "EA Licensed",
-                "irsRepresentation": "IRS Representation",
-                "avgResponse": "2hr Avg. Response",
-                "clients": "Clients"
-            },
-            "reviewedBy": "Reviewed by {name}, EA",
-            "reviewerTitle": "Director & Chief Strategist",
-            "reviewProcess": "Jason reviews each inquiry and routes it to the strategist best suited to your situation. Your matched strategist will lead the consultation.",
+            "consultationTitle": "Tell us about your tax situation.",
+            "consultationSubtitle": "If you have questions about tax planning, an IRS audit, or restructuring your business, start by requesting a free consultation.",
             "faqTeaser": "Questions before you start?",
             "viewFaq": "View all FAQs",
-            "verifiedClient": "Verified client",
             "fallbackTitle": "Let's build your tax strategy together",
-            "fallbackSubtitle": "Whether you're facing a complex audit or looking to restructure for growth, our strategists are ready to listen.",
-            "stats": {
-                "happyClients": "Happy Clients",
-                "taxSaved": "Tax Saved",
-                "avgResponse": "Avg. Response",
-                "responseTimeValue": "2 hours"
-            }
+            "fallbackSubtitle": "Whether you're facing a complex audit or looking to restructure for growth, our strategists are ready to listen."
         },
-        "AlternativeCTA": {
-            "eyebrow": "Instant Scheduling",
-            "fallbackTitle": "Prefer to schedule directly?",
-            "fallbackSubtitle": "Skip the back-and-forth email tag. Book a free 30-minute strategy call with our team.",
-            "callDirectly": "Or call us directly",
-            "seeTimes": "See available times"
+        "details": {
+            "title": "Contact our office",
+            "description": "Call or email us with a general question or to ask about an existing client matter.",
+            "phone": "Phone",
+            "email": "Email",
+            "office": "Office"
+        },
+        "localeWarning": {
+            "switchToSpanish": "Switch to Spanish and clear your entries?",
+            "switchToEnglish": "Switch to English and clear your entries?",
+            "description": "The new page will not keep your selected goal, contact details, message, or consent.",
+            "keepEditing": "Keep editing",
+            "switchAndClear": "Switch and clear",
+            "close": "Close",
+            "settled": "Close this notice and select a language again if you still want to switch."
+        },
+        "officeAlternative": {
+            "description": "General question or existing client? Call or email our office.",
+            "call": "Call now"
         },
         "TrustBadges": {
             "eaLicensed": "EA Licensed",
@@ -1662,11 +1773,11 @@
                 "15+ Years Exp"
             ],
             "fallbackEmail": "hello@unionnationaltax.com",
-            "fallbackPhone": "(555) 123-4567",
+            "fallbackPhone": "(385) 425-5410",
             "officeLabel": "Office",
             "emailLabel": "Email",
             "phoneLabel": "Phone",
-            "defaultAddress": "Financial District, NYC",
+            "defaultAddress": "287 E 950 S, Orem, UT 84058",
             "mapTitle": "Office Location Map"
         },
         "FAQSection": {
@@ -1676,18 +1787,35 @@
         },
         "MultiStepForm": {
             "progressLabel": "Consultation request progress",
-            "stepCount": "Step {current} of {total}",
-            "microcopy": "Takes 45 seconds · No obligation · We'll match you to the right strategist within 2 business hours.",
-            "errorMessage": "We couldn't send your request. Please try again or call our office.",
-            "confirmation": {
-                "eyebrow": "Your selected priority",
-                "next": "Next, share a few contact details so we can route your request and prepare the right strategist.",
-                "continue": "Add my details"
-            },
+            "progressGoal": "Step 1 of 2 · Goal",
+            "progressDetails": "Step 2 of 2 · Details",
+            "selectedGoal": "Selected goal:",
+            "change": "Change",
+            "changeGoal": "Change goal",
+            "draftNotice": "This page does not save drafts for later. Reloading or leaving may clear your entries.",
+            "requiredFields": "Fields marked “required” must be completed.",
+            "required": "Required",
+            "localeReplaceError": "The language change could not start. Your entries remain on this page. Select a language again to retry.",
+            "microcopy": "After we receive your request, you can choose a time or skip scheduling.",
+            "messageWarning": "Do not include Social Security numbers, account numbers, tax documents, or other sensitive information.",
+            "errorMessage": "We couldn’t confirm delivery. Your details are still here. Try again or call our office.",
+            "timeoutMessage": "We still can’t confirm delivery. Your details are still here. Retry the same request, or call our office if it remains unconfirmed.",
+            "conflictMessage": "This request ID is already linked to different answers. We have not sent the answers now shown here. Keep this page open and call our office to check the earlier request and discuss your changes. Do not start a new request to resend them.",
             "success": {
-                "title": "Your request is in.",
-                "message": "Thank you. Our team will review your situation and match you with the right tax strategist. You don't need to submit anything else.",
-                "responseTime": "Expect a response within 2 business hours"
+                "title": "Your request is in."
+            },
+            "schedule": {
+                "title": "Choose a time (optional)",
+                "intro": "Your request was received. You can choose a time for a strategy call below or skip scheduling. The calendar confirms your appointment date, time and time zone.",
+                "later": "Schedule later",
+                "laterMessage": "You don’t need to send your request again. Our team can follow up even if you don’t choose a time.",
+                "returnMessage": "You don’t need to send your request again. If you already booked, check your calendar confirmation before choosing another time.",
+                "reopen": "Open the calendar",
+                "another": "Start a new request",
+                "iframeTitle": "Strategy call scheduling calendar",
+                "loading": "Loading available times…",
+                "error": "The calendar didn’t load. We still have your request. Try the calendar again or schedule later.",
+                "retry": "Retry calendar"
             },
             "step1": {
                 "fallbackTitle": "What's your primary goal?",
@@ -1710,17 +1838,16 @@
             "step2": {
                 "title": "A few details about you.",
                 "subtitle": "We'll use this to prepare for our conversation.",
-                "backButton": "Back",
                 "clientTypes": {
                     "business": "Business",
                     "individual": "Individual"
                 },
                 "labels": {
-                    "firstName": "First Name",
-                    "lastName": "Last Name",
-                    "email": "Work Email",
-                    "phone": "Phone",
-                    "message": "Message (Optional)"
+                    "firstName": "First name (required)",
+                    "lastName": "Last name (required)",
+                    "email": "Email (required)",
+                    "phone": "Phone (optional)",
+                    "message": "Message (optional)"
                 },
                 "placeholders": {
                     "firstName": "Jane",
@@ -1729,16 +1856,20 @@
                     "phone": "(555) 000-0000",
                     "message": "Tell us a bit about your situation..."
                 },
-                "privacyText": "I agree to the <privacyLink>Privacy Policy</privacyLink> and consent to being contacted. We honor your privacy and never share data.",
+                "privacyText": "I agree to the <privacyLink>Privacy Policy</privacyLink> and consent to being contacted.",
                 "privacyLink": "Privacy Policy",
-                "submitButton": "Request Consultation",
-                "sending": "Sending...",
-                "successMessage": "Message sent! (Simulated)"
+                "submitButton": "Send consultation request",
+                "retryButton": "Retry this request",
+                "sending": "Sending…"
             },
             "validation": {
-                "firstNameRequired": "First name is required",
-                "lastNameRequired": "Last name is required",
-                "emailInvalid": "Please enter a valid email address",
+                "firstNameRequired": "Enter your first name.",
+                "lastNameRequired": "Enter your last name.",
+                "nameTooLong": "Use 100 characters or fewer.",
+                "emailInvalid": "Enter a valid email address.",
+                "emailTooLong": "Use an email address with 254 characters or fewer.",
+                "phoneInvalid": "Use 30 characters or fewer for your phone number.",
+                "messageInvalid": "Use 2,000 characters or fewer for your message.",
                 "privacyRequired": "You must agree to the privacy policy"
             }
         }
@@ -1835,9 +1966,18 @@
             "Use cash flow forecasts to prepare for payroll",
             "Set prices with your target margins in mind"
         ],
-        "heroCta": "Get the Blueprint",
-        "heroCtaWithPrice": "Get the Blueprint — ${price}",
-        "digitalFormat": "Digital PDF format",
+        "offerLine": "The Blueprint · ${price} — Full Bundle: Physical, Digital & Audio",
+        "offerFormat": "Full bundle: physical book, digital PDF and audio",
+        "offerDetails": "View bundle details",
+        "offerInquiry": "Ask about the bundle",
+        "offerUnavailable": "Online ordering is not available for this bundle. Contact us for availability, shipping and delivery details.",
+        "offerShippingIncluded": "Standard shipping to the U.S. and Canada is included. Enter your mailing address in secure checkout before you pay.",
+        "offerFulfillment": "Standard shipping to the U.S. and Canada is included. After payment, Union National Tax ships the printed book. We send digital and audio access by email.",
+        "offerBuy": "Buy the bundle — ${price} USD",
+        "offerCheckoutStarting": "Opening secure checkout…",
+        "offerCheckoutError": "Unable to open checkout. Try again or contact us about the bundle.",
+        "offerShippingQuestion": "How will I receive the bundle?",
+        "offerShippingAnswer": "The bundle includes a physical book, digital PDF and audio. Contact us to confirm shipping costs, destinations and how the digital and audio editions will be delivered.",
         "byline": "By Jason Astwood, EA · FSCP · LUTCF",
         "credentials": "IRS Enrolled Agent · Licensed in all 50 states"
     },
@@ -2132,6 +2272,25 @@
             "poweredByStripe": "Powered by Stripe",
             "startingCheckout": "Starting checkout...",
             "checkoutError": "Unable to start checkout right now. Please try again.",
+            "checkoutUnavailable": "Online checkout is unavailable right now. Your cart is saved.",
+            "checkoutRateLimited": "Too many checkout requests. Wait a moment and try again.",
+            "checkoutInvalidCart": "Review your cart before trying again.",
+            "checkoutTooLarge": "Reduce the number of items before continuing.",
+            "checkoutOfferUnavailable": "An edition is no longer available. Review your cart before continuing.",
+            "checkoutLineUnavailable": "{title} is no longer available. Remove this item to continue.",
+            "checkoutAttemptConflict": "This checkout attempt could not be resumed. Check whether payment went through before trying again.",
+            "quoteReview": "Prices have changed. Review them before continuing.",
+            "quoteLine": "{title}: {before} → {after} per item",
+            "quotedSubtotal": "New subtotal: {amount}",
+            "confirmQuote": "Accept New Prices and Continue",
+            "estimatedTotal": "Estimated total",
+            "tax": "Tax",
+            "taxCalculated": "Calculated at checkout",
+            "taxAtCheckout": "Any applicable tax and shipping are confirmed at checkout.",
+            "shippingAtCheckout": "Confirmed at checkout",
+            "editionEnglish": "Edition language: English",
+            "editionSpanish": "Edition language: Spanish",
+            "editionLanguageUnknown": "Edition language not specified",
             "continueShopping": "Continue Shopping",
             "subtotal": "Subtotal",
             "shipping": "Shipping",
@@ -2163,8 +2322,19 @@
             "selectedEditions": "Selected editions"
         },
         "Success": {
-            "missingTitle": "We could not verify this order yet.",
-            "missingBody": "If you completed payment, check your Stripe receipt or contact order support.",
+            "missingTitle": "We could not find this receipt.",
+            "missingBody": "Open the receipt in the browser used to pay, check your Stripe receipt, or contact order support.",
+            "temporaryErrorTitle": "We could not check your receipt right now.",
+            "temporaryErrorBody": "Check the receipt again without paying again. If the problem continues, contact order support.",
+            "tryAgain": "Check receipt again",
+            "receiptItem": "{title} × {quantity}",
+            "receiptItemFallback": "Order item",
+            "receiptUnitPrice": "{amount} per item",
+            "receiptSubtotal": "Subtotal",
+            "receiptDiscount": "Discount",
+            "receiptTax": "Tax",
+            "receiptShipping": "Shipping",
+            "receiptReference": "Order ID: {reference}",
             "pendingTitle": "Payment not confirmed yet.",
             "pendingBody": "Your cart is saved. Check payment status before trying checkout again.",
             "expiredTitle": "Checkout expired.",
@@ -2549,6 +2719,12 @@
         "privacyNote": "Please do not share sensitive tax information through public forms."
     },
     "ConsumerHome": {
+        "healthAssessment": {
+            "eyebrow": "Free Financial Health Assessment",
+            "heading": "Where does your business stand financially?",
+            "body": "Get a starting point for reviewing your business finances and deciding what to discuss with a professional.",
+            "cta": "Take the free assessment"
+        },
         "taxResolution": {
             "serviceTitle": "Back Taxes & IRS Tax Resolution",
             "eyebrow": "IRS Tax Resolution",
@@ -2607,13 +2783,12 @@
             "description": "Review tax-saving opportunities with an IRS Enrolled Agent and leave with clear next steps for your business."
         },
         "hero": {
-            "eyebrow": "Tax planning for contractors and service businesses",
-            "titleLead": "Stop overpaying in taxes.",
-            "titleAccent": "Build a stronger business.",
-            "subtitle": "Find tax-saving opportunities, make confident decisions, and build a year-round plan.",
+            "eyebrow": "Year-Round Tax Strategy & Entity Structuring",
+            "titleLead": "Your tax bill was decided last year.",
+            "titleAccent": "Change it now.",
+            "subtitle": "Union National Tax reviews your entity structure, owner compensation, and numbers — then builds the proactive plan your next tax return gets filed on.",
             "primaryCta": "Book a Strategy Call",
-            "secondaryCta": "See how it works",
-            "microproof": "30-minute call · No obligation"
+            "microproof": "30-minute strategy call · Bring what you have · No obligation"
         },
         "proof": {
             "label": "Why business owners trust Union National Tax",
@@ -2625,6 +2800,26 @@
             "eyebrow": "Strategy call brief",
             "title": "What we’ll work through together",
             "subtitle": "A focused conversation to review where you are, identify what matters, and leave with a clear next step.",
+            "tabletIntro": "Leave with a clear next step after reviewing your business and tax priorities.",
+            "mobile": {
+                "title": "Get clear on your next business tax decision",
+                "subtitle": "A focused 30-minute call to review your setup, surface key opportunities, and decide what to do next.",
+                "cover": {
+                    "label": "What we’ll cover",
+                    "1": "Does your current business structure still fit?",
+                    "2": "Which tax or financial decisions need attention first?",
+                    "3": "What should happen next?"
+                },
+                "leaveWith": {
+                    "label": "What you’ll leave with",
+                    "1": "A clearer view of your current setup",
+                    "2": "Opportunities to prioritize",
+                    "3": "Your next step"
+                },
+                "bookingTitle": "Ready to make a confident decision?",
+                "bookingSubtitle": "Book a 30-minute strategy call and get clarity on what’s next for your business.",
+                "bookingCta": "Book a Tax Strategy Call"
+            },
             "review": {
                 "1": "Business structure",
                 "2": "Current financials",
@@ -3058,5 +3253,53 @@
                 }
             }
         }
+    },
+    "Blog": {
+        "metaTitle": "Blog",
+        "metaDescription": "Expert financial insights, tax strategy, and business growth advice from the Union National Tax team.",
+        "journalBadge": "The Capital Journal",
+        "insightsTitle": "Insights for Growth.",
+        "insightsSubtitle": "Deep-dive analysis on tax optimization, wealth preservation, and business engineering for high-performance entrepreneurs.",
+        "articlesTitle": "Articles",
+        "searchLabel": "Search articles",
+        "searchPlaceholder": "Search by keyword",
+        "clearSearch": "Clear search",
+        "resultsCount": "{count, plural, one {# article found} other {# articles found}}",
+        "noMatchesTitle": "No matching articles",
+        "noMatchesDescription": "Try a different keyword or clear your search to see all articles.",
+        "emptyTitle": "No articles yet",
+        "emptyDescription": "Check back for articles on taxes and running your business.",
+        "readArticle": "Read article",
+        "backToBlog": "Back to articles"
+    },
+    "Hub": {
+        "industryTeasers": {
+            "construction": {
+                "title": "The profit disappears between the estimate and the final invoice.",
+                "teaserBody": "You bid the job, you win it, work the crew hard — and the margin still isn't there at the end. Cash flow timing, job costing, and equipment purchases are where construction businesses quietly lose ground. This playbook shows the financial mechanics behind each one, in plain English, before your next bid goes out.",
+                "topics": ["Cash flow timing", "Job costing", "Equipment depreciation"]
+            },
+            "ecommerce": {
+                "title": "Selling in more states means taxing in more states.",
+                "teaserBody": "Every new state you ship to can create new filing obligations you didn't sign up for. Between multi-state nexus rules, inventory accounting, and sales tax, digital brands accumulate compliance quietly — until a notice arrives. This playbook explains what triggers what, and what to have ready before growth adds the next state.",
+                "topics": ["Multi-state nexus", "Inventory accounting", "Sales tax"]
+            },
+            "realEstate": {
+                "title": "The tax code has strong opinions about buildings.",
+                "teaserBody": "Real estate rewards owners who understand three levers: how a building's tax basis gets reclassified, how to defer a gain instead of paying it now, and when losses from property count against you or don't. This playbook walks through each lever — the legal mechanics, the timelines, and the mistakes that invite review.",
+                "topics": ["Cost segregation", "1031 exchanges", "Passive activity losses"]
+            },
+            "restaurant": {
+                "title": "The margin lives and dies at three stations: tips, food cost, and the schedule.",
+                "teaserBody": "A full dining room is not a full margin. Between tip credits your operation may qualify for, food cost variances that hide in receiving, and payroll that turns over faster than your books close, restaurant profit needs closer monitoring than almost any other small business. This playbook covers the mechanics of each station.",
+                "topics": ["Tip credits", "Food cost variances", "High-turnover payroll"]
+            }
+        },
+        "badge": "Authority Hub",
+        "browsePlaybooks": "Browse Playbooks",
+        "financialHealthCheck": "Financial Health Check",
+        "industryGuides": "Industry Guides",
+        "explore": "Explore",
+        "painPointsAddressed": "{count} pain points addressed"
     }
 }

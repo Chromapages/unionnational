@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { VSLHero } from "./VSLHero";
 import { VSLMetricsBar } from "./VSLMetricsBar";
 import { VSLProblemStatement } from "./VSLProblemStatement";
@@ -54,11 +55,13 @@ interface UnifiedVSLTemplateProps {
 }
 
 export function UnifiedVSLTemplate({ data, industry, primaryAction }: UnifiedVSLTemplateProps) {
+  const locale = useLocale();
+  const t = useTranslations("VSL");
   // Ensure we have current month for dynamic elements
-  const [currentMonth, setCurrentMonth] = React.useState("This Month");
+  const [currentMonth, setCurrentMonth] = React.useState(t("month"));
   React.useEffect(() => {
-    setCurrentMonth(new Date().toLocaleString("default", { month: "long", year: "numeric" }));
-  }, []);
+    setCurrentMonth(new Date().toLocaleString(locale, { month: "long", year: "numeric" }));
+  }, [locale]);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#050A14]">
@@ -101,7 +104,7 @@ export function UnifiedVSLTemplate({ data, industry, primaryAction }: UnifiedVSL
 
       {/* 10. Footer Mobile Sticky CTA */}
       <VSLMobileStickyBar
-        ctaText={primaryAction?.label ?? (data?.heroCtaText || "Get Started")}
+        ctaText={primaryAction?.label ?? (data?.heroCtaText || t("getStarted"))}
         ctaUrl={primaryAction?.href ?? (data?.heroCtaUrl || "/apply")}
       />
     </div>

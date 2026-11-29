@@ -27,7 +27,7 @@ export default async function BookPage(props: { params: Promise<{ locale: string
     const searchParams = await props.searchParams;
     const returnTo = typeof searchParams.returnTo === "string" ? searchParams.returnTo : undefined;
     const safeReturnTo = normalizeBookingReturnTo(returnTo) || "/";
-    const returnsToStrategyOverview = safeReturnTo === "/#contact";
+    const returnsToStrategyOverview = safeReturnTo === "/#how-it-works";
     const campaignParams = Object.fromEntries(
         Object.entries(searchParams).filter(([key, value]) => CAMPAIGN_PARAMETER_NAMES.has(key) && typeof value === "string")
     ) as Record<string, string>;

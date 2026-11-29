@@ -6,7 +6,7 @@ const baseItem = {
     productId: "construction",
     editionId: "digital",
     editionName: "Digital PDF",
-    slug: "the-money-making-blueprint-for-construction-companies",
+    slug: "a-shop-book",
     title: "The Money-Making Blueprint - Digital PDF",
     price: 29,
     image: "/images/og-construction.png",
@@ -58,5 +58,16 @@ describe("useCartStore", () => {
         expect(useCartStore.getState().items).toEqual([]);
         expect(useCartStore.getState().totalItems).toBe(0);
         expect(useCartStore.getState().totalPrice).toBe(0);
+    });
+
+    it("removes retired Blueprint editions without dropping other persisted books", async () => {
+        const retired = { ...baseItem, id: "retired", slug: "the-money-making-blueprint-for-construction-companies", price: 39, quantity: 1 };
+        const other = { ...baseItem, quantity: 2 };
+        localStorage.setItem("union-national-cart", JSON.stringify({
+            state: { items: [retired, other], totalItems: 3, totalPrice: 97 },
+            version: 2,
+        }));
+        await useCartStore.persist.rehydrate();
+        expect(useCartStore.getState()).toMatchObject({ items: [other], totalItems: 2, totalPrice: 58 });
     });
 });

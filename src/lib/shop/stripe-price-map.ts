@@ -1,7 +1,7 @@
 /**
  * Source of truth: "Stripe Product Id for UNT Books - Sheet1.csv"
- * Maps edition IDs or product+format combinations to Stripe Price IDs.
- * This acts as a robust fallback if Sanity isn't fully updated yet.
+ * Historical Stripe price reference for the offline readiness script.
+ * Runtime checkout requires a verified offer; this list cannot enable a sale.
  */
 export const STRIPE_PRICE_MAP: Record<string, string> = {
   // The S-Corp Playbook
@@ -11,14 +11,10 @@ export const STRIPE_PRICE_MAP: Record<string, string> = {
   "S-Corp Playbook": "price_1TOlUKBBqB7ETKuVbUqYYNhT",
   "The S-Corp Playbook - Hardcover": "price_1TOlUKBBqB7ETKuVbUqYYNhT",
   "S-Corp Playbook - Hardcover": "price_1TOlUKBBqB7ETKuVbUqYYNhT",
-  "Hardcover": "price_1TOlUKBBqB7ETKuVbUqYYNhT",
-  "Hardcover + Shipping & Handling": "price_1TOlUKBBqB7ETKuVbUqYYNhT",
   "S-Corp Playbook - Digital PDF Copy": "price_1TOlaABBqB7ETKuVEsvwS7ce",
   "The S-Corp Playbook - Digital PDF Copy": "price_1TOlaABBqB7ETKuVEsvwS7ce",
   "The S-Corp Playbook - Digital PDF": "price_1TOlaABBqB7ETKuVEsvwS7ce",
   "S-Corp Playbook - Digital PDF": "price_1TOlaABBqB7ETKuVEsvwS7ce",
-  "Digital PDF": "price_1TOlaABBqB7ETKuVEsvwS7ce",
-  "Digital PDF Copy": "price_1TOlaABBqB7ETKuVEsvwS7ce",
   "S-Corp Playbook - Audio": "price_1T2eTHBBqB7ETKuVe8Q9fuyw",
 
   // Why the Rich Don’t Pay Taxes

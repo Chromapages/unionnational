@@ -3,11 +3,12 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { client } from "@/sanity/lib/client";
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import BookLandingClient from "@/components/books/BookLandingClient";
 import { Book } from "@/types/book";
 import { urlFor } from "@/sanity/lib/image";
+import { CONSTRUCTION_BLUEPRINT_SLUG } from "@/lib/shop/commerce";
 
 export const revalidate = 60;
 
@@ -19,7 +20,7 @@ export async function generateStaticParams() {
     const books = await client.fetch<BookSlugRecord[]>(BOOK_SLUGS_QUERY);
     const locales = ["en", "es"];
 
-    return books.flatMap((book) =>
+    return books.filter(book => book.slug !== CONSTRUCTION_BLUEPRINT_SLUG).flatMap((book) =>
         locales.map((locale) => ({
             locale,
             slug: book.slug,
@@ -29,6 +30,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata(props: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
     const { slug, locale } = await props.params;
+    if (slug === CONSTRUCTION_BLUEPRINT_SLUG) {
+        return { robots: { index: false, follow: false } };
+    }
     const { data: book } = await sanityFetch({ query: BOOK_LANDING_QUERY, params: { slug, locale } });
 
     const typedBook = book as Book | null;
@@ -86,6 +90,9 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
 
 export default async function BookPage(props: { params: Promise<{ locale: string; slug: string }> }) {
     const { slug, locale } = await props.params;
+    if (slug === CONSTRUCTION_BLUEPRINT_SLUG) {
+        permanentRedirect(`/${locale === "es" ? "es" : "en"}/shop/${CONSTRUCTION_BLUEPRINT_SLUG}`);
+    }
 
     const { data: book } = await sanityFetch({ query: BOOK_LANDING_QUERY, params: { slug, locale } });
     const typedBook = book as Book | null;

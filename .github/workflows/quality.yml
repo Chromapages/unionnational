@@ -80,6 +80,7 @@ jobs:
           SHOP_READINESS_STATIC: "1"
           STRIPE_SECRET_KEY: sk_test_ci_fixture
           STRIPE_WEBHOOK_SECRET: whsec_ci_fixture
+          SHOP_RECEIPT_SIGNING_SECRET: fixture-ci-receipt-signing-key-not-for-production
           NEXT_PUBLIC_BASE_URL: https://example.test
           GHL_SHOP_PURCHASE_WEBHOOK_URL: https://example.test/webhook
           NEXT_PUBLIC_SANITY_DATASET: public-ci-fixture

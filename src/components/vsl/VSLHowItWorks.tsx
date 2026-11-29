@@ -1,29 +1,14 @@
 import React from "react";
 import * as LucideIcons from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 interface VSLHowItWorksProps {
   steps?: { title: string; description: string; icon: string }[];
 }
 
 export function VSLHowItWorks({ steps }: VSLHowItWorksProps) {
-  const defaultSteps = [
-    {
-      title: "Free Consultation & Analysis",
-      description: "We review your full IRS account transcripts, calculate your true liability, and identify every legal resolution option available.",
-      icon: "Search"
-    },
-    {
-      title: "Negotiate Directly with IRS",
-      description: "Our enrolled agents handle all communication. We file the right programs (OIC, CNC, IA) to minimize what you legally owe.",
-      icon: "Shield"
-    },
-    {
-      title: "Resolution & Clean Slate",
-      description: "You receive written confirmation from the IRS. Collections stop. You start fresh — with a clear path forward.",
-      icon: "CheckCircle2"
-    },
-  ];
+  const t = useTranslations("VSL.process");
+  const defaultSteps = t.raw("steps") as NonNullable<VSLHowItWorksProps["steps"]>;
 
   const items = steps && steps.length > 0 ? steps : defaultSteps;
 
@@ -38,10 +23,10 @@ export function VSLHowItWorks({ steps }: VSLHowItWorksProps) {
       <div className="max-w-6xl mx-auto px-4 relative">
         <div className="text-center mb-20">
           <div className="font-body text-[11px] font-bold text-gold-500 tracking-[0.2em] uppercase mb-4 animate-fade-in">
-            The Process
+            {t("badge")}
           </div>
           <h2 className="text-3xl md:text-5xl font-black text-white font-heading mb-6 tracking-tight animate-fade-in-up">
-            Three Steps to IRS Freedom
+            {t("title")}
           </h2>
         </div>
 

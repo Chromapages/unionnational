@@ -6,7 +6,9 @@ Source was hardened on October 5, 2026. Checkout returns 503 until the private o
 
 | Setting | Required value and owner evidence |
 | --- | --- |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Existing server secrets for the same Stripe environment/account. The webhook secret also signs domain-separated order metadata and guest receipts. |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Server secrets for the same Stripe environment/account. The webhook secret also signs domain-separated order metadata, not browser receipt proofs. |
+| `SHOP_RECEIPT_SIGNING_SECRET` | Required for new checkout. Independent opaque key of 32–512 non-whitespace characters, never the Stripe webhook secret. |
+| `SHOP_RECEIPT_SIGNING_SECRET_PREV` | Optional during rotation. Same format, different from both current receipt and webhook keys. Omit when not rotating. |
 | `SANITY_PAYMENT_DATASET` | Separate private operational dataset matching `[a-z0-9_-]{1,64}`, different from the public catalog dataset. |
 | `SANITY_PAYMENT_AUTH_TOKEN` | Separate service token restricted to operational order/audit records. Public catalog tokens and content editors must not mutate payment claims. |
 | `SANITY_PAYMENT_PRIVATE_CONFIRMED=true` | Set only after anonymous denial and least-privilege service/editor roles are verified. The flag is an owner attestation; it cannot establish remote ACLs. |
@@ -26,7 +28,7 @@ The receiver must compare signatures in constant time, enforce a documented five
 
 Payload version `1` includes verified customer email/name, canonical item identities, price IDs, quantities, fulfillment flags, total in minor units, currency, session ID and `shippingDetails`. Physical recipient/address comes from Stripe `collected_information.shipping_details`; missing address line1/country is held for review. This corrects the former statement that no shipping address was forwarded. Actual receiver mapping remains an owner verification gate.
 
-Order metadata is versioned and HMAC signed. The webhook reconciles its canonical price IDs/quantities/currency with authenticated Stripe line items before handoff. Altered, incomplete, unknown or legacy unsigned items require review. New checkout rejects price drift, inactive/recurring prices, non-USD offers and mismatched configured Stripe product IDs. The cart allows at most 99 units per canonical edition and 200 units total. Actual offer/account mapping still needs owner review.
+Order metadata is versioned and HMAC signed. The webhook reconciles its canonical price IDs/quantities/currency with authenticated Stripe line items before handoff. Altered, incomplete, unknown or legacy unsigned items require review. Checkout presents current approved prices for explicit cart confirmation before attempting payment, and rejects inactive, recurring or non-USD prices and mismatched configured Stripe product IDs. The cart allows at most 99 units per canonical edition and 200 units total. Actual offer/account mapping still needs owner review.
 
 ## Private-store migration
 
@@ -52,6 +54,15 @@ Configure the read-only backlog report in the approved operational monitor. Aler
 
 ## Guest receipts and remaining verification
 
-Receipts require an independent signed 24-hour `__Host-` cookie for each order, with HttpOnly, Secure, SameSite=Lax, Path=/ and no Domain. Separate names preserve receipts from simultaneous checkout tabs. Subsequent checkout prunes earlier names, retaining four prior cookies plus the new one; simultaneous requests may temporarily retain additional cookies until the next cleanup. Raw Stripe session queries redirect before rendering into non-authorizing order references used in client props/cart replay guards/optional analytics. Another device or an expired/cleared cookie receives the generic missing-receipt state. Cross-device and legacy support needs authenticated customer verification. Rotating the existing webhook secret invalidates old browser proofs and metadata signatures; reconcile pending orders before rotation.
+Receipts require a signed 24-hour `__Host-` cookie for each order, with HttpOnly, Secure, SameSite=Lax, Path=/ and no Domain. Separate names preserve simultaneous orders; subsequent checkout retains four prior cookies plus the new one. On receipt-key rotation, deploy the new current key and set the prior independent receipt key as previous in the same configuration revision. Only the current key signs new proofs. Keep the previous key for at least 24 hours after the last instance using it stops issuing cookies. Do not use a previous Stripe webhook secret here. Existing webhook-signed browser proofs and receipts opened with an expired or missing cookie require verified support.
+
+The server strips raw Stripe session queries before rendering. The opaque receipt URL key alone cannot authorize access. The displayed `order_…` support reference is separate from the URL key, maps to the private order record and survives receipt-key rotation. A transient verification problem offers a receipt refresh, never another charge. Missing/unauthorized receipts link only to support; a confirmed unpaid expired session can return to its saved cart. A paid receipt shows Stripe line items and charged totals; only signed and reconciled paid lines update the cart. The receipt is not a download authorization, refund decision or proof of delivery.
+
+### Support, refund and recovery triage
+
+1. Ask for the full displayed `order_…` reference (64 hexadecimal digits after the prefix) through the approved private support channel. Never ask for the receipt URL key, receipt cookies, raw checkout URLs, passwords or card numbers. Do not copy buyer data or credentials into general tickets/logs.
+   - With authorized private-store read-only access, run `node scripts/shop-fulfillment-recovery.mjs --reference "order_…"` on its own. It performs one exact lookup, returns operational status/timestamps and, if available, a Stripe event locator. It does not call Stripe or return buyer details or session IDs. `found: false` means no matching private webhook record was found, not that payment failed. Use the approved customer verification channel before further provider checks.
+2. An authorized operator checks payment and refund/dispute status in Stripe and acceptance/delivery in the private order store and receiver before advising a retry. For a missing receipt, verify the buyer through the approved support process before disclosing order details. For an uncertain paid order, preserve the claim and reconcile; do not ask for a second payment or repeat a delivery.
+3. Route a refund request to the authorized owner. Use the applicable approved policy and the verified original transaction; this runbook does not set eligibility, timing or refund terms. Record the decision and provider outcome in the approved private record. If a refund/dispute exists, stop any manual resend until the owner reconciles payment and fulfillment. Do not use the fulfillment recovery CLI to initiate a refund.
 
 Local mocked tests prove source behavior. Private ACLs/migration, actual receiver authentication/acknowledgement/idempotency, catalog alignment, monitor installation and controlled test-mode payment/delivery remain owner gates. Passing tests or setting flags does not close those gates.

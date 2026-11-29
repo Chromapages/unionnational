@@ -3,7 +3,15 @@ import { getBookingCtaText, getBookingHref, normalizeBookingReturnTo } from "./b
 
 describe("normalizeBookingReturnTo", () => {
   it.each([
-    ["/#contact", "/#contact"],
+    ["/#contact", "/#how-it-works"],
+    ["/es/#contact", "/#how-it-works"],
+    ["/en#contact", "/#how-it-works"],
+    ["/es#contact", "/#how-it-works"],
+    ["/es#how-it-works", "/#how-it-works"],
+    ["/en", "/"],
+    ["/es/", "/"],
+    ["/#how-it-works", "/#how-it-works"],
+    ["/en/#how-it-works", "/#how-it-works"],
     ["/en/services", "/services"],
     ["/es/services#plans", "/services#plans"],
     ["/industries/construction", "/industries/construction"],
@@ -31,6 +39,23 @@ describe("getBookingCtaText", () => {
 });
 
 describe("getBookingHref", () => {
+  it.each(["/#how-it-works", "/services", "/industries/construction"])("preserves validated encoded booking context %s", (returnTo) => {
+    const href = `/book?returnTo=${encodeURIComponent(returnTo)}`;
+    expect(getBookingHref(href)).toBe(href);
+  });
+
+  it("canonicalizes the legacy booking context", () => {
+    expect(getBookingHref("/book?returnTo=%2F%23contact")).toBe("/book?returnTo=%2F%23how-it-works");
+  });
+
+  it.each(["//evil.example", "/book", "/services/../book", "/%2f%2fevil.example"])("does not preserve unsafe encoded booking context %s", (returnTo) => {
+    expect(getBookingHref(`/book?returnTo=${encodeURIComponent(returnTo)}`)).toBe("/book");
+  });
+
+  it("keeps rejecting encoded path separators outside the booking query", () => {
+    expect(getBookingHref("/%2f%2fevil.example")).toBe("/book");
+  });
+
   it.each([
     "/contact",
     "/contact/",

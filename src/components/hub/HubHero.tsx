@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { ArrowRight, BookOpen, Building2, Search } from "lucide-react";
@@ -97,6 +98,7 @@ interface IndustryCardProps {
 }
 
 function IndustryCard({ industry, className }: IndustryCardProps) {
+    const t = useTranslations("Hub");
     return (
         <Link
             href={`/hub/industries/${industry.slug}`}
@@ -133,11 +135,11 @@ function IndustryCard({ industry, className }: IndustryCardProps) {
             <div className="mt-6 flex items-center justify-between">
                 {industry.painPoints && industry.painPoints.length > 0 && (
                     <span className="text-xs text-white/50">
-                        {industry.painPoints.length} pain points addressed
+                        {t("painPointsAddressed", { count: industry.painPoints.length })}
                     </span>
                 )}
                 <span className="flex items-center gap-1 text-sm font-medium text-gold-200 transition-transform duration-300 group-hover:translate-x-1">
-                    Explore
+                    {t("explore")}
                     <ArrowRight className="h-4 w-4" />
                 </span>
             </div>
@@ -146,6 +148,9 @@ function IndustryCard({ industry, className }: IndustryCardProps) {
 }
 
 export function HubHero({ title, subtitle, featuredPlaybooks = [], industryVerticals = [] }: HubHeroProps) {
+    const t = useTranslations("Hub");
+    const hasPlaybooks = featuredPlaybooks.length > 0;
+
     return (
         <section className="relative overflow-hidden bg-forest-gradient pt-32 pb-20 text-white">
             <div className="absolute inset-0">
@@ -159,7 +164,7 @@ export function HubHero({ title, subtitle, featuredPlaybooks = [], industryVerti
                     <div className="space-y-6">
                         <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.3em] text-gold-100 font-sans">
                             <span className="h-1.5 w-1.5 rounded-full bg-gold-400" />
-                            Authority Hub
+                            {t("badge")}
                         </div>
                         <h1 className="text-4xl font-bold tracking-tighter text-white md:text-5xl lg:text-6xl font-heading leading-[0.9]">
                             {title}
@@ -168,19 +173,23 @@ export function HubHero({ title, subtitle, featuredPlaybooks = [], industryVerti
                             {subtitle}
                         </p>
                         <div className="flex flex-wrap gap-4 pt-2">
-                            <Link
-                                href="/hub/s-corp-playbook"
-                                className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-sm font-semibold text-brand-950 transition-all hover:bg-gold-400"
-                            >
-                                <BookOpen className="h-4 w-4" />
-                                Browse Playbooks
-                            </Link>
+                            {hasPlaybooks ? (
+                                <Link
+                                    href="/hub/s-corp-playbook"
+                                    className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-sm font-semibold text-brand-950 transition-all hover:bg-gold-400"
+                                >
+                                    <BookOpen className="h-4 w-4" />
+                                    {t("browsePlaybooks")}
+                                </Link>
+                            ) : (
+                                <Link href="/health-check" className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-sm font-semibold text-brand-950 transition-all hover:bg-gold-400">{t("financialHealthCheck")}</Link>
+                            )}
                             <Link
                                 href="/hub/industries"
                                 className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10"
                             >
                                 <Building2 className="h-4 w-4" />
-                                Industry Guides
+                                {t("industryGuides")}
                             </Link>
                         </div>
                     </div>
@@ -212,7 +221,7 @@ export function HubHero({ title, subtitle, featuredPlaybooks = [], industryVerti
                     <RevealOnScroll>
                         <div className="mt-16">
                             <div className="mb-6 flex items-center justify-between">
-                                <h2 className="text-2xl font-bold text-white font-heading tracking-tighter leading-[1.1]">Industry Guides</h2>
+                                <h2 className="text-2xl font-bold text-white font-heading tracking-tighter leading-[1.1]">{t("industryGuides")}</h2>
                                 <Link
                                     href="/hub/industries"
                                     className="flex items-center gap-1 text-sm font-medium text-gold-200 hover:underline"

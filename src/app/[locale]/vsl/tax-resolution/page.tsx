@@ -3,6 +3,7 @@ import { VSL_PAGE_QUERY } from "@/sanity/lib/queries";
 import TaxResolutionClient from "./TaxResolutionClient";
 import type { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { getTranslations } from "next-intl/server";
 
 // Static params for SSG
 export async function generateStaticParams() {
@@ -16,9 +17,10 @@ export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: "VSL" });
     return {
-        title: "Tax Resolution Program | Union National Tax",
-        description: "Get help with IRS tax problems. We negotiate settlements, reduce penalties, and resolve tax debt.",
+        title: t("metaTitle"),
+        description: t("metaDescription"),
         alternates: localizedAlternates(locale, "/vsl/tax-resolution"),
     };
 }

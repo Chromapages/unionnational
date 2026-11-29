@@ -50,13 +50,19 @@ export function subscribeTrackingChoice(callback: () => void) {
     return () => { window.removeEventListener(CHOICE_EVENT, callback); window.removeEventListener("storage", callback); };
 }
 
+function isSensitivePath(pathname: string): boolean {
+    return pathname.toLowerCase().split("/").some((segment) =>
+        /assessment|estimator|estimate|intake|profit-blueprint|health-check|tax-savings-analysis/.test(segment)
+        || ["apply", "success", "receipt", "checkout", "cart", "contact", "book", "booking", "books", "shop", "hq", "api"].includes(segment));
+}
+
 export function isTrackingPageAllowed(value: string): boolean {
     try {
         const url = new URL(value, "https://local.invalid");
-        const sensitive = url.pathname.toLowerCase().split("/").some((segment) =>
-            /assessment|estimator|estimate|intake|profit-blueprint|health-check|tax-savings-analysis/.test(segment)
-            || ["apply", "success", "receipt", "checkout", "cart", "contact", "book", "booking", "books", "hq", "api"].includes(segment));
-        if (sensitive || url.hash.includes("=")) return false;
+        // The locale router can serve decoded paths without changing the browser URL.
+        const decoded = decodeURIComponent(url.pathname);
+        if (/[%\\\x00-\x1f\x7f]/.test(decoded) || url.hash.includes("=")) return false;
+        if (isSensitivePath(url.pathname) || (decoded !== url.pathname && isSensitivePath(decoded))) return false;
         for (const [key, val] of url.searchParams) {
             if (!CAMPAIGN_KEYS.has(key) || val.length > 160 || !/^[a-zA-Z0-9 _.\-]*$/.test(val)) return false;
         }

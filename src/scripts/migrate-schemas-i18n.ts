@@ -332,8 +332,6 @@ async function main() {
                 if (doc.title !== undefined) patches.title = toLocalized(doc.title);
                 if (doc.excerpt !== undefined) patches.excerpt = toLocalized(doc.excerpt);
                 if (doc.body !== undefined) patches.body = toLocalized(doc.body);
-                if (doc.featuredImage !== undefined) patches.featuredImage = toLocalizedImageAlt(doc.featuredImage);
-                if (doc.coverImage !== undefined) patches.coverImage = toLocalizedImageAlt(doc.coverImage);
                 if (doc.targetKeyword !== undefined) patches.targetKeyword = toLocalized(doc.targetKeyword);
                 if (doc.faqItems !== undefined) patches.faqItems = toLocalizedObjectArray(doc.faqItems, ["question", "answer"]);
                 break;

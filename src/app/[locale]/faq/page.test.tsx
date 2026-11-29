@@ -1,12 +1,18 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import FAQPage from "./page";
+import FAQPage, { generateMetadata } from "./page";
+import { createTranslator } from "next-intl";
+import en from "@/messages/en.json";
+import es from "@/messages/es.json";
 
 const currentLocale = vi.hoisted(() => ({ value: "en" }));
 vi.mock("@/sanity/lib/live", () => ({ sanityFetch: async () => ({ data: [] }) }));
 vi.mock("@/sanity/lib/queries", () => ({ FAQ_QUERY: "faq" }));
-vi.mock("next-intl/server", () => ({ getLocale: async () => currentLocale.value }));
+vi.mock("next-intl/server", () => ({
+    getLocale: async () => currentLocale.value,
+    getTranslations: async ({ locale }: { locale: string }) => createTranslator({ locale, messages: locale === "es" ? es : en, namespace: "FAQPage" }),
+}));
 vi.mock("@/components/seo/FAQPageSchema", () => ({ FAQPageSchema: () => null }));
 vi.mock("@/components/layout/HeaderWrapper", () => ({ HeaderWrapper: () => null }));
 vi.mock("@/components/layout/Footer", () => ({ Footer: () => null }));
@@ -21,6 +27,11 @@ it.each(["en", "es"])("keeps the FAQ booking CTA in the %s booking journey", asy
     currentLocale.value = locale;
     const page = await FAQPage({ params: Promise.resolve({ locale }) });
     render(page);
-    expect(screen.getByRole("link", { name: "Book Free Strategy Call" })).toHaveAttribute("href", `/${locale}/book`);
-    expect(screen.getByRole("link", { name: "Email Our Team" })).toHaveAttribute("href", "mailto:support@unionnationaltax.com");
+    const copy = (locale === "es" ? es : en).FAQPage;
+    expect(screen.getByRole("link", { name: copy.book })).toHaveAttribute("href", `/${locale}/book`);
+    expect(screen.getByRole("link", { name: copy.email })).toHaveAttribute("href", "mailto:hello@unionnationaltax.com");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(`${copy.title} ${copy.titleAccent}`);
+    const metadata = await generateMetadata({ params: Promise.resolve({ locale }) });
+    expect(metadata.title).toBe(copy.metaTitle);
+    expect(metadata.description).toBe(copy.metaDescription);
 });

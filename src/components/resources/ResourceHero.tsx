@@ -18,12 +18,6 @@ interface FeaturedResource {
         };
         alt?: string;
     };
-    featuredImage?: {
-        asset: {
-            url: string;
-        };
-        alt?: string;
-    };
     isFeatured?: boolean;
     chapterCount?: number;
 }
@@ -36,9 +30,10 @@ interface ResourceHeroProps {
 
 export function ResourceHero({ title, subtitle, featuredResource }: ResourceHeroProps) {
     const locale = useLocale();
-    const imageUrl = featuredResource?.coverImage?.asset?.url || featuredResource?.featuredImage?.asset?.url;
-    const imageAlt = featuredResource?.coverImage?.alt || featuredResource?.featuredImage?.alt || (featuredResource ? extractString(featuredResource.title, locale) : "");
     const isLeadMagnet = featuredResource?._type === "playbook";
+    const cover = isLeadMagnet ? featuredResource?.coverImage : undefined;
+    const imageUrl = cover?.asset?.url;
+    const imageAlt = cover?.alt || (featuredResource ? extractString(featuredResource.title, locale) : "");
 
     return (
         <>
@@ -51,7 +46,7 @@ export function ResourceHero({ title, subtitle, featuredResource }: ResourceHero
                 <section className="bg-brand-900 px-4 pb-8 sm:px-6">
                     <div className="mx-auto max-w-screen-2xl">
                         <div className="bg-brand-800/50 backdrop-blur-sm border border-gold-500/20 rounded-2xl overflow-hidden">
-                            <div className="grid lg:grid-cols-2 gap-0">
+                            <div className={isLeadMagnet ? "grid lg:grid-cols-2" : "grid"}>
                                 {imageUrl && (
                                     <div className="relative aspect-video lg:aspect-auto min-h-[280px]">
                                         <Image

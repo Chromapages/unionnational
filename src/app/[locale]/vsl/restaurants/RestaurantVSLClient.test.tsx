@@ -2,6 +2,15 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { UnifiedVSLTemplate } from "@/components/vsl/UnifiedVSLTemplate";
 import RestaurantVSLClient from "./RestaurantVSLClient";
+import { createTranslator } from "next-intl";
+import en from "@/messages/en.json";
+
+vi.mock("next-intl", async importOriginal => ({
+  ...await importOriginal<typeof import("next-intl")>(),
+  useLocale: () => "en",
+  useTranslations: (namespace: string) => createTranslator({ locale: "en", messages: en as Record<string, unknown>, namespace }),
+}));
+vi.mock("@/i18n/navigation", () => ({ Link: (props: React.ComponentPropsWithoutRef<"a">) => <a {...props} /> }));
 
 vi.mock("next/link", () => ({ default: (props: React.ComponentPropsWithoutRef<"a">) => <a {...props} /> }));
 vi.mock("@/components/ui/LuxuryTravelIncentive", () => ({ LuxuryTravelIncentive: () => null }));

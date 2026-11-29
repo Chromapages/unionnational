@@ -48,7 +48,7 @@ Each block needs a unique `_key`:
 ### 5. Correct Reference Types
 - Categories: Use `blogCategory` type, not `category`
 - Authors: Use `teamMember` reference
-- Images: Use `image-xxx` asset references (not `file-xxx`)
+- The blog schema is text-only. Do not attach cover, gallery, social or body images to blog records.
 
 ### 6. One Complete Mutation > Many Patches
 Create post with EVERYTHING in one call:
@@ -64,7 +64,6 @@ Create post with EVERYTHING in one call:
       "body": {"en": [...], "es": [...]},
       "author": {"_type": "reference", "_ref": "AUTHOR_ID"},
       "categories": [{"_type": "reference", "_ref": "CATEGORY_ID", "_key": "1"}],
-      "featuredImage": {"_type": "image", "asset": {"_ref": "IMAGE_ASSET_ID"}},
       "keywords": [{"_key": "k1", "_type": "string", "value": "keyword"}],
       "metaTitle": "...",
       "metaDescription": "...",

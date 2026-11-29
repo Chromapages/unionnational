@@ -1,5 +1,6 @@
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { purchaseReference, shopOrderHash } from "./payment-security";
 
 const mocks = vi.hoisted(() => ({ fetch: vi.fn(), commit: vi.fn(), createClient: vi.fn(), event: vi.fn(), session: vi.fn(), update: vi.fn(), fields: {} as Record<string, unknown>, audit: {} as Record<string, unknown>, revision: "" }));
 vi.mock("@sanity/client", () => ({ createClient: (...args: unknown[]) => { mocks.createClient(...args); return {
@@ -68,6 +69,34 @@ describe("private payment recovery command", () => {
         expect(JSON.parse(String(log.mock.calls[0][0]))).toMatchObject({ mode: "read-only", limit: 100 });
         expect(mocks.commit).not.toHaveBeenCalled();
         expect(mocks.event).not.toHaveBeenCalled();
+    });
+    it("resolves the displayed support reference to one private record without mutating or exposing order credentials", async () => {
+        const hash = shopOrderHash("cs_test_fixture");
+        mocks.fetch.mockResolvedValue({ ...record, _id: `stripeWebhookIdempotency.${hash}`, sessionId: "cs_test_fixture", email: "buyer@example.test" });
+        await command(["--reference", `order_${hash}`]);
+        expect(mocks.fetch).toHaveBeenCalledExactlyOnceWith(
+            '*[_id == $id && _type == "stripeWebhookIdempotency"][0]{status,updatedAt,processedAt,stripeEventId}',
+            { id: `stripeWebhookIdempotency.${hash}` },
+        );
+        expect(JSON.parse(String(log.mock.calls[0][0]))).toEqual({
+            mode: "support-lookup", found: true, status: record.status, updatedAt: record.updatedAt, stripeEventId: record.stripeEventId,
+        });
+        expect(mocks.commit).not.toHaveBeenCalled();
+        expect(mocks.event).not.toHaveBeenCalled();
+        expect(mocks.session).not.toHaveBeenCalled();
+    });
+    it("treats an absent private record as not found without calling Stripe", async () => {
+        mocks.fetch.mockResolvedValue(null);
+        await command(["--reference", `order_${shopOrderHash("cs_test_fixture")}`]);
+        expect(JSON.parse(String(log.mock.calls[0][0]))).toEqual({ mode: "support-lookup", found: false });
+        expect(mocks.event).not.toHaveBeenCalled();
+    });
+    it.each([
+        ["--reference", purchaseReference("cs_test_fixture", "fixture-receipt-secret")],
+        ["--reference", `order_${shopOrderHash("cs_test_fixture")}`, "--apply"],
+    ])("rejects receipt URL keys or mutation options before storage access (%j)", async (...args) => {
+        await command(args, true);
+        expect(mocks.createClient).not.toHaveBeenCalled();
     });
     it("previews a state transition without mutating either provider", async () => {
         await command(["--record", id, "--outcome", "delivered"]);

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { groq } from "next-sanity";
 import { client } from "@/sanity/lib/client";
 import { publicEnv } from "@/lib/config/env";
-import { hasPublishedProductDescription } from "@/lib/shop/commerce";
+import { CONSTRUCTION_BLUEPRINT_SLUG, hasPublishedProductDescription } from "@/lib/shop/commerce";
 
 export const baseUrl = publicEnv.baseUrl.replace(/\/$/, "");
 export const revalidate = 3600;
@@ -24,7 +24,7 @@ type CmsRoutes = Record<"services" | "posts" | "products" | "legals" | "industri
 const publicPaths = [
     "", "/about", "/services", "/industries", "/industries/construction",
     "/industries/e-commerce", "/industries/real-estate", "/industries/restaurants",
-    "/contact", "/book", "/pricing", "/faq", "/team", "/resources", "/shop",
+    "/contact", "/book", "/thank-you", "/privacy", "/pricing", "/faq", "/team", "/resources", "/shop",
     "/blog", "/hub", "/hub/industries", "/client-results",
     "/s-corp-tax-advantage", "/tax-planning", "/strategic-bookkeeping",
     "/fractional-cfo", "/new-business-formation", "/payroll-services",
@@ -103,7 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...(content.posts || []).map((route): [string, CmsRoute] => [`/blog/${route.slug}`, route]),
         ...(content.products || []).flatMap((route): Array<[string, CmsRoute, SitemapLocale[]?]> => [
             [`/shop/${route.slug}`, route, (["en", "es"] as SitemapLocale[]).filter((locale) => hasPublishedProductDescription(route.shopDescriptions?.[locale]))],
-            [`/books/${route.slug}`, route],
+            ...(route.slug === CONSTRUCTION_BLUEPRINT_SLUG ? [] : [[`/books/${route.slug}`, route] as [string, CmsRoute]]),
         ]),
         ...(content.legals || []).map((route): [string, CmsRoute] => [`/legal/${route.slug}`, route]),
         ...(content.industries || []).map((route): [string, CmsRoute] => [`/hub/industries/${route.slug}`, route]),

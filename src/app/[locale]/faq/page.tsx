@@ -10,14 +10,16 @@ import { Link as LocalizedLink } from "@/i18n/navigation";
 import { BOOKING_ROUTE } from "@/lib/booking";
 import type { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { getTranslations } from "next-intl/server";
 
 export const revalidate = 3600; // Revalidate every hour
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: "FAQPage" });
     return {
-        title: "Frequently Asked Questions | Union National Tax",
-        description: "Find answers to common questions about our tax services, pricing, and strategies for contractors and business owners.",
+        title: t("metaTitle"),
+        description: t("metaDescription"),
         alternates: localizedAlternates(locale, "/faq"),
     };
 }
@@ -25,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function FAQPage(props: { params: Promise<{ locale: string }> }) {
     const params = await props.params;
     const locale = params.locale;
+    const t = await getTranslations({ locale, namespace: "FAQPage" });
     
     // Fetch all FAQs with live data sync
     const { data: faqs } = await sanityFetch({ 
@@ -42,13 +45,13 @@ export default async function FAQPage(props: { params: Promise<{ locale: string 
                 <div className="max-w-7xl mx-auto px-6 mb-16 text-center">
                     <RevealOnScroll>
                         <span className="inline-block px-4 py-1.5 rounded-full bg-gold-50 text-gold-700 text-[10px] font-black uppercase tracking-[0.2em] mb-6 border border-gold-100">
-                            Knowledge Base
+                            {t("badge")}
                         </span>
                         <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold text-brand-900 mb-8 font-heading tracking-tight">
-                            The Strategy <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold-400 to-gold-600 italic">Playbook</span>
+                            {t("title")} <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold-400 to-gold-600 italic">{t("titleAccent")}</span>
                         </h1>
                         <p className="text-lg text-slate-500 max-w-2xl mx-auto leading-relaxed font-light">
-                            Clear, technical answers to help you navigate the complexities of tax strategy, financial growth, and compliance.
+                            {t("description")}
                         </p>
                     </RevealOnScroll>
                 </div>
@@ -67,23 +70,23 @@ export default async function FAQPage(props: { params: Promise<{ locale: string 
 
                         <div className="relative z-10">
                             <h3 className="text-3xl md:text-4xl font-bold text-white mb-6 font-heading tracking-tight uppercase">
-                                Still have <span className="text-gold-400">Questions?</span>
+                                {t("ctaTitle")} <span className="text-gold-400">{t("ctaAccent")}</span>
                             </h3>
                             <p className="text-slate-300 mb-10 max-w-xl mx-auto text-lg leading-relaxed font-light">
-                                Every business is unique. Our team of Enrolled Agents and CPAs is ready to discuss your specific situation.
+                                {t("ctaDescription")}
                             </p>
                             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                                 <LocalizedLink
                                     href={BOOKING_ROUTE}
                                     className="w-full sm:w-auto bg-gold-500 hover:bg-gold-600 text-brand-900 font-black py-5 px-10 rounded-2xl transition-all transform hover:scale-105 shadow-xl uppercase tracking-widest text-xs text-center"
                                 >
-                                    Book Free Strategy Call
+                                    {t("book")}
                                 </LocalizedLink>
                                 <Link
-                                    href="mailto:support@unionnationaltax.com"
+                                    href="mailto:hello@unionnationaltax.com"
                                     className="w-full sm:w-auto bg-white/5 hover:bg-white/10 text-white border border-white/10 py-5 px-10 rounded-2xl transition-all font-bold text-xs uppercase tracking-widest text-center"
                                 >
-                                    Email Our Team
+                                    {t("email")}
                                 </Link>
                             </div>
                         </div>

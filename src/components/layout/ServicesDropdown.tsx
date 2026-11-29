@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { ChartNoAxesCombined, ChevronDown, ChevronRight } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { getServiceHref, mergeServiceNavigationData, type ServiceSummary } from "./navigationData";
+import { getServiceHref, getServiceLabelKey, mergeServiceNavigationData, type ServiceSummary } from "./navigationData";
 
 type ServicesDropdownProps = {
   services?: ServiceSummary[];
@@ -191,17 +191,8 @@ export const ServicesDropdown = ({
   };
 
   const getServiceLabel = (href: string, fallbackTitle?: string) => {
-    switch (href) {
-      case "/tax-planning": return t("serviceLabels.taxPlanning");
-      case "/s-corp-tax-advantage": return t("serviceLabels.sCorp");
-      case "/strategic-bookkeeping": return t("serviceLabels.bookkeeping");
-      case "/fractional-cfo": return t("serviceLabels.fractionalCfo");
-      case "/new-business-formation": return t("serviceLabels.formation");
-      case "/payroll-services": return t("serviceLabels.payroll");
-      case "/tax-preparation-and-filing": return t("serviceLabels.taxPreparation");
-      case "/back-taxes-irs-tax-resolution": return t("serviceLabels.taxResolution");
-      default: return fallbackTitle || t("servicesDropdownFallbackServiceTitle");
-    }
+    const labelKey = getServiceLabelKey(href);
+    return labelKey ? t(labelKey) : fallbackTitle || t("servicesDropdownFallbackServiceTitle");
   };
 
   const renderServiceLink = (service: ServiceSummary) => {
@@ -246,8 +237,8 @@ export const ServicesDropdown = ({
         className={cn(
           "strategy-services-trigger group relative flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200",
           isServicesActive || isOpen
-            ? "bg-white/10 text-white"
-            : "text-white hover:bg-white/5",
+            ? "text-gold-400"
+            : "text-white/90 hover:text-white",
           "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300",
         )}
         onClick={handleTriggerClick}
@@ -258,10 +249,13 @@ export const ServicesDropdown = ({
       >
         <span className="relative z-10">{t("services")}</span>
         <ChevronDown
-          size={15}
+          size={14}
           aria-hidden="true"
           className={cn("relative z-10 transition-transform duration-200", isOpen && "rotate-180")}
         />
+        {isServicesActive && (
+          <span aria-hidden="true" className="absolute bottom-1 left-3 right-3 h-0.5 rounded-full bg-gold-400" />
+        )}
       </button>
 
       {isOpen ? (
@@ -278,7 +272,7 @@ export const ServicesDropdown = ({
             maxHeight: "calc(100dvh - var(--header-height, 76px) - 1rem)",
           }}
         >
-          <div className="overflow-hidden rounded-2xl border border-gold-600/60 bg-brand-500 shadow-2xl shadow-black/60">
+          <div className="overflow-hidden rounded-2xl border border-gold-600/60 bg-[#0D2E2B] shadow-2xl shadow-black/60">
             <div className="grid grid-cols-[1fr_1fr_0.9fr] px-7 py-6">
                 {serviceGroups.slice(0, 2).map((group, index) => (
                   <section

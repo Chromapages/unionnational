@@ -44,10 +44,13 @@ const displayService = z.object({
     included: z.object({
         eyebrow: optionalText, heading: text.catch(""), description: optionalText, items: textItems,
         pricingOffers: pricingOffersSchema,
-        pricing: z.object({ headline: optionalText, detail: optionalText }).passthrough().optional().catch(undefined),
     }).passthrough().catch({ heading: "", items: [], pricingOffers: [] }),
+    video: z.object({
+        eyebrow: optionalText, heading: optionalText, description: optionalText, url: optionalText,
+        posterUrl: optionalText, posterAlt: optionalText, captionsUrl: optionalText, caption: optionalText,
+    }).optional().catch(undefined),
     faqSection: z.object({
-        eyebrow: optionalText, heading: text.catch(""),
+        heading: text.catch(""),
         items: z.array(faq.optional().catch(undefined)).catch([]).transform(items => items.filter(item => item !== undefined)),
     }).passthrough().catch({ heading: "", items: [] }),
     closing: z.object({ heading: text.catch(""), label: text.catch(""), href: text.catch(""), disclaimer: optionalText }).passthrough().catch({ heading: "", label: "", href: "" }),

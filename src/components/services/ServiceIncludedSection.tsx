@@ -10,12 +10,13 @@ export type IncludedPresentation = {
 
 const includedIcons = [FileText, CircleDollarSign, UsersRound, ChartNoAxesColumnIncreasing];
 
-export function ServiceIncludedSection({ id, included, scopeLabel, presentation, locale = "en" }: {
+export function ServiceIncludedSection({ id, included, scopeLabel, presentation, locale = "en", pricingInquiry }: {
     id: string;
     included: ServicePage["included"];
     scopeLabel: string;
     presentation?: IncludedPresentation;
     locale?: string;
+    pricingInquiry?: string;
 }) {
     const offers = pricingOffersSchema.parse(included.pricingOffers);
     const groups = presentation?.groups || [{ heading: included.eyebrow || scopeLabel, items: included.items.map(title => ({ title, detail: "" })) }];
@@ -53,7 +54,7 @@ export function ServiceIncludedSection({ id, included, scopeLabel, presentation,
                         {offer.includes && <p className="mt-3 text-sm leading-relaxed text-slate-700">{offer.includes}</p>}
                         {offer.priceNote && <p className="mt-3 text-sm leading-relaxed text-brand-900">{offer.priceNote}</p>}
                     </article>)}
-                </div> : (included.pricing?.headline || included.pricing?.detail) && <div className="mx-auto mt-8 max-w-2xl rounded-xl border border-gold-200 bg-gold-50 p-5 text-center">{included.pricing.headline && <p className="font-heading text-lg font-semibold text-brand-900">{included.pricing.headline}</p>}{included.pricing.detail && <p className="mt-2 font-body text-sm leading-relaxed text-slate-700">{included.pricing.detail}</p>}</div>}
+                </div> : pricingInquiry ? <div className="mx-auto mt-8 max-w-2xl rounded-xl border border-gold-200 bg-gold-50 p-5 text-center"><p className="font-heading text-lg font-semibold text-brand-900">{pricingInquiry}</p></div> : null}
             </div>
         </section>
     );

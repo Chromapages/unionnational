@@ -55,7 +55,7 @@ const labels = {
 };
 
 function imageFor(resource: Resource) {
-  return resource.coverImage?.asset?.url || resource.featuredImage?.asset?.url;
+  return resource._type === "playbook" ? resource.coverImage?.asset?.url : undefined;
 }
 
 export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts, showPlaybooks }: {

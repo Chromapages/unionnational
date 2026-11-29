@@ -8,11 +8,11 @@ import VideoEmbed from "@/components/ui/VideoEmbed";
 import { StickyBuyBar } from "@/components/ui/StickyBuyBar";
 import { ProductOfferSelector } from "./ProductOfferSelector";
 import { Link } from "@/i18n/navigation";
-import { normalizeProductEdition, getDefaultProductEdition, formatProductPrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
+import { CONSTRUCTION_BLUEPRINT_SLUG, normalizeProductEdition, getDefaultProductEdition, formatProductPrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
 import { extractString, cn } from "@/lib/utils";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { buildCartItemKey } from "@/lib/shop/types";
 import { useCartStore } from "@/store/useCartStore";
+import { ConstructionBookSalesSection } from "@/components/construction/profit-blueprint/ConstructionBookSalesSection";
 
 export interface ProductEdition {
     id: string;
@@ -21,6 +21,7 @@ export interface ProductEdition {
     price: number;
     format: string;
     description?: string;
+    language?: "en" | "es" | null;
     stripePriceId?: string;
     stripeProductId?: string;
 }
@@ -30,15 +31,9 @@ interface ProductHeroProps {
     slug: string;
     title: string;
     subtitle: string;
-    defaultPrice: number;
-    compareAtPrice?: number;
     image: string;
     imageMetadata?: { lqip?: string } | null;
-    buyLink?: string;
-    stripeProductId?: string;
-    stripePriceId?: string;
     samplePages?: { url: string; metadata?: { lqip?: string } }[] | null;
-    format: string;
     category?: string;
     badge?: string;
     author?: { name: string; role?: string };
@@ -50,6 +45,7 @@ interface ProductHeroProps {
     videoUrl?: string;
     videoFileUrl?: string;
     videoThumbnail?: { url?: string; alt?: string };
+    blueprintCheckout?: { productId: string; editionId: string; editionLanguage?: "en" | "es" };
 }
 
 const formatOrder = { digital: 0, audio: 1, physical: 2, bundle: 3, service: 4, unknown: 5 };
@@ -64,37 +60,36 @@ const bookHighlightIcons: Record<string, LucideIcon[]> = {
 };
 
 export function ProductHero({
-    id, slug, title, subtitle, defaultPrice, image, imageMetadata, buyLink,
-    stripeProductId, stripePriceId, samplePages = [], format, category, author,
+    id, slug, title, subtitle, image, imageMetadata, samplePages = [], category, author,
     editions: initialEditions = [], videoUrl, videoFileUrl, videoThumbnail,
+    blueprintCheckout,
 }: ProductHeroProps) {
     const locale = useLocale();
     const t = useTranslations("Shop.ProductHero");
     const page = useTranslations("Shop.ProductPage");
     const bookKey = storefrontBookCopyKeys[slug] || "general";
+    const isBlueprint = slug === CONSTRUCTION_BLUEPRINT_SLUG;
     const highlightGroup = bookHighlightIcons[bookKey] ? bookKey : "general";
     const highlightPrefix = highlightGroup === "growth" ? "growthHighlights" : "bookHighlights." + highlightGroup;
     const addItem = useCartStore(state => state.addItem);
     const setCartOpen = useCartStore(state => state.setIsOpen);
     const editions = useMemo(() => {
-        const source = initialEditions?.length ? initialEditions : [{
-            id: id + "-default", name: format, format, price: defaultPrice, stripePriceId,
-        }];
-        return source.filter(edition => Number.isFinite(edition.price) && edition.price >= 0).map(edition => {
+        if (isBlueprint) return [];
+        return (initialEditions ?? []).filter(edition => Number.isFinite(edition.price) && edition.price > 0 && edition.stripePriceId && edition.stripeProductId).map(edition => {
             const normalized = normalizeProductEdition(id, edition);
             const name = extractString(edition.name, locale);
             let description = extractString(edition.description, locale).trim();
             // Only the generic, unitemized bonus suffix is omitted; named CMS extras remain.
             description = description.replace(/\s*\+\s*bonuses\.?$/i, ".");
             if (normalized.fulfillmentType === "digital" && /pdf/i.test(name)) description = page("contents.pdf");
-            return { ...normalized, name, description, format: extractString(edition.format, locale) };
+            return { ...normalized, name, description, language: edition.language, format: extractString(edition.format, locale) };
         });
-    }, [initialEditions, id, format, defaultPrice, stripePriceId, locale, page]);
+    }, [isBlueprint, initialEditions, id, locale, page]);
     const defaultEdition = getDefaultProductEdition(editions);
     const [selectedId, setSelectedId] = useState(defaultEdition?.id || "");
     const selectedEdition = editions.find(edition => edition.id === selectedId) || defaultEdition;
     const sortedEditions = [...editions].sort((a, b) => formatOrder[a.fulfillmentType] - formatOrder[b.fulfillmentType]);
-    const canAdd = !!selectedEdition && !!(selectedEdition.stripePriceId || stripePriceId || buyLink);
+    const canAdd = !!selectedEdition;
 
     const media = [
         ...(image ? [{ type: "image" as const, url: image, metadata: imageMetadata || undefined }] : []),
@@ -110,14 +105,13 @@ export function ProductHero({
             id: buildCartItemKey(id, selectedEdition.id), productId: id,
             editionId: selectedEdition.id, editionName: selectedEdition.name,
             slug, title: title + " — " + selectedEdition.name,
-            price: selectedEdition.price, image, format: selectedEdition.format,
+            price: selectedEdition.price, image: image || "", format: selectedEdition.format,
             fulfillmentType: selectedEdition.fulfillmentType, requiresShipping: selectedEdition.requiresShipping,
-            buyLink, stripeProductId: selectedEdition.stripeProductId || stripeProductId,
-            stripePriceId: selectedEdition.stripePriceId || stripePriceId,
+            stripeProductId: selectedEdition.stripeProductId, stripePriceId: selectedEdition.stripePriceId,
+            editionLanguage: selectedEdition.language ?? undefined,
         });
-        trackMetaEvent("AddToCart", { content_id: slug, content_type: "product", value: selectedEdition.price, currency: "USD" });
         setCartOpen(true);
-    }, [selectedEdition, canAdd, addItem, setCartOpen, id, slug, title, image, buyLink, stripeProductId, stripePriceId]);
+    }, [selectedEdition, canAdd, addItem, setCartOpen, id, slug, title, image]);
 
     return <section className="border-b border-slate-200 bg-white py-10 lg:py-12">
         <div className="mx-auto grid w-full max-w-[94rem] min-w-0 gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:px-8 xl:gap-12">
@@ -145,17 +139,18 @@ export function ProductHero({
                 {subtitle && <p className="mt-5 text-lg leading-[1.45] text-slate-700 sm:text-xl">{subtitle}</p>}
                 {author?.name && <p className="mt-4 text-sm text-slate-700">{t("author")}: {author.name}</p>}
                 <div id="product-purchase" className="mt-6 scroll-mt-28 border-t border-slate-200 pt-5">
+                    {isBlueprint ? <ConstructionBookSalesSection checkout={blueprintCheckout} /> : <>
                     {selectedEdition && <div className="mb-4"><span data-selected-price={selectedEdition.price} className="font-data text-4xl font-bold tabular-nums text-brand-900 sm:text-5xl">{formatProductPrice(selectedEdition.price)}</span><span data-selected-format className="sr-only">{selectedEdition.name}</span></div>}
-                    <ProductOfferSelector editions={sortedEditions} selectedId={selectedEdition?.id || ""} groupId={"format-" + id} onSelect={setSelectedId} />
-                    <button id="product-add-to-cart" type="button" disabled={!canAdd} onClick={handleAddToCart} className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border border-gold-800 bg-gold-500 px-6 py-4 font-heading text-lg font-bold text-brand-950 hover:bg-gold-400 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700">
+                    {sortedEditions.length > 0 && <ProductOfferSelector editions={sortedEditions} selectedId={selectedEdition?.id || ""} groupId={"format-" + id} onSelect={setSelectedId} />}
+                    {canAdd ? <button id="product-add-to-cart" type="button" onClick={handleAddToCart} className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border border-gold-800 bg-gold-500 px-6 py-4 font-heading text-lg font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700">
                         <ShoppingCart className="size-6" aria-hidden="true" />{t("addToCart")}
-                    </button>
-                    {!canAdd && <p className="mt-3 text-sm leading-relaxed text-slate-700">{page("purchaseUnavailable")}</p>}
+                    </button> : <p className="mt-3 text-sm leading-relaxed text-slate-700">{page("purchaseUnavailable")}</p>}
                     {selectedEdition && <div data-purchase-support className="mt-6 grid gap-5 sm:grid-cols-2">
                         <div className="flex min-w-0 items-start gap-3"><Package className="mt-1 size-7 shrink-0 text-brand-500" aria-hidden="true" /><div><p className="font-heading text-sm font-bold text-brand-900">{page("editionContents")}</p><p className="mt-1 text-sm leading-relaxed text-slate-700">{selectedEdition.description || selectedEdition.name}</p></div></div>
-                        {(selectedEdition.stripePriceId || stripePriceId) && <div className="flex min-w-0 items-start gap-3"><ShieldCheck className="mt-1 size-7 shrink-0 text-brand-500" aria-hidden="true" /><div><p className="font-heading text-sm font-bold text-brand-900">{page("stripeCheckout")}</p><p className="mt-1 text-sm leading-relaxed text-slate-700">{page("cartCheckout")}</p></div></div>}
+                        <div className="flex min-w-0 items-start gap-3"><ShieldCheck className="mt-1 size-7 shrink-0 text-brand-500" aria-hidden="true" /><div><p className="font-heading text-sm font-bold text-brand-900">{page("stripeCheckout")}</p><p className="mt-1 text-sm leading-relaxed text-slate-700">{page("cartCheckout")}</p></div></div>
                     </div>}
                     <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-200 pt-4 text-sm text-slate-700"><span>{page("question")}</span><Link href="/faq" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-heading font-semibold text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700">{page("faqLink")}<ArrowRight className="size-4" aria-hidden="true" /></Link></div>
+                    </>}
                 </div>
             </div>
         </div>

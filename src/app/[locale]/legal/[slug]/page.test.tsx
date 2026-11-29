@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import LegalPage, { generateMetadata } from "./page";
+import { createTranslator } from "next-intl";
+import en from "@/messages/en.json";
+import es from "@/messages/es.json";
+
+vi.mock("next-intl/server", () => ({ getTranslations: async ({ locale }: { locale: string }) => createTranslator({ locale, messages: locale === "es" ? es : en, namespace: "LegalPage" }) }));
 
 const fetchMock = vi.hoisted(() => vi.fn());
 const notFoundMock = vi.hoisted(() => vi.fn(() => { throw new Error("NEXT_NOT_FOUND"); }));
@@ -50,5 +55,16 @@ describe("legal CMS availability", () => {
         const metadata = await generateMetadata(props("terms-of-service"));
         expect(metadata.title).toBe("Terms | Union National Tax");
         expect(metadata.robots).toEqual({ index: false, follow: false });
+    });
+
+    it.each(["missing", "outage"])("uses Spanish privacy fallback metadata during CMS %s", async condition => {
+        if (condition === "outage") fetchMock.mockRejectedValue(new Error("CMS unavailable"));
+        else fetchMock.mockResolvedValue({ data: null });
+        const spanishProps = { params: Promise.resolve({ locale: "es", slug: "privacy-policy" }) };
+        const metadata = await generateMetadata(spanishProps);
+        expect(metadata.title).toBe("Política de privacidad | Union National Tax");
+        expect(metadata.description).toBe("Documentación legal: Política de privacidad de Union National Tax.");
+        expect(metadata.alternates?.canonical).toBe("https://unionnationaltax.com/es/legal/privacy-policy");
+        expect(await LegalPage(spanishProps)).toBeTruthy();
     });
 });

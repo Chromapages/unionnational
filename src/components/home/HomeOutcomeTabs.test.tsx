@@ -26,6 +26,19 @@ function renderWithLocale(children: React.ReactNode, locale: "en" | "es" = "en")
 }
 
 describe("homepage outcome journeys", () => {
+    it.each(["en", "es"] as const)("omits the removed labels, mottos, and related links in %s", (locale) => {
+        renderWithLocale(<HomeOutcomeTabs />, locale);
+        const copy = (locale === "es" ? es : en).ConsumerHome.outcomes;
+        expect(screen.queryByText(copy.outcomeLabel)).not.toBeInTheDocument();
+        expect(screen.queryByText(copy.relatedLabel)).not.toBeInTheDocument();
+        for (const key of ["1", "2", "3"] as const) {
+            expect(screen.queryByText(copy.items[key].motto)).not.toBeInTheDocument();
+        }
+        for (const panel of screen.getAllByRole("tabpanel", { hidden: true })) {
+            expect(panel.querySelectorAll("a")).toHaveLength(1);
+        }
+    });
+
     it("exposes a single reachable selected panel and the matching service destinations", () => {
         renderWithLocale(<HomeOutcomeTabs />);
         const tabs = screen.getAllByRole("tab");
@@ -40,8 +53,7 @@ describe("homepage outcome journeys", () => {
         expect(panel.id).toBe(tabs[0].getAttribute("aria-controls"));
         expect(panel).toHaveAttribute("aria-labelledby", tabs[0].id);
         expect(within(panel).getByRole("link", { name: en.ConsumerHome.outcomes.items["1"].link })).toHaveAttribute("href", "/tax-planning");
-        expect(within(panel).getByRole("link", { name: en.ConsumerHome.outcomes.items["2"].service })).toHaveAttribute("href", "/strategic-bookkeeping");
-        expect(within(panel).getByRole("link", { name: en.ConsumerHome.outcomes.items["3"].service })).toHaveAttribute("href", "/fractional-cfo");
+        expect(within(panel).getAllByRole("link")).toHaveLength(1);
         expect(within(panel).getAllByRole("listitem")).toHaveLength(4);
         for (const inactive of screen.getAllByRole("tabpanel", { hidden: true }).filter((item) => item !== panel)) {
             expect(inactive).toHaveAttribute("inert");

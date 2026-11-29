@@ -8,8 +8,8 @@ import { trackBookingFunnelEvent } from "@/lib/analytics/bookingFunnel";
 import { GhlExternalTracking } from "@/components/seo/GhlExternalTracking";
 import { getCalendarUrl } from "@/lib/security/content-urls";
 import { useCspNonce } from "@/components/security/CspNonceProvider";
+import { DEFAULT_GHL_CALENDAR_URL } from "@/lib/booking";
 
-const DEFAULT_GHL_CALENDAR_URL = "https://link.agent-crm.com/widget/booking/sBGopjvf9OdyrfgWqOJx";
 const CALENDAR_LOAD_TIMEOUT_MS = 20000;
 
 function resolveCalendarUrl(src?: string, campaignParams: Record<string, string> = {}) {

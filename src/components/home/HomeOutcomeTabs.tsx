@@ -69,16 +69,11 @@ export function HomeOutcomeTabs(): React.JSX.Element {
                             aria-hidden={selected !== index || undefined}
                             inert={selected !== index}
                             tabIndex={selected === index ? 0 : -1}
-                            className={`relative grid min-w-0 gap-8 p-6 [grid-area:1/1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-gold-700 sm:p-8 @min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] @min-[56rem]:gap-0 @min-[56rem]:p-10 ${selected !== index ? "pointer-events-none invisible" : ""}`}
+                            className={`relative grid min-w-0 items-start gap-4 p-6 [grid-area:1/1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-gold-700 sm:p-8 @min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] @min-[56rem]:items-stretch @min-[56rem]:gap-0 @min-[56rem]:p-10 ${selected !== index ? "pointer-events-none invisible" : ""}`}
                         >
-                            <div className="flex min-w-0 flex-col border-b border-[#e6e1d8] pb-6 @min-[56rem]:border-r @min-[56rem]:border-b-0 @min-[56rem]:pr-10 @min-[56rem]:pb-0">
-                                <p className="font-body text-xs font-semibold uppercase tracking-[0.18em] text-[#806325] sm:text-sm">{t("outcomeLabel")}</p>
-                                <h3 className="mt-5 max-w-[18ch] font-heading text-[2rem] font-semibold leading-[1.15] tracking-[-0.025em] text-balance text-brand-500 lg:text-[2.5rem]">{t(`items.${key}.title`)}</h3>
+                            <div className="flex min-w-0 flex-col border-b border-[#e6e1d8] pb-4 @min-[56rem]:justify-center @min-[56rem]:border-r @min-[56rem]:border-b-0 @min-[56rem]:pr-10 @min-[56rem]:pb-0">
+                                <h3 className="max-w-[18ch] font-heading text-[2rem] font-semibold leading-[1.15] tracking-[-0.025em] text-balance text-brand-500 lg:text-[2.5rem]">{t(`items.${key}.title`)}</h3>
                                 <p className="mt-4 max-w-[30ch] font-body text-lg leading-[1.5] text-[#596d77] lg:text-xl">{t(`items.${key}.description`)}</p>
-                                <div className="mt-auto pt-8">
-                                    <span className="block h-px w-16 bg-[#b6a07a]" aria-hidden="true" />
-                                    <p className="mt-4 max-w-[30ch] font-body text-base leading-[1.5] italic text-[#596d77] lg:text-lg">{t(`items.${key}.motto`)}</p>
-                                </div>
                             </div>
 
                             <div className="min-w-0 @min-[56rem]:pl-10 @min-[56rem]:pr-24 @min-[76rem]:pr-32">
@@ -101,15 +96,6 @@ export function HomeOutcomeTabs(): React.JSX.Element {
                                 <Link data-outcome-primary href={href} className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-[8px] bg-brand-500 px-6 py-3 text-center font-heading text-lg font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 sm:w-fit @min-[56rem]:ml-24">
                                     <span className="min-w-0">{t(`items.${key}.link`)}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" />
                                 </Link>
-                                <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[#e6e1d8] pt-4 font-body text-sm leading-[1.5] text-[#596d77] @min-[56rem]:ml-24">
-                                    <span>{t("relatedLabel")}</span>
-                                    {services.filter((service) => service.key !== key).map((service, relatedIndex) => (
-                                        <span key={service.key} className="inline-flex items-center gap-3">
-                                            {relatedIndex > 0 ? <span aria-hidden="true">·</span> : null}
-                                            <Link href={service.href} className="inline-flex min-h-6 items-center text-brand-500 underline underline-offset-4 hover:text-gold-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700">{t(`items.${service.key}.service`)}</Link>
-                                        </span>
-                                    ))}
-                                </div>
                             </div>
                         </div>
                     ))}

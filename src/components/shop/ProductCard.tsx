@@ -9,7 +9,6 @@ import Image from "next/image";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 import { useTranslations } from "next-intl";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { formatProductPrice, hasPublishedProductDescription } from "@/lib/shop/commerce";
 
 export interface ProductCardProps {
@@ -17,11 +16,11 @@ export interface ProductCardProps {
     coverImage?: string | null;
     imageUrl?: string | null;
     imageMetadata?: { lqip?: string } | null;
-    price: number;
+    price?: number;
     compareAtPrice?: number;
     shortDescription: string;
     slug: string;
-    format: string; // 'ebook', 'template', 'course'
+    format?: string;
     category?: string;
     badge?: string; // 'bestseller', 'new', 'limited'
     rating?: number;
@@ -60,7 +59,7 @@ export function ProductCard({
     compareAtPrice,
     shortDescription,
     slug,
-    format = 'ebook',
+    format = '',
     badge,
     category,
     layout = 'catalog',
@@ -83,7 +82,7 @@ export function ProductCard({
             animate={{ opacity: 1, y: 0 }}
             className={cn("group relative h-full flex flex-col bg-white rounded-2xl border border-slate-200 transition-all duration-300 hover:border-gold-400 hover:shadow-xl hover:-translate-y-1 overflow-hidden", relatedLayout && "shadow-sm")}
         >
-            <Link href={`/shop/${slug}`} aria-label={relatedLayout ? t("viewBook") + ": " + title : undefined} onClick={() => trackMetaEvent("SelectContent", { content_type: "product", content_id: slug, name: title })} className="flex flex-col h-full rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-gold-700">
+            <Link href={`/shop/${slug}`} aria-label={relatedLayout ? t("viewBook") + ": " + title : undefined} className="flex flex-col h-full rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-gold-700">
                 {/* Image Section */}
                 <div className={cn("relative overflow-hidden border-b border-slate-100", relatedLayout ? "aspect-[6/5] bg-gradient-to-b from-white to-slate-50" : "aspect-[4/5] bg-slate-50")}>
                     {/* Badge */}
@@ -126,11 +125,11 @@ export function ProductCard({
                 <div className={cn("flex flex-col flex-1", relatedLayout ? "p-5 sm:p-6" : "p-6")}>
                     {/* Format */}
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3 text-xs text-slate-700 transition-colors group-hover:text-gold-800">
-                        <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider">
+                        {format && <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider">
                             <FormatIcon className="w-3.5 h-3.5" aria-hidden="true" />
                             {format}
-                        </div>
-                        {relatedLayout && category && <span className="border-l border-slate-400 pl-3 font-heading font-semibold uppercase tracking-wide">{category}</span>}
+                        </div>}
+                        {relatedLayout && category && <span className={cn("font-heading font-semibold uppercase tracking-wide", format && "border-l border-slate-400 pl-3")}>{category}</span>}
                     </div>
 
                     <h3 className={cn("font-bold text-brand-900 mb-2 font-heading leading-tight group-hover:text-gold-800 transition-colors", relatedLayout ? "text-2xl" : "text-xl")}>
@@ -141,7 +140,7 @@ export function ProductCard({
                     </p>
 
                     <div className={cn("mt-auto flex flex-wrap items-center justify-between gap-3 pt-4", !relatedLayout && "border-t border-slate-100")}>
-                        <div className="flex flex-col">
+                        {price !== undefined && <div className="flex flex-col">
                             {compareAtPrice && compareAtPrice > price && (
                                 <span className="text-xs text-slate-700 line-through font-sans mb-0.5">
                                     {formatPrice(compareAtPrice)}
@@ -150,7 +149,7 @@ export function ProductCard({
                             <span className={cn("font-bold text-brand-900 tracking-tight", relatedLayout ? "font-data text-3xl" : "font-sans text-2xl")}>
                                 {relatedLayout ? formatProductPrice(price) : formatPrice(price)}
                             </span>
-                        </div>
+                        </div>}
                         {relatedLayout ? <span className="inline-flex min-h-11 items-center gap-3 font-heading text-base font-semibold text-brand-500">{t("viewBook")}<ArrowRight className="size-5" aria-hidden="true" /></span> : <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 transition-all duration-300 group-hover:bg-gold-500 group-hover:text-brand-950 group-hover:border-gold-500">
                             <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </div>}

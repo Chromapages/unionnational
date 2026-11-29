@@ -6,11 +6,12 @@ import { ServiceHero } from "@/components/services/ServiceHero";
 import { ServiceIncludedSection, type IncludedPresentation } from "@/components/services/ServiceIncludedSection";
 import { ServiceProcessSection, type ProcessDetail } from "@/components/services/ServiceProcessSection";
 import { ServicePageContainer } from "@/components/services/ServicePageContainer";
+import { StrategyVideoSection } from "@/components/services/StrategyVideoSection";
 import { FinalBookingCTA, type FinalBookingCTACopy } from "@/components/home/FinalBookingCTA";
 import type { ServicePage } from "@/types/sanity";
 import { safeHref } from "@/lib/security/content-urls";
 
-export type ServicePageContent = Pick<ServicePage, "title" | "slug" | "canonicalPath" | "hero" | "eligibility" | "comparison" | "process" | "included" | "faqSection" | "closing" | "seo">;
+export type ServicePageContent = Pick<ServicePage, "title" | "slug" | "canonicalPath" | "hero" | "eligibility" | "comparison" | "process" | "included" | "video" | "faqSection" | "closing" | "seo"> & { pricingInquiry?: string };
 export type ServicePagePresentation = { finalCta?: FinalBookingCTACopy; faqSupport?: FAQSupportCopy };
 
 type ServicePageTemplateProps = {
@@ -79,7 +80,15 @@ export async function ServicePageTemplate({ page, locale, presentation }: Servic
             ) : null}
 
             {(page.included.items?.length || page.included.pricingOffers?.length) && page.included.heading ? (
-                <ServiceIncludedSection id={includedId} included={page.included} locale={locale} scopeLabel={presentationT("includedScope")} presentation={isScorp ? presentationT.raw("scorp.included") as IncludedPresentation : undefined} />
+                <ServiceIncludedSection id={includedId} included={page.included} locale={locale} scopeLabel={presentationT("includedScope")} presentation={isScorp ? presentationT.raw("scorp.included") as IncludedPresentation : undefined} pricingInquiry={page.pricingInquiry} />
+            ) : null}
+
+            {page.video ? (
+                <StrategyVideoSection
+                    {...page.video}
+                    heading={page.video.heading?.trim() || presentationT("videoHeading")}
+                    unavailableMessage={presentationT("videoUnavailable")}
+                />
             ) : null}
 
             {page.faqSection.items.length ? <div className="bg-white py-10 lg:py-12"><ShopFAQ items={page.faqSection.items} sectionId={`${page.slug.current}-faq`} className="mb-0 [&_aside]:min-h-0 lg:[&_[data-faq-title]]:text-[2.75rem]" copy={{ ...(presentation?.faqSupport ?? presentationT.raw("faqSupport") as FAQSupportCopy), answersTitle: page.faqSection.heading }} /></div> : null}

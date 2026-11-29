@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
 interface LuxuryTravelIncentiveProps {
@@ -20,6 +20,7 @@ export const LuxuryTravelIncentive = ({
     description
 }: LuxuryTravelIncentiveProps) => {
     const t = useTranslations("ServicesPage.ExecutiveIncentive");
+    const disclosure = useTranslations("VSL");
     const currentYear = new Date().getFullYear();
     const [showDisclosure, setShowDisclosure] = useState(false);
 
@@ -122,16 +123,17 @@ export const LuxuryTravelIncentive = ({
 
                     {/* Minimal disclosure toggle */}
                     <button
+                        type="button"
+                        aria-expanded={showDisclosure}
                         onClick={() => setShowDisclosure(!showDisclosure)}
                         className="text-[10px] text-slate-700 hover:text-slate-500 transition-colors underline underline-offset-2 decoration-slate-800 w-fit text-left"
                     >
-                        Travel incentive disclosure
+                        {disclosure("incentiveDisclosure")}
                     </button>
 
                     {showDisclosure && (
                         <p className="mt-1.5 text-[10px] text-slate-700 leading-relaxed max-w-xs">
-                            Travel incentives are provided by a third-party provider and are not owned or operated by Union National Tax, LLC.
-                            Subject to activation, availability, and separate provider terms. Taxes, fees, and incidental expenses may apply.
+                            {disclosure("incentiveTerms")}
                         </p>
                     )}
                 </div>

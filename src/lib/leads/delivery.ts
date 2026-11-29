@@ -107,12 +107,21 @@ export async function deliverLead(payload: unknown, configuredUrl: string, submi
     const fields = payload && typeof payload === "object" ? payload as Record<string, unknown> : {};
     // The event namespace survives a receiver rotation; changing a URL must not authorize replay.
     const namespace = String(fields.event_type ?? fields.eventType ?? fields.source_page ?? fields.sourcePage ?? "lead");
+    const started = performance.now();
+    const timing = (phase: string, status?: number) => {
+        if (process.env.NODE_ENV === "development" && namespace === "CONTACT_FORM_SUBMITTED") {
+            logger.info("Lead delivery timing", { phase, elapsedMs: Math.round(performance.now() - started), ...(status === undefined ? {} : { status }) });
+        }
+    };
     // Identical answers remain quarantined even if a browser reload generates a new UUID.
     const key = `lead-delivery:v1:${hash(namespace + ":" + payloadHash)}`;
     let record: RecordState = { owner: randomUUID(), payloadHash, state: "pending", updatedAt: new Date().toISOString() };
     try {
+        timing("identity_reserving");
         if (submissionId) await reserveIdentity(`lead-identity:v1:${hash(namespace + ":" + identity)}`, payloadHash);
+        timing("delivery_reserving");
         const existing = await reserve(key, record);
+        timing("reservation_obtained");
         if (existing.payloadHash !== payloadHash) throw new LeadDeliveryError(409, "Submission identity was already used for different answers");
         if (existing.state === "accepted") return new Response(null, { status: 202, headers: { "X-Lead-Receipt": key, "X-Lead-Duplicate": "true" } });
         if (existing.owner !== record.owner) {
@@ -121,19 +130,23 @@ export async function deliverLead(payload: unknown, configuredUrl: string, submi
             }
         }
     } catch (error) {
+        timing("reservation_unconfirmed", error instanceof LeadDeliveryError ? error.status : 503);
         if (error instanceof LeadDeliveryError) throw error;
         throw new LeadDeliveryError(503, "Lead delivery storage is unavailable");
     }
     try {
+        timing("receiver_wait");
         const response = await fetch(url, {
             method: "POST", redirect: "error",
             headers: { "Content-Type": "application/json", "X-Submission-Id": identity, ...(traceId ? { "X-Trace-Id": traceId.slice(0, 200) } : {}) },
             body: JSON.stringify(payload), signal: AbortSignal.timeout(8_000),
         });
+        timing("receiver_headers", response.status);
         const next: RecordState = { ...record, state: response.ok ? "accepted" : "uncertain", updatedAt: new Date().toISOString() };
         void response.body?.cancel().catch(() => undefined);
         if (!await update(key, record, next)) throw new LeadDeliveryError(503, "Submission is awaiting delivery review");
         record = next;
+        timing("receipt_recorded");
         if (!response.ok) throw new LeadDeliveryError(502, "Submission is awaiting delivery review");
         return new Response(null, { status: response.status, headers: { "X-Lead-Receipt": key } });
     } catch (error) {
@@ -142,9 +155,11 @@ export async function deliverLead(payload: unknown, configuredUrl: string, submi
             await update(key, record, { ...record, state: "uncertain", updatedAt: new Date().toISOString() }).catch(() => false);
         }
         logger.warn("Lead delivery requires receiver evidence", { receipt: key, outcome: "uncertain" });
-        if (error instanceof LeadDeliveryError) throw error;
         const timeout = !!error && typeof error === "object" && "name" in error && error.name === "TimeoutError";
-        throw new LeadDeliveryError(timeout ? 504 : 502, "Submission is awaiting delivery review");
+        const status = error instanceof LeadDeliveryError ? error.status : timeout ? 504 : 502;
+        timing("delivery_unconfirmed", status);
+        if (error instanceof LeadDeliveryError) throw error;
+        throw new LeadDeliveryError(status, "Submission is awaiting delivery review");
     }
 }
 

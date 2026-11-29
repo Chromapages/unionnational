@@ -17,4 +17,12 @@ describe('request nonce policy', () => {
         expect(getContentSecurityPolicy('synthetic-nonce', false, true)).toContain('unsafe-eval');
         expect(getContentSecurityPolicy(undefined, true, false)).toContain("'unsafe-inline' 'unsafe-eval' https://*.sanity.io");
     });
+    it.each([false, true])('permits Studio version metadata only in Studio connect-src (development=%s)', (development) => {
+        const source = 'https://sanity-cdn.com/v1/modules/';
+        const studio = getContentSecurityPolicy(undefined, true, development).split('; ');
+        const connect = studio.find((directive) => directive.startsWith('connect-src '))!;
+        expect(connect.split(' ')).toContain(source);
+        expect(studio.filter((directive) => directive.includes('sanity-cdn.com'))).toEqual([connect]);
+        expect(getContentSecurityPolicy('synthetic-nonce', false, development)).not.toContain('sanity-cdn.com');
+    });
 });
