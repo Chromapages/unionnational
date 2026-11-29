@@ -17,6 +17,13 @@ describe('request nonce policy', () => {
         expect(getContentSecurityPolicy('synthetic-nonce', false, true)).toContain('unsafe-eval');
         expect(getContentSecurityPolicy(undefined, true, false)).toContain("'unsafe-inline' 'unsafe-eval' https://*.sanity.io");
     });
+    it.each([false, true])('permits version metadata only in Studio connect-src (development=%s)', (development) => {
+        const studio = getContentSecurityPolicy(undefined, true, development).split('; ');
+        const connect = studio.find((directive) => directive.startsWith('connect-src '))!;
+        expect(connect.split(' ')).toContain('https://sanity-cdn.com/v1/modules/');
+        expect(studio.filter((directive) => directive.includes('sanity-cdn.com'))).toEqual([connect]);
+        expect(getContentSecurityPolicy('synthetic-nonce', false, development)).not.toContain('sanity-cdn.com');
+    });
     it('permits Stripe form targets only when payment is enabled, without removing booking', () => {
         try {
             vi.stubEnv('SHOP_PAYMENTS_ENABLED', undefined);

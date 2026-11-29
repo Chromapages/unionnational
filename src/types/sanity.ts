@@ -304,19 +304,17 @@ export interface SanityBlogPostAuthor {
   role?: string;
   description?: string;
   linkedinUrl?: string;
-  image?: SanityImage;
 }
 
 export interface SanityBlogPost extends SanityDocument {
   _id: string;
   title: string;
   slug: string;
-  excerpt?: string;
-  body?: string;
+  excerpt?: string | null;
+  body?: SanityBlock[];
   publishedAt?: string;
   readingTime?: number;
   isFeatured?: boolean;
-  featuredImage?: SanityImage & { asset: { url?: string } };
   categories?: SanityBlogPostCategory[];
   author?: SanityBlogPostAuthor;
 }

@@ -3,6 +3,7 @@ import { groq } from "next-sanity";
 import { client } from "@/sanity/lib/client";
 import { publicEnv } from "@/lib/config/env";
 import { hasPublishedProductDescription } from "@/lib/shop/commerce";
+import { BLOG_HAS_ENGLISH_CONTENT, BLOG_HAS_SPANISH_TRANSLATION, BLOG_PUBLIC_POST_FILTER } from "@/sanity/lib/queries/blog-queries";
 
 export const baseUrl = publicEnv.baseUrl.replace(/\/$/, "");
 export const revalidate = 3600;
@@ -16,7 +17,12 @@ type CmsRoute = {
     shopDescriptions?: Partial<Record<SitemapLocale, unknown>>;
     chapters?: Array<(CmsRoute & { isGated?: boolean }) | null>;
 };
-type CmsRoutes = Record<"services" | "posts" | "products" | "legals" | "industries" | "playbooks", CmsRoute[]> & {
+type BlogRoute = CmsRoute & {
+    hasEnglishContent: boolean;
+    hasSpanishTranslation: boolean;
+};
+type CmsRoutes = Record<"services" | "products" | "legals" | "industries" | "playbooks", CmsRoute[]> & {
+    posts: BlogRoute[];
     globalNoIndex?: boolean;
     singletons?: Array<{ path: string; noIndex?: boolean }>;
 };
@@ -70,7 +76,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             { "path": "/shop", "noIndex": *[_type == "shopSettings"][0].seo.noIndex }
         ],
         "services": *[_type == "servicePage" && defined(slug.current)] { "slug": slug.current, _updatedAt, "noIndex": seo.noIndex },
-        "posts": *[_type == "blogPost" && defined(slug.current) && seo.noIndex != true] { "slug": slug.current, _updatedAt, "noIndex": seo.noIndex },
+        "posts": *[${BLOG_PUBLIC_POST_FILTER} && seo.noIndex != true] {
+            "slug": slug.current, _updatedAt, "noIndex": seo.noIndex,
+            "hasEnglishContent": ${BLOG_HAS_ENGLISH_CONTENT},
+            "hasSpanishTranslation": ${BLOG_HAS_SPANISH_TRANSLATION}
+        },
         "products": *[_type == "product" && defined(slug.current) && seo.noIndex != true] {
             "slug": slug.current, _updatedAt, "noIndex": seo.noIndex,
             "shopDescriptions": {
@@ -100,7 +110,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const dynamicPaths: Array<[string, CmsRoute, SitemapLocale[]?]> = [
         ...(content.services || []).filter((route) => !redirectedServiceSlugs.has(route.slug)).map((route): [string, CmsRoute] => [`/services/${route.slug}`, route]),
-        ...(content.posts || []).map((route): [string, CmsRoute] => [`/blog/${route.slug}`, route]),
+        ...(content.posts || []).map((route): [string, CmsRoute, SitemapLocale[]] => {
+            const locales: SitemapLocale[] = [];
+            if (route.hasEnglishContent) locales.push("en");
+            if (route.hasSpanishTranslation) locales.push("es");
+            return [`/blog/${route.slug}`, route, locales];
+        }),
         ...(content.products || []).flatMap((route): Array<[string, CmsRoute, SitemapLocale[]?]> => [
             [`/shop/${route.slug}`, route, (["en", "es"] as SitemapLocale[]).filter((locale) => hasPublishedProductDescription(route.shopDescriptions?.[locale]))],
             [`/books/${route.slug}`, route],

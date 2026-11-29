@@ -17,7 +17,7 @@ describe("sitemap", () => {
     it("includes public route families for both locales and omits noindex records", async () => {
         vi.mocked(client.fetch).mockResolvedValue({
             services: [{ slug: "custom-advisory", _updatedAt: "2026-09-30T00:00:00Z" }],
-            posts: [{ slug: "tax-update", _updatedAt: "2026-09-30T00:00:00Z" }],
+            posts: [{ slug: "tax-update", hasEnglishContent: true, hasSpanishTranslation: true, _updatedAt: "2026-09-30T00:00:00Z" }],
             products: [
                 { slug: "guide", shopDescriptions: { en: "A published guide", es: "Una guia publicada" }, _updatedAt: "2026-09-30T00:00:00Z" },
                 { slug: "private-guide", noIndex: true, _updatedAt: "2026-09-30T00:00:00Z" },
@@ -200,5 +200,42 @@ describe("sitemap", () => {
         expect(urls).toContain("https://unionnationaltax.com/en/hub/playbooks/public-book/public-guidance");
         expect(urls).toContain("https://unionnationaltax.com/es/hub/playbooks/public-book/public-guidance");
         expect(urls.some(url => /\/(empty|blank|withheld|withheld-book|orphan)$/.test(url))).toBe(false);
+    });
+
+    it("advertises only actual public blog translations and uses the same language map for each article URL", async () => {
+        const text = (value: string) => [{ _type: "block", children: [{ _type: "span", text: value }] }];
+        const en = text("English article.");
+        const es = text("Artículo en español.");
+        const title = { en: "English title", es: "Título en español" };
+        const post = (_id: string, body: unknown, overrides = {}) => ({
+            _id, _type: "blogPost", slug: { current: _id }, title, body, ...overrides,
+        });
+        const dataset = [
+            post("bilingual", { en, es }),
+            post("english-only", { en, es: [{ _type: "image" }] }),
+            post("blank-spanish", { en, es: text(" \n\t") }),
+            post("blank-spanish-title", { en, es }, { title: { ...title, es: "   " } }),
+            post("spanish-only", { es }),
+            post("legacy-english", en, { title: title.en }),
+            post("noindex", { en, es }, { seo: { noIndex: true } }),
+            post("empty", { en: text(""), es: [] }),
+            post("drafts.only", { en, es }, { slug: { current: "draft-only" } }),
+            post("versions.release.only", { en, es }, { slug: { current: "release-only" } }),
+        ];
+        vi.mocked(client.fetch).mockImplementation(async query => (await evaluate(parse(query), { dataset })).get());
+
+        const result = await sitemap();
+        const enUrl = (slug: string) => `https://unionnationaltax.com/en/blog/${slug}`;
+        const esUrl = (slug: string) => `https://unionnationaltax.com/es/blog/${slug}`;
+        const articleLocales = new Map(result.filter(({ url }) => url.includes("/blog/")).map(entry => [entry.url, entry.alternates?.languages]));
+        expect(articleLocales).toEqual(new Map([
+            [enUrl("bilingual"), { en: enUrl("bilingual"), es: esUrl("bilingual") }],
+            [esUrl("bilingual"), { en: enUrl("bilingual"), es: esUrl("bilingual") }],
+            [enUrl("english-only"), { en: enUrl("english-only") }],
+            [enUrl("blank-spanish"), { en: enUrl("blank-spanish") }],
+            [enUrl("blank-spanish-title"), { en: enUrl("blank-spanish-title") }],
+            [esUrl("spanish-only"), { es: esUrl("spanish-only") }],
+            [enUrl("legacy-english"), { en: enUrl("legacy-english") }],
+        ]));
     });
 });
