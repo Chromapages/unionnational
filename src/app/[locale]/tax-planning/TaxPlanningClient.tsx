@@ -22,6 +22,7 @@ import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { Button } from "@/components/ui/Button";
 
 interface TaxPlanningClientProps {
     locale: string;
@@ -104,18 +105,18 @@ export default function TaxPlanningClient() {
                             transition={{ delay: 0.3 }}
                             className="flex flex-col sm:flex-row gap-6 justify-center lg:justify-start"
                         >
-                            <Link 
+                            <Button asChild unstyled><Link
                                 href="/intake"
                                 className="px-12 py-6 bg-gold-500 text-brand-950 font-black rounded-2xl hover:bg-gold-400 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl shadow-gold-500/30 text-2xl flex items-center justify-center gap-4 group"
                             >
                                 Book Strategy Audit <ArrowRight size={28} className="group-hover:translate-x-1 transition-transform" />
-                            </Link>
-                            <Link 
+                            </Link></Button>
+                            <Button asChild unstyled><Link
                                 href="/book"
                                 className="px-12 py-6 bg-transparent border-2 border-white/20 text-white font-bold rounded-2xl hover:bg-white/5 transition-all text-2xl flex items-center justify-center"
                             >
                                 Check Availability
-                            </Link>
+                            </Link></Button>
                         </motion.div>
                     </div>
                 </div>
@@ -423,13 +424,13 @@ export default function TaxPlanningClient() {
                     <div className="space-y-4">
                         {FAQ_ITEMS.map((faq, i) => (
                             <div key={i} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                                <button 
+                                <Button unstyled type="submit"
                                     onClick={() => toggleFaq(i)}
                                     className="w-full flex items-center justify-between p-8 text-left group"
                                 >
                                     <span className="text-xl font-bold text-brand-950 font-heading tracking-tighter group-hover:text-gold-600 transition-colors">{faq.question}</span>
                                     <ChevronDown className={cn("text-gold-500 transition-transform duration-300", openFaq === i && "rotate-180")} />
-                                </button>
+                                </Button>
                                 <div className={cn("overflow-hidden transition-all duration-300", openFaq === i ? "max-h-96" : "max-h-0")}>
                                     <div className="p-8 pt-0 text-slate-500 font-light leading-relaxed text-lg border-t border-slate-50">
                                         {faq.answer}
@@ -481,12 +482,12 @@ export default function TaxPlanningClient() {
                             Stop paying for a lack of planning. Book a Tax Strategy Audit to see exactly where your current structure is leaking capital.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-6 justify-center">
-                            <Link 
+                            <Button asChild unstyled><Link
                                 href="/intake"
                                 className="px-14 py-7 bg-gold-500 text-brand-950 font-black rounded-2xl hover:bg-gold-400 hover:scale-[1.05] active:scale-[0.98] transition-all shadow-2xl text-3xl group flex items-center justify-center gap-4"
                             >
                                 Get Started <ArrowRight size={36} className="group-hover:translate-x-2 transition-transform" />
-                            </Link>
+                            </Link></Button>
                         </div>
                         <p className="mt-12 text-slate-500 font-bold uppercase tracking-[0.2em] text-[10px]">
                             Assessment • 100% Confidential • Advisor-Led

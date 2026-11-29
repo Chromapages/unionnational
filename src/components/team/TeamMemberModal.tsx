@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 
 import { type TeamMember } from "@/types/sanity";
 import { memberCredentials } from "./TeamMemberCard";
+import { Button } from "@/components/ui/Button";
 
 interface TeamMemberModalProps {
     member: TeamMember | null;
@@ -59,7 +60,7 @@ export function TeamMemberModal({ member, isOpen, onClose }: TeamMemberModalProp
             />
 
             <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="team-profile-heading" className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] animate-in fade-in zoom-in-95 duration-200">
-                <button
+                <Button unstyled
                     ref={closeRef}
                     type="button"
                     aria-label={t("profileClose")}
@@ -67,7 +68,7 @@ export function TeamMemberModal({ member, isOpen, onClose }: TeamMemberModalProp
                     className="absolute top-4 right-4 z-10 flex min-h-11 min-w-11 items-center justify-center p-2 bg-white/50 hover:bg-white rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"
                 >
                     <X className="w-5 h-5 text-brand-900" />
-                </button>
+                </Button>
 
                 <div className="flex-1 overflow-y-auto">
                     <div className="flex flex-col md:flex-row">

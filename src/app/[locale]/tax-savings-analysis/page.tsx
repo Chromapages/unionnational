@@ -1,7 +1,7 @@
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
-import { ArrowRight, Hammer, Utensils, Building2, TrendingUp, ShieldCheck, Clock } from "lucide-react";
+import { ArrowRight, Hammer, Utensils, Building2, TrendingUp, ShieldCheck, FileText } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Metadata } from "next";
@@ -10,33 +10,37 @@ import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await props.params;
     return {
-        title: "Free Tax Savings Analysis | Union National Tax",
-        description: "Get a free, industry-specific Tax Savings Analysis. Discover unclaimed deductions and optimize your business structure.",
+        title: locale === "es" ? "Análisis gratuito de ahorro fiscal | Union National Tax" : "Free Tax Savings Analysis | Union National Tax",
+        description: locale === "es" ? "Obtén un análisis gratuito de ahorro fiscal específico para tu industria. Descubre deducciones no reclamadas y optimiza la estructura de tu negocio." : "Get a free, industry-specific Tax Savings Analysis. Discover unclaimed deductions and optimize your business structure.",
         alternates: localizedAlternates(locale, "/tax-savings-analysis"),
     };
 }
 
-const analysisTypes = [
+export default async function TaxSavingsAnalysisHub(props: { params: Promise<{ locale: string }> }) {
+    const { locale } = await props.params;
+    const isEs = locale === "es";
+
+    const analysisTypes = [
     {
         id: "contractors",
-        title: "Construction & Contractors",
-        description: "Identify $20k–$80k in unclaimed deductions specific to job costing, equipment, and S-Corp optimization.",
+        title: isEs ? "Construcción y contratistas" : "Construction & Contractors",
+        description: isEs ? "Identifica entre $20,000 y $80,000 en deducciones no reclamadas relacionadas con costos por proyecto, equipos y optimización de una S-Corp." : "Identify $20k–$80k in unclaimed deductions specific to job costing, equipment, and S-Corp optimization.",
         icon: Hammer,
         href: "/tax-savings-analysis/contractors",
         color: "gold",
     },
     {
         id: "hospitality",
-        title: "Hospitality & Restaurants",
-        description: "Margin-focused tax strategy for high-volume operators. Analysis for payroll, tips, and inventory efficiency.",
+        title: isEs ? "Hospitalidad y restaurantes" : "Hospitality & Restaurants",
+        description: isEs ? "Estrategia fiscal centrada en los márgenes para negocios de alto volumen. Análisis de nómina, propinas y eficiencia del inventario." : "Margin-focused tax strategy for high-volume operators. Analysis for payroll, tips, and inventory efficiency.",
         icon: Utensils,
         href: "/tax-savings-analysis/hospitality",
         color: "slate",
     },
     {
         id: "real-estate",
-        title: "Real Estate Investors",
-        description: "Strategic analysis for portfolio scaling, cost segregation, and 1031 exchange planning.",
+        title: isEs ? "Inversionistas inmobiliarios" : "Real Estate Investors",
+        description: isEs ? "Análisis estratégico para ampliar tu cartera, segregar costos y planificar intercambios 1031." : "Strategic analysis for portfolio scaling, cost segregation, and 1031 exchange planning.",
         icon: Building2,
         href: "/tax-savings-analysis/real-estate",
         color: "gold",
@@ -45,24 +49,21 @@ const analysisTypes = [
 
 const features = [
     {
-        title: "No-Cost Analysis",
-        description: "A professional review of your tax position at zero cost to your business.",
+        title: isEs ? "Análisis sin costo" : "No-Cost Analysis",
+        description: isEs ? "Una revisión profesional de tu situación fiscal sin costo para tu negocio." : "A professional review of your tax position at zero cost to your business.",
         icon: TrendingUp,
     },
     {
-        title: "Industry Specific",
-        description: "Not a generic checklist. We look for deductions that actually apply to your sector.",
+        title: isEs ? "Específico para tu industria" : "Industry Specific",
+        description: isEs ? "No es una lista genérica. Buscamos deducciones que realmente correspondan a tu sector." : "Not a generic checklist. We look for deductions that actually apply to your sector.",
         icon: ShieldCheck,
     },
     {
-        title: "Rapid Turnaround",
-        description: "Receive your segmented PDF analysis via email within 24–48 business hours.",
-        icon: Clock,
+        title: isEs ? "Solicitud de análisis" : "Analysis Request",
+        description: isEs ? "Selecciona tu industria y comparte los datos de tu negocio para solicitar un análisis de ahorro fiscal." : "Select your industry and share your business details to request a tax savings analysis.",
+        icon: FileText,
     }
 ];
-
-export default async function TaxSavingsAnalysisHub(props: { params: Promise<{ locale: string }> }) {
-    const { locale } = await props.params;
 
     return (
         <div className="min-h-screen bg-brand-950 flex flex-col font-sans text-white antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden">
@@ -79,15 +80,15 @@ export default async function TaxSavingsAnalysisHub(props: { params: Promise<{ l
                             <RevealOnScroll>
                                 <div className="mb-6">
                                     <span className="text-xs font-bold uppercase tracking-[0.3em] text-gold-500">
-                                        Data-Driven Strategy
+                                        {isEs ? "Estrategia basada en datos" : "Data-Driven Strategy"}
                                     </span>
                                 </div>
                                 <h1 className="text-5xl sm:text-6xl lg:text-8xl font-bold tracking-tighter mb-8 leading-[0.9] font-heading">
-                                    Tax Savings <br />
-                                    <span className="text-gold-500 italic">Analyses.</span>
+                                    {isEs ? "Análisis de" : "Tax Savings"} <br />
+                                    <span className="text-gold-500 italic">{isEs ? "ahorro fiscal." : "Analyses."}</span>
                                 </h1>
                                 <p className="text-xl text-slate-400 mb-12 leading-relaxed font-light max-w-xl">
-                                    Most business owners are overpaying the IRS because they lack a segmented strategy. Select your industry to receive a professional analysis of your unclaimed tax opportunities.
+                                    {isEs ? "La mayoría de los dueños de negocios pagan de más al IRS porque carecen de una estrategia segmentada. Selecciona tu industria para recibir un análisis profesional de las oportunidades fiscales que no has aprovechado." : "Most business owners are overpaying the IRS because they lack a segmented strategy. Select your industry to receive a professional analysis of your unclaimed tax opportunities."}
                                 </p>
                             </RevealOnScroll>
                         </div>
@@ -122,7 +123,7 @@ export default async function TaxSavingsAnalysisHub(props: { params: Promise<{ l
                                         </p>
 
                                         <div className="flex items-center gap-2 text-gold-500 font-bold tracking-tight uppercase text-xs group-hover:gap-4 transition-all">
-                                            Get Your Analysis <ArrowRight size={16} />
+                                            {isEs ? "Obtén tu análisis" : "Get Your Analysis"} <ArrowRight size={16} />
                                         </div>
                                     </Link>
                                 </RevealOnScroll>
@@ -156,9 +157,9 @@ export default async function TaxSavingsAnalysisHub(props: { params: Promise<{ l
                 <section className="py-24 px-6">
                     <div className="max-w-3xl mx-auto text-center">
                         <RevealOnScroll>
-                            <h2 className="text-3xl font-bold font-heading text-white mb-8">Professional Integrity</h2>
+                            <h2 className="text-3xl font-bold font-heading text-white mb-8">{isEs ? "Integridad profesional" : "Professional Integrity"}</h2>
                             <p className="text-slate-500 text-sm leading-relaxed italic">
-                                These analyses are intended for informational purposes and are based on the data provided in the form. They do not constitute an official tax opinion or legal advice. Final strategy implementation should always be reviewed by a qualified professional in the context of your full financial picture.
+                                {isEs ? "Estos análisis tienen fines informativos y se basan en los datos proporcionados en el formulario. No constituyen una opinión fiscal oficial ni asesoría legal. La implementación final de la estrategia siempre debe ser revisada por un profesional calificado en el contexto de tu situación financiera completa." : "These analyses are intended for informational purposes and are based on the data provided in the form. They do not constitute an official tax opinion or legal advice. Final strategy implementation should always be reviewed by a qualified professional in the context of your full financial picture."}
                             </p>
                         </RevealOnScroll>
                     </div>

@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { getServiceHref, mapCategory } from "@/components/layout/navigationData";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { getCoreServiceCards } from "@/lib/services/coreServiceCards";
+import { Button } from "@/components/ui/Button";
 
 // Helper to resolve icon string to component
 const getIcon = (iconName: string) => {
@@ -84,13 +85,15 @@ export function ServicesClient({ services }: ServicesClientProps) {
                     ))}
                 </ul>
 
-                <Link
-                    href={serviceHref}
-                    className="mt-auto w-full min-h-11 py-2.5 md:py-3 rounded-xl border border-brand-200 text-brand-900 font-semibold flex items-center justify-center gap-2 transition-all hover:bg-brand-900 hover:text-white hover:border-brand-900 font-heading tracking-tight"
-                >
-                    {coreCard?.exploreLinkLabel || "View Details"}
-                    <ArrowRight className="w-4 h-4" />
-                </Link>
+                <Button asChild unstyled>
+                    <Link
+                        href={serviceHref}
+                        className="mt-auto w-full min-h-11 py-2.5 md:py-3 rounded-xl border border-brand-200 text-brand-900 font-semibold flex items-center justify-center gap-2 transition-all hover:bg-brand-900 hover:text-white hover:border-brand-900 font-heading tracking-tight"
+                    >
+                        {coreCard?.exploreLinkLabel || "View Details"}
+                        <ArrowRight className="w-4 h-4" />
+                    </Link>
+                </Button>
             </div>
         );
     };

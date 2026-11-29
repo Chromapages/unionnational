@@ -30,7 +30,9 @@ describe("rebuilt industry service experiences", () => {
             expect(copy.topics.some(topic => topic.description.endsWith("?"))).toBe(false);
             expect(view.container.textContent).not.toMatch(/\$|\d+%|COO|Section 45B|3-year|free audit|spots limited|guaranteed|IRS resolution/i);
             const inquiry = view.container.querySelector("#consultation-form")! as HTMLElement;
-            expect(within(inquiry).getByText(copy.privacy)).toBeVisible();
+            expect(screen.getByText(copy.privacy)).toBeVisible();
+            expect(within(inquiry).getByTestId("industry-form")).toBeVisible();
+            if (industry === "construction") expect(inquiry).toHaveAttribute("tabindex", "-1");
             const metadata = await (industry === "restaurants" ? restaurantMetadata : constructionMetadata)({ params: Promise.resolve({ locale }) });
             expect(metadata.title).toBe(copy.metadataTitle);
             expect(metadata.description).toBe(copy.metadataDescription);

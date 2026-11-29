@@ -5,6 +5,8 @@ import { ScorpEstimatorInput } from "@/lib/scorp/schema";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { KeyboardEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
 
 const ENTITY_TYPES = [
     { value: "SOLE_PROP", label: "Sole Proprietorship" },
@@ -81,7 +83,7 @@ export const ScorpEstimatorStepStructure = () => {
                 <label id="entity_type_label" className="text-sm font-bold text-brand-500 uppercase tracking-wider block">Current Entity Type</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {ENTITY_TYPES.map((type, index) => (
-                        <button
+                        <Button unstyled
                             key={type.value}
                             type="button"
                             role="radio"
@@ -98,7 +100,7 @@ export const ScorpEstimatorStepStructure = () => {
                             )}
                         >
                             {type.label}
-                        </button>
+                        </Button>
                     ))}
                 </div>
                 {errors.entity_type && <p id="entity_type_error" className="text-red-500 text-xs font-medium">{errors.entity_type.message}</p>}
@@ -108,7 +110,7 @@ export const ScorpEstimatorStepStructure = () => {
                 <label id="vertical_label" className="text-sm font-bold text-brand-500 uppercase tracking-wider block">Niche / Vertical</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {VERTICALS.map((v, index) => (
-                        <button
+                        <Button unstyled
                             key={v.value}
                             type="button"
                             role="radio"
@@ -125,7 +127,7 @@ export const ScorpEstimatorStepStructure = () => {
                             )}
                         >
                             {v.label}
-                        </button>
+                        </Button>
                     ))}
                 </div>
                 {errors.niche_vertical && <p id="vertical_error" className="text-red-500 text-xs font-medium">{errors.niche_vertical.message}</p>}
@@ -136,7 +138,7 @@ export const ScorpEstimatorStepStructure = () => {
                     <label id="se_tax_label" className="text-sm font-bold text-brand-500 uppercase tracking-wider block">Income Subject to SE Tax?</label>
                     <div className="flex flex-col sm:flex-row gap-3">
                         {SE_TAX_OPTIONS.map((val, index) => (
-                            <button
+                            <Button unstyled
                                 key={val}
                                 type="button"
                                 role="radio"
@@ -153,7 +155,7 @@ export const ScorpEstimatorStepStructure = () => {
                                 )}
                             >
                                 {val.replace("_", " ")}
-                            </button>
+                            </Button>
                         ))}
                     </div>
                     {errors.income_subject_to_se_tax && <p id="se_tax_error" className="text-red-500 text-xs font-medium">{errors.income_subject_to_se_tax.message}</p>}
@@ -161,7 +163,7 @@ export const ScorpEstimatorStepStructure = () => {
 
                 <div className="space-y-4">
                     <label htmlFor="state_location" className="text-sm font-bold text-brand-900 uppercase tracking-wider block">State Location (Optional)</label>
-                    <input 
+                    <Input unstyled
                         id="state_location"
                         {...register("state_location")} 
                         placeholder="e.g. CA, TX, NY"

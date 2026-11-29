@@ -8,6 +8,8 @@ import { ProductGrid } from "./ProductGrid";
 import { motion, AnimatePresence } from "framer-motion";
 import { CategoryFilter } from "./CategoryFilter";
 import { SearchBar } from "./SearchBar";
+import { Button } from "@/components/ui/Button";
+import { NativeSelect } from "@/components/ui/FormControls";
 
 interface ShopClientProduct {
     _id: string;
@@ -125,7 +127,7 @@ export function ShopClient({ products }: ShopClientProps) {
                         value={searchQuery} 
                         onChange={handleSearchChange} 
                     />
-                    <select
+                    <NativeSelect unstyled
                         value={sortOrder}
                         onChange={(e) => handleSortChange(e.target.value)}
                         className="bg-white border border-brand-100 rounded-xl px-4 py-2.5 text-sm text-brand-900 focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500 transition-all cursor-pointer shadow-sm"
@@ -135,7 +137,7 @@ export function ShopClient({ products }: ShopClientProps) {
                         <option value="price-desc">{t("sortHigh")}</option>
                         <option value="rating">{t("sortRating")}</option>
                         <option value="title">{t("sortName")}</option>
-                    </select>
+                    </NativeSelect>
                 </div>
             </div>
 
@@ -153,12 +155,12 @@ export function ShopClient({ products }: ShopClientProps) {
                         {filteredProducts.length === 0 && (
                             <div className="text-center py-20 text-slate-400 bg-white/30 rounded-3xl border border-dashed border-slate-200">
                                 <p className="text-lg font-medium">{t("mobileEmpty")}</p>
-                                <button 
+                                <Button unstyled type="submit"
                                     onClick={() => updateQueryParams({ category: "all", q: "" })}
                                     className="mt-4 text-gold-600 font-bold hover:text-gold-700 transition-colors"
                                 >
                                     {t("clear")}
-                                </button>
+                                </Button>
                             </div>
                         )}
                     </motion.div>

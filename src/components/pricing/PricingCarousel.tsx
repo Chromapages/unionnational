@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { CreditCard, FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 interface PricingCarouselProps {
     advisoryView: React.ReactNode;
@@ -33,7 +34,8 @@ export function PricingCarousel({ advisoryView, taxPrepView, comparisonView, hid
                         const Icon = tab.icon;
                         const isActive = selectedTab === tab.id;
                         return (
-                            <button
+                            <Button
+                                unstyled
                                 key={tab.id}
                                 ref={node => { tabRefs.current[index] = node; }}
                                 id={`${instanceId}-tab-${tab.id}`}
@@ -63,7 +65,7 @@ export function PricingCarousel({ advisoryView, taxPrepView, comparisonView, hid
                             >
                                 <Icon className={cn("h-4 w-4", isActive ? "text-gold-500" : "text-brand-900/40")} aria-hidden="true" />
                                 {t(tab.id)}
-                            </button>
+                            </Button>
                         );
                     })}
                 </div>

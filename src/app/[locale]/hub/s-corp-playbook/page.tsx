@@ -13,6 +13,7 @@ import { extractString } from "@/lib/utils";
 import { Playbook } from "@/types/sanity";
 import Link from "next/link";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import type { PlaybookData } from "../playbooks/[slug]/playbook-data";
 
 export const revalidate = 60;
 
@@ -27,10 +28,10 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
         params: { slug: "s-corp-playbook", locale },
     });
 
-    const typedPlaybook = playbook as Playbook | null;
+    const typedPlaybook = playbook as PlaybookData | null;
 
     if (!typedPlaybook) {
-        return { title: "Playbook Not Found" };
+        return { title: "Playbook Not Found | Union National Tax", robots: { index: false, follow: false } };
     }
 
     return {
@@ -143,7 +144,7 @@ export default async function PlaybookPage(props: PageProps) {
                     </div>
 
                     <div className="hidden lg:block">
-                        <div className="sticky top-24">
+                        <div className="sticky top-[calc(var(--header-height)+1.5rem)]">
                             <PlaybookNav
                                 playbookTitle={extractString(typedPlaybook.title, locale)}
                                 chapters={chapters}

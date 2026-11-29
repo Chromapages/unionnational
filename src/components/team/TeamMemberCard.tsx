@@ -2,6 +2,7 @@ import { urlFor } from "@/sanity/lib/image";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { TeamMember } from "@/types/sanity";
+import { Button } from "@/components/ui/Button";
 
 export const memberCredentials = (member: TeamMember) => [...new Set(
     (member.credentials ? member.credentials.split(/,|\//) : member.certifications || [])
@@ -26,7 +27,7 @@ export function TeamMemberCard({ member, onClick }: { member: TeamMember; onClic
                 {role && <p className="mt-2 text-sm leading-snug text-slate-700">{role}</p>}
                 {credentials.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{credentials.map(tag => <span key={tag} data-credential className="max-w-full break-words rounded-lg bg-brand-50/60 px-3 py-2 text-xs font-semibold leading-snug text-brand-900">{tag}</span>)}</div>}
                 {specialties.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{specialties.map(tag => <li key={tag} className="max-w-full break-words rounded-lg bg-brand-50/60 px-3 py-2 text-xs leading-snug text-brand-900">{tag}</li>)}</ul>}
-                <div className="mt-auto pt-4"><button type="button" onClick={onClick} aria-label={t("profileLabel", { name })} className="inline-flex min-h-11 min-w-11 items-center gap-3 rounded-sm font-heading text-sm font-semibold text-brand-500 hover:text-brand-700 active:text-brand-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700">{t("viewProfile")}<ArrowRight className="size-4 shrink-0" aria-hidden="true" /></button></div>
+                <div className="mt-auto pt-4"><Button unstyled type="button" onClick={onClick} aria-label={t("profileLabel", { name })} className="inline-flex min-h-11 min-w-11 items-center gap-3 rounded-sm font-heading text-sm font-semibold text-brand-500 hover:text-brand-700 active:text-brand-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700">{t("viewProfile")}<ArrowRight className="size-4 shrink-0" aria-hidden="true" /></Button></div>
             </div>
         </div>
     </article>;

@@ -100,6 +100,7 @@ export function ValuesBento({ eyebrow, title, primaryValue, values: sanityValues
                                             src={primaryValue.imageUrl}
                                             className="absolute inset-0 h-full w-full object-cover opacity-40 mix-blend-luminosity pointer-events-none"
                                             alt=""
+                                            aria-hidden="true"
                                         />
                                     )}
                                 </div>
@@ -108,7 +109,8 @@ export function ValuesBento({ eyebrow, title, primaryValue, values: sanityValues
                             <img
                                 src={primaryValue?.imageUrl || "https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&q=80&w=1200"}
                                 className="absolute inset-0 h-full w-full object-cover opacity-40 mix-blend-luminosity group-hover:opacity-50 transition-opacity duration-700"
-                                alt={primaryValue?.title || "Value Background"}
+                                alt=""
+                                aria-hidden="true"
                             />
                         )}
 

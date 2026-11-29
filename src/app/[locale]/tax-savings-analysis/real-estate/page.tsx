@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     };
 }
 
-export default async function RealEstateTaxAnalysisPage() {
+export default async function RealEstateTaxAnalysisPage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
     return (
         <div className="min-h-screen bg-brand-950 font-sans flex flex-col antialiased selection:bg-gold-500 selection:text-white">
             <HeaderWrapper />
@@ -91,7 +92,7 @@ export default async function RealEstateTaxAnalysisPage() {
                           },
                           {
                             title: "Receive Your Analysis",
-                            description: "Within one business day, receive a segmented PDF showing your specific deduction levers and value ranges.",
+                             description: locale === "es" ? "Solicita un análisis de ahorro fiscal específico para tus inversiones inmobiliarias." : "Request a tax savings analysis specific to your real estate investments.",
                             icon: "Clock",
                           },
                           {

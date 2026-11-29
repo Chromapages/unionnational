@@ -5,6 +5,7 @@ import { ArrowRight, Play, CheckCircle2, TrendingUp, ShieldCheck, LucideIcon } f
 import { Link } from "@/i18n/navigation";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 interface IndustryHeroProps {
     title: string;
@@ -75,17 +76,17 @@ export function IndustryHero({
                             </p>
 
                             <div className="flex flex-col sm:flex-row gap-6">
-                                <Link
+                                <Button asChild unstyled><Link
                                     href={ctaUrl}
                                     className="px-10 py-5 bg-gold-500 text-brand-950 font-black rounded-xl hover:bg-gold-400 hover:shadow-[0_0_30px_rgba(212,175,55,0.3)] transition-all text-xl flex items-center justify-center gap-3 group active:scale-[0.98]"
                                 >
                                     {ctaText}
                                     <ArrowRight className="group-hover:translate-x-1 transition-transform" />
-                                </Link>
-                                <button className="px-10 py-5 bg-white/5 border border-white/10 text-white font-bold rounded-xl hover:bg-white/10 transition-all text-xl flex items-center justify-center gap-3 group">
+                                </Link></Button>
+                                <Button unstyled type="submit" className="px-10 py-5 bg-white/5 border border-white/10 text-white font-bold rounded-xl hover:bg-white/10 transition-all text-xl flex items-center justify-center gap-3 group">
                                     <Play size={20} className="text-gold-500 fill-gold-500" />
                                     Watch Strategy
-                                </button>
+                                </Button>
                             </div>
                         </RevealOnScroll>
                     </div>

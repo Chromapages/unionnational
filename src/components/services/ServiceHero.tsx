@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { ArrowDown, ArrowRight, ChartNoAxesColumnIncreasing, FileText, Leaf, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 type ServiceHeroProps = {
     id: string;
@@ -30,7 +31,7 @@ export function ServiceHero({ id, eyebrow, headline, subheadline, primaryCta, se
                     <h1 id={id + "-heading"} className={(eyebrow ? "mt-6 " : "") + "font-heading font-bold leading-[1.08] tracking-[-.04em] " + (compactHeadline ? "text-[clamp(2.25rem,3vw,2.75rem)]" : "text-[clamp(2.25rem,4vw,3.75rem)]")}>{headline}</h1>
                     <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-brand-50 sm:text-xl">{subheadline}</p>
                     <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
-                        <Link id={primaryCtaId} href={primaryCta.href} className="inline-flex min-h-14 max-w-full items-center justify-center gap-3 rounded-lg bg-gold-400 px-6 py-3 font-heading text-base font-bold text-brand-950 transition-colors hover:bg-gold-300 active:bg-gold-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300 motion-reduce:transition-none sm:text-lg"><span className="min-w-0 lg:whitespace-nowrap">{primaryCta.label}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link>
+                        <Button asChild unstyled><Link id={primaryCtaId} href={primaryCta.href} className="inline-flex min-h-14 max-w-full items-center justify-center gap-3 rounded-lg bg-gold-400 px-6 py-3 font-heading text-base font-bold text-brand-950 transition-colors hover:bg-gold-300 active:bg-gold-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300 motion-reduce:transition-none sm:text-lg"><span className="min-w-0 lg:whitespace-nowrap">{primaryCta.label}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link></Button>
                         {secondaryCta && <Link href={secondaryCta.href} className="inline-flex min-h-11 max-w-full items-center gap-3 rounded-sm text-sm font-semibold text-white underline decoration-gold-400 underline-offset-8 hover:text-gold-300 active:text-gold-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300 sm:text-base"><span className="min-w-0">{secondaryCta.label}</span><ArrowDown className="size-5 shrink-0 text-gold-400" aria-hidden="true" /></Link>}
                     </div>
                 </div>

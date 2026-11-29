@@ -3,6 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useRef } from "react";
 import { renderToString } from 'react-dom/server';
 import { VideoPlayer } from "./VideoPlayer";
+import { createTranslator } from "next-intl";
+import en from "@/messages/en.json";
+import es from "@/messages/es.json";
+
+const language = vi.hoisted(() => ({ locale: "en" }));
+vi.mock("next-intl", async importOriginal => ({
+    ...await importOriginal<typeof import("next-intl")>(),
+    useTranslations: () => createTranslator({ locale: language.locale, messages: language.locale === "es" ? es : en, namespace: "Video" }),
+}));
 
 const playback = vi.hoisted(() => ({
     state: { isPlaying: false, isMuted: false, volume: 1, progress: 10, duration: 100, currentTime: 10, isBuffering: false, isFullscreen: false, playbackRate: 1, isPip: false },
@@ -12,10 +21,19 @@ vi.mock("@/hooks/useVideoPlayer", () => ({ useVideoPlayer: () => ({ videoRef: us
 
 describe("VideoPlayer accessible controls", () => {
     beforeEach(() => {
+        language.locale = "en";
         Object.assign(playback.state, { isPlaying: false, isMuted: false, volume: 1, progress: 10, duration: 100, currentTime: 10, isBuffering: false, isFullscreen: false, playbackRate: 1, isPip: false });
         vi.clearAllMocks();
     });
     afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); Reflect.deleteProperty(document, 'pictureInPictureEnabled'); });
+    it("localizes controls and seek position in Spanish", () => {
+        language.locale = "es";
+        render(<VideoPlayer src="/video.mp4" />);
+        expect(screen.getByRole("region", { name: "Reproductor de video" })).toBeInTheDocument();
+        expect(screen.getByRole("slider", { name: "Buscar en el video" })).toHaveAttribute("aria-valuetext", "0:10 de 1:40");
+        expect(screen.getByRole("button", { name: "Velocidad de reproducción" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Activar pantalla completa" })).toBeInTheDocument();
+    });
     it("opens speed choices by keyboard and returns focus on Escape", () => {
         render(<VideoPlayer src="/video.mp4" />);
         const trigger = screen.getByRole("button", { name: "Playback Speed" });

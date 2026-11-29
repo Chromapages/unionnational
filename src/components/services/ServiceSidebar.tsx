@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Star } from "lucide-react";
 import * as Icons from "lucide-react";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/Button";
 
 // Dynamic Icon Component
 const DynamicIcon = ({ name, className }: { name: string; className?: string }) => {
@@ -105,13 +106,15 @@ export function ServiceSidebar({
                     </div>
                 </div>
 
-                <Link
-                    href="/contact"
-                    className="w-full py-3 bg-gold-500 text-brand-900 font-bold rounded-xl hover:bg-gold-400 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 mb-6"
-                >
-                    Get Started
-                    <ArrowRight className="w-4 h-4" />
-                </Link>
+                <Button asChild unstyled>
+                    <Link
+                        href="/contact"
+                        className="w-full py-3 bg-gold-500 text-brand-900 font-bold rounded-xl hover:bg-gold-400 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 mb-6"
+                    >
+                        Get Started
+                        <ArrowRight className="w-4 h-4" />
+                    </Link>
+                </Button>
 
                 <div className="space-y-3 mb-6">
                     {targetAudience && (
@@ -165,7 +168,7 @@ export function ServiceSidebar({
                     <ul className="space-y-1">
                         {navItems.map((item) => (
                             <li key={item.id}>
-                                <button
+                                <Button unstyled type="button"
                                     onClick={() => scrollToSection(item.id)}
                                     className={cn(
                                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
@@ -175,7 +178,7 @@ export function ServiceSidebar({
                                     )}
                                 >
                                     {item.label}
-                                </button>
+                                </Button>
                             </li>
                         ))}
                     </ul>

@@ -23,6 +23,8 @@ import { ConstructionResults } from "./ConstructionResults";
 import { useLocale } from "next-intl";
 import { normalizeRevenue, type GhlPayload } from "@/lib/ghl/contract";
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
 
 const formSchema = z.object({
     revenueRange: z.enum(['Under $100K', '$100K-$500K', '$500K-$1M', '$1M-$3M', '$3M-$5M', '$5M+']),
@@ -246,7 +248,7 @@ export const ConstructionAssessmentForm = () => {
                             {step === 1 && (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {['Under $100K', '$100K-$500K', '$500K-$1M', '$1M-$3M', '$3M-$5M', '$5M+'].map((range) => (
-                                        <button
+                                        <Button unstyled
                                             key={range}
                                             type="button"
                                             onClick={() => {
@@ -262,7 +264,7 @@ export const ConstructionAssessmentForm = () => {
                                                 <span className="font-black text-brand-900 uppercase tracking-widest text-sm">{range}</span>
                                                 <TrendingUp className={cn("w-5 h-5", values.revenueRange === range ? "text-gold-600" : "text-slate-300")} />
                                             </div>
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -271,7 +273,7 @@ export const ConstructionAssessmentForm = () => {
                             {step === 2 && (
                                 <div className="space-y-3">
                                     {['No, we don&apos;t track job-by-job', 'Partially / Inconsistent', 'Yes, fully automated'].map((opt) => (
-                                        <button
+                                        <Button unstyled
                                             key={opt}
                                             type="button"
                                             onClick={() => {
@@ -285,7 +287,7 @@ export const ConstructionAssessmentForm = () => {
                                         >
                                             <span className="font-bold text-sm">{opt}</span>
                                             <CheckCircle2 className={cn("w-6 h-6", values.jobCosting === opt ? "text-gold-500" : "text-slate-200")} />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -294,7 +296,7 @@ export const ConstructionAssessmentForm = () => {
                             {step === 3 && (
                                 <div className="space-y-3">
                                     {['Never / We just check bank balance', 'Monthly / Quarterly', 'Weekly / Real-time'].map((opt) => (
-                                        <button
+                                        <Button unstyled
                                             key={opt}
                                             type="button"
                                             onClick={() => {
@@ -308,7 +310,7 @@ export const ConstructionAssessmentForm = () => {
                                         >
                                             <span className="font-bold text-sm">{opt}</span>
                                             <Calendar className={cn("w-6 h-6", values.cashFlow === opt ? "text-gold-500" : "text-slate-200")} />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -317,7 +319,7 @@ export const ConstructionAssessmentForm = () => {
                             {step === 4 && (
                                 <div className="space-y-3">
                                     {['Guesswork / Based on intuition', 'Mostly accurate, but we miss things', 'Highly accurate / Data-driven'].map((opt) => (
-                                        <button
+                                        <Button unstyled
                                             key={opt}
                                             type="button"
                                             onClick={() => {
@@ -331,7 +333,7 @@ export const ConstructionAssessmentForm = () => {
                                         >
                                             <span className="font-bold text-sm">{opt}</span>
                                             <Target className={cn("w-6 h-6", values.estimating === opt ? "text-gold-500" : "text-slate-200")} />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -340,7 +342,7 @@ export const ConstructionAssessmentForm = () => {
                             {step === 5 && (
                                 <div className="space-y-3">
                                     {['Never / Only at tax time', 'Annually / Semi-annually', 'Monthly / Proactive'].map((opt) => (
-                                        <button
+                                        <Button unstyled
                                             key={opt}
                                             type="button"
                                             onClick={() => {
@@ -354,7 +356,7 @@ export const ConstructionAssessmentForm = () => {
                                         >
                                             <span className="font-bold text-sm">{opt}</span>
                                             <BarChart3 className={cn("w-6 h-6", values.reviews === opt ? "text-gold-500" : "text-slate-200")} />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -365,29 +367,29 @@ export const ConstructionAssessmentForm = () => {
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-2">
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">First Name</label>
-                                            <input {...register("firstName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="e.g. John" />
+                                            <Input unstyled {...register("firstName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="e.g. John" />
                                             {errors.firstName && <p className="text-rose-500 text-[10px] font-bold">{errors.firstName.message}</p>}
                                         </div>
                                         <div className="space-y-2">
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Last Name</label>
-                                            <input {...register("lastName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="e.g. Smith" />
+                                            <Input unstyled {...register("lastName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="e.g. Smith" />
                                             {errors.lastName && <p className="text-rose-500 text-[10px] font-bold">{errors.lastName.message}</p>}
                                         </div>
                                     </div>
                                     <div className="space-y-2">
                                         <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Business Email</label>
-                                        <input {...register("email")} type="email" className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="john@construction.com" />
+                                        <Input unstyled {...register("email")} type="email" className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="john@construction.com" />
                                         {errors.email && <p className="text-rose-500 text-[10px] font-bold">{errors.email.message}</p>}
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-2">
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Direct Phone</label>
-                                            <input {...register("phone")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="(555) 000-0000" />
+                                            <Input unstyled {...register("phone")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="(555) 000-0000" />
                                             {errors.phone && <p className="text-rose-500 text-[10px] font-bold">{errors.phone.message}</p>}
                                         </div>
                                         <div className="space-y-2">
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Company Name</label>
-                                            <input {...register("companyName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic font-bold" placeholder="Smith Builders LLC" />
+                                            <Input unstyled {...register("companyName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic font-bold" placeholder="Smith Builders LLC" />
                                             {errors.companyName && <p className="text-rose-500 text-[10px] font-bold">{errors.companyName.message}</p>}
                                         </div>
                                     </div>
@@ -401,13 +403,13 @@ export const ConstructionAssessmentForm = () => {
                     {/* Controls */}
                     <div className="flex justify-between items-center mt-12 pt-8 border-t border-slate-100">
                         {step > 1 ? (
-                            <button 
+                            <Button unstyled
                                 type="button" 
                                 onClick={handleBack}
                                 className="flex items-center gap-2 text-slate-400 font-bold hover:text-brand-900 transition-colors uppercase tracking-[0.2em] text-[10px]"
                             >
                                 <ArrowLeft className="w-4 h-4" /> Back
-                            </button>
+                            </Button>
                         ) : (
                             <div className="text-slate-300 uppercase tracking-[0.2em] text-[10px] font-bold italic flex items-center gap-2">
                                 <Briefcase size={14} /> Construction Specialization
@@ -415,21 +417,21 @@ export const ConstructionAssessmentForm = () => {
                         )}
 
                         {step < 6 ? (
-                            <button 
+                            <Button unstyled
                                 type="button" 
                                 onClick={handleNext}
                                 className="bg-brand-900 text-white font-black px-8 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-lg shadow-brand-900/10 group"
                             >
                                 Continue <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                            </button>
+                            </Button>
                         ) : (
-                            <button 
+                            <Button unstyled
                                 type="submit"
                                 disabled={isSubmitting}
                                 className="bg-brand-900 text-white font-black px-10 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-xl shadow-brand-900/20 disabled:opacity-50 animate-pulse"
                             >
                                 {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : submitError ? "Retry Submission" : "Unlock Blueprint"}
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </form>

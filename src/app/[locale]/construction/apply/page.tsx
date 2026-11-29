@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { Button } from "@/components/ui/Button";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
@@ -28,13 +29,13 @@ export default async function ConstructionApplicationPage(props: { params: Promi
                         <span className="text-xs font-bold uppercase tracking-widest text-brand-400">
                             Step 2 of 3: Application
                         </span>
-                        <Link
+                        <Button asChild unstyled><Link
                             href="/vsl/construction"
                             className="p-2 rounded-full hover:bg-brand-800 text-brand-400 hover:text-white transition-colors"
                             aria-label="Close application and return to VSL"
                         >
                             <X className="w-5 h-5" />
-                        </Link>
+                        </Link></Button>
                     </div>
                 </div>
                 {/* Progress Bar */}

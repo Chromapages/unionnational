@@ -4,6 +4,7 @@ import React, { useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 interface BottomSheetProps {
     isOpen: boolean;
@@ -123,13 +124,13 @@ export function BottomSheet({
                                         {title}
                                     </h2>
                                 )}
-                                <button
+                                <Button unstyled type="submit"
                                     onClick={onClose}
                                     className="p-2 rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition-colors no-tap-highlight touch-target"
                                     aria-label="Close"
                                 >
                                     <X className="w-5 h-5" />
-                                </button>
+                                </Button>
                             </div>
                         )}
 

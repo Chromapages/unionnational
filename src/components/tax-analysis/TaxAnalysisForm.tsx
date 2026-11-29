@@ -8,6 +8,8 @@ import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { useLocale } from "next-intl";
 import { normalizeRevenue, normalizeIndustry, type GhlPayload } from "@/lib/ghl/contract";
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
+import { Button } from "@/components/ui/Button";
+import { Input, NativeSelect } from "@/components/ui/FormControls";
 
 // Form Schema (Frontend-only validation)
 const formSchema = z.object({
@@ -118,39 +120,39 @@ export function TaxAnalysisForm({ industry, source }: TaxAnalysisFormProps) {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="bg-brand-500 p-6 sm:p-8 text-center">
                 <h3 className="text-xl sm:text-2xl font-heading font-bold text-white mb-2">Get Your Free Tax Savings Analysis</h3>
-                <p className="text-brand-100 text-sm">Delivered by email within one business day.</p>
+                <p className="text-brand-100 text-sm">{locale === "es" ? "Comparte los datos de tu negocio para solicitar un análisis de ahorro fiscal." : "Share your business details to request a tax savings analysis."}</p>
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="p-6 sm:p-8 space-y-5">
-                <input {...register("name")} placeholder="Full Name" className="w-full border border-slate-300 rounded-lg px-4 py-3.5" />
+                <Input {...register("name")} placeholder="Full Name" className="border-slate-300 py-3.5" />
                 {errors.name && <p className="text-feedback-error text-xs">{errors.name.message}</p>}
                 
-                <input {...register("email")} type="email" placeholder="Email Address" className="w-full border border-slate-300 rounded-lg px-4 py-3.5" />
+                <Input {...register("email")} type="email" placeholder="Email Address" className="border-slate-300 py-3.5" />
                 {errors.email && <p className="text-feedback-error text-xs">{errors.email.message}</p>}
                 
-                <input {...register("phone")} type="tel" placeholder="Phone Number" className="w-full border border-slate-300 rounded-lg px-4 py-3.5" />
+                <Input {...register("phone")} type="tel" placeholder="Phone Number" className="border-slate-300 py-3.5" />
                 {errors.phone && <p className="text-feedback-error text-xs">{errors.phone.message}</p>}
 
-                <select {...register("businessType")} className="w-full border border-slate-300 rounded-lg px-4 py-3.5">
+                <NativeSelect {...register("businessType")} className="border-slate-300 py-3.5">
                     <option value="construction">Construction / Contractor</option>
                     <option value="real-estate">Real Estate</option>
                     <option value="hospitality">Hospitality</option>
                     <option value="other">Other</option>
-                </select>
+                </NativeSelect>
 
-                <select {...register("revenueRange")} className="w-full border border-slate-300 rounded-lg px-4 py-3.5">
+                <NativeSelect {...register("revenueRange")} className="border-slate-300 py-3.5">
                     <option value="under_100k">Under $100,000</option>
                     <option value="100k_500k">$100,000 – $500,000</option>
                     <option value="500k_1m">$500,000 – $1,000,000</option>
                     <option value="1m_3m">$1,000,000 – $3,000,000</option>
                     <option value="3m_5m">$3,000,000 – $5,000,000</option>
                     <option value="5m_plus">$5,000,000+</option>
-                </select>
+                </NativeSelect>
 
                 {submitError && <p role="alert" className="text-feedback-error text-sm">{submitError}</p>}
-                <button type="submit" disabled={isSubmitting} className="w-full py-4 rounded-lg bg-gold-500 text-brand-900 font-bold">
+                <Button unstyled type="submit" disabled={isSubmitting} className="w-full py-4 rounded-lg bg-gold-500 text-brand-900 font-bold">
                     {isSubmitting ? "Submitting..." : submitError ? "Retry Request" : "Request My Free Analysis"}
-                </button>
+                </Button>
 
                 <div className="flex items-start gap-2 pt-1">
                     <ShieldCheck className="w-4 h-4 text-slate-400 flex-shrink-0" />

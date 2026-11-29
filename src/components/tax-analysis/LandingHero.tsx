@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { Button } from "@/components/ui/Button";
 
 interface LandingHeroProps {
     badge: string;
@@ -109,7 +110,7 @@ export const LandingHero = ({
                     </div>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-8 px-4">
-                        <Link
+                        <Button asChild unstyled><Link
                             href="#get-started"
                             className={cn(
                                 "group w-full sm:w-auto px-16 py-6 bg-gold-500 text-brand-900 font-black text-xl rounded-xl shadow-[0_20px_50px_rgba(212,175,55,0.2)] transition-all duration-500",
@@ -118,7 +119,7 @@ export const LandingHero = ({
                         >
                             {ctaPrimary}
                             <ArrowRight className="w-6 h-6 group-hover:translate-x-2 transition-transform duration-500" />
-                        </Link>
+                        </Link></Button>
                         
                         <Link
                             href="/"

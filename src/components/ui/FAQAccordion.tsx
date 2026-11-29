@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 interface FAQItem {
     question: string;
@@ -30,7 +31,7 @@ export function FAQAccordion({ items, title = "Common Questions", className }: F
                                 key={i}
                                 className="group bg-white border border-slate-200 rounded-xl overflow-hidden"
                             >
-                                <button
+                                <Button unstyled
                                     type="button"
                                     id={`${accordionId}-question-${i}`}
                                     aria-expanded={openIndex === i}
@@ -44,7 +45,7 @@ export function FAQAccordion({ items, title = "Common Questions", className }: F
                                         className={`w-4 h-4 text-gold-400 transition-transform duration-300 ${openIndex === i ? "rotate-45" : ""
                                             }`}
                                     />
-                                </button>
+                                </Button>
                                 <div
                                     id={`${accordionId}-answer-${i}`}
                                     role="region"

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 export default function NotFound() {
     return (
@@ -14,13 +15,13 @@ export default function NotFound() {
                 </div>
 
                 <div className="pt-8">
-                    <Link
+                    <Button asChild unstyled><Link
                         href="/"
                         className="inline-flex items-center gap-2 px-8 py-3 bg-gold-500 hover:bg-gold-600 text-brand-900 font-bold rounded-lg transition-all shadow-lg shadow-gold-500/20 group"
                     >
                         <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
                         Back to Home
-                    </Link>
+                    </Link></Button>
                 </div>
             </div>
         </div>
