@@ -1,0 +1,826 @@
+{
+  "_id": "d7c988a9-3e45-44e1-99a5-b8739369aa44",
+  "_type": "blogPost",
+  "author": {
+    "_ref": "b3d821e5-ba35-4cb0-ba84-95c2652b85ed",
+    "_type": "reference"
+  },
+  "body": {
+    "en": [
+      {
+        "_key": "enb0",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb0s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Your profit report can show a good month while your bank balance feels too small to cover upcoming bills. One reason is timing: on an accrual-basis report, revenue and expenses can be recognized in a different period from the cash received or paid. Other cash movements, such as a loan payment or an equipment purchase, can also affect the bank balance without appearing in the same way on a profit report."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb1",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb1s0",
+            "_type": "span",
+            "marks": [],
+            "text": "To understand the gap, look at the same period from two angles: what revenue and expenses were recorded, and what cash actually came in and went out."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb2",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb2s0",
+            "_type": "span",
+            "marks": [],
+            "text": "A fictional month, two different answers"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "enb3",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb3s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Imagine a service business starts the month with "
+          },
+          {
+            "_key": "enb3s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$2,000 in its bank account"
+          },
+          {
+            "_key": "enb3s2",
+            "_type": "span",
+            "marks": [],
+            "text": ". For this simple example, its management reports use accrual accounting. All revenue shown was earned during the month, and all expenses shown relate to that month. There were no opening customer receivables or unpaid operating bills, and no other cash movements or revenue and expenses beyond those listed."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb4",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb4s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Revenue recognized for services: $10,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb5",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb5s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Of that revenue, collected from customers: $6,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb6",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb6s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Operating expenses incurred: $7,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb7",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb7s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Of those expenses, paid during the month: $5,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb8",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb8s0",
+            "_type": "span",
+            "marks": [],
+            "text": "On the simplified profit report, "
+          },
+          {
+            "_key": "enb8s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$10,000 revenue − $7,000 operating expenses = $3,000 operating profit"
+          },
+          {
+            "_key": "enb8s2",
+            "_type": "span",
+            "marks": [],
+            "text": ". This is before interest and income taxes; it is not a tax calculation or necessarily the business’s net profit."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb9",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb9s0",
+            "_type": "span",
+            "marks": [],
+            "text": "The cash view is different. The business received $6,000 and paid $5,000, so "
+          },
+          {
+            "_key": "enb9s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "net cash movement was an increase of $1,000"
+          },
+          {
+            "_key": "enb9s2",
+            "_type": "span",
+            "marks": [],
+            "text": ". Starting with $2,000, the ending bank balance is "
+          },
+          {
+            "_key": "enb9s3",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$3,000"
+          },
+          {
+            "_key": "enb9s4",
+            "_type": "span",
+            "marks": [],
+            "text": ". That balance is a point-in-time amount, not the month’s profit or cash movement."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb10",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb10s0",
+            "_type": "span",
+            "marks": [],
+            "text": "The remaining "
+          },
+          {
+            "_key": "enb10s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$4,000"
+          },
+          {
+            "_key": "enb10s2",
+            "_type": "span",
+            "marks": [],
+            "text": " of the month’s revenue is owed by customers, assuming no credits or uncollectible amounts. The remaining "
+          },
+          {
+            "_key": "enb10s3",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$2,000"
+          },
+          {
+            "_key": "enb10s4",
+            "_type": "span",
+            "marks": [],
+            "text": " of expenses is owed to suppliers or other creditors. The cash balance has not been reduced by those unpaid bills yet; it is not necessarily free to spend."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb11",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb11s0",
+            "_type": "span",
+            "marks": [],
+            "text": "What else can change the cash balance?"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "enb12",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb12s0",
+            "_type": "span",
+            "marks": [],
+            "text": "The example assumes there are no loan proceeds or principal payments, owner contributions or withdrawals, equipment purchases, interest, taxes, depreciation, or other activity. Real businesses may have all of these. For example, borrowing can bring cash into the bank without being sales revenue, and paying loan principal can reduce cash without being an operating expense in the period. Buying equipment can also reduce cash; how the purchase affects the profit report depends on how it is recorded."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb13",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb13s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Cash-basis reports follow a different method, so the timing differences in your own reports may not look like the example. Do not assume the bookkeeping method used for management reports determines your tax treatment. Ask your accountant which basis and classifications apply."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb14",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb14s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Check your last month and look ahead"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "enb15",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb15s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Choose one month and confirm the basis of the profit report. Note recognized revenue and expenses."
+          }
+        ],
+        "level": 1,
+        "listItem": "number",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb16",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb16s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Compare customer receipts with that period’s revenue and review outstanding invoices. Check whether receipts relate to earlier work or payments received in advance."
+          }
+        ],
+        "level": 1,
+        "listItem": "number",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb17",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb17s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Compare expense payments with recorded expenses and review unpaid bills. Include loan principal, owner withdrawals, equipment purchases and other cash movements separately rather than forcing them into profit."
+          }
+        ],
+        "level": 1,
+        "listItem": "number",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb18",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb18s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Starting with the current bank balance, list expected collections and payments by date for the coming month. Use realistic timing and update the list as circumstances change; it is a planning view, not a guarantee."
+          }
+        ],
+        "level": 1,
+        "listItem": "number",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb19",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb19s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Bring the reports, bank statement and open invoice and bill lists to your bookkeeper or accountant to investigate differences. Explore "
+          },
+          {
+            "_key": "enb19s1",
+            "_type": "span",
+            "marks": [
+              "enb19l0"
+            ],
+            "text": "Strategic Bookkeeping"
+          },
+          {
+            "_key": "enb19s2",
+            "_type": "span",
+            "marks": [],
+            "text": " for help organizing your records."
+          }
+        ],
+        "markDefs": [
+          {
+            "_key": "enb19l0",
+            "_type": "link",
+            "href": "/en/strategic-bookkeeping"
+          }
+        ],
+        "style": "normal"
+      }
+    ],
+    "es": [
+      {
+        "_key": "esb0",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb0s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Su informe de ganancias puede mostrar un buen mes mientras el saldo bancario parece insuficiente para pagar las próximas cuentas. Una razón es el momento en que se registran las operaciones: en un informe preparado con el método de acumulación o devengo, los ingresos y gastos pueden reconocerse en un período distinto al de los cobros o pagos. Otros movimientos, como el pago de un préstamo o la compra de equipo, también pueden afectar el saldo bancario sin aparecer de la misma manera en el informe de ganancias."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb1",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb1s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Para entender la diferencia, revise el mismo período desde dos puntos de vista: qué ingresos y gastos se registraron y cuánto efectivo entró y salió realmente."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb2",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb2s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Un mes ficticio, dos respuestas distintas"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "esb3",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb3s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Imagine que un negocio de servicios empieza el mes con "
+          },
+          {
+            "_key": "esb3s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$2,000 en su cuenta bancaria"
+          },
+          {
+            "_key": "esb3s2",
+            "_type": "span",
+            "marks": [],
+            "text": ". En este ejemplo sencillo, sus informes de gestión usan el método de acumulación o devengo. Todos los ingresos mostrados se generaron durante el mes y todos los gastos corresponden a ese mes. Al comenzar no había saldos pendientes de cobro de clientes ni cuentas operativas sin pagar, y no hubo otros movimientos de efectivo, ingresos ni gastos aparte de los indicados."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb4",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb4s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Ingresos reconocidos por servicios: $10,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb5",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb5s0",
+            "_type": "span",
+            "marks": [],
+            "text": "De esos ingresos, monto cobrado a clientes: $6,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb6",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb6s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Gastos operativos incurridos: $7,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb7",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb7s0",
+            "_type": "span",
+            "marks": [],
+            "text": "De esos gastos, monto pagado durante el mes: $5,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb8",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb8s0",
+            "_type": "span",
+            "marks": [],
+            "text": "En el informe simplificado, "
+          },
+          {
+            "_key": "esb8s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$10,000 de ingresos − $7,000 de gastos operativos = $3,000 de ganancia operativa"
+          },
+          {
+            "_key": "esb8s2",
+            "_type": "span",
+            "marks": [],
+            "text": ". Es una cifra antes de intereses e impuestos sobre la renta; no es un cálculo de impuestos ni necesariamente la ganancia neta del negocio."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb9",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb9s0",
+            "_type": "span",
+            "marks": [],
+            "text": "El efectivo cuenta otra historia. El negocio cobró $6,000 y pagó $5,000, por lo que el "
+          },
+          {
+            "_key": "esb9s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "movimiento neto de efectivo fue un aumento de $1,000"
+          },
+          {
+            "_key": "esb9s2",
+            "_type": "span",
+            "marks": [],
+            "text": ". Si empezó con $2,000, el saldo bancario final es de "
+          },
+          {
+            "_key": "esb9s3",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$3,000"
+          },
+          {
+            "_key": "esb9s4",
+            "_type": "span",
+            "marks": [],
+            "text": ". Ese saldo corresponde a un momento concreto; no es la ganancia ni el movimiento de efectivo del mes."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb10",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb10s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Los "
+          },
+          {
+            "_key": "esb10s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$4,000"
+          },
+          {
+            "_key": "esb10s2",
+            "_type": "span",
+            "marks": [],
+            "text": " restantes de los ingresos del mes siguen pendientes de cobro, suponiendo que no haya créditos ni importes incobrables. Los "
+          },
+          {
+            "_key": "esb10s3",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$2,000"
+          },
+          {
+            "_key": "esb10s4",
+            "_type": "span",
+            "marks": [],
+            "text": " restantes de gastos están pendientes de pago a proveedores u otros acreedores. Esas cuentas todavía no han reducido el saldo bancario, así que no necesariamente puede gastar todo ese dinero."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb11",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb11s0",
+            "_type": "span",
+            "marks": [],
+            "text": "¿Qué más puede cambiar el saldo bancario?"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "esb12",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb12s0",
+            "_type": "span",
+            "marks": [],
+            "text": "El ejemplo supone que no hubo préstamos recibidos ni pagos de capital, aportes o retiros del dueño, compras de equipo, intereses, impuestos, depreciación u otras operaciones. Un negocio real puede tener todos esos movimientos. Por ejemplo, recibir un préstamo puede aumentar el efectivo sin ser ingresos por ventas, y pagar el capital del préstamo puede reducir el efectivo sin ser un gasto operativo del período. Comprar equipo también puede reducir el efectivo; su efecto en el informe de ganancias depende de cómo se registre la compra."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb13",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb13s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Los informes preparados con el método de efectivo siguen otro criterio, por lo que las diferencias de fechas en sus propios informes pueden ser distintas de las del ejemplo. No suponga que el método usado para informes de gestión determina el tratamiento tributario. Pregunte a su contador qué método y clasificaciones corresponden a su negocio."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb14",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb14s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Revise el último mes y planifique el próximo"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "esb15",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb15s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Elija un mes y confirme el método del informe de ganancias. Anote los ingresos y gastos reconocidos."
+          }
+        ],
+        "level": 1,
+        "listItem": "number",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb16",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb16s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Compare los cobros de clientes con los ingresos del período y revise las facturas pendientes. Verifique si algunos cobros corresponden a trabajos anteriores o a pagos recibidos por adelantado."
+          }
+        ],
+        "level": 1,
+        "listItem": "number",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb17",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb17s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Compare los pagos de gastos con los gastos registrados y revise las cuentas por pagar. Incluya por separado el capital de préstamos, los retiros del dueño, las compras de equipo y otros movimientos de efectivo, sin tratarlos automáticamente como ganancia o gasto."
+          }
+        ],
+        "level": 1,
+        "listItem": "number",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb18",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb18s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Parta del saldo bancario actual y anote por fecha los cobros y pagos previstos para el próximo mes. Use plazos realistas y actualice la lista cuando cambien las circunstancias; es una herramienta de planificación, no una garantía."
+          }
+        ],
+        "level": 1,
+        "listItem": "number",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb19",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb19s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Lleve los informes, el estado bancario y las listas de facturas por cobrar y cuentas por pagar a quien lleva sus libros o a su contador para investigar las diferencias. Conozca nuestra "
+          },
+          {
+            "_key": "esb19s1",
+            "_type": "span",
+            "marks": [
+              "esb19l0"
+            ],
+            "text": "contabilidad estratégica"
+          },
+          {
+            "_key": "esb19s2",
+            "_type": "span",
+            "marks": [],
+            "text": " para organizar sus registros."
+          }
+        ],
+        "markDefs": [
+          {
+            "_key": "esb19l0",
+            "_type": "link",
+            "href": "/es/strategic-bookkeeping"
+          }
+        ],
+        "style": "normal"
+      }
+    ]
+  },
+  "excerpt": {
+    "_type": "localizedText",
+    "en": "Profit, customer payments and your bank balance answer different questions. Follow a fictional month to see how they fit together.",
+    "es": "La ganancia, los pagos de clientes y el saldo bancario responden a preguntas distintas. Vea cómo se relacionan en un mes ficticio."
+  },
+  "seo": {},
+  "slug": "profit-versus-cash-flow",
+  "title": {
+    "_type": "localizedString",
+    "en": "Why Your Business Shows a Profit but Cash Is Tight",
+    "es": "Su negocio muestra ganancias, ¿por qué falta efectivo?"
+  }
+}

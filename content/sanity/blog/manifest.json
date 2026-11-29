@@ -1,0 +1,76 @@
+{
+  "source": {
+    "projectId": "22h4uolq",
+    "dataset": "production",
+    "apiVersion": "2025-02-19",
+    "perspective": "published"
+  },
+  "capturedAt": "2026-11-29T06:53:09.553Z",
+  "checksumEncoding": "UTF-8 with LF line endings",
+  "posts": [
+    {
+      "_id": "2026-year-end-business-tax-checklist",
+      "_rev": "OTFGw9kFW3MyE3qZG7XD2d",
+      "slug": "2026-year-end-business-tax-checklist",
+      "path": "posts/2026-year-end-business-tax-checklist.json",
+      "sha256": "5e43c86788f6c53772ee308501c1cb873094da9f1941f9a1364445434bea8f4f",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "author": {
+        "_id": "b3d821e5-ba35-4cb0-ba84-95c2652b85ed",
+        "name": "Jason Astwood"
+      },
+      "categories": []
+    },
+    {
+      "_id": "construction-job-profit-calculation",
+      "_rev": "KiePn6lW6UqMbDDZbW9g7H",
+      "slug": "construction-job-profit-calculation",
+      "path": "posts/construction-job-profit-calculation.json",
+      "sha256": "752f5a58a4f6666c5ce0ee25b97fd04c368c6fdb8284c0a1822977d70a1b8db9",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "author": {
+        "_id": "b3d821e5-ba35-4cb0-ba84-95c2652b85ed",
+        "name": "Jason Astwood"
+      },
+      "categories": []
+    },
+    {
+      "_id": "d7c988a9-3e45-44e1-99a5-b8739369aa44",
+      "_rev": "KiePn6lW6UqMbDDZbW9fgQ",
+      "slug": "profit-versus-cash-flow",
+      "path": "posts/profit-versus-cash-flow.json",
+      "sha256": "9b33c58f5b2fc9aae5f4e891554fdc862861e0f94659e1b39cb6c0e9b1aa2ba4",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "author": {
+        "_id": "b3d821e5-ba35-4cb0-ba84-95c2652b85ed",
+        "name": "Jason Astwood"
+      },
+      "categories": []
+    },
+    {
+      "_id": "fc2d16cb-3bff-4d53-a64b-6fd8a9031f8c",
+      "_rev": "zIS4j0a753QgSLtLl81nnl",
+      "slug": "restaurant-card-sales-bank-deposits",
+      "path": "posts/restaurant-card-sales-bank-deposits.json",
+      "sha256": "4db771d4275969cdf3c3d260ee4f172ad7cbdcaf54a66e22aa689e82180d3323",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "author": {
+        "_id": "b3d821e5-ba35-4cb0-ba84-95c2652b85ed",
+        "name": "Jason Astwood"
+      },
+      "categories": []
+    }
+  ]
+}

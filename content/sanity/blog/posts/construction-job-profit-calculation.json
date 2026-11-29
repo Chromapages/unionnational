@@ -1,0 +1,898 @@
+{
+  "_id": "construction-job-profit-calculation",
+  "_type": "blogPost",
+  "author": {
+    "_ref": "b3d821e5-ba35-4cb0-ba84-95c2652b85ed",
+    "_type": "reference"
+  },
+  "body": {
+    "en": [
+      {
+        "_key": "1e422de68ce043508ac2a8d67910ed44",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "04d8aa6a353249429af7dfd5d1daee6d",
+            "_type": "span",
+            "marks": [],
+            "text": "A completed job was billed at $20,000. Its direct costs were $15,000. The customer has paid $10,000 so far. These are fictional figures, but they show why you need more than your bank balance to understand a job."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "5c8d428c1c3840c99632ad479124b31b",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "383c3898dd3f4da99491261e5466490a",
+            "_type": "span",
+            "marks": [],
+            "text": "Start with the job’s direct costs"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "262497a32e9a43cab0d0a9cc5cdfc778",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "8039a885e0b0465db08fbae517e994e1",
+            "_type": "span",
+            "marks": [],
+            "text": "Assume the final $20,000 bill represents the job’s revenue, excluding sales tax collected for a taxing authority. For this example, the costs directly tied to completing the job are:"
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "8108adf799c74c0f9cdda52a7671450a",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "caa8ab0b813c437bbad34cc4e3baf6d2",
+            "_type": "span",
+            "marks": [],
+            "text": "Materials: $6,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "8765abe769e047419f8d807a1e6f4819",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "e859dd46e96f4561b980c05514a59bfa",
+            "_type": "span",
+            "marks": [],
+            "text": "Job labor, including related payroll costs: $5,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "26d9a944907c47cab6508182eab54dd0",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "38b3ddb655f84151b1691bd448598c5a",
+            "_type": "span",
+            "marks": [],
+            "text": "Subcontractors: $3,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "7ef6a13fc7fe4b2088eef2b55b76e40b",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "a74c5933a1d14873bce63889a1530a84",
+            "_type": "span",
+            "marks": [],
+            "text": "Job-specific equipment rental: $1,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "26e67854ff4948ac81b566a3b17121d6",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "c785f430613e4f3faafaa907344ceaf6",
+            "_type": "span",
+            "marks": [],
+            "text": "Total direct costs: $15,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "c7c9a61e2a1b4849aed8aeedcec0c8ba",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "a796c692b22243cdb5927e736741db23",
+            "_type": "span",
+            "marks": [],
+            "text": "Use the costs that apply to your job and accounting records. Make sure all relevant invoices, payroll costs and approved changes are recorded; avoid counting the same cost twice. Some businesses classify costs differently, so agree on a consistent method with your accountant."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "0f8040279363425198c49ca906308c5e",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "9f5961acee234de9bcf6e739f1e82a5a",
+            "_type": "span",
+            "marks": [],
+            "text": "Calculate gross profit and margin"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "9a6b274f1081452ba854a01396e1fc25",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "ecd5641e35e74773bbfde8f32581d4dd",
+            "_type": "span",
+            "marks": [],
+            "text": "Subtract direct costs from job revenue:"
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "0a5f194e294e43cbb72d3cd678e0f11b",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "be686c2e6e7e4a00a9991d93bd77b440",
+            "_type": "span",
+            "marks": [],
+            "text": "$20,000 revenue − $15,000 direct costs = "
+          },
+          {
+            "_key": "eceb822db7b64656b05aa1d9f4ccc939",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$5,000 job-level gross profit before overhead"
+          },
+          {
+            "_key": "3fb64bceb20245aab6935787358fb9e5",
+            "_type": "span",
+            "marks": [],
+            "text": "."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "a5ac8d11ed444faf992060e49331ecea",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "f81a22ac0df44282a985304a0b861050",
+            "_type": "span",
+            "marks": [],
+            "text": "That $5,000 still has to cover costs such as office rent, insurance and other company overhead not included in the direct costs above. It is not the business’s net profit, the owner’s take-home pay, or cash available to spend."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "f5bed2fb5f1046c1940e50169eb061bd",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "8c4fe4a55c1b413c90dd5ebb120c40aa",
+            "_type": "span",
+            "marks": [],
+            "text": "To calculate the gross margin, divide gross profit by revenue:"
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "3b5c93a0c8bc43209e9a95bf8f9da715",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "f9cc9cee4948468a966cf9b4fc88c850",
+            "_type": "span",
+            "marks": [],
+            "text": "$5,000 ÷ $20,000 × 100 = "
+          },
+          {
+            "_key": "60363730339b49789ab275b76e2e1182",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "25% gross margin"
+          },
+          {
+            "_key": "9f4fc129223f42cba143b9ae478a8d33",
+            "_type": "span",
+            "marks": [],
+            "text": "."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "9cae1a8d3584454aab336881f456ac6d",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "7c67cdc7dab24b4893f57c0052c06c79",
+            "_type": "span",
+            "marks": [],
+            "text": "Know the difference between margin and markup"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "88e66691eb434f8e9634ac21a1601697",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "a1cc41d45e964155b11ce4300a852d20",
+            "_type": "span",
+            "marks": [],
+            "text": "Margin uses revenue as its denominator. Markup compares the amount above cost with the cost itself. In this example, the difference between revenue and direct costs is $5,000:"
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "6576f3a3f00d440798c3cf774146df80",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "98ae1dc311384f60b6f0f602b6be7dee",
+            "_type": "span",
+            "marks": [],
+            "text": "$5,000 ÷ $15,000 × 100 = "
+          },
+          {
+            "_key": "d54d2448af204babb9b4ac9339558c50",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "about 33.3% markup on direct cost"
+          },
+          {
+            "_key": "ecc0f309e76c45d8a78c549e1e7947a1",
+            "_type": "span",
+            "marks": [],
+            "text": "."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "b7fb221a07f24771b5c448b488a43247",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "1bcef7d05d074c3b99ee703607a834ba",
+            "_type": "span",
+            "marks": [],
+            "text": "Both percentages describe the same $5,000 difference, but they answer different questions. This is the realized markup in the example—not a recommendation for what to charge on a future bid."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "1ab39bd45ef8479a977b52021e45f7ff",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "b5fcc0add49448e0ab02e2e3abc48900",
+            "_type": "span",
+            "marks": [],
+            "text": "Check collections separately"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "8a32f9bc135141dfa010080485b51b8e",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "4e8eee0815f141cea4b37928e699a00b",
+            "_type": "span",
+            "marks": [],
+            "text": "The customer has paid $10,000 of the $20,000 billed. Assuming no credits, retainage or disputed amounts, "
+          },
+          {
+            "_key": "95db342e095a460e985020441a03c8d0",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$10,000 remains uncollected"
+          },
+          {
+            "_key": "8bbc32cb5a6d45ea924b359aa26048a6",
+            "_type": "span",
+            "marks": [],
+            "text": ". That balance is not another $10,000 of profit. Collections show how much cash has come in; the job calculation compares revenue with direct costs incurred. To understand cash available, also check when expenses were paid and what other cash obligations are due."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "9a0d8b2d9d834be4952ec4aaf688646b",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "3a35759cb8e74b3699fbcf16b5da3f9b",
+            "_type": "span",
+            "marks": [],
+            "text": "The example uses billed revenue to illustrate a completed job’s economics. It does not determine when income or expenses must be reported for tax or financial statements; the applicable accounting method and contract terms matter."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "8615e436f4274b04881bf8dd08ec5c7b",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "5bd61f453c7d4a2889b72fad0fed4955",
+            "_type": "span",
+            "marks": [],
+            "text": "Try it on your last completed job"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "700a434c240c4318b54f79046a49d5e9",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "e8e41a2b260d47559a89f0a98360ea20",
+            "_type": "span",
+            "marks": [],
+            "text": "Find the final bill, the job-cost report and the customer payment record. Check for approved changes and missing costs. Subtract direct costs from job revenue, divide that result by revenue, then separately compare the bill with cash received. Ask your bookkeeper or accountant how your business treats overhead and any outstanding amounts before drawing conclusions."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "534f5bf61c554695bd7a8a66f6e179a4",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "8e6b007f1dc74e3a88ae866903d7f63b",
+            "_type": "span",
+            "marks": [],
+            "text": "Want help keeping job records organized? Explore "
+          },
+          {
+            "_key": "247aeb3356ee43ddab1d5120a7a8701c",
+            "_type": "span",
+            "marks": [
+              "41b4f5257300461eb8d8cc41d1c7aead"
+            ],
+            "text": "Strategic Bookkeeping"
+          },
+          {
+            "_key": "6761cd3a93954d0e86cf8ec4f8ddd5a4",
+            "_type": "span",
+            "marks": [],
+            "text": "."
+          }
+        ],
+        "markDefs": [
+          {
+            "_key": "41b4f5257300461eb8d8cc41d1c7aead",
+            "_type": "link",
+            "href": "/en/strategic-bookkeeping"
+          }
+        ],
+        "style": "normal"
+      }
+    ],
+    "es": [
+      {
+        "_key": "9824908bd0a14ad198d1c5f7759f12ad",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "8e7c3996a16c42488c2078f20f743a92",
+            "_type": "span",
+            "marks": [],
+            "text": "Una obra terminada se facturó por $20,000. Sus costos directos fueron de $15,000. Hasta ahora, el cliente ha pagado $10,000. Las cifras son ficticias, pero muestran por qué el saldo bancario por sí solo no basta para entender una obra."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "4056af16538444a78b102abb933f79bd",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "a0cbcc881b5b4493909b8017e07b3db4",
+            "_type": "span",
+            "marks": [],
+            "text": "Empiece por los costos directos de la obra"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "c5c9daff60a9408282a6380c3917959f",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "a7171171f87b41d98f47b61eeb1a1c51",
+            "_type": "span",
+            "marks": [],
+            "text": "Supongamos que la factura final de $20,000 representa los ingresos de la obra, sin incluir impuestos sobre las ventas cobrados para una autoridad tributaria. En este ejemplo, los costos directamente relacionados con completar la obra son:"
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "1689168176be4ceaa4377a9922411119",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "faf659be679d4ac7845ba5b73f39a621",
+            "_type": "span",
+            "marks": [],
+            "text": "Materiales: $6,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "b2f621cf4c8c4a968302278b1b36403f",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "46b6f0ce67cf49e0aede54310e80a49d",
+            "_type": "span",
+            "marks": [],
+            "text": "Mano de obra de la obra, incluidos los costos de nómina relacionados: $5,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "2f492fe10d54458fb10c3351c8c18dc5",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "04877550c7724486adbb7e271042e97c",
+            "_type": "span",
+            "marks": [],
+            "text": "Subcontratistas: $3,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "2d2a55edd3ca4adb9946cd442fd8a156",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "19e69f48760a4ee09926788166ffb937",
+            "_type": "span",
+            "marks": [],
+            "text": "Alquiler de equipo específico para la obra: $1,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "e38ca46f623747c6b73e4ca6ab220545",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "ab1af985a001423f9c24c6ce46cb21a4",
+            "_type": "span",
+            "marks": [],
+            "text": "Total de costos directos: $15,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "b7c29907c189470082414d614cf26944",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "b3f07e02e724462896140ccbf246755e",
+            "_type": "span",
+            "marks": [],
+            "text": "Use los costos que correspondan a su obra y a sus registros contables. Verifique que estén registradas las facturas pertinentes, los costos de nómina y los cambios aprobados; evite contar un costo dos veces. Las empresas pueden clasificar los costos de forma distinta, por lo que conviene acordar un método consistente con su contador."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "bb3ff3916c144290b28074c2799d2bad",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "40d5b296b8e54b36aa499a09cde5dd3d",
+            "_type": "span",
+            "marks": [],
+            "text": "Calcule la ganancia bruta y el margen"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "50c990344dfe486ba8040540c6cee847",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "05888fc537ed48ca9ad610168608adde",
+            "_type": "span",
+            "marks": [],
+            "text": "Reste los costos directos de los ingresos de la obra:"
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "b8bf5e2f2a5f49bc9ae2474ccfc0540a",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "ffdf5b2ce66d4ea0b4101271898e6a31",
+            "_type": "span",
+            "marks": [],
+            "text": "$20,000 de ingresos − $15,000 de costos directos = "
+          },
+          {
+            "_key": "86da513a65074ba68939f84819061425",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$5,000 de ganancia bruta de la obra antes de gastos generales"
+          },
+          {
+            "_key": "53db29fe00d24637bcae3413a1e2db02",
+            "_type": "span",
+            "marks": [],
+            "text": "."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "85d39c6458e14d23b25ec2d656dc7042",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "c1b1bbebc5d9410e820f9bd72f1410d3",
+            "_type": "span",
+            "marks": [],
+            "text": "Esos $5,000 todavía deben cubrir costos como el alquiler de la oficina, los seguros y otros gastos generales de la empresa que no se incluyeron entre los costos directos. No son la ganancia neta del negocio, el dinero que recibe el dueño ni el efectivo disponible para gastar."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "56f00d9a5c91454cab87f926948c9f74",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "9230ec029dc74becbbdd01fb6496876e",
+            "_type": "span",
+            "marks": [],
+            "text": "Para calcular el margen bruto, divida la ganancia bruta entre los ingresos:"
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "9f0c2d828ea2436e9e7963fb61bf9427",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "6c6c59ec221941c18a13a1c0b38e5b1d",
+            "_type": "span",
+            "marks": [],
+            "text": "$5,000 ÷ $20,000 × 100 = "
+          },
+          {
+            "_key": "b782a37c47aa4cf8a664342a1eb756c5",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "25% de margen bruto"
+          },
+          {
+            "_key": "edd0edec59f549beaa22c4e4b81c1436",
+            "_type": "span",
+            "marks": [],
+            "text": "."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "615a6f7082dd40a4af95b61efe222dcf",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "2ad599080a6e4a73ba227a3bfd848408",
+            "_type": "span",
+            "marks": [],
+            "text": "Distinga entre margen y recargo sobre el costo"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "f4b7c464abb047629b8c9c04d193096a",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "803484d1f43f43bfa23ba974fd3eda03",
+            "_type": "span",
+            "marks": [],
+            "text": "El margen usa los ingresos como base. El recargo sobre el costo, o markup, compara la diferencia por encima del costo con el costo mismo. En este ejemplo, la diferencia entre ingresos y costos directos es de $5,000:"
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "b379f7c47fa44f9bbd82215ba52cc934",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "aaece01a6fe84329a8a4e1385c782f6c",
+            "_type": "span",
+            "marks": [],
+            "text": "$5,000 ÷ $15,000 × 100 = "
+          },
+          {
+            "_key": "88c41b21a2e04eab82430d01bfe1b5b6",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "aproximadamente 33.3% de recargo sobre el costo directo"
+          },
+          {
+            "_key": "27a2c88bd28049dea015ffd897c48392",
+            "_type": "span",
+            "marks": [],
+            "text": "."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "4ab1cb9273124ee9ac933fca79dd2093",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "71a43130119845acb26c36d2e29ac298",
+            "_type": "span",
+            "marks": [],
+            "text": "Ambos porcentajes describen la misma diferencia de $5,000, pero responden a preguntas distintas. Este es el recargo que resulta en el ejemplo, no una recomendación de cuánto cobrar en una cotización futura."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "66f83648784f4f5fbd58b2d665635bfe",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "8d22a9e6c8d642f994d65d3b00728deb",
+            "_type": "span",
+            "marks": [],
+            "text": "Revise por separado lo cobrado"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "d9c7ea2dae1047e6a4e6cbb357346068",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "9019d6af8b274f7485077dcae1ae5170",
+            "_type": "span",
+            "marks": [],
+            "text": "El cliente ha pagado $10,000 de los $20,000 facturados. Si no hay créditos, retenciones ni importes en disputa, "
+          },
+          {
+            "_key": "2054ac4f22ad481ea5eac5236a77b792",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "quedan $10,000 pendientes de cobro"
+          },
+          {
+            "_key": "d1bcb288a7704ef18072a5fdfc6b623c",
+            "_type": "span",
+            "marks": [],
+            "text": ". Ese saldo no es otros $10,000 de ganancia. Los cobros muestran cuánto efectivo ha entrado; el cálculo de la obra compara los ingresos con los costos directos incurridos. Para saber cuánto efectivo tiene disponible, revise también cuándo se pagaron los gastos y qué otras obligaciones vencen."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "29cfe427b14a4ab4a3832c7b24210eea",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "7316aca795ca46eba72b9c28e2e8560d",
+            "_type": "span",
+            "marks": [],
+            "text": "El ejemplo usa lo facturado para ilustrar los resultados de una obra terminada. No determina cuándo deben declararse los ingresos o gastos en los impuestos o estados financieros; importan el método contable aplicable y las condiciones del contrato."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "8fd3f64f35b3466ba2cde218ae6aa137",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "52d650c6df104c0fa4bf281288e08983",
+            "_type": "span",
+            "marks": [],
+            "text": "Pruébelo con su última obra terminada"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "126cef7c08cd41c5834432401784f5c3",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "7b132e1927234711879cfef67070669d",
+            "_type": "span",
+            "marks": [],
+            "text": "Busque la factura final, el informe de costos de la obra y el registro de pagos del cliente. Revise los cambios aprobados y los costos faltantes. Reste los costos directos de los ingresos de la obra, divida el resultado entre los ingresos y después compare por separado lo facturado con el efectivo recibido. Antes de sacar conclusiones, pregunte a quien lleva sus libros o a su contador cómo trata su empresa los gastos generales y los importes pendientes."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "cd823d2e8a2a47978656947b00298040",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "afd9f4f2bb1245338951ee0640ef0fda",
+            "_type": "span",
+            "marks": [],
+            "text": "¿Quiere ayuda para mantener organizados los registros de sus obras? Conozca nuestra "
+          },
+          {
+            "_key": "62a46263b05c4acd9e56b55374b9e26d",
+            "_type": "span",
+            "marks": [
+              "d778bae6870e405084b9064325afb637"
+            ],
+            "text": "contabilidad estratégica"
+          },
+          {
+            "_key": "88aec7eff2304dc5958ed4bd1202fcb6",
+            "_type": "span",
+            "marks": [],
+            "text": "."
+          }
+        ],
+        "markDefs": [
+          {
+            "_key": "d778bae6870e405084b9064325afb637",
+            "_type": "link",
+            "href": "/es/strategic-bookkeeping"
+          }
+        ],
+        "style": "normal"
+      }
+    ]
+  },
+  "excerpt": {
+    "_type": "localizedText",
+    "en": "Learn how to compare a completed job’s billed revenue and direct costs, and why the cash collected is a separate number.",
+    "es": "Aprenda a comparar lo facturado y los costos directos de una obra terminada, y por qué lo cobrado responde a otra pregunta."
+  },
+  "seo": {},
+  "slug": "construction-job-profit-calculation",
+  "title": {
+    "_type": "localizedString",
+    "en": "How to Calculate Profit on a Construction Job",
+    "es": "Cómo calcular la ganancia de una obra"
+  }
+}

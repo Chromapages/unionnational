@@ -1,0 +1,614 @@
+{
+  "_id": "fc2d16cb-3bff-4d53-a64b-6fd8a9031f8c",
+  "_type": "blogPost",
+  "author": {
+    "_ref": "b3d821e5-ba35-4cb0-ba84-95c2652b85ed",
+    "_type": "reference"
+  },
+  "body": {
+    "en": [
+      {
+        "_key": "enb0",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb0s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Your register says customers paid $4,000 by card on Friday. On Monday, $3,880 lands in the bank. Before treating the $120 difference as missing money, pull the processor’s payout report. A deposit can cover a different set of transactions from your sales report, and fees or other adjustments may be taken out before the money reaches your bank."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb1",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb1s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Start with the transactions, not just the dates"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "enb2",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb2s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Find your register or point-of-sale report, processor settlement or payout report, and bank statement. Check the location, date range and payment type on each. A payment made late on Friday could fall into a later payout if it was captured after a processor’s batch cutoff. A bank deposit date is not necessarily the date of every sale it contains."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb3",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb3s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Match the batch identifier and time window where your reports provide them. Compare card payments with card payments; keep cash in the drawer and payments from delivery platforms separate unless your reports show they are included in the payout you are checking. A payout can combine transactions or a batch can appear across more than one deposit, depending on the processor."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb4",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb4s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Work through one payout"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "enb5",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb5s0",
+            "_type": "span",
+            "marks": [],
+            "text": "In this fictional example, all $4,000 in Friday card payments are included in the payout. The processor’s report shows $120 in fees withheld and no other adjustments:"
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb6",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb6s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Settled card payments: "
+          },
+          {
+            "_key": "enb6s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$4,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb7",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb7s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Fees withheld from this payout: "
+          },
+          {
+            "_key": "enb7s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "−$120"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb8",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb8s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Expected deposit: "
+          },
+          {
+            "_key": "enb8s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$3,880"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb9",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb9s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Bank deposit shown: "
+          },
+          {
+            "_key": "enb9s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$3,880"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb10",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb10s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Unexplained difference: "
+          },
+          {
+            "_key": "enb10s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$0"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb11",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb11s0",
+            "_type": "span",
+            "marks": [],
+            "text": "The report explains the $120 difference in this example. Some processors bill fees separately, and your payout may include other adjustments. Use your own records rather than assuming every gap is a fee."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb12",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb12s0",
+            "_type": "span",
+            "marks": [],
+            "text": "If the payout still does not match"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "enb13",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb13s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Look for refunds, disputed charges or other adjustments on the processor report, and check whether a transaction or deposit belongs to another payout. Tips and sales tax may be included in card payments, so compare the same components in each report. If a difference remains, note the amount, batch or transaction identifiers, relevant dates and what you have already checked. Ask your processor about an unexplained payout and share the records with your bookkeeper."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb14",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb14s0",
+            "_type": "span",
+            "marks": [],
+            "text": "A matched deposit explains the movement of a particular payout; it does not show the restaurant’s profit. The deposit alone does not account for food, labor or other business costs. Ask your accountant how to record fees, tips, sales tax and adjustments in your own books."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "enb15",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "enb15s0",
+            "_type": "span",
+            "marks": [],
+            "text": "For help organizing business records, explore "
+          },
+          {
+            "_key": "enb15s1",
+            "_type": "span",
+            "marks": [
+              "enb15l0"
+            ],
+            "text": "Strategic Bookkeeping"
+          },
+          {
+            "_key": "enb15s2",
+            "_type": "span",
+            "marks": [],
+            "text": "."
+          }
+        ],
+        "markDefs": [
+          {
+            "_key": "enb15l0",
+            "_type": "link",
+            "href": "/en/strategic-bookkeeping"
+          }
+        ],
+        "style": "normal"
+      }
+    ],
+    "es": [
+      {
+        "_key": "esb0",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb0s0",
+            "_type": "span",
+            "marks": [],
+            "text": "La caja indica que sus clientes pagaron $4,000 con tarjeta el viernes. El lunes llegan $3,880 al banco. Antes de considerar que faltan $120, consulte el informe de depósitos del procesador de pagos. Un depósito puede abarcar transacciones distintas de las que aparecen en el informe de ventas, y puede haber cargos u otros ajustes antes de que el dinero llegue al banco."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb1",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb1s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Empiece por las transacciones, no solo por las fechas"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "esb2",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb2s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Busque el informe de caja o punto de venta, el informe de liquidación o depósito del procesador y el estado de cuenta bancario. Revise la ubicación, el período y el tipo de pago en cada uno. Un pago hecho tarde el viernes podría entrar en un depósito posterior si se procesó después de la hora de cierre del lote. La fecha del depósito bancario no necesariamente coincide con la fecha de todas las ventas que incluye."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb3",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb3s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Compare el identificador del lote y el período que abarca, cuando sus informes los proporcionen. Compare pagos con tarjeta con pagos con tarjeta; mantenga separados el efectivo en caja y los pagos de plataformas de entrega, a menos que sus informes indiquen que están incluidos en el depósito que revisa. Según el procesador, un depósito puede agrupar transacciones o un lote puede aparecer en más de un depósito."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb4",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb4s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Revise un depósito paso a paso"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "esb5",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb5s0",
+            "_type": "span",
+            "marks": [],
+            "text": "En este ejemplo ficticio, los $4,000 de pagos con tarjeta del viernes están incluidos en el depósito. El informe del procesador muestra $120 en cargos descontados y ningún otro ajuste:"
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb6",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb6s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Pagos con tarjeta liquidados: "
+          },
+          {
+            "_key": "esb6s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$4,000"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb7",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb7s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Cargos descontados de este depósito: "
+          },
+          {
+            "_key": "esb7s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "−$120"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb8",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb8s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Depósito esperado: "
+          },
+          {
+            "_key": "esb8s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$3,880"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb9",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb9s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Depósito que aparece en el banco: "
+          },
+          {
+            "_key": "esb9s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$3,880"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb10",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb10s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Diferencia sin explicar: "
+          },
+          {
+            "_key": "esb10s1",
+            "_type": "span",
+            "marks": [
+              "strong"
+            ],
+            "text": "$0"
+          }
+        ],
+        "level": 1,
+        "listItem": "bullet",
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb11",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb11s0",
+            "_type": "span",
+            "marks": [],
+            "text": "En este ejemplo, el informe explica la diferencia de $120. Algunos procesadores cobran los cargos por separado y su depósito puede incluir otros ajustes. Use sus propios registros en lugar de suponer que toda diferencia se debe a un cargo."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb12",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb12s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Si el depósito todavía no coincide"
+          }
+        ],
+        "markDefs": [],
+        "style": "h2"
+      },
+      {
+        "_key": "esb13",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb13s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Busque reembolsos, cargos en disputa u otros ajustes en el informe del procesador y verifique si alguna transacción o depósito corresponde a otro período de pago. Los pagos con tarjeta pueden incluir propinas e impuestos sobre las ventas, así que compare los mismos componentes en cada informe. Si queda una diferencia, anote el monto, los identificadores del lote o las transacciones, las fechas pertinentes y lo que ya revisó. Consulte al procesador sobre cualquier depósito que no pueda explicar y comparta los registros con quien lleva sus libros."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb14",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb14s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Conciliar un depósito explica el movimiento de ese pago; no muestra la ganancia del restaurante. El depósito por sí solo no tiene en cuenta los alimentos, la mano de obra ni los demás costos del negocio. Pregunte a su contador cómo registrar en sus libros los cargos, las propinas, los impuestos sobre las ventas y los ajustes."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      },
+      {
+        "_key": "esb15",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "esb15s0",
+            "_type": "span",
+            "marks": [],
+            "text": "Para organizar los registros de su negocio, conozca nuestra "
+          },
+          {
+            "_key": "esb15s1",
+            "_type": "span",
+            "marks": [
+              "esb15l0"
+            ],
+            "text": "contabilidad estratégica"
+          },
+          {
+            "_key": "esb15s2",
+            "_type": "span",
+            "marks": [],
+            "text": "."
+          }
+        ],
+        "markDefs": [
+          {
+            "_key": "esb15l0",
+            "_type": "link",
+            "href": "/es/strategic-bookkeeping"
+          }
+        ],
+        "style": "normal"
+      }
+    ]
+  },
+  "excerpt": {
+    "_type": "localizedText",
+    "en": "Compare your card settlement report with your bank deposit and find out where timing, fees or other adjustments may explain a difference.",
+    "es": "Compare el informe de liquidación de pagos con tarjeta con el depósito bancario y revise si la fecha, los cargos u otros ajustes explican la diferencia."
+  },
+  "seo": {},
+  "slug": "restaurant-card-sales-bank-deposits",
+  "title": {
+    "_type": "localizedString",
+    "en": "Why Restaurant Card Sales and Bank Deposits Differ",
+    "es": "Por qué las ventas con tarjeta de su restaurante no coinciden con los depósitos"
+  }
+}
