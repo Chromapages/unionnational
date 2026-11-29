@@ -8,8 +8,9 @@ import { trackBookingFunnelEvent } from "@/lib/analytics/bookingFunnel";
 import { GhlExternalTracking } from "@/components/seo/GhlExternalTracking";
 import { getCalendarUrl } from "@/lib/security/content-urls";
 import { useCspNonce } from "@/components/security/CspNonceProvider";
+import { DEFAULT_GHL_CALENDAR_URL } from "@/lib/booking";
+import { Button } from "@/components/ui/Button";
 
-const DEFAULT_GHL_CALENDAR_URL = "https://link.agent-crm.com/widget/booking/sBGopjvf9OdyrfgWqOJx";
 const CALENDAR_LOAD_TIMEOUT_MS = 20000;
 
 function resolveCalendarUrl(src?: string, campaignParams: Record<string, string> = {}) {
@@ -135,9 +136,9 @@ export const BookingCalendar = ({ src, campaignParams }: { src?: string; campaig
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white p-6 text-center" role="alert">
                     <p className="text-sm text-slate-600">{t("loadError")}</p>
                     <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2">
-                        <button type="button" onClick={retryCalendar} className="inline-flex min-h-11 items-center font-semibold text-brand-900 underline decoration-gold-600 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600">
+                        <Button unstyled type="button" onClick={retryCalendar} className="inline-flex min-h-11 items-center font-semibold text-brand-900 underline decoration-gold-600 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600">
                             {t("retry")}
-                        </button>
+                        </Button>
                         <Link href="/contact" className="inline-flex min-h-11 items-center font-semibold text-brand-900 underline decoration-gold-600 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600">
                         {t("contact")}
                         </Link>

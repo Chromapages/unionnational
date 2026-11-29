@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { ServiceCard } from "@/lib/services/coreServiceCards";
+import { Button } from "@/components/ui/Button";
 
 export interface DesktopOutcome {
     number: string;
@@ -66,7 +67,7 @@ export function ServicesDesktopShowcase({
                     const isActive = selected === index;
 
                     return (
-                        <button
+                        <Button unstyled
                             key={outcome.number}
                             type="button"
                             aria-pressed={isActive}
@@ -81,7 +82,7 @@ export function ServicesDesktopShowcase({
                                 <span className="mt-1 block text-[11px] font-bold uppercase tracking-[0.15em] text-slate-600">{outcome.eyebrow}</span>
                                 <span className="mt-1.5 block font-heading text-base font-bold leading-tight text-brand-950">{outcome.title}</span>
                             </span>
-                        </button>
+                        </Button>
                     );
                 })}
             </div>
@@ -143,10 +144,10 @@ export function ServicesDesktopShowcase({
                     <span className="block text-sm font-bold uppercase tracking-[0.17em] text-gold-900">{compareEyebrow}</span>
                     <span className="mt-1 block text-base text-slate-600">{compareDescription}</span>
                 </span>
-                <Link href="/services" data-analytics="services_section_compare_all_click" className="group inline-flex min-h-16 shrink-0 items-center gap-4 rounded-lg bg-brand-950 px-7 text-base font-semibold text-white transition-colors hover:bg-brand-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-gold-600 focus-visible:ring-offset-2">
+                <Button asChild unstyled><Link href="/services" data-analytics="services_section_compare_all_click" className="group inline-flex min-h-16 shrink-0 items-center gap-4 rounded-lg bg-brand-950 px-7 text-base font-semibold text-white transition-colors hover:bg-brand-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-gold-600 focus-visible:ring-offset-2">
                     {compareCta}
                     <ArrowRight className="h-6 w-6 text-gold-300 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
-                </Link>
+                </Link></Button>
             </div>
         </div>
     );

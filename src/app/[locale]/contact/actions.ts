@@ -2,7 +2,7 @@
 
 import { z } from "zod"
 import { logger } from "@/lib/observability/logger"
-import { normalizePhone, forwardToGhl } from "@/lib/intake/shared"
+import { normalizePhone, forwardToGhl, leadFailureStatus } from "@/lib/intake/shared"
 import { checkLeadIngress, checkLeadContact } from "@/lib/security/lead-ingress"
 import { headers } from "next/headers"
 import { getEnv } from "@/lib/config/env"
@@ -22,15 +22,31 @@ const ContactFormSchema = z.object({
     privacy: z.literal(true, { message: "You must agree to the privacy policy" }),
 }).refine((data) => data.industry ? data.goal === "industry-inquiry" : data.goal !== "industry-inquiry")
 
-export type ContactFormState = { status: "idle" } | { status: "success" } | { status: "error"; message: string }
+export type ContactFormState = { status: "idle" } | { status: "success"; acknowledged?: true } | { status: "error"; message: string; unconfirmed?: true; conflict?: true }
+
+function contactIngressUrl(baseUrl: string, requestHeaders: Headers): string {
+    const origin = requestHeaders.get("origin")
+    if (process.env.NODE_ENV !== "development" || !origin || requestHeaders.get("sec-fetch-site") !== "same-origin") return baseUrl
+    const configured = new URL(baseUrl)
+    if (configured.protocol !== "http:") return baseUrl
+    if (configured.hostname === "localhost") configured.hostname = "127.0.0.1"
+    else if (configured.hostname === "127.0.0.1") configured.hostname = "localhost"
+    else return baseUrl
+    // Next dev may listen on the other loopback spelling. Never derive the port or trust a proxy header.
+    return origin === configured.origin ? configured.origin : baseUrl
+}
 
 export async function submitContactForm(
     _prevState: ContactFormState | null,
     formData: FormData
 ): Promise<ContactFormState> {
     const requestHeaders = await headers()
-    const ingress = await checkLeadIngress(new Request(getEnv("NEXT_PUBLIC_BASE_URL") || "http://localhost", { headers: requestHeaders }))
-    if (!ingress.ok) return { status: "error", message: ingress.error }
+    const baseUrl = getEnv("NEXT_PUBLIC_BASE_URL") || "http://localhost"
+    const ingress = await checkLeadIngress(new Request(contactIngressUrl(baseUrl, requestHeaders), { headers: requestHeaders }))
+    if (!ingress.ok) {
+        logger.warn("Contact ingress rejected", { status: ingress.status })
+        return { status: "error", message: ingress.error }
+    }
     const raw = {
         _hpt: formData.get("_hpt") ?? undefined,
         goal: formData.get("goal"),
@@ -66,7 +82,7 @@ export async function submitContactForm(
     // ponytail: email-keyed quotas avoid spoofable proxy headers; add an edge challenge if rotating addresses becomes material.
     const rateLimit = await checkLeadContact(d.email)
     if (!rateLimit.ok) {
-        logger.warn("Contact form rate limited")
+        logger.warn("Contact quota rejected", { status: rateLimit.status })
         return { status: "error", message: rateLimit.error }
     }
 
@@ -112,9 +128,10 @@ export async function submitContactForm(
             return { status: "error", message: "Submission failed. Please try again." }
         }
         logger.info("Contact form submitted", { goal: d.goal })
-        return { status: "success" }
+        return d.industry ? { status: "success" } : { status: "success", acknowledged: true }
     } catch (err) {
-        logger.error("Contact form error", err)
-        return { status: "error", message: "An unexpected error occurred." }
+        const status = leadFailureStatus(err)
+        logger.error("Contact form error", err, { status })
+        return { status: "error", message: "An unexpected error occurred.", ...(d.industry ? {} : status === 409 ? { conflict: true } : { unconfirmed: true }) }
     }
 }

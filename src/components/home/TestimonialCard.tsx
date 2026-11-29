@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Star, Quote, ChevronRight } from 'lucide-react';
 import { TestimonialModal } from '@/components/ui/TestimonialModal';
+import { Button } from "@/components/ui/Button";
 
 interface TestimonialCardProps {
     testimonial: {
@@ -75,14 +76,14 @@ export const TestimonialCard = ({ testimonial, index, className = "" }: Testimon
 
                 {/* Read More Button */}
                 {isTruncated && (
-                    <button
+                    <Button unstyled
                         type="button"
                         onClick={handleOpenModal}
                         className="inline-flex items-center gap-1 text-gold-500 hover:text-gold-400 transition-colors duration-200 text-sm font-medium mb-4 group/btn w-fit"
                     >
                         Read More
                         <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform duration-200" />
-                    </button>
+                    </Button>
                 )}
 
                 {/* Author */}

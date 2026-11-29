@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { canUseOptionalTracking, setTrackingChoice } from "./privacy";
+import { canUseOptionalTracking, isTrackingPageAllowed, setTrackingChoice } from "./privacy";
 
 beforeEach(() => { localStorage.clear(); window.history.replaceState({}, "", "/en"); });
 describe("optional tracking permission", () => {
@@ -18,5 +18,18 @@ describe("optional tracking permission", () => {
         }
         window.history.replaceState({}, "", "/es/about?utm_source=campaign");
         expect(canUseOptionalTracking()).toBe(true);
+    });
+    it.each([
+        "/en/shop", "/es/shop/the-s-corp-playbook", "/en/shop/cart", "/es/shop/success",
+        "/en/%73hop", "/es/%73hop/the-s-corp-playbook", "/en/%2573hop", "/es/%ZZ",
+        "/en/construction/profit-blueprint",
+    ])("keeps %s untracked despite consent", url => {
+        setTrackingChoice(true);
+        window.history.replaceState({}, "", url);
+        expect(canUseOptionalTracking()).toBe(false);
+    });
+
+    it("preserves legitimate encoded public routes", () => {
+        expect(isTrackingPageAllowed("/es/blog/gu%C3%ADa?utm_source=fixture")).toBe(true);
     });
 });

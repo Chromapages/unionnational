@@ -36,6 +36,7 @@ type HomePageData = {
 type ContactSettings = {
     heroSubtitle?: string;
     contactPhone?: string;
+    contactEmail?: string;
     officeAddress?: {
         street?: string;
         city?: string;
@@ -114,6 +115,7 @@ export function JsonLd({
         description,
         url: "https://unionnationaltax.com",
         telephone: contactSettings?.contactPhone || siteSettings.phone,
+        email: contactSettings?.contactEmail,
         image: logoUrl,
         priceRange: siteSettings.priceRange,
         foundingDate: siteSettings.foundingYear ? `${siteSettings.foundingYear}` : undefined,

@@ -5,6 +5,10 @@ import { buildLocaleNavigationHref, useSynchronizedLocale } from "./use-synchron
 const fixture = vi.hoisted(() => ({ locale: "en", pathname: "/shop", router: { replace: vi.fn() }, documentReplace: vi.fn(), getPathname: vi.fn(({ href, locale }: { href: string; locale: string }) => `/${locale}${href === '/' ? '' : href}`), channels: [] as Array<{ onmessage: ((event: MessageEvent<{ locale?: unknown }>) => void) | null; postMessage: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> }> }));
 vi.mock("next-intl", () => ({ useLocale: () => fixture.locale }));
 vi.mock("@/i18n/navigation", () => ({ getPathname: fixture.getPathname, usePathname: () => fixture.pathname, useRouter: () => fixture.router }));
+const contact = vi.hoisted(() => ({ kind: null as null | "clear" | "draft" | "delivery" }));
+vi.mock("@/components/contact/ContactDraftNavigation", () => ({
+  useContactDraftNavigation: () => contact.kind === null ? null : { getProtection: () => ({ kind: contact.kind }) },
+}));
 const realWindow = window;
 
 class LanguageChannel {
@@ -20,11 +24,13 @@ function withoutChannel() {
 }
 
 beforeEach(() => {
+  contact.kind = null;
   fixture.locale = "en";
   fixture.pathname = "/shop";
   fixture.router.replace.mockReset();
   fixture.documentReplace.mockReset(); fixture.getPathname.mockClear();
   fixture.channels.length = 0;
+  document.documentElement.lang = "en";
   localStorage.clear();
   document.cookie = "NEXT_LOCALE=; path=/; max-age=0";
   window.history.replaceState({}, "", "/en/shop?category=books#results");
@@ -144,5 +150,55 @@ describe("synchronized language selection", () => {
     expect(fixture.documentReplace).toHaveBeenLastCalledWith('/en?utm_source=fixture#how-it-works');
     expect(fixture.router.replace).not.toHaveBeenCalled();
     expect(document.cookie).toContain('NEXT_LOCALE=en');
+  });
+
+  it.each([
+    [null, false, true], [null, true, true], ["clear", false, true], ["clear", true, false],
+    ["draft", false, false], ["draft", true, false], ["delivery", false, false], ["delivery", true, false],
+  ] as const)("observes Contact scope %s, native dialog open=%s, sync=%s", (kind, open, expected) => {
+    contact.kind = kind;
+    const dialog = document.createElement("dialog");
+    if (open) dialog.setAttribute("open", "");
+    document.body.append(dialog);
+    try {
+      renderHook(() => useSynchronizedLocale());
+      act(() => fixture.channels[0].onmessage?.({ data: { locale: "es" } } as MessageEvent<{ locale?: unknown }>));
+      expect(fixture.documentReplace).toHaveBeenCalledTimes(expected ? 1 : 0);
+      expect(document.documentElement.lang).toBe(expected ? "es" : "en");
+      expect(document.cookie.includes("NEXT_LOCALE=es")).toBe(expected);
+    } finally { dialog.remove(); }
+  });
+
+  it("ignores protected incoming storage changes without replay after becoming clear", () => {
+    withoutChannel();
+    contact.kind = "draft";
+    renderHook(() => useSynchronizedLocale());
+    const incoming = () => window.dispatchEvent(new StorageEvent("storage", { key: "union-national-locale", newValue: '{"locale":"es"}' }));
+    act(incoming);
+    expect(fixture.documentReplace).not.toHaveBeenCalled();
+    expect(document.cookie).not.toContain("NEXT_LOCALE=es");
+    contact.kind = "clear";
+    expect(fixture.documentReplace).not.toHaveBeenCalled();
+    act(incoming);
+    expect(fixture.documentReplace).toHaveBeenCalledExactlyOnceWith("/es/shop?category=books#results");
+  });
+
+  it("can replace from a detached switcher without accessing transition or sync writes", () => {
+    fixture.pathname = "/contact";
+    window.history.replaceState({}, "", "/en/contact?src=fixture#consultation-form");
+    const { result, unmount } = renderHook(() => useSynchronizedLocale());
+    const resume = result.current.syncLocale;
+    const channel = fixture.channels[0];
+    unmount();
+    resume("es", "document-only");
+    expect(fixture.documentReplace).toHaveBeenCalledExactlyOnceWith("/es/contact?src=fixture#consultation-form");
+    expect(channel.postMessage).not.toHaveBeenCalled();
+    expect(localStorage).toHaveLength(0);
+    expect(document.cookie).not.toContain("NEXT_LOCALE=es");
+    expect(document.documentElement.lang).toBe("en");
+    fixture.documentReplace.mockImplementationOnce(() => { throw new Error("Synthetic navigation rejection"); });
+    expect(() => resume("es", "document-only")).toThrow("Synthetic navigation rejection");
+    expect(document.documentElement.lang).toBe("en");
+    expect(channel.postMessage).not.toHaveBeenCalled();
   });
 });

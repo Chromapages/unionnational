@@ -12,6 +12,14 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("BookingCtaLink navigation state", () => {
     const props = { label: "Book", openingLabel: "Opening", externalLabel: "New tab" };
+    it("preserves explicit validated context instead of replacing it with the homepage default", () => {
+        render(<BookingCtaLink {...props} href="/book?returnTo=%2Fservices" />);
+        expect(screen.getByRole("link")).toHaveAttribute("href", "/book?returnTo=%2Fservices");
+    });
+    it("returns homepage visitors to the existing strategy brief", () => {
+        render(<BookingCtaLink {...props} href="/book" />);
+        expect(screen.getByRole("link")).toHaveAttribute("href", "/book?returnTo=%2F%23how-it-works");
+    });
     it("keeps modified and external activations available on the original page", () => {
         const view = render(<BookingCtaLink {...props} href="/book" />);
         fireEvent.click(screen.getByRole("link"), { ctrlKey: true });

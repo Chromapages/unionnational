@@ -5,6 +5,7 @@ import { ArrowRight, CircleDollarSign, LineChart, Factory, CheckCircle2 } from "
 import { Link } from "@/i18n/navigation";
 import { motion } from "framer-motion";
 import { useSyncExternalStore } from "react";
+import { Button } from "@/components/ui/Button";
 
 export const ThreeCorePaths = () => {
     const t = useTranslations("HomePage.ThreeCorePaths");
@@ -110,13 +111,13 @@ export const ThreeCorePaths = () => {
                                 ))}
                             </div>
 
-                            <Link
+                            <Button asChild unstyled><Link
                                 href={path.href}
                                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-brand-900/10 px-4 py-4 font-bold text-brand-950 transition-all duration-300 hover:border-gold-500/30 hover:bg-gold-500 hover:text-brand-950"
                             >
                                 {t(`${path.key}.cta`)}
                                 <ArrowRight size={18} />
-                            </Link>
+                            </Link></Button>
                         </motion.div>
                     ))}
                 </div>

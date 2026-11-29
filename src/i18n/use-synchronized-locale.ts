@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useTransition } from "react";
 import { useLocale } from "next-intl";
 import { getPathname, usePathname } from "@/i18n/navigation";
+import { useContactDraftNavigation } from "@/components/contact/ContactDraftNavigation";
 
 type SupportedLocale = "en" | "es";
 
@@ -48,6 +49,7 @@ function replaceLocaleDocument(pathname: string, locale: SupportedLocale) {
 export function useSynchronizedLocale() {
   const locale = useLocale() as SupportedLocale;
   const pathname = usePathname();
+  const getContactProtection = useContactDraftNavigation()?.getProtection;
   const localeRef = useRef<SupportedLocale>(locale);
   const channelRef = useRef<BroadcastChannel | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -59,6 +61,7 @@ export function useSynchronizedLocale() {
 
   const applyLocale = useCallback(
     (nextLocale: SupportedLocale) => {
+      if (getContactProtection && (getContactProtection().kind !== "clear" || document.querySelector("dialog[open]") !== null)) return;
       setLocaleCookie(nextLocale);
       setDocumentLanguage(nextLocale);
 
@@ -70,7 +73,7 @@ export function useSynchronizedLocale() {
         replaceLocaleDocument(pathname, nextLocale);
       });
     },
-    [pathname, startTransition]
+    [pathname, startTransition, getContactProtection]
   );
 
   useEffect(() => {
@@ -118,7 +121,11 @@ export function useSynchronizedLocale() {
   }, [applyLocale]);
 
   const syncLocale = useCallback(
-    (nextLocale: SupportedLocale) => {
+    (nextLocale: SupportedLocale, mode: "shared" | "document-only" = "shared") => {
+      if (mode === "document-only") {
+        replaceLocaleDocument(pathname, nextLocale);
+        return;
+      }
       setLocaleCookie(nextLocale);
       setDocumentLanguage(nextLocale);
 

@@ -5,6 +5,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { trackFooterInteraction } from "@/lib/analytics/footerInteractions";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 export interface FooterNavigationLink {
     href: string;
@@ -107,7 +108,7 @@ function MobileFooterGroup({ group, index, campaignSearch }: { group: FooterNavi
     return (
         <section aria-labelledby={triggerId}>
             <h2>
-                <button
+                <Button unstyled
                     id={triggerId}
                     type="button"
                     aria-expanded={expanded}
@@ -128,7 +129,7 @@ function MobileFooterGroup({ group, index, campaignSearch }: { group: FooterNavi
                         aria-hidden="true"
                         className={`h-4 w-4 shrink-0 text-[#e2bb58] transition-transform duration-150 ease-out motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
                     />
-                </button>
+                </Button>
             </h2>
 
             <div

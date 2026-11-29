@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ArrowRight, Calculator, DollarSign } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/FormControls";
 
 export function SCorpCalculator() {
     const [netIncome, setNetIncome] = useState<string>("");
@@ -67,7 +68,7 @@ export function SCorpCalculator() {
                     </label>
                     <div className="relative">
                         <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-900/60" />
-                        <input
+                        <Input unstyled
                             type="number"
                             placeholder="150000"
                             value={netIncome}

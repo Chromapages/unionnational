@@ -11,8 +11,50 @@
             "body": "Vuelva a visitar esta página para encontrar artículos de Union National Tax sobre impuestos y negocios."
         }
     },
+    "Video": {
+        "playVideo": "Reproducir video", "embedTitle": "Reproductor de video", "thumbnail": "Miniatura del video",
+        "unsupported": "Este formato de archivo de video no es compatible con el navegador. Suba un archivo `mp4` o `webm` para mostrarlo aquí.",
+        "player": "Reproductor de video", "play": "Reproducir", "pause": "Pausar", "seek": "Buscar en el video", "position": "{current} de {duration}",
+        "mute": "Silenciar", "unmute": "Activar sonido", "volume": "Volumen", "speed": "Velocidad de reproducción", "speeds": "Velocidades de reproducción",
+        "exitPip": "Salir de imagen en imagen", "enterPip": "Activar imagen en imagen", "rewind": "Retroceder 10 segundos", "forward": "Avanzar 10 segundos",
+        "exitFullscreen": "Salir de pantalla completa", "enterFullscreen": "Activar pantalla completa"
+    },
+    "FAQPage": {
+        "metaTitle": "Preguntas frecuentes | Union National Tax",
+        "metaDescription": "Encuentre respuestas a preguntas frecuentes sobre nuestros servicios fiscales, precios y estrategias para contratistas y propietarios de negocios.",
+        "badge": "Base de conocimientos", "title": "La guía de", "titleAccent": "estrategia",
+        "description": "Respuestas claras y técnicas para orientarle en las complejidades de la estrategia fiscal, el crecimiento financiero y el cumplimiento normativo.",
+        "ctaTitle": "¿Todavía tiene", "ctaAccent": "preguntas?",
+        "ctaDescription": "Cada negocio es único. Nuestro equipo de agentes inscritos y contadores públicos certificados (CPA) está listo para hablar de su situación específica.",
+        "book": "Reserve una llamada estratégica gratuita", "email": "Escriba a nuestro equipo"
+    },
+    "LegalPage": {
+        "notFound": "Página no encontrada", "metaDescription": "Documentación legal: {title} de Union National Tax.",
+        "badge": "Documentación legal", "updated": "Última actualización: {date}", "contents": "Contenido",
+        "jump": "Ir a una sección", "openContents": "Abrir índice", "closeContents": "Cerrar índice", "plainLanguage": "En lenguaje sencillo"
+    },
+    "ThankYou": {
+        "badge": "Gracias",
+        "title": "Gracias por Su Interés",
+        "description": "Si tiene preguntas sobre su solicitud o cómo programar una consulta gratuita, comuníquese con nuestro equipo.",
+        "whatToExpectTitle": "Prepárese para una Consulta",
+        "step1": "Anote sus preguntas fiscales y las prioridades de su negocio",
+        "step2": "Revise cualquier confirmación de programación para ver los detalles de su cita",
+        "step3": "Comuníquese con nuestro equipo si necesita ayuda para programar una cita",
+        "returnHome": "Volver al Inicio",
+        "exploreHub": "Explorar Libros de Estrategia"
+    },
+    "CookieConsent": {
+        "title": "Preferencias de Privacidad y Cookies",
+        "description": "Utilizamos cookies esenciales para el funcionamiento del sitio y herramientas analíticas opcionales para evaluar el rendimiento de nuestras estrategias fiscales. Puede modificar sus preferencias en cualquier momento.",
+        "acceptAll": "Aceptar Todas",
+        "essentialOnly": "Solo Esenciales",
+        "preferences": "Preferencias"
+    },
     "ServiceDetailPresentation": {
         "processLink": "Vea cómo funciona el proceso",
+        "videoHeading": "Descripción general del servicio",
+        "videoUnavailable": "Su navegador no admite videos integrados.",
         "faqSupport": {
             "eyebrow": "Apoyo",
             "title": "¿Preguntas antes de elegir?",
@@ -81,7 +123,8 @@
         "healthCheck": "Revisión de Salud",
         "resources": "Guías y herramientas",
         "bookCall": "Reservar llamada de estrategia",
-        "bookShort": "Reservar",
+        "requestCall": "Solicitar una llamada de estrategia",
+        "requestShort": "Solicitar",
         "defaultCompanyName": "Union National Tax",
         "logoHomeAria": "Inicio de {company}",
         "contactButtonAria": "Ver la información de contacto",
@@ -189,11 +232,11 @@
         "disclaimerLabel": "Aviso:",
         "disclaimerBody": "La información de este sitio web es solo para fines informativos generales y no constituye asesoría fiscal, legal, contable ni financiera. El uso de este sitio no crea una relación profesional. Consulte a un profesional calificado para recibir orientación específica para su situación.",
         "followOn": "Síganos en {platform} (se abre en una pestaña nueva)",
-        "fallbackAddress": "Utah, Estados Unidos",
-        "fallbackPhone": "(801) 555-0123",
+        "fallbackAddress": "287 E 950 S, Orem, UT 84058",
+        "fallbackPhone": "(385) 425-5410",
         "fallbackEmail": "hello@unionnationaltax.com",
         "complianceLinks": {
-            "taxResolution": "Back Taxes & IRS Tax Resolution",
+            "taxResolution": "Impuestos atrasados y resolución de asuntos fiscales con el IRS",
             "taxPrep": "Declaración y preparación de impuestos",
             "newBusinessFormation": "Formación de nuevos negocios",
             "payroll": "Servicios de nómina"
@@ -222,6 +265,10 @@
         "readMoreClientResults": "Ver más resultados de clientes y casos de estudio",
         "trustedByBusinessOwners": "Más de 1,000 dueños de negocios atendidos",
         "verifiedClient": "Cliente verificado",
+        "clientResultsEyebrow": "Resultados de clientes",
+        "googleReview": "Reseña de Google",
+        "reviewTranslatedFromEnglish": "Traducida del inglés",
+        "viewGoogleReviewSource": "Ver la fuente en Google Maps",
         "learnMore": "Más Información",
         "getStarted": "Comenzar",
         "viewAll": "Ver Todo"
@@ -229,14 +276,19 @@
     "ServicesPage": {
         "Desktop": {
             "bookingLabel": "Reservar una llamada estratégica",
+            "healthAssessment": {
+                "heading": "¿No sabe por dónde empezar?",
+                "body": "Use la Evaluación gratuita de salud financiera para identificar temas que conviene revisar antes de elegir el apoyo que su negocio necesita.",
+                "cta": "Realice la evaluación gratuita"
+            },
             "hero": {
-                "eyebrow": "Servicios para empresas de construcción",
+                "eyebrow": "Servicios para propietarios de negocios",
                 "title": "Apoyo fiscal y financiero para su negocio.",
                 "subtitle": "Elija ayuda para una necesidad específica o un plan anual de apoyo continuo."
             },
             "challenge": {
                 "title": "¿Qué necesita atención ahora?",
-                "subtitle": "Elija su principal inquietud y le mostraremos por dónde comenzar.",
+                "subtitle": "Elija por dónde empezar.",
                 "recommended": "Servicios recomendados",
                 "eyebrow": "Servicios para sus necesidades",
                 "priorityLabel": "Su prioridad",
@@ -244,6 +296,8 @@
                 "investmentLabel": "Inversión desde",
                 "pricingLabel": "Precio",
                 "whyTitle": "¿Por qué estos servicios?",
+                "firstConversation": "De qué hablaremos primero",
+                "compareServices": "Comparar servicios relacionados y precios",
                 "ranks": {
                     "start": {
                         "label": "Comience aquí",
@@ -277,8 +331,12 @@
                 "priceScope": "Estos precios son para servicios individuales. El alcance y la cotización final se confirman antes de comenzar.",
                 "options": {
                     "tax": {
-                        "title": "Pago demasiado en impuestos",
-                        "shortLabel": "Impuestos",
+                        "title": "Planificar mis impuestos",
+                        "firstStep": {
+                            "offering": "Planificación Fiscal Proactiva",
+                            "conversation": "Hablaremos de la estructura de su negocio, sus ingresos y las decisiones fiscales que aún puede tomar este año.",
+                            "action": "Explorar la planificación fiscal"
+                        },
                         "panelTitle": "Conserve más de lo que gana.",
                         "panelDescription": "Revise su estructura empresarial y planifique las decisiones fiscales antes de los plazos.",
                         "goal": "Ayudarle a evaluar oportunidades para reducir su carga fiscal y conservar más de lo que gana, de forma legal y estratégica.",
@@ -310,8 +368,12 @@
                         ]
                     },
                     "numbers": {
-                        "title": "No confío en mis números",
-                        "shortLabel": "Números",
+                        "title": "Poner al día mis libros",
+                        "firstStep": {
+                            "offering": "Contabilidad Estratégica",
+                            "conversation": "Hablaremos de cómo lleva su contabilidad, qué meses quedan por registrar o qué cuentas están pendientes, y qué conviene atender primero.",
+                            "action": "Explorar el apoyo contable"
+                        },
                         "panelTitle": "Obtenga una visión más clara de sus números.",
                         "panelDescription": "Obtenga libros actualizados, informes claros y datos fiables de flujo de caja.",
                         "goal": "Ayudarle a entender sus finanzas con registros precisos, informes útiles y mayor visibilidad del flujo de caja.",
@@ -342,9 +404,16 @@
                             "Sistemas de nómina y registros de empleados confiables."
                         ]
                     },
+                    "notice": {
+                        "title": "Aviso del IRS",
+                        "firstStep": {
+                            "offering": "Impuestos atrasados y resolución de deudas con el IRS",
+                            "conversation": "Hablaremos del aviso, de su plazo y de si UNT puede ayudarle. No comparta el aviso ni datos confidenciales en formularios públicos.",
+                            "action": "Ver la ayuda con avisos del IRS"
+                        }
+                    },
                     "decisions": {
-                        "title": "Tomo decisiones empresariales más grandes",
-                        "shortLabel": "Decisiones",
+                        "title": "Decisiones de negocio",
                         "panelTitle": "Planifique su próxima decisión de negocio.",
                         "panelDescription": "Evalúe crecimiento, contrataciones e inversiones con proyecciones y orientación financiera.",
                         "goal": "Ayudarle a comparar opciones, entender sus efectos financieros y tomar decisiones empresariales informadas.",
@@ -376,8 +445,7 @@
                         ]
                     },
                     "operations": {
-                        "title": "Necesito que el negocio funcione bien",
-                        "shortLabel": "Operaciones",
+                        "title": "Operaciones del negocio",
                         "panelTitle": "Establezca los sistemas adecuados.",
                         "panelDescription": "Coordine la formación del negocio, la nómina y la declaración de impuestos.",
                         "goal": "Ayudarle a establecer una estructura sólida y coordinar los procesos necesarios para operar su negocio.",
@@ -861,38 +929,38 @@
             "outcomes": {
                 "scorp": {
                     "service": "Ventaja Fiscal S-Corp",
-                    "title": "Reduzca su carga fiscal",
-                    "description": "Evalúe si una elección S-Corp y una estrategia de nómina coordinada podrían reducir impuestos evitables sobre el trabajo por cuenta propia.",
+                    "title": "Deje de pagar de más por una estructura empresarial inadecuada",
+                    "description": "La revisión incluye una evaluación de S-Corp —si reestructurar su compensación le conviene según sus utilidades y su rol— además de un calendario de decisiones que aún se pueden cambiar.",
                     "link": "Explorar Ventaja Fiscal S-Corp"
                 },
                 "taxPlanning": {
                     "service": "Planificación Fiscal Proactiva",
-                    "title": "Planifique antes de los plazos",
-                    "description": "Planifique decisiones de entidad, deducciones, jubilación y fechas mientras todavía haya tiempo para actuar.",
+                    "title": "Su factura de impuestos se decide con decisiones que todavía no ha tomado.",
+                    "description": "Un asesor que solo aparece en abril solo puede registrar el pasado. La planificación anual revisa la estructura de su empresa, su compensación como propietario y los plazos antes de que cierre el año, para que presente impuestos con un plan, no con los números que dejó el año.",
                     "link": "Explorar Planificación Fiscal Proactiva"
                 },
                 "bookkeeping": {
                     "service": "Contabilidad Estratégica",
-                    "title": "Conozca sus cifras",
-                    "description": "Mantenga libros actualizados y listos para decidir que respalden la planificación fiscal, los precios, el flujo de caja y el cumplimiento.",
+                    "title": "Contabilidad hecha para tomar decisiones, no solo para declarar.",
+                    "description": "Cierre mensual, categorías limpias y reportes que usted sí usa: las cifras de las que depende su estrategia fiscal, capturadas correctamente durante todo el año para que los problemas se detecten cuando aún se pueden corregir.",
                     "link": "Explorar Contabilidad Estratégica"
                 },
                 "fractionalCfo": {
                     "service": "CFO Fraccional",
-                    "title": "Lidere con claridad",
-                    "description": "Use pronósticos, modelos financieros y orientación ejecutiva para tomar decisiones empresariales de mayor alcance.",
+                    "title": "El control financiero no debería ser un evento anual.",
+                    "description": "Orientación financiera de nivel directivo con ritmo mensual: pronósticos de flujo de efectivo, presupuestos, reportes que se leen de una sola vez y cifras claras detrás de cada decisión importante — sin el costo ni el compromiso de contratar un CFO de tiempo completo.",
                     "link": "Explorar Servicios de CFO Fraccional"
                 },
                 "formation": {
                     "service": "Formación de nuevos negocios",
-                    "title": "Comience bien estructurado",
-                    "description": "Elija y establezca la entidad comercial, los registros y la base operativa que requiere su próxima etapa.",
+                    "title": "Comience con la estructura que su empresa necesitará en su quinto año.",
+                    "description": "La elección de entidad, el EIN y las decisiones de cumplimiento adelantan su posición fiscal desde el primer día. Constituimos LLC, S-Corp y C-Corp correctamente desde la primera vez —incluyendo los pasos de registro y los plazos de presentación que muchos propietarios no conocen hasta que les cuestan.",
                     "link": "Explorar Formación de nuevos negocios"
                 },
                 "payroll": {
                     "service": "Servicios de nómina",
-                    "title": "Pague con precisión",
-                    "description": "Administre nóminas, declaraciones y procesos de cumplimiento confiables sin agregar carga administrativa a su negocio.",
+                    "title": "Haga bien la nómina desde la primera vez —y en todas las demás.",
+                    "description": "Salarios de propietario, formularios W-2, declaraciones trimestrales y alineación de compensación razonable, manejados a tiempo: las obligaciones de nómina detrás de una elección S-Corp o de un equipo en crecimiento, sin sorpresas de sanciones.",
                     "link": "Explorar Servicios de nómina"
                 }
             },
@@ -1609,9 +1677,9 @@
             "title": "Cuéntenos sobre su negocio.",
             "subtitle": "Comparta sus datos de contacto y, si lo desea, una pregunta para nuestro equipo.",
             "labels": {
-                "firstName": "Nombre",
-                "lastName": "Apellido",
-                "email": "Correo electrónico",
+                "firstName": "Nombre (obligatorio)",
+                "lastName": "Apellido (obligatorio)",
+                "email": "Correo electrónico (obligatorio)",
                 "phone": "Teléfono (opcional)",
                 "message": "Su pregunta (opcional)"
             },
@@ -1628,9 +1696,11 @@
             "sending": "Enviando consulta…"
         },
         "validation": {
-            "firstNameRequired": "Ingrese un nombre de 2 a 100 caracteres.",
-            "lastNameRequired": "Ingrese un apellido de 2 a 100 caracteres.",
-            "emailInvalid": "Ingrese una dirección de correo electrónico válida.",
+            "firstNameRequired": "Ingrese su nombre.",
+            "lastNameRequired": "Ingrese su apellido.",
+            "nameTooLong": "Use 100 caracteres como máximo.",
+            "emailInvalid": "Ingrese un correo electrónico válido.",
+            "emailTooLong": "Use un correo electrónico de 254 caracteres como máximo.",
             "phoneInvalid": "Use un máximo de 30 caracteres para su teléfono.",
             "messageInvalid": "Use un máximo de 2.000 caracteres para su pregunta.",
             "privacyRequired": "Acepte la política de privacidad antes de enviar su consulta."
@@ -1639,40 +1709,36 @@
     "ContactPage": {
         "Hero": {
             "eyebrow": "Contacte a Union National Tax",
-            "consultationTitle": "Cuéntenos su situación fiscal. Le conectaremos con el especialista adecuado.",
-            "consultationSubtitle": "Encuentre deducciones omitidas, prepárese para una auditoría o reestructure antes de la temporada fiscal. Reciba una respuesta en un plazo de dos horas hábiles.",
-            "proof": {
-                "label": "Por qué los clientes confían en Union National Tax",
-                "eaLicensed": "Licencia EA",
-                "irsRepresentation": "Representación ante el IRS",
-                "avgResponse": "Respuesta promedio de 2 h",
-                "clients": "Clientes"
-            },
-            "reviewedBy": "Revisado por {name}, EA",
-            "reviewerTitle": "Director y Estratega Principal",
-            "reviewProcess": "Jason revisa cada consulta y la dirige al estratega más adecuado. El estratega asignado dirigirá la consulta.",
+            "consultationTitle": "Cuéntenos sobre su situación fiscal.",
+            "consultationSubtitle": "Si tiene preguntas sobre planificación fiscal, una auditoría del IRS o la reestructuración de su negocio, solicite una consulta gratuita.",
             "faqTeaser": "¿Preguntas antes de comenzar?",
             "viewFaq": "Ver preguntas frecuentes",
-            "verifiedClient": "Cliente verificado",
             "fallbackTitle": "Construyamos juntos su estrategia fiscal",
-            "fallbackSubtitle": "Ya sea que enfrente una auditoría compleja o quiera reestructurarse para crecer, nuestros estrategas están listos para escucharle.",
-            "stats": {
-                "happyClients": "Clientes satisfechos",
-                "taxSaved": "Impuestos ahorrados",
-                "avgResponse": "Respuesta promedio",
-                "responseTimeValue": "2 horas"
-            }
+            "fallbackSubtitle": "Ya sea que enfrente una auditoría compleja o quiera reestructurarse para crecer, nuestros estrategas están listos para escucharle."
         },
-        "AlternativeCTA": {
-            "eyebrow": "Programación inmediata",
-            "fallbackTitle": "¿Prefiere agendar directamente?",
-            "fallbackSubtitle": "Evite el ir y venir por correo. Reserve una llamada estratégica gratuita de 30 minutos con nuestro equipo.",
-            "callDirectly": "O llámenos directamente",
-            "seeTimes": "Ver horarios disponibles"
+        "details": {
+            "title": "Comuníquese con nuestra oficina",
+            "description": "Llámenos o escríbanos por correo electrónico si tiene una pregunta general o si ya es cliente y necesita ayuda.",
+            "phone": "Teléfono",
+            "email": "Correo electrónico",
+            "office": "Oficina"
+        },
+        "localeWarning": {
+            "switchToSpanish": "¿Cambiar a español y borrar lo ingresado?",
+            "switchToEnglish": "¿Cambiar a inglés y borrar lo ingresado?",
+            "description": "La nueva página no conservará el objetivo seleccionado, sus datos de contacto, el mensaje ni su consentimiento.",
+            "keepEditing": "Seguir editando",
+            "switchAndClear": "Cambiar y borrar",
+            "close": "Cerrar",
+            "settled": "Cierre este aviso y vuelva a seleccionar un idioma si todavía desea cambiarlo."
+        },
+        "officeAlternative": {
+            "description": "¿Tiene una pregunta general o ya es cliente? Llame o escriba a nuestra oficina.",
+            "call": "Llamar ahora"
         },
         "metadata": {
             "title": "Contacto | Union National Tax",
-            "description": "Póngase en contacto con nuestro equipo de expertos fiscales. Programe una consulta o hable directamente con un estratega."
+            "description": "Comuníquese con Union National Tax si tiene una pregunta fiscal o empresarial, o solicite una consulta gratuita."
         },
         "TeamMemberCard": {
             "fallbackName": "Jason Astwood",
@@ -1684,11 +1750,11 @@
                 "15+ Años Exp"
             ],
             "fallbackEmail": "hello@unionnationaltax.com",
-            "fallbackPhone": "(555) 123-4567",
+            "fallbackPhone": "(385) 425-5410",
             "officeLabel": "Oficina",
             "emailLabel": "Correo",
             "phoneLabel": "Teléfono",
-            "defaultAddress": "Distrito Financiero, NYC",
+            "defaultAddress": "287 E 950 S, Orem, UT 84058",
             "mapTitle": "Mapa de Ubicación de Oficina"
         },
         "FAQSection": {
@@ -1698,18 +1764,35 @@
         },
         "MultiStepForm": {
             "progressLabel": "Progreso de la solicitud de consulta",
-            "stepCount": "Paso {current} de {total}",
-            "microcopy": "Toma 45 segundos · Sin obligación · Le conectaremos con el estratega adecuado dentro de 2 horas hábiles.",
-            "errorMessage": "No pudimos enviar su solicitud. Inténtelo de nuevo o llame a nuestra oficina.",
-            "confirmation": {
-                "eyebrow": "Su prioridad seleccionada",
-                "next": "A continuación, comparta algunos datos de contacto para que podamos dirigir su solicitud y preparar al estratega adecuado.",
-                "continue": "Agregar mis datos"
-            },
+            "progressGoal": "Paso 1 de 2 · Objetivo",
+            "progressDetails": "Paso 2 de 2 · Datos",
+            "selectedGoal": "Objetivo seleccionado:",
+            "change": "Cambiar",
+            "changeGoal": "Cambiar objetivo",
+            "draftNotice": "Esta página no guarda borradores para más adelante. Si la recarga o sale de ella, podría perder lo que haya ingresado.",
+            "requiredFields": "Los campos marcados como «obligatorios» deben completarse.",
+            "required": "Obligatorio",
+            "localeReplaceError": "No se pudo iniciar el cambio de idioma. Lo ingresado permanece en esta página. Seleccione un idioma de nuevo para reintentarlo.",
+            "microcopy": "Cuando recibamos su solicitud, podrá elegir un horario o continuar sin agendar.",
+            "messageWarning": "No incluya números de Seguro Social, números de cuenta, documentos fiscales ni otra información confidencial.",
+            "errorMessage": "No pudimos confirmar el envío. Sus datos siguen aquí. Inténtelo de nuevo o llame a nuestra oficina.",
+            "timeoutMessage": "Aún no podemos confirmar el envío. Sus datos siguen aquí. Reintente la misma solicitud o llame a nuestra oficina si sigue sin confirmación.",
+            "conflictMessage": "El identificador de esta solicitud ya está vinculado a otras respuestas. No hemos enviado las respuestas que se muestran aquí. Mantenga esta página abierta y llame a nuestra oficina para revisar la solicitud anterior y conversar sobre sus cambios. No inicie otra solicitud para volver a enviarlas.",
             "success": {
-                "title": "Recibimos su solicitud.",
-                "message": "Gracias. Nuestro equipo revisará su situación y le conectará con el estratega fiscal adecuado. No necesita enviar nada más.",
-                "responseTime": "Espere una respuesta dentro de 2 horas hábiles"
+                "title": "Recibimos su solicitud."
+            },
+            "schedule": {
+                "title": "Elija un horario (opcional)",
+                "intro": "Recibimos su solicitud. Puede elegir un horario para una llamada de estrategia o continuar sin agendar. El calendario confirma la fecha, la hora y la zona horaria de su cita.",
+                "later": "Agendar más tarde",
+                "laterMessage": "No necesita volver a enviar su solicitud. Nuestro equipo puede comunicarse con usted aunque no elija un horario.",
+                "returnMessage": "No necesita volver a enviar su solicitud. Si ya agendó una llamada, consulte la confirmación del calendario antes de elegir otro horario.",
+                "reopen": "Abrir el calendario",
+                "another": "Iniciar otra solicitud",
+                "iframeTitle": "Calendario de llamadas estratégicas",
+                "loading": "Cargando los horarios disponibles…",
+                "error": "No se cargó el calendario. Su solicitud ya se recibió. Intente abrirlo de nuevo o agende más tarde.",
+                "retry": "Reintentar cargar el calendario"
             },
             "step1": {
                 "fallbackTitle": "¿Cuál es su objetivo principal?",
@@ -1732,17 +1815,16 @@
             "step2": {
                 "title": "Algunos detalles sobre usted.",
                 "subtitle": "Usaremos esto para prepararnos para nuestra conversación.",
-                "backButton": "Atrás",
                 "clientTypes": {
                     "business": "Negocio",
                     "individual": "Individual"
                 },
                 "labels": {
-                    "firstName": "Nombre",
-                    "lastName": "Apellido",
-                    "email": "Correo de Trabajo",
-                    "phone": "Teléfono",
-                    "message": "Mensaje (Opcional)"
+                    "firstName": "Nombre (obligatorio)",
+                    "lastName": "Apellido (obligatorio)",
+                    "email": "Correo electrónico (obligatorio)",
+                    "phone": "Teléfono (opcional)",
+                    "message": "Mensaje (opcional)"
                 },
                 "placeholders": {
                     "firstName": "María",
@@ -1751,16 +1833,20 @@
                     "phone": "(555) 000-0000",
                     "message": "Cuéntenos un poco sobre su situación..."
                 },
-                "privacyText": "Acepto la <privacyLink>Política de Privacidad</privacyLink> y doy mi consentimiento para ser contactado. Respetamos su privacidad y nunca compartimos datos.",
+                "privacyText": "Acepto la <privacyLink>Política de Privacidad</privacyLink> y doy mi consentimiento para que se comuniquen conmigo.",
                 "privacyLink": "Política de Privacidad",
-                "submitButton": "Solicitar Consulta",
-                "sending": "Enviando...",
-                "successMessage": "¡Mensaje enviado! (Simulado)"
+                "submitButton": "Enviar solicitud de consulta",
+                "retryButton": "Reintentar esta solicitud",
+                "sending": "Enviando…"
             },
             "validation": {
-                "firstNameRequired": "El nombre es requerido",
-                "lastNameRequired": "El apellido es requerido",
-                "emailInvalid": "Por favor ingrese un correo electrónico válido",
+                "firstNameRequired": "Ingrese su nombre.",
+                "lastNameRequired": "Ingrese su apellido.",
+                "nameTooLong": "Use 100 caracteres como máximo.",
+                "emailInvalid": "Ingrese un correo electrónico válido.",
+                "emailTooLong": "Use un correo electrónico de 254 caracteres como máximo.",
+                "phoneInvalid": "Use 30 caracteres como máximo para el teléfono.",
+                "messageInvalid": "Use 2.000 caracteres como máximo para el mensaje.",
                 "privacyRequired": "Debe aceptar la política de privacidad"
             }
         },
@@ -2550,6 +2636,12 @@
         "privacyNote": "No comparta información fiscal confidencial a través de formularios públicos."
     },
     "ConsumerHome": {
+        "healthAssessment": {
+            "eyebrow": "Evaluación gratuita de salud financiera",
+            "heading": "¿En qué situación financiera se encuentra su negocio?",
+            "body": "Obtenga un punto de partida para revisar las finanzas de su negocio y decidir qué comentar con un profesional.",
+            "cta": "Realice la evaluación gratuita"
+        },
         "taxResolution": {
             "serviceTitle": "Back Taxes & IRS Tax Resolution",
             "eyebrow": "Resolución de impuestos con el IRS",
@@ -2581,7 +2673,6 @@
             "titleAccent": "Cámbiela ahora.",
             "subtitle": "En Union National Tax revisamos su estructura societaria, compensación como propietario y cifras, construyendo el plan proactivo con el que se presentará su próxima declaración.",
             "primaryCta": "Reserve una llamada estratégica",
-            "secondaryCta": "Vea cómo funciona",
             "microproof": "Llamada estratégica de 30 minutos · Traiga lo que tenga · Sin compromiso"
         },
         "proof": {
@@ -2594,6 +2685,26 @@
             "eyebrow": "Resumen de la llamada estratégica",
             "title": "Lo que revisaremos juntos",
             "subtitle": "Una conversación enfocada en revisar su situación, identificar lo importante y definir un próximo paso claro.",
+            "tabletIntro": "Salga con un próximo paso claro tras revisar su negocio y sus prioridades fiscales.",
+            "mobile": {
+                "title": "Aclare la próxima decisión fiscal de su negocio",
+                "subtitle": "En una llamada de 30 minutos, revisaremos su situación, identificaremos oportunidades y definiremos qué hacer después.",
+                "cover": {
+                    "label": "Lo que revisaremos",
+                    "1": "¿La estructura actual de su negocio sigue siendo adecuada?",
+                    "2": "¿Qué decisiones fiscales o financieras requieren atención primero?",
+                    "3": "¿Cuál debería ser el siguiente paso?"
+                },
+                "leaveWith": {
+                    "label": "Lo que se llevará",
+                    "1": "Una visión más clara de su situación actual",
+                    "2": "Oportunidades para priorizar",
+                    "3": "Su próximo paso"
+                },
+                "bookingTitle": "¿Listo para decidir con confianza?",
+                "bookingSubtitle": "Reserve una llamada estratégica de 30 minutos y aclare el próximo paso para su negocio.",
+                "bookingCta": "Reserve una llamada de estrategia fiscal"
+            },
             "review": {
                 "1": "Estructura del negocio",
                 "2": "Cifras actuales",
@@ -2758,5 +2869,322 @@
             },
             "reassurance": "Sin presión de venta. Solo orientación práctica."
         }
+    },
+    "HealthCheck": {
+        "metadata": {
+            "title": "Evaluación de la salud financiera empresarial",
+            "description": "Responde siete preguntas sobre la estructura de tu empresa, el cumplimiento tributario y las operaciones financieras, según la información que proporcionas."
+        },
+        "eyebrow": "Evaluación según tus respuestas",
+        "title": "Diagnóstico financiero",
+        "intro": "Responde preguntas sobre la estructura de tu empresa, el cumplimiento tributario y las operaciones de tu negocio.",
+        "introDetail": "Responde siete preguntas sobre las finanzas de tu empresa.",
+        "sevenQuestions": "Siete preguntas",
+        "start": "Iniciar diagnóstico",
+        "noCard": "No se requiere tarjeta de crédito",
+        "categories": {
+            "entity": "Estructura empresarial",
+            "compliance": "Cumplimiento",
+            "operations": "Operaciones",
+            "total": "Total"
+        },
+        "categoryCopy": {
+            "entity": {
+                "title": "Eficiencia de la estructura empresarial",
+                "description": "La estructura adecuada protege tus ganancias y reduce la exposición ante el IRS."
+            },
+            "compliance": {
+                "title": "Preparación para el cumplimiento",
+                "description": "Las declaraciones precisas previenen sanciones y te mantienen en una posición favorable."
+            },
+            "operations": {
+                "title": "Madurez operativa",
+                "description": "Las operaciones disciplinadas crean una base financiera para el crecimiento."
+            }
+        },
+        "areas": {
+            "entity": "Eficiencia de la estructura empresarial",
+            "compliance": "Estado de cumplimiento ante el IRS",
+            "operations": "Madurez operativa"
+        },
+        "tiers": {
+            "critical": "Riesgo alto",
+            "stable": "Moderado",
+            "growth": "Preparado para crecer"
+        },
+        "questionsLabel": "Preguntas",
+        "liveScore": "Puntuación actual",
+        "questionStep": "Pregunta {step} de {total}",
+        "questionNumber": "Pregunta {step}",
+        "totalQuestions": "{total} en total",
+        "previous": "Pregunta anterior",
+        "moduleStatus": "Estado de los módulos",
+        "status": {
+            "complete": "Completo",
+            "active": "En curso",
+            "idle": "Sin iniciar"
+        },
+        "assessmentScore": "Puntuación de la evaluación",
+        "summaryDescription": "Revisa el resumen y el siguiente paso según tus respuestas.",
+        "generated": "Resumen generado",
+        "submissionError": "No pudimos confirmar tu envío. Tus respuestas siguen aquí. Si el problema continúa, contacta a Union National Tax antes de iniciar otro envío.",
+        "preview": {
+            "eyebrow": "Resumen de la evaluación",
+            "title": "Respuestas completas",
+            "prepared": "Preparado para {name}",
+            "ready": "Tus respuestas están listas para enviar.",
+            "next": "Siguiente paso",
+            "submit": "Envía tus datos para ver el resumen"
+        },
+        "capture": {
+            "eyebrow": "Datos de contacto",
+            "title": "Ver tu evaluación",
+            "description": "Envía tus datos de contacto y respuestas a Union National Tax para ver el resumen de tu evaluación.",
+            "firstName": "Nombre",
+            "lastName": "Apellido",
+            "email": "Correo electrónico",
+            "phone": "Número de teléfono",
+            "submitting": "Enviando...",
+            "submit": "Ver resumen de la evaluación",
+            "notice": "Al enviar, compartes tus datos de contacto y respuestas de la evaluación con Union National Tax. Lee nuestra <privacy>Política de privacidad</privacy>.",
+            "errors": {
+                "firstName": "El nombre es obligatorio",
+                "lastName": "El apellido es obligatorio",
+                "email": "Ingresa un correo electrónico válido",
+                "phone": "Ingresa un número de teléfono válido"
+            }
+        },
+        "results": {
+            "report": "Informe de diagnóstico financiero",
+            "prepared": "Preparado para {name}",
+            "business": "Tu empresa",
+            "basedOn": "Según tus respuestas",
+            "tier": "Nivel del diagnóstico",
+            "service": "Servicio recomendado",
+            "serviceDescription": "Servicio sugerido según la puntuación de tu evaluación.",
+            "snapshot": "Resumen del desempeño",
+            "breakdown": {
+                "entity": "Estructura empresarial",
+                "compliance": "Cumplimiento",
+                "operations": "Operaciones"
+            },
+            "critical": {
+                "title": "Se requiere atención urgente",
+                "description": "La exposición por incumplimiento pone en riesgo el flujo de caja y la continuidad del negocio.",
+                "cta": "Obtener resolución tributaria",
+                "service": "Resolución tributaria",
+                "highlights": {
+                    "one": "Faltan medidas de cumplimiento",
+                    "two": "Flujo de caja expuesto",
+                    "three": "Ineficiencias en la estructura empresarial"
+                }
+            },
+            "stable": {
+                "title": "Estable, pero sin avanzar",
+                "description": "Las operaciones son estables, pero aún hay oportunidades de optimización.",
+                "cta": "Obtener estrategia tributaria",
+                "service": "Estrategia tributaria",
+                "highlights": {
+                    "one": "Cumplimiento moderado",
+                    "two": "Posibilidad de optimizar la estructura",
+                    "three": "Base disponible para crecer"
+                }
+            },
+            "growth": {
+                "title": "Preparado para ampliar el negocio",
+                "description": "Tu base permite la expansión. Ahora enfócate en un crecimiento estratégico.",
+                "cta": "Explorar servicios de CFO externo",
+                "service": "CFO externo",
+                "highlights": {
+                    "one": "Cumplimiento optimizado",
+                    "two": "La estructura permite el crecimiento",
+                    "three": "Madurez operativa sólida"
+                }
+            }
+        },
+        "questions": {
+            "1": {
+                "question": "¿Qué tipo de estructura empresarial tiene tu negocio?",
+                "description": "La estructura de tu empresa determina tu responsabilidad tributaria y nivel de protección.",
+                "options": {
+                    "s-corp": {
+                        "label": "S-Corp",
+                        "description": "Tributación transferida a los propietarios y posibles ahorros en el impuesto sobre el trabajo por cuenta propia"
+                    },
+                    "llc": {
+                        "label": "LLC (un solo miembro o sociedad)",
+                        "description": "Flexible, pero con posibles impuestos más altos sobre el trabajo por cuenta propia"
+                    },
+                    "c-corp": {
+                        "label": "C-Corp",
+                        "description": "Posible doble tributación, pero adecuada para ampliar el negocio"
+                    },
+                    "sole-proprietorship": {
+                        "label": "Propietario único",
+                        "description": "La opción más sencilla, pero con mayor responsabilidad personal e impuestos"
+                    },
+                    "unknown-other": {
+                        "label": "No estoy seguro / Otro",
+                        "description": "Aclaremos esto de inmediato"
+                    }
+                }
+            },
+            "2": {
+                "question": "¿Has presentado todas las declaraciones de impuestos federales y estatales de los últimos 3 años?",
+                "description": "La constancia ante el IRS es la base de la salud financiera.",
+                "options": {
+                    "on-time": {
+                        "label": "Sí, todas se presentaron a tiempo"
+                    },
+                    "late": {
+                        "label": "Presentadas, pero algunas fuera de plazo"
+                    },
+                    "missing-one-two": {
+                        "label": "Faltan 1 o 2 declaraciones"
+                    },
+                    "missing-over-two": {
+                        "label": "Faltan más de 2 declaraciones"
+                    },
+                    "not-sure": {
+                        "label": "No estoy seguro"
+                    }
+                }
+            },
+            "3": {
+                "question": "¿Actualmente debes impuestos atrasados al IRS o al estado?",
+                "options": {
+                    "none": {
+                        "label": "No tengo deudas tributarias pendientes"
+                    },
+                    "under-10k": {
+                        "label": "Sí, menos de $10,000"
+                    },
+                    "10k-50k": {
+                        "label": "Sí, de $10,000 a $50,000"
+                    },
+                    "over-50k": {
+                        "label": "Sí, más de $50,000"
+                    },
+                    "not-sure": {
+                        "label": "No estoy seguro"
+                    }
+                }
+            },
+            "4": {
+                "question": "¿Con qué frecuencia revisas tus estados financieros?",
+                "description": "No puedes gestionar lo que no mides.",
+                "options": {
+                    "monthly": {
+                        "label": "Mensualmente"
+                    },
+                    "quarterly": {
+                        "label": "Trimestralmente"
+                    },
+                    "annually": {
+                        "label": "Anualmente (al declarar impuestos)"
+                    },
+                    "rarely-never": {
+                        "label": "Rara vez / Nunca"
+                    }
+                }
+            },
+            "5": {
+                "question": "¿Separas los gastos personales de los gastos del negocio?",
+                "options": {
+                    "always": {
+                        "label": "Siempre (cuentas separadas)"
+                    },
+                    "usually": {
+                        "label": "Generalmente (rara vez se mezclan)"
+                    },
+                    "sometimes": {
+                        "label": "A veces (se mezclan ocasionalmente)"
+                    },
+                    "mixed": {
+                        "label": "No (están completamente mezclados)"
+                    }
+                }
+            },
+            "6": {
+                "question": "¿Qué sistema usas para registrar los gastos del negocio?",
+                "options": {
+                    "accounting-software": {
+                        "label": "Software de contabilidad (QBO, Xero)"
+                    },
+                    "spreadsheets": {
+                        "label": "Hojas de cálculo"
+                    },
+                    "receipts": {
+                        "label": "Caja de recibos / Recibos"
+                    },
+                    "none": {
+                        "label": "Ningún sistema"
+                    }
+                }
+            },
+            "7": {
+                "question": "¿Realizas planificación tributaria de forma proactiva?",
+                "description": "La planificación tributaria se realiza antes del cierre del año, no después.",
+                "options": {
+                    "year-round": {
+                        "label": "Todo el año con un profesional"
+                    },
+                    "year-end": {
+                        "label": "Algo de planificación al cierre del año"
+                    },
+                    "none": {
+                        "label": "Sin planificación proactiva"
+                    }
+                }
+            }
+        }
+    },
+    "Blog": {
+        "metaTitle": "Blog",
+        "metaDescription": "Perspectivas financieras expertas, estrategia fiscal y asesoramiento de crecimiento empresarial del equipo de Union National Tax.",
+        "journalBadge": "El Diario Capital",
+        "insightsTitle": "Perspectivas de Crecimiento.",
+        "insightsSubtitle": "Análisis profundo sobre optimización fiscal, preservación del patrimonio e ingeniería empresarial para emprendedores de alto rendimiento.",
+        "articlesTitle": "Artículos",
+        "searchLabel": "Buscar artículos",
+        "searchPlaceholder": "Buscar por palabra clave",
+        "clearSearch": "Borrar búsqueda",
+        "resultsCount": "{count, plural, one {# artículo encontrado} other {# artículos encontrados}}",
+        "noMatchesTitle": "No se encontraron artículos",
+        "noMatchesDescription": "Pruebe con otra palabra clave o borre la búsqueda para ver todos los artículos.",
+        "emptyTitle": "Aún no hay artículos",
+        "emptyDescription": "Vuelva más adelante para leer artículos sobre impuestos y gestión de su negocio.",
+        "readArticle": "Leer artículo",
+        "backToBlog": "Volver a los artículos"
+    },
+    "Hub": {
+        "industryTeasers": {
+            "construction": {
+                "title": "El margen desaparece entre el presupuesto y la factura final.",
+                "teaserBody": "Cotiza el proyecto, gana el contrato y su equipo trabaja duro, pero al final el margen sigue sin aparecer. Los plazos del flujo de efectivo, los costos por proyecto y las compras de equipos son áreas donde las constructoras pierden terreno sin notarlo. Esta guía explica la mecánica financiera de cada una, en lenguaje claro, antes de que presente su próxima oferta.",
+                "topics": ["Plazos del flujo de efectivo", "Costos por proyecto", "Depreciación de equipos"]
+            },
+            "ecommerce": {
+                "title": "Vender en más estados significa tributar en más estados.",
+                "teaserBody": "Cada nuevo estado al que envía productos puede generar obligaciones de presentación que no había previsto. Entre las reglas de nexo fiscal en varios estados, la contabilidad de inventarios y el impuesto sobre las ventas, las marcas digitales acumulan obligaciones sin notarlo, hasta que llega una notificación. Esta guía explica qué activa cada obligación y qué conviene preparar antes de que su crecimiento lo lleve al siguiente estado.",
+                "topics": ["Nexo fiscal en varios estados", "Contabilidad de inventarios", "Impuesto sobre las ventas"]
+            },
+            "realEstate": {
+                "title": "El código tributario tiene opiniones firmes sobre los bienes raíces.",
+                "teaserBody": "El sector inmobiliario recompensa a quienes entienden tres mecanismos: cómo se reclasifica la base fiscal de un edificio, cómo diferir una ganancia en lugar de tributar por ella de inmediato y cuándo las pérdidas de una propiedad afectan o no su situación fiscal. Esta guía explica cada mecanismo, sus reglas y plazos, y los errores que pueden dar lugar a una revisión.",
+                "topics": ["Segregación de costos", "Intercambios 1031", "Pérdidas de actividades pasivas"]
+            },
+            "restaurant": {
+                "title": "El margen vive y muere en tres áreas: propinas, costo de alimentos y horarios.",
+                "teaserBody": "Un comedor lleno no garantiza un buen margen. Entre los créditos por propinas a los que su negocio podría tener derecho, las diferencias en los costos de alimentos que pasan inadvertidas al recibir mercancía y una nómina con una rotación más rápida que el cierre contable, la rentabilidad de un restaurante exige un seguimiento más estrecho que la de casi cualquier otro pequeño negocio. Esta guía explica cómo funciona cada una de estas áreas.",
+                "topics": ["Créditos por propinas", "Diferencias en los costos de alimentos", "Nómina con alta rotación de personal"]
+            }
+        },
+        "badge": "Centro de Autoridad",
+        "browsePlaybooks": "Explorar Libros de Estrategia",
+        "financialHealthCheck": "Evaluación de Salud Financiera",
+        "industryGuides": "Guías de la Industria",
+        "explore": "Explorar",
+        "painPointsAddressed": "{count} puntos críticos abordados"
     }
 }

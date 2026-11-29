@@ -9,6 +9,7 @@ import type { LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { HeroVideoPlayer } from "@/components/home/HeroVideoPlayer";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { Button } from "@/components/ui/Button";
 
 interface VideoHeroProps {
     data?: {
@@ -204,7 +205,7 @@ export const VideoHero = ({ data }: VideoHeroProps): React.JSX.Element => {
                         onError={() => setBackgroundVideoFailed(true)}
                         className={`hidden lg:block absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-700 motion-reduce:transition-none ${backgroundVideoReady ? "opacity-20" : "opacity-0"}`}
                     />
-                    <button
+                    <Button unstyled
                         type="button"
                         onClick={() => {
                             if (backgroundVideoRef.current) {
@@ -220,7 +221,7 @@ export const VideoHero = ({ data }: VideoHeroProps): React.JSX.Element => {
                     >
                         <span className="sr-only">Pause background motion</span>
                         <svg className="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    </button>
+                    </Button>
                 </>
             ) : null}
 
@@ -249,14 +250,14 @@ export const VideoHero = ({ data }: VideoHeroProps): React.JSX.Element => {
                     </p>
 
                     <div className="mt-6 flex flex-col items-start gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-6">
-                        <Link
+                        <Button asChild unstyled><Link
                             href="/scorp-estimator"
                             onClick={(event) => handleHeroNavigation(event, "hero_primary_cta_click", `/${locale}/scorp-estimator`)}
                             className="inline-flex min-h-12 min-w-11 max-w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-gold-500 px-6 py-3.5 text-center font-heading text-sm font-bold leading-snug text-brand-950 shadow-[0_10px_30px_-14px_rgba(212,175,55,0.9)] transition-[background-color,transform] hover:bg-gold-400 active:scale-[0.98] active:bg-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300 motion-reduce:transition-none"
                         >
                             <span className="min-w-0 break-words">{primaryCta}</span>
                             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        </Link>
+                        </Link></Button>
                         <Link
                             href="#services"
                             onClick={(event) => handleHeroNavigation(event, "hero_secondary_cta_click", `/${locale}#services`)}
@@ -278,7 +279,7 @@ export const VideoHero = ({ data }: VideoHeroProps): React.JSX.Element => {
                                     onPlay={handleVideoStart}
                                 />
                             ) : (
-                                <button
+                                <Button unstyled
                                     type="button"
                                     onClick={() => setMobileVideoRequested(true)}
                                     data-testid="mobile-hero-video-trigger"
@@ -286,7 +287,7 @@ export const VideoHero = ({ data }: VideoHeroProps): React.JSX.Element => {
                                 >
                                     {t("videoLabel")}
                                     <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                </button>
+                                </Button>
                             )}
                         </div>
                     ) : null}
