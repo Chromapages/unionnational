@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 interface FAQItemProps {
     q: string;
@@ -19,7 +20,7 @@ export function FAQItem({ q, a }: FAQItemProps) {
 
     return (
         <div className="border-b border-slate-100 last:border-b-0">
-            <button
+            <Button unstyled type="submit"
                 onClick={() => setOpen(o => !o)}
                 className="w-full flex justify-between items-center gap-4 py-6 text-left group"
                 aria-expanded={open}
@@ -30,7 +31,7 @@ export function FAQItem({ q, a }: FAQItemProps) {
                 <span className="shrink-0 w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 group-hover:border-gold-500 group-hover:text-gold-500 transition-all">
                     {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </span>
-            </button>
+            </Button>
             {open && (
                 <motion.div
                     initial={{ opacity: 0, height: 0 }}

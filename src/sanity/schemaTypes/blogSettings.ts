@@ -1,5 +1,6 @@
 import { defineType, defineField } from 'sanity'
 import { Settings } from 'lucide-react'
+import { blogSeoFields } from './blogSeoFields'
 
 export const blogSettings = defineType({
     name: 'blogSettings',
@@ -36,7 +37,8 @@ export const blogSettings = defineType({
         defineField({
             name: 'seo',
             title: 'SEO Overrides',
-            type: 'seo',
+            type: 'object',
+            fields: blogSeoFields,
             group: 'seo',
         }),
     ],

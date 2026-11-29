@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     };
 }
 
-export default async function ContractorsTaxAnalysisPage() {
+export default async function ContractorsTaxAnalysisPage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
     return (
         <div className="min-h-screen bg-brand-950 font-sans flex flex-col antialiased selection:bg-gold-500 selection:text-white">
             <HeaderWrapper />
@@ -91,7 +92,7 @@ export default async function ContractorsTaxAnalysisPage() {
                           },
                           {
                             title: "Get Your Segmented Analysis",
-                            description: "Within one business day, you receive a PDF Tax Savings Analysis specific to construction — not a generic checklist.",
+                             description: locale === "es" ? "Solicita un análisis de ahorro fiscal específico para tu negocio de construcción." : "Request a tax savings analysis specific to your construction business.",
                             icon: "Clock",
                           },
                           {

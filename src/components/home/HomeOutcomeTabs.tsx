@@ -4,6 +4,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, ChartNoAxesColumnIncreasing, Check, Coins, FileText, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/Button";
 
 const services = [
     { key: 1, href: "/tax-planning", tabIcon: Coins, serviceIcon: FileText },
@@ -33,10 +34,10 @@ export function HomeOutcomeTabs(): React.JSX.Element {
         <div className="mt-6 lg:mt-8">
             <div role="tablist" aria-labelledby="outcomes-heading" className="grid max-w-[64rem] grid-cols-3 gap-2 sm:gap-3">
                 {services.map(({ key, tabIcon: Icon }, index) => (
-                    <button
+                    <Button
                         key={key}
                         ref={(node) => { tabs.current[index] = node; }}
-                        type="button"
+                        variant={null}
                         role="tab"
                         id={`home-outcome-tab-${key}`}
                         aria-controls={`home-outcome-panel-${key}`}
@@ -45,11 +46,11 @@ export function HomeOutcomeTabs(): React.JSX.Element {
                         onFocus={() => setSelected(index)}
                         onClick={() => setSelected(index)}
                         onKeyDown={(event) => handleKeyDown(event, index)}
-                        className={`relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-center font-heading text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 sm:min-h-20 sm:flex-row sm:gap-4 sm:px-6 sm:text-xl lg:text-2xl ${selected === index ? "border-brand-500 bg-brand-500 text-white after:absolute after:-bottom-1 after:h-1 after:w-1/3 after:rounded-full after:bg-[#c49b45]" : "border-[#e4e0d8] bg-white/40 text-brand-500 hover:bg-[#f5f1e8]"}`}
+                        className={`relative flex min-h-16 min-w-0 flex-col rounded-xl border px-2 py-3 font-semibold focus-visible:outline-gold-700 sm:min-h-20 sm:flex-row sm:gap-4 sm:px-6 sm:text-xl lg:text-2xl ${selected === index ? "border-brand-500 bg-brand-500 text-white after:absolute after:-bottom-1 after:h-1 after:w-1/3 after:rounded-full after:bg-[#c49b45]" : "border-[#e4e0d8] bg-white/40 text-brand-500 hover:bg-[#f5f1e8]"}`}
                     >
                         <Icon className={`size-6 shrink-0 sm:size-7 ${selected === index ? "text-gold-300" : "text-[#65725f]"}`} strokeWidth={1.6} aria-hidden="true" />
                         <span>{t(`items.${key}.tabLabel`)}</span>
-                    </button>
+                    </Button>
                 ))}
             </div>
 
@@ -69,16 +70,11 @@ export function HomeOutcomeTabs(): React.JSX.Element {
                             aria-hidden={selected !== index || undefined}
                             inert={selected !== index}
                             tabIndex={selected === index ? 0 : -1}
-                            className={`relative grid min-w-0 gap-8 p-6 [grid-area:1/1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-gold-700 sm:p-8 @min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] @min-[56rem]:gap-0 @min-[56rem]:p-10 ${selected !== index ? "pointer-events-none invisible" : ""}`}
+                            className={`relative grid min-w-0 items-start gap-4 p-6 [grid-area:1/1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-gold-700 sm:p-8 @min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] @min-[56rem]:items-stretch @min-[56rem]:gap-0 @min-[56rem]:p-10 ${selected !== index ? "pointer-events-none invisible" : ""}`}
                         >
-                            <div className="flex min-w-0 flex-col border-b border-[#e6e1d8] pb-6 @min-[56rem]:border-r @min-[56rem]:border-b-0 @min-[56rem]:pr-10 @min-[56rem]:pb-0">
-                                <p className="font-body text-xs font-semibold uppercase tracking-[0.18em] text-[#806325] sm:text-sm">{t("outcomeLabel")}</p>
-                                <h3 className="mt-5 max-w-[18ch] font-heading text-[2rem] font-semibold leading-[1.15] tracking-[-0.025em] text-balance text-brand-500 lg:text-[2.5rem]">{t(`items.${key}.title`)}</h3>
+                            <div className="flex min-w-0 flex-col border-b border-[#e6e1d8] pb-4 @min-[56rem]:justify-center @min-[56rem]:border-r @min-[56rem]:border-b-0 @min-[56rem]:pr-10 @min-[56rem]:pb-0">
+                                <h3 className="max-w-[18ch] font-heading text-[2rem] font-semibold leading-[1.15] tracking-[-0.025em] text-balance text-brand-500 lg:text-[2.5rem]">{t(`items.${key}.title`)}</h3>
                                 <p className="mt-4 max-w-[30ch] font-body text-lg leading-[1.5] text-[#596d77] lg:text-xl">{t(`items.${key}.description`)}</p>
-                                <div className="mt-auto pt-8">
-                                    <span className="block h-px w-16 bg-[#b6a07a]" aria-hidden="true" />
-                                    <p className="mt-4 max-w-[30ch] font-body text-base leading-[1.5] italic text-[#596d77] lg:text-lg">{t(`items.${key}.motto`)}</p>
-                                </div>
                             </div>
 
                             <div className="min-w-0 @min-[56rem]:pl-10 @min-[56rem]:pr-24 @min-[76rem]:pr-32">
@@ -98,18 +94,11 @@ export function HomeOutcomeTabs(): React.JSX.Element {
                                         </li>
                                     ))}
                                 </ul>
-                                <Link data-outcome-primary href={href} className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-[8px] bg-brand-500 px-6 py-3 text-center font-heading text-lg font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 sm:w-fit @min-[56rem]:ml-24">
-                                    <span className="min-w-0">{t(`items.${key}.link`)}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" />
-                                </Link>
-                                <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[#e6e1d8] pt-4 font-body text-sm leading-[1.5] text-[#596d77] @min-[56rem]:ml-24">
-                                    <span>{t("relatedLabel")}</span>
-                                    {services.filter((service) => service.key !== key).map((service, relatedIndex) => (
-                                        <span key={service.key} className="inline-flex items-center gap-3">
-                                            {relatedIndex > 0 ? <span aria-hidden="true">·</span> : null}
-                                            <Link href={service.href} className="inline-flex min-h-6 items-center text-brand-500 underline underline-offset-4 hover:text-gold-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700">{t(`items.${service.key}.service`)}</Link>
-                                        </span>
-                                    ))}
-                                </div>
+                                <Button asChild className="mt-6 min-h-14 w-full gap-3 rounded-[8px] border-0 bg-brand-500 px-6 py-3 text-lg font-semibold shadow-none hover:bg-brand-600 hover:text-white focus-visible:outline-gold-700 sm:w-fit @min-[56rem]:ml-24">
+                                    <Link data-outcome-primary href={href}>
+                                        <span className="min-w-0">{t(`items.${key}.link`)}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+                                    </Link>
+                                </Button>
                             </div>
                         </div>
                     ))}

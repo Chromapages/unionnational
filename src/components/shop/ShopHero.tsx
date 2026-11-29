@@ -7,6 +7,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { useCallback, useEffect, useState } from "react";
 import { clsx } from "clsx";
+import { Button } from "@/components/ui/Button";
 
 interface HeroSlide {
     imageUrl: string;
@@ -79,22 +80,22 @@ export function ShopHero({ title, subtitle, slides = [] }: ShopHeroProps) {
 
             {/* Carousel Arrows */}
             <div className="absolute inset-y-0 left-4 sm:left-8 flex items-center z-20 pointer-events-none">
-                <button
+                <Button unstyled type="submit"
                     onClick={scrollPrev}
                     className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/20 text-white/70 hover:bg-black/40 hover:text-white backdrop-blur-md border border-white/10 transition-all pointer-events-auto"
                     aria-label={t("previousSlide")}
                 >
                     <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-                </button>
+                </Button>
             </div>
             <div className="absolute inset-y-0 right-4 sm:right-8 flex items-center z-20 pointer-events-none">
-                <button
+                <Button unstyled type="submit"
                     onClick={scrollNext}
                     className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/20 text-white/70 hover:bg-black/40 hover:text-white backdrop-blur-md border border-white/10 transition-all pointer-events-auto"
                     aria-label={t("nextSlide")}
                 >
                     <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-                </button>
+                </Button>
             </div>
 
             {/* Content */}
@@ -112,14 +113,14 @@ export function ShopHero({ title, subtitle, slides = [] }: ShopHeroProps) {
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-start gap-4 mb-12">
-                    <a
+                    <Button asChild unstyled><a
                         href="#browse"
                         onClick={() => trackMetaEvent("NavigateToShop", { section: "hero_cta" })}
                         className="group relative flex items-center gap-2 rounded-full bg-gold-500 px-8 py-4 text-sm font-bold uppercase tracking-widest text-brand-950 shadow-xl shadow-gold-500/20 transition-all hover:bg-gold-400 hover:shadow-gold-500/40"
                     >
                         {t("browseResources")}
                         <Zap className="w-4 h-4 transition-transform group-hover:scale-110" />
-                    </a>
+                    </a></Button>
                 </div>
 
                 {/* Trust Badges - Minimal Row */}
@@ -148,7 +149,7 @@ export function ShopHero({ title, subtitle, slides = [] }: ShopHeroProps) {
             {/* Carousel Dots */}
             <div className="absolute bottom-8 left-0 right-0 flex justify-start px-6 sm:px-16 gap-2 z-20">
                 {displaySlides.map((_, index) => (
-                    <button
+                    <Button unstyled type="submit"
                         key={index}
                         onClick={() => scrollTo(index)}
                         className={clsx(

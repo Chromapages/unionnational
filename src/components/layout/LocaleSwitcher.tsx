@@ -5,23 +5,43 @@ import { ChevronDown, Globe2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useSynchronizedLocale } from "@/i18n/use-synchronized-locale";
+import { useContactDraftNavigation, type CloseDrawerForLocale } from "@/components/contact/ContactDraftNavigation";
+import { Button } from "@/components/ui/Button";
 
 type LocaleSwitcherProps = {
   className?: string;
   dock?: boolean;
   mobileDrawer?: boolean;
   onLocaleChange?: () => void;
+  closeDrawerForLocale?: CloseDrawerForLocale;
 };
 
-export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, onLocaleChange }: LocaleSwitcherProps) {
+export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, onLocaleChange, closeDrawerForLocale }: LocaleSwitcherProps) {
   const t = useTranslations("Header");
   const { locale, isPending, syncLocale } = useSynchronizedLocale();
+  const contactNavigation = useContactDraftNavigation();
   const [isOpen, setIsOpen] = useState(false);
   const dockRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const nextLocale = locale === "es" ? "en" : "es";
   const targetLabel = nextLocale === "es" ? t("switchToSpanish") : t("switchToEnglish");
+
+  function requestLocale(next: typeof locale) {
+    if (next === locale || isPending) return;
+    if (contactNavigation && contactNavigation.getProtection().kind !== "clear") {
+      contactNavigation.requestLocale({
+        nextLocale: next,
+        source: mobileDrawer ? "mobile-drawer" : dock && onLocaleChange ? "tablet-drawer" : "dock",
+        getOpener: () => triggerRef.current,
+        closeDrawerForLocale,
+        resume: () => syncLocale(next, "document-only"),
+      });
+      return;
+    }
+    onLocaleChange?.();
+    syncLocale(next);
+  }
 
   useEffect(() => {
     if (!isOpen) return;
@@ -51,7 +71,7 @@ export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, 
           }
         }}
       >
-        <button
+        <Button unstyled
           ref={triggerRef}
           type="button"
           aria-label={`${t("language")}: ${locale.toUpperCase()}`}
@@ -59,31 +79,28 @@ export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, 
           aria-controls="header-language-options"
           disabled={isPending}
           onClick={() => setIsOpen((open) => !open)}
-          className={cn("strategy-locale-button flex min-h-14 w-28 items-center justify-center gap-2 rounded-xl border border-brand-300 text-sm text-white transition-colors hover:bg-white/10 disabled:cursor-wait disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300", className)}
+          className={cn("strategy-locale-button flex min-h-11 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-white/90 hover:text-white transition-colors disabled:cursor-wait disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300", className)}
         >
-          <Globe2 className="h-5 w-5" aria-hidden="true" />
-          <span>{locale.toUpperCase()}</span>
-          <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} aria-hidden="true" />
-        </button>
+          <Globe2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="font-medium tracking-wide">{locale.toUpperCase()}</span>
+          <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", isOpen && "rotate-180")} aria-hidden="true" />
+        </Button>
         {isOpen ? (
-          <div id="header-language-options" className="absolute right-0 top-full z-50 mt-2 min-w-36 rounded-xl border border-gold-600/60 bg-brand-500 p-1.5 shadow-xl">
+          <div id="header-language-options" className="absolute right-0 top-full z-50 mt-2 min-w-36 rounded-xl border border-gold-600/60 bg-[#0D2E2B] p-1.5 shadow-xl">
             {(["en", "es"] as const).map((option) => (
-              <button
+              <Button unstyled
                 key={option}
                 type="button"
                 lang={option}
                 aria-pressed={locale === option}
                 onClick={() => {
                   setIsOpen(false);
-                  if (option !== locale) {
-                    onLocaleChange?.();
-                    syncLocale(option);
-                  }
+                  requestLocale(option);
                 }}
                 className={cn("flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300", locale === option && "bg-gold-500/15 text-gold-200")}
               >
                 {option === "en" ? "English" : "Español"}
-              </button>
+              </Button>
             ))}
           </div>
         ) : null}
@@ -92,12 +109,10 @@ export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, 
   }
 
   return (
-    <button
+    <Button unstyled
       type="button"
-      onClick={() => {
-        onLocaleChange?.();
-        syncLocale(nextLocale);
-      }}
+      ref={triggerRef}
+      onClick={() => requestLocale(nextLocale)}
       disabled={isPending}
       aria-label={`${locale.toUpperCase()} — ${targetLabel}`}
       className={cn(
@@ -122,6 +137,6 @@ export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, 
           {locale.toUpperCase()}
         </span>
       )}
-    </button>
+    </Button>
   );
 }

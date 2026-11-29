@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Calculator, Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/Button";
 
 export const FloatingTaxButton = (): React.JSX.Element => {
   const t = useTranslations("HomePage.FloatingTaxButton");
@@ -34,7 +35,7 @@ export const FloatingTaxButton = (): React.JSX.Element => {
 
   return (
     <>
-      <motion.button
+      <Button asChild unstyled><motion.button
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         className="group fixed bottom-6 left-6 z-[90] rounded-full bg-gold-500 p-4 text-brand-900 shadow-xl transition-all hover:bg-gold-600 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2"
@@ -46,7 +47,7 @@ export const FloatingTaxButton = (): React.JSX.Element => {
         <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-brand-900 px-3 py-2 text-sm font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
           {t("buttonLabel")}
         </span>
-      </motion.button>
+      </motion.button></Button>
 
       <AnimatePresence>
         {isOpen ? (
@@ -83,13 +84,13 @@ export const FloatingTaxButton = (): React.JSX.Element => {
                       <p className="text-sm text-slate-500">{t("subtitle")}</p>
                     </div>
                   </div>
-                  <button
+                  <Button unstyled type="submit"
                     onClick={handleClose}
                     aria-label={t("close")}
                     className="rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
                   >
                     <X className="h-5 w-5" aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-6">
@@ -112,13 +113,13 @@ export const FloatingTaxButton = (): React.JSX.Element => {
                 </div>
 
                 <div className="border-t border-slate-200 p-6">
-                  <Link
+                  <Button asChild unstyled><Link
                     href="/health-check"
                     onClick={handleClose}
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-6 py-4 font-bold text-brand-900 transition-all hover:bg-gold-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2"
                   >
                     {t("cta")} <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                  </Link>
+                  </Link></Button>
                 </div>
               </div>
             </motion.div>

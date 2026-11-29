@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { Button } from "@/components/ui/Button";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await props.params;
@@ -224,12 +225,12 @@ export default async function ProactiveCFOAssessmentPage() {
                         <h2 className="text-3xl md:text-4xl font-bold font-heading uppercase tracking-tighter mb-8 italic">
                             Don&apos;t leave your <span className="text-gold-500">cash flow</span> to chance.
                         </h2>
-                        <Link
+                        <Button asChild unstyled><Link
                             href="#assessment"
                             className="bg-gold-500 text-brand-950 font-black px-12 py-5 rounded-2xl hover:bg-white transition-all text-sm uppercase tracking-widest inline-flex items-center gap-4"
                         >
                             Start Your Free Assessment <ArrowRight size={18} />
-                        </Link>
+                        </Link></Button>
                     </div>
                 </section>
             </div>

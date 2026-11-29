@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { X, Star, Quote } from 'lucide-react';
+import { Button } from "@/components/ui/Button";
 
 interface TestimonialModalProps {
     isOpen: boolean;
@@ -113,7 +114,7 @@ export const TestimonialModal = ({ isOpen, onClose, testimonial }: TestimonialMo
                 className="relative w-full max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto bg-brand-800 border border-brand-700/50 rounded-2xl shadow-2xl"
             >
                 {/* Close Button */}
-                <button
+                <Button unstyled
                     ref={closeButtonRef}
                     type="button"
                     onClick={onClose}
@@ -121,7 +122,7 @@ export const TestimonialModal = ({ isOpen, onClose, testimonial }: TestimonialMo
                     aria-label="Close testimonial"
                 >
                     <X className="w-5 h-5 group-hover:rotate-90 transition-transform duration-200" />
-                </button>
+                </Button>
 
                 {/* Modal Content */}
                 <div className="p-8 md:p-10">

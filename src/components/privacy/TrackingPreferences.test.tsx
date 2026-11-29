@@ -10,6 +10,10 @@ import { getTrackingChoice, markOptionalToolsLoaded, setTrackingChoice } from '@
 const route = vi.hoisted(() => ({ path: '/en/about', query: '' }));
 vi.mock('next/navigation', () => ({ usePathname: () => route.path, useSearchParams: () => new URLSearchParams(route.query) }));
 vi.mock('next/link', () => ({ default: ({ children, ...props }: ComponentPropsWithoutRef<'a'>) => <a {...props}>{children}</a> }));
+const contact = vi.hoisted(() => ({ protected: false }));
+vi.mock("@/components/contact/ContactDraftNavigation", () => ({
+    useContactDraftNavigation: () => contact.protected ? { protection: { kind: "draft" } } : null,
+}));
 const realWindow = window;
 const reload = vi.fn();
 const assign = vi.fn();
@@ -46,6 +50,7 @@ function installNavigationFixture() {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    contact.protected = false;
     route.path = '/en/about'; route.query = '';
     realWindow.history.replaceState({}, '', route.path);
     setTrackingChoice(false); localStorage.clear();
@@ -105,6 +110,23 @@ describe('real privacy preference behavior', () => {
         expect(reload).toHaveBeenCalledTimes(1);
         expect(screen.queryByRole('dialog')).toBeNull();
         expect(screen.getByRole('button', { name: 'Privacy preferences' })).toHaveFocus();
+    });
+
+    it("warns before the choices on dirty Contact without delaying opt-out or reload", () => {
+        contact.protected = true;
+        route.path = "/es/contact";
+        setTrackingChoice(true);
+        render(<TrackingPreferences locale="es" />);
+        fireEvent.click(screen.getByRole("button", { name: "Preferencias de privacidad" }));
+        const dialog = screen.getByRole("dialog");
+        const warning = screen.getByText("Cambiar esta preferencia recarga la página y podría borrar lo que haya ingresado.");
+        const optOut = screen.getByRole("button", { name: "Mantener herramientas desactivadas" });
+        expect(dialog).toHaveAccessibleDescription(/Cambiar esta preferencia recarga la página/);
+        expect(warning.compareDocumentPosition(optOut) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        fireEvent.click(optOut);
+        expect(getTrackingChoice()).toBe(false);
+        expect(reload).toHaveBeenCalledOnce();
+        expect(screen.queryByRole("dialog")).toBeNull();
     });
 
     it('uses localized controls and clears queued events when the visitor declines', () => {

@@ -16,6 +16,7 @@ import {
     DollarSign,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
 
 interface RestaurantAssessmentResultsProps {
     score: number;
@@ -129,19 +130,19 @@ export const RestaurantAssessmentResults = ({
                 </div>
 
                 <div className="mt-16 flex flex-col sm:flex-row gap-4 justify-center">
-                    <button
+                    <Button unstyled type="submit"
                         onClick={() => window.open(bookingUrl, "_blank")}
                         className="bg-brand-900 text-white font-black px-10 py-5 rounded-2xl flex items-center justify-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all text-sm uppercase tracking-widest shadow-2xl shadow-brand-900/20 group"
                     >
                         Book Strategy Call Now{" "}
                         <Calendar className="w-5 h-5 group-hover:rotate-12 transition-transform" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button unstyled type="submit"
                         onClick={() => router.push("/fractional-cfo")}
                         className="bg-white border-2 border-slate-100 text-brand-900 font-black px-10 py-5 rounded-2xl flex items-center justify-center gap-4 hover:border-gold-500 transition-all text-sm uppercase tracking-widest group"
                     >
                         Explore CFO Services <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                    </button>
+                    </Button>
                 </div>
             </div>
 
@@ -193,12 +194,12 @@ export const RestaurantAssessmentResults = ({
                         </div>
                     </div>
 
-                    <button
+                    <Button unstyled type="submit"
                         onClick={() => window.open(bookingUrl, "_blank")}
                         className="mt-10 w-full py-4 border-2 border-brand-900 rounded-xl text-brand-900 font-black text-xs uppercase tracking-[0.2em] hover:bg-brand-900 hover:text-white transition-all flex items-center justify-center gap-3"
                     >
                         Schedule Strategy Session <ArrowRight size={16} />
-                    </button>
+                    </Button>
                 </div>
             </div>
 

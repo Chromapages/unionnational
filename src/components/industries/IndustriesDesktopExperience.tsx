@@ -24,6 +24,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { ClientInsightSection } from "./ClientInsightSection";
 import { FinalBookingCTA } from "@/components/home/FinalBookingCTA";
+import { Button } from "@/components/ui/Button";
 
 const industries: {
   id: string;
@@ -504,7 +505,7 @@ export function IndustryExpertise({ industryId }: { industryId: "construction" |
           </div>
           <div className="mt-auto pt-4">
             <div className="border-t border-slate-200 pt-4"><h3 className="text-xs font-bold uppercase tracking-[.13em] text-brand-900">{t.servicesEyebrow}</h3><div className="mt-3 flex flex-wrap gap-x-5 gap-y-3">{content.services.map((service, serviceIndex) => <Link key={service} href={active.serviceHrefs[serviceIndex]} className="inline-flex min-h-11 items-center gap-3 text-sm font-semibold leading-snug text-brand-900 hover:text-gold-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700"><span className="underline decoration-gold-700 underline-offset-4">{service}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>)}</div></div>
-            <Link href="/book" className="mt-5 inline-flex min-h-12 max-w-full items-center justify-center gap-3 rounded-2xl bg-[#f3c96d] px-6 py-3 text-sm font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"><span className="min-w-0">{header("bookCall")}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>
+            <Button asChild unstyled><Link href="/book" className="mt-5 inline-flex min-h-12 max-w-full items-center justify-center gap-3 rounded-2xl bg-[#f3c96d] px-6 py-3 text-sm font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"><span className="min-w-0">{header("bookCall")}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link></Button>
           </div>
         </div>
       </section>

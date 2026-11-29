@@ -19,6 +19,9 @@ import { OptionalTrackingBoundary } from "@/components/privacy/OptionalTrackingB
 import { Ga4Boundary } from "@/components/analytics/Ga4Boundary";
 import { Ga4Tracking } from "@/components/analytics/Ga4Tracking";
 import { getGa4ClientConfig } from "@/lib/analytics/ga4-config";
+import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
+import englishMessages from "@/messages/en.json";
+import spanishMessages from "@/messages/es.json";
 
 const baseUrl = "https://unionnationaltax.com";
 
@@ -34,17 +37,19 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const siteSettings = await getSiteSettings(locale);
   const seo = siteSettings?.seo;
   const index = seo?.noIndex !== true;
-  const companyName = siteSettings?.companyName || "Union National Tax";
+  const brandMessages = locale === "es" ? spanishMessages : englishMessages;
+  const companyName = siteSettings?.companyName || brandMessages.Header.defaultCompanyName;
   const metaTitle = seo?.metaTitle || companyName;
   const metaDescription =
     seo?.metaDescription ||
-    "Modern tax strategy, bookkeeping, and fractional CFO services for digital entrepreneurs and growth-focused businesses.";
+    brandMessages.ConsumerHome.seo.description;
   const ogImage = seo?.openGraphImage
     ? urlFor(seo.openGraphImage).width(1200).height(630).url()
     : "/images/og-default.png";
 
   return {
     metadataBase: new URL(baseUrl),
+    manifest: "/manifest.webmanifest",
     title: metaTitle,
     description: metaDescription,
     openGraph: {
@@ -53,7 +58,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
       type: "website",
       title: metaTitle,
       description: metaDescription,
-      images: [ogImage],
+      images: [{ url: ogImage, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
@@ -73,9 +78,12 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
       },
     },
     icons: {
-      icon: "/images/Untitled design.svg",
-      shortcut: "/images/Untitled design.svg",
-      apple: "/images/Untitled design.svg",
+      icon: [
+        { url: "/favicon.ico", type: "image/x-icon" },
+        { url: "/icon.png", type: "image/png", sizes: "320x320" },
+      ],
+      shortcut: "/favicon.ico",
+      apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
     },
   };
 }
@@ -108,6 +116,7 @@ export default async function RootLayout(props: {
             <ProgressBar />
             <SanityLive />
             <TrackingPreferencesGuard />
+            <CookieConsentBanner />
           </ThemeProvider>
           </CspNonceProvider>
         </NextIntlClientProvider>

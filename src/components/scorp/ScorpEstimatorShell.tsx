@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { sanitizeReferrerUrl } from "@/lib/scorp-advantage/referrer";
 import { canUseOptionalTracking } from "@/lib/analytics/privacy";
+import { Button } from "@/components/ui/Button";
 
 const STEPS = [
     "Contact & Business",
@@ -214,7 +215,7 @@ export const ScorpEstimatorShell = () => {
 
                 {step < 3 && (
                     <div className="mt-12 pt-8 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-6">
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={prevStep}
                             disabled={step === 0 || isSubmitting}
@@ -224,7 +225,7 @@ export const ScorpEstimatorShell = () => {
                         >
                             <ArrowLeft size={16} />
                             Back
-                        </button>
+                        </Button>
 
                         <div className="flex flex-col items-end gap-2">
                             {submitError && (
@@ -234,7 +235,7 @@ export const ScorpEstimatorShell = () => {
                                 </p>
                             )}
                             
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={step === 2 ? handleSubmit(onFormSubmit) : nextStep}
                                 disabled={isSubmitting}
@@ -251,7 +252,7 @@ export const ScorpEstimatorShell = () => {
                                         <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                                     </>
                                 )}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}

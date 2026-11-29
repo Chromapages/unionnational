@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/Button";
 
 const messages = {
     intro: {
@@ -58,9 +59,11 @@ export function BookkeepingStickyCard() {
                 <div className="rounded-3xl border border-gold-500/20 bg-brand-950 p-8 shadow-2xl">
                     <h2 className="font-heading text-2xl font-bold tracking-tighter text-white">{message.title}</h2>
                     <p className="mt-6 text-sm leading-relaxed text-slate-300">{message.body}</p>
-                    <Link href="/contact" className="mt-8 flex min-h-12 w-full items-center justify-center rounded-xl bg-gold-500 px-5 font-heading font-bold text-brand-900 transition-colors hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400">
-                        Book a Strategy Call
-                    </Link>
+                    <Button asChild unstyled>
+                        <Link href="/contact" className="mt-8 flex min-h-12 w-full items-center justify-center rounded-xl bg-gold-500 px-5 font-heading font-bold text-brand-900 transition-colors hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400">
+                            Book a Strategy Call
+                        </Link>
+                    </Button>
                     <div className="mt-6 border-t border-white/10 pt-6">
                         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{message.detailLabel}</p>
                         <p className="mt-1 text-sm font-medium text-white">{message.detail}</p>

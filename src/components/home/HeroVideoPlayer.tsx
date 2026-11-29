@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { VolumeX } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 interface HeroVideoPlayerProps {
     src: string;
@@ -79,13 +80,13 @@ export const HeroVideoPlayer = ({
                 role="status"
             >
                 {unavailableMessage}
-                <button
+                <Button unstyled
                     type="button"
                     onClick={() => { setHasMediaError(false); setRetryCount((count) => count + 1); }}
                     className="min-h-11 rounded-full border border-white/30 px-5 py-2 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
                 >
                     {retryLabel}
-                </button>
+                </Button>
             </div>
         );
     }
@@ -122,14 +123,14 @@ export const HeroVideoPlayer = ({
             </video>
 
             {isMuted ? (
-                <button
+                <Button unstyled
                     type="button"
                     onClick={handleToggleMute}
                     className="absolute top-4 right-4 z-20 flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-brand-950/80 px-4 py-2 text-xs font-semibold text-white shadow-xl backdrop-blur-md transition-all hover:bg-gold-500 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
                 >
                     <VolumeX className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{soundLabel}</span>
-                </button>
+                </Button>
             ) : null}
         </div>
     );

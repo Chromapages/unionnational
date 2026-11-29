@@ -6,10 +6,12 @@ import { safeHref } from "@/lib/security/content-urls";
  * and keeps every booking CTA on a URL we control.
  */
 export const BOOKING_ROUTE = "/book";
+export const DEFAULT_GHL_CALENDAR_URL = "https://link.agent-crm.com/widget/booking/sBGopjvf9OdyrfgWqOJx";
 
 export function normalizeBookingReturnTo(value?: string): string | null {
-    if (!value || !/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?\/?(?:#[a-z0-9_-]+)?$/i.test(value)) return null;
-    const path = value.replace(/^\/(?:en|es)(?=\/|#|$)/, "") || "/";
+    if (!value || !/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?)?(?:#[a-z0-9_-]+)?$/i.test(value)) return null;
+    const path = value.replace(/^\/(?:en|es)(?:\/|(?=#|$))/, "/");
+    if (path === "/#contact") return "/#how-it-works";
     return /^\/book(?:\/|#|$)/.test(path) ? null : path;
 }
 
@@ -42,6 +44,17 @@ function isLegacyContactBookingUrl(url: string) {
  * links from routing visitors to retired or invalid scheduling pages.
  */
 export function getBookingHref(configuredUrl?: string | null): string {
+    // A validated return path belongs in the query; encoded slashes in URL paths remain forbidden.
+    const bookingContext = configuredUrl?.trim().match(/^\/book\?returnTo=([^&]{0,2000})$/);
+    if (bookingContext) {
+        try {
+            const returnTo = normalizeBookingReturnTo(decodeURIComponent(bookingContext[1]));
+            if (returnTo) return `${BOOKING_ROUTE}?returnTo=${encodeURIComponent(returnTo)}`;
+        } catch {
+            // Malformed query encoding falls back to the calendar without return context.
+        }
+        return BOOKING_ROUTE;
+    }
     const url = safeHref(configuredUrl?.trim(), { contact: true });
 
     if (!url) return BOOKING_ROUTE;

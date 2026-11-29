@@ -20,6 +20,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getCoreServiceCards, type ServiceCard, type ServiceCardSource } from "@/lib/services/coreServiceCards";
 import { ServicesDesktopShowcase } from "./ServicesDesktopShowcase";
+import { Button } from "@/components/ui/Button";
 
 const iconMap: Record<string, LucideIcon> = {
     BadgeDollarSign,
@@ -421,7 +422,7 @@ export const ServicesSection = async ({ cards, services }: ServicesSectionProps 
 
                         {/* Center: CTA Button */}
                         <div className="flex justify-start lg:col-span-3 lg:justify-center">
-                            <Link
+                            <Button asChild unstyled><Link
                                 href="/services"
                                 data-testid="services-section-compare-all"
                                 data-analytics="services_section_compare_all_click"
@@ -429,7 +430,7 @@ export const ServicesSection = async ({ cards, services }: ServicesSectionProps 
                             >
                                 {resolvedBannerCta}
                                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                            </Link>
+                            </Link></Button>
                         </div>
 
                         {/* Right: 3 Benefit Checkmarks */}

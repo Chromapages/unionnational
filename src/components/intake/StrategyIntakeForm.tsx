@@ -26,6 +26,8 @@ import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { normalizeEntityType, normalizeIndustry, normalizePreferredNextStep, normalizeRevenue, normalizeUrgency, type GhlPayload } from "@/lib/ghl/contract";
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
+import { Button } from "@/components/ui/Button";
+import { Input, NativeSelect, Textarea } from "@/components/ui/FormControls";
 
 // --- Form Schema (Funnel Map 07 & CRM Pipeline 08 Optimized) ---
 const intakeSchema = z.object({
@@ -183,18 +185,18 @@ export const StrategyIntakeForm = () => {
                     Your assessment and preferred next step were received. No appointment has been scheduled yet; you can book a time now if you prefer.
                 </p>
                 <div className="flex flex-col gap-4">
-                    <button 
+                    <Button unstyled type="submit"
                         onClick={() => router.push(`/${locale}/book`)}
                         className="bg-brand-900 text-white font-black px-10 py-5 rounded-2xl hover:bg-gold-500 hover:text-brand-900 transition-all text-xl shadow-xl shadow-brand-900/20"
                     >
                         Schedule Strategy Call Now
-                    </button>
-                    <button 
+                    </Button>
+                    <Button unstyled type="submit"
                         onClick={() => router.push(`/${locale}`)}
                         className="text-slate-400 font-bold hover:text-brand-900 transition-colors uppercase tracking-widest text-xs"
                     >
                         Return to Homepage
-                    </button>
+                    </Button>
                 </div>
             </div>
         );
@@ -243,12 +245,12 @@ export const StrategyIntakeForm = () => {
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                         <div className="space-y-3">
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">First Name</label>
-                                            <input {...register("firstName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="e.g. Michael" />
+                                            <Input unstyled {...register("firstName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="e.g. Michael" />
                                             {errors.firstName && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.firstName.message}</p>}
                                         </div>
                                         <div className="space-y-3">
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Last Name</label>
-                                            <input {...register("lastName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="e.g. Ross" />
+                                            <Input unstyled {...register("lastName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="e.g. Ross" />
                                             {errors.lastName && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.lastName.message}</p>}
                                         </div>
                                     </div>
@@ -257,19 +259,19 @@ export const StrategyIntakeForm = () => {
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Company Legal Name</label>
                                             <div className="relative">
                                                 <Building2 className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-gold-500 transition-colors" size={20} />
-                                                <input {...register("companyName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl pl-14 pr-6 py-4 transition-all shadow-sm italic font-bold" placeholder="Union National Ventures LLC" />
+                                                <Input unstyled {...register("companyName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl pl-14 pr-6 py-4 transition-all shadow-sm italic font-bold" placeholder="Union National Ventures LLC" />
                                             </div>
                                             {errors.companyName && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.companyName.message}</p>}
                                         </div>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                             <div className="space-y-3">
                                                 <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Business Email</label>
-                                                <input {...register("email")} type="email" className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="michael@domain.com" />
+                                                <Input unstyled {...register("email")} type="email" className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="michael@domain.com" />
                                                 {errors.email && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.email.message}</p>}
                                             </div>
                                             <div className="space-y-3">
                                                 <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Direct Phone</label>
-                                                <input {...register("phone")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="(555) 000-0000" />
+                                                <Input unstyled {...register("phone")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="(555) 000-0000" />
                                                 {errors.phone && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.phone.message}</p>}
                                             </div>
                                         </div>
@@ -288,7 +290,7 @@ export const StrategyIntakeForm = () => {
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                         <div className="space-y-3">
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Primary Industry</label>
-                                            <select {...register("industry")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all appearance-none cursor-pointer font-bold italic">
+                                            <NativeSelect unstyled {...register("industry")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all appearance-none cursor-pointer font-bold italic">
                                                 <option value="">Select Industry...</option>
                                                 <option value="Construction">Construction</option>
                                                 <option value="Restaurant">Restaurant / Hospitality</option>
@@ -296,11 +298,11 @@ export const StrategyIntakeForm = () => {
                                                 <option value="Professional Services">Professional Services</option>
                                                 <option value="E-commerce">Retail / E-commerce</option>
                                                 <option value="Other">Other Specialized</option>
-                                            </select>
+                                            </NativeSelect>
                                         </div>
                                         <div className="space-y-3">
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Operating State</label>
-                                            <input {...register("state")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="e.g. Florida" />
+                                            <Input unstyled {...register("state")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="e.g. Florida" />
                                         </div>
                                     </div>
 
@@ -421,7 +423,7 @@ export const StrategyIntakeForm = () => {
 
                                     <div className="space-y-4">
                                         <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Your Primary Financial Friction Point?</label>
-                                        <textarea 
+                                        <Textarea unstyled
                                             {...register("primaryPainPoint")} 
                                             className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 outline-none rounded-2xl px-8 py-6 transition-all h-36 resize-none italic text-lg leading-relaxed"
                                             placeholder="e.g. I&apos;m making great revenue but my bank account is empty, or I&apos;m terrified of my next tax bill..."
@@ -440,7 +442,7 @@ export const StrategyIntakeForm = () => {
                                             ].map(item => (
                                                 <label key={item.id} className="flex items-center gap-4 p-5 rounded-2xl border-2 border-slate-100 bg-white cursor-pointer hover:border-gold-500/50 transition-all group has-[:checked]:border-gold-500 has-[:checked]:bg-gold-500/5">
                                                     <div className="relative flex items-center justify-center">
-                                                        <input 
+                                                        <Input unstyled
                                                             type="checkbox" 
                                                             value={item.label}
                                                             {...register("servicesOfInterest")}
@@ -547,13 +549,13 @@ export const StrategyIntakeForm = () => {
                     {/* Footer Controls (Institutional Style) */}
                     <div className="flex justify-between items-center mt-20 pt-10 border-t border-slate-100 italic">
                         {step > 1 ? (
-                            <button 
+                            <Button unstyled
                                 type="button" 
                                 onClick={handleBack}
                                 className="flex items-center gap-3 text-slate-400 font-bold hover:text-brand-900 transition-colors uppercase tracking-[0.2em] text-[10px]"
                             >
                                 <ArrowLeft className="w-5 h-5" /> Roll Back Step
-                            </button>
+                            </Button>
                         ) : (
                             <div className="flex items-center gap-3 text-slate-300 pointer-events-none uppercase tracking-[0.2em] text-[10px]">
                                 <Scale size={18} /> Qualified Business Intake
@@ -561,21 +563,21 @@ export const StrategyIntakeForm = () => {
                         )}
 
                         {step < 5 ? (
-                            <button 
+                            <Button unstyled
                                 type="button" 
                                 onClick={handleNext}
                                 className="bg-brand-900 text-white font-black px-12 py-5 rounded-2xl flex items-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all shadow-[0_10px_30px_rgba(0,0,0,0.1)] group text-sm uppercase tracking-widest"
                             >
                                 Continue Path <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                            </button>
+                            </Button>
                         ) : (
-                            <button 
+                            <Button unstyled
                                 type="submit"
                                 disabled={isSubmitting || !watch('preferredNextStep')}
                                 className="bg-brand-900 text-white font-black px-12 py-5 rounded-2xl flex items-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all shadow-[0_20px_50px_rgba(0,0,0,0.15)] enabled:animate-pulse disabled:opacity-50 text-sm uppercase tracking-widest"
                             >
                                 {isSubmitting ? <Loader2 className="w-6 h-6 animate-spin" /> : submitError ? "Retry Submission" : "Submit Assessment"}
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </form>

@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing, ClipboardCheck, FileText, RefreshCw, Settings } from "lucide-react";
 import type { ServicePage } from "@/types/sanity";
+import { Button } from "@/components/ui/Button";
 
 export type ProcessDetail = { title?: string; reviewLabel: string; review: string; output: string };
 type ServiceProcessSectionProps = {
@@ -49,7 +50,7 @@ export function ServiceProcessSection({ id, process, details, outputLabel, prima
                         </li>;
                     })}
                 </ol>
-                <div className="mt-6 flex flex-col items-center text-center"><Link href={primaryCta.href} className="inline-flex min-h-14 max-w-full items-center justify-center gap-4 rounded-lg bg-brand-500 px-7 py-3 font-heading text-base font-semibold text-white transition-colors hover:bg-brand-600 active:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 motion-reduce:transition-none sm:text-lg"><span className="min-w-0 lg:whitespace-nowrap">{primaryCta.label}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link><p className="mt-3 text-sm leading-relaxed text-slate-700">{ctaHelp}</p></div>
+                <div className="mt-6 flex flex-col items-center text-center"><Button asChild unstyled><Link href={primaryCta.href} className="inline-flex min-h-14 max-w-full items-center justify-center gap-4 rounded-lg bg-brand-500 px-7 py-3 font-heading text-base font-semibold text-white transition-colors hover:bg-brand-600 active:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 motion-reduce:transition-none sm:text-lg"><span className="min-w-0 lg:whitespace-nowrap">{primaryCta.label}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link></Button><p className="mt-3 text-sm leading-relaxed text-slate-700">{ctaHelp}</p></div>
             </div>
         </section>
     );

@@ -1,14 +1,14 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { BlogCard } from "./BlogCard";
 import type { SanityBlogPost } from "@/types/sanity";
+import { Button } from "@/components/ui/Button";
 
 interface RelatedNavigatorProps {
     posts: SanityBlogPost[];
-    locale: string;
 }
 
-export function RelatedNavigator({ posts, locale }: RelatedNavigatorProps) {
+export function RelatedNavigator({ posts }: RelatedNavigatorProps) {
     if (!posts || posts.length === 0) return null;
 
     return (
@@ -33,7 +33,7 @@ export function RelatedNavigator({ posts, locale }: RelatedNavigatorProps) {
 
             <div className="mt-8 grid gap-8 md:grid-cols-2">
                 {posts.filter(Boolean).map((post) => (
-                    <BlogCard key={post._id} post={post} locale={locale} />
+                    <BlogCard key={post._id} post={post} />
                 ))}
             </div>
 
@@ -50,12 +50,14 @@ export function RelatedNavigator({ posts, locale }: RelatedNavigatorProps) {
                             Get a custom roadmap for entity structuring, tax efficiency, and wealth defense.
                         </p>
                     </div>
-                    <Link
-                        href="/contact"
-                        className="inline-flex items-center justify-center rounded-full bg-gold-500 px-5 py-3 text-sm font-bold uppercase tracking-[0.2em] text-brand-900 transition-colors hover:bg-gold-400"
-                    >
-                        Book a Strategy Call
-                    </Link>
+                    <Button asChild unstyled>
+                        <Link
+                            href="/contact"
+                            className="inline-flex items-center justify-center rounded-full bg-gold-500 px-5 py-3 text-sm font-bold uppercase tracking-[0.2em] text-brand-900 transition-colors hover:bg-gold-400"
+                        >
+                            Book a Strategy Call
+                        </Link>
+                    </Button>
                 </div>
             </div>
         </section>

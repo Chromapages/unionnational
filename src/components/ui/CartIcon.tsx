@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/Button";
 
 export function CartIcon() {
     const t = useTranslations("Shop.Cart");
@@ -18,7 +19,7 @@ export function CartIcon() {
     return (
         <>
             <AnimatePresence>
-                <motion.button
+                <Button asChild unstyled><motion.button
                     type="button"
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -42,7 +43,7 @@ export function CartIcon() {
                             {totalItems}
                         </motion.span>
                     )}
-                </motion.button>
+                </motion.button></Button>
             </AnimatePresence>
             <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
                 {t("itemCount", { count: totalItems })}

@@ -2,6 +2,7 @@ import { ArrowRight, Coins, FileText, LockKeyhole } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ServicePageContainer } from "@/components/services/ServicePageContainer";
+import { Button } from "@/components/ui/Button";
 
 export async function HomeTaxResolutionSection() {
     const t = await getTranslations("ConsumerHome.taxResolution");
@@ -18,9 +19,11 @@ export async function HomeTaxResolutionSection() {
                             <span className="block">{t("titleLead")}</span>{" "}<span className="block">{t("titleNext")}</span>
                         </h2>
                         <p className="mt-5 max-w-[58ch] font-body text-base leading-relaxed text-slate-700 sm:text-lg xl:text-xl">{t("intro")}</p>
-                        <Link href="/back-taxes-irs-tax-resolution" className="mt-6 inline-flex min-h-14 max-w-full items-center justify-center gap-4 rounded-full bg-gold-500 px-6 py-3 text-center font-heading text-base font-bold text-brand-950 transition-colors hover:bg-gold-400 active:bg-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900 motion-reduce:transition-none sm:px-8 sm:text-lg">
-                            <span>{t("cta")}</span><ArrowRight aria-hidden="true" className="size-5 shrink-0" />
-                        </Link>
+                        <Button asChild variant="accent" className="mt-6 min-h-14 max-w-full gap-4 rounded-full px-6 py-3 text-base active:bg-gold-300 sm:px-8 sm:text-lg">
+                            <Link href="/back-taxes-irs-tax-resolution">
+                                <span>{t("cta")}</span><ArrowRight aria-hidden="true" className="size-5 shrink-0" />
+                            </Link>
+                        </Button>
                         <p className="mt-6 flex max-w-2xl items-center gap-4 rounded-lg bg-brand-50/60 px-4 py-3 font-body text-sm leading-relaxed text-slate-700">
                             <LockKeyhole aria-hidden="true" className="size-5 shrink-0 text-brand-500" />
                             <span className="border-l border-brand-200 pl-4">{t("privacyNote")}</span>

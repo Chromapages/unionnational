@@ -13,7 +13,6 @@ export type Resource = {
   isFeatured?: boolean;
   categories?: ({ title: string; slug: string } | null)[];
   coverImage?: { asset?: { url?: string }; alt?: string };
-  featuredImage?: { asset?: { url?: string }; alt?: string };
 };
 export type TopicKey = "all" | "tax" | "scorp" | "industries" | "finance" | "irs" | "operations";
 export type SortKey = "featured" | "newest" | "az";

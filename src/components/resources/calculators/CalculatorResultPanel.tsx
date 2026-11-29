@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Info, AlertTriangle, TrendingDown } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/Button";
 
 interface CalculatorResultPanelProps {
     results: {
@@ -82,7 +83,7 @@ export function CalculatorResultPanel({ results, revenue }: CalculatorResultPane
                 </div>
             </div>
 
-            <Link
+            <Button asChild unstyled><Link
                 href="/contact?topic=calculator"
                 className="w-full flex items-center justify-center gap-3 bg-brand-900 text-white rounded-2xl py-5 px-6 text-sm font-bold uppercase tracking-[0.2em] hover:bg-brand-800 transition-all shadow-xl shadow-brand-900/10 group whitespace-nowrap"
             >
@@ -90,7 +91,7 @@ export function CalculatorResultPanel({ results, revenue }: CalculatorResultPane
                     Get Your Profit Plan
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </span>
-            </Link>
+            </Link></Button>
         </div>
     );
 }

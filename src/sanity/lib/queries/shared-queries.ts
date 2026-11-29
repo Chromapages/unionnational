@@ -87,6 +87,26 @@ export const FAQ_QUERY = defineQuery(`
   }
 `)
 
+export const CLIENT_RESULTS_QUERY = defineQuery(`
+  * [_type == "testimonial" && isPublished != false] | order(displayOrder asc) {
+    _id,
+    format,
+    displayOrder,
+    clientName,
+    "clientTitle": coalesce(clientTitle[$locale], clientTitle.en, clientTitle),
+    "quote": coalesce(quote[$locale], quote.en, quote),
+    "isSpanishTranslation": $locale == "es" && defined(quote.es) && quote.es != "" && defined(quote.en) && quote.en != "" && quote.es != quote.en,
+    googleReviewUrl,
+    clientCompany,
+    verifiedClient,
+    "eyebrowLabel": coalesce(eyebrowLabel[$locale], eyebrowLabel.en, eyebrowLabel),
+    "before": coalesce(before[$locale], before.en, before),
+    "after": coalesce(after[$locale], after.en, after),
+    "outcome": coalesce(outcome[$locale], outcome.en, outcome),
+    isFeatured
+  }
+`)
+
 export const TESTIMONIALS_QUERY = defineQuery(`
   * [_type == "testimonial" && isPublished != false] | order(displayOrder asc) {
     _id,

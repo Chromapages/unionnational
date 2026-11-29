@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { blogSeoFields } from './blogSeoFields'
 
 export const blogPost = defineType({
     name: 'blogPost',
@@ -33,39 +34,6 @@ export const blogPost = defineType({
             title: 'Categories',
             type: 'array',
             of: [{ type: 'reference', to: [{ type: 'blogCategory' }] }],
-        }),
-        // --- Media ---
-        defineField({
-            name: 'featuredImage',
-            title: 'Featured Image',
-            type: 'image',
-            options: { hotspot: true },
-            fields: [
-                {
-                    name: 'alt',
-                    type: 'localizedString',
-                    title: 'Alternative Text',
-                }
-            ]
-        }),
-        defineField({
-            name: 'coverImage',
-            title: 'Cover Image',
-            type: 'image',
-            options: { hotspot: true },
-            fields: [
-                {
-                    name: 'alt',
-                    type: 'localizedString',
-                    title: 'Alternative Text',
-                }
-            ]
-        }),
-        defineField({
-            name: 'imageGallery',
-            title: 'Image Gallery',
-            type: 'array',
-            of: [{ type: 'image' }],
         }),
         // --- Content ---
         defineField({
@@ -125,14 +93,14 @@ export const blogPost = defineType({
         defineField({
             name: 'seo',
             title: 'SEO & Metadata',
-            type: 'seo',
+            type: 'object',
+            fields: blogSeoFields,
         }),
     ],
     preview: {
         select: {
             title: 'title.en',
             author: 'author.name',
-            media: 'featuredImage',
         },
         prepare(selection) {
             const { author } = selection

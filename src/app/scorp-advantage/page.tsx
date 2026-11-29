@@ -28,6 +28,7 @@ import { PricingTierCard } from "@/components/scorp/PricingTierCard";
 import { ProgramPhaseCard } from "@/components/scorp/ProgramPhaseCard";
 import { formatCurrency } from "@/lib/scorp-advantage/calculator";
 import { calculateEmploymentTaxComparison, EMPLOYMENT_TAX_ASSUMPTIONS } from "@/lib/scorp-advantage/employment-tax";
+import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
     title: "S-Corp Advantage Program | Union National Tax",
@@ -164,12 +165,12 @@ export default function SCorpAdvantagePage() {
                         <span className="font-heading text-lg font-bold text-white">Union National Tax</span>
                     </Link>
                     <nav aria-label="S-Corp navigation" className="flex items-center gap-3">
-                        <Link href="/scorp-estimator" className="hidden rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-white transition hover:border-gold-500/40 hover:bg-white/10 sm:inline-flex">
+                        <Button asChild unstyled><Link href="/scorp-estimator" className="hidden rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-white transition hover:border-gold-500/40 hover:bg-white/10 sm:inline-flex">
                             Free Estimate
-                        </Link>
-                        <Link href="/book" className="rounded-xl bg-gold-500 px-4 py-2 text-sm font-black text-brand-950 shadow-glow-gold transition hover:bg-gold-400">
+                        </Link></Button>
+                        <Button asChild unstyled><Link href="/book" className="rounded-xl bg-gold-500 px-4 py-2 text-sm font-black text-brand-950 shadow-glow-gold transition hover:bg-gold-400">
                             Book Evaluation
-                        </Link>
+                        </Link></Button>
                     </nav>
                 </div>
             </header>
@@ -195,14 +196,14 @@ export default function SCorpAdvantagePage() {
                             The S-Corp Advantage Program is a structured 3-phase evaluation and implementation process that helps profitable business owners reduce self-employment taxes, design their compensation correctly, and receive a written Tax Savings Report.
                         </p>
                         <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-                            <Link href="/scorp-estimator" className="group inline-flex min-h-[60px] items-center justify-center gap-3 rounded-xl bg-gold-500 px-8 py-4 text-base font-black text-brand-950 shadow-xl shadow-gold-500/20 transition hover:bg-gold-400 hover:shadow-gold-500/30">
+                            <Button asChild unstyled><Link href="/scorp-estimator" className="group inline-flex min-h-[60px] items-center justify-center gap-3 rounded-xl bg-gold-500 px-8 py-4 text-base font-black text-brand-950 shadow-xl shadow-gold-500/20 transition hover:bg-gold-400 hover:shadow-gold-500/30">
                                 Get Your Free S-Corp Savings Estimate
                                 <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                            </Link>
-                            <Link href="/book" className="group inline-flex min-h-[60px] items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/5 px-8 py-4 text-base font-bold text-white backdrop-blur-sm transition hover:border-gold-500/40 hover:bg-white/10">
+                            </Link></Button>
+                            <Button asChild unstyled><Link href="/book" className="group inline-flex min-h-[60px] items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/5 px-8 py-4 text-base font-bold text-white backdrop-blur-sm transition hover:border-gold-500/40 hover:bg-white/10">
                                 Book your evaluation directly
                                 <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                            </Link>
+                            </Link></Button>
                         </div>
                     </div>
 

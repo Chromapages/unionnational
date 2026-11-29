@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Check, X, Star, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { Button } from "@/components/ui/Button";
 
 interface Feature {
     featureName: string;
@@ -134,7 +135,7 @@ export function ComparisonSection({ comparison, className }: ComparisonSectionPr
                     {/* Navigation Dots */}
                     <div className="flex justify-center gap-2 mt-6">
                         {Array.from({ length: totalColumns }).map((_, index) => (
-                            <button
+                            <Button unstyled type="submit"
                                 key={index}
                                 onClick={() => setActiveCard(index)}
                                 className={cn(
@@ -147,23 +148,23 @@ export function ComparisonSection({ comparison, className }: ComparisonSectionPr
 
                     {/* Arrow Navigation */}
                     <div className="flex justify-between items-center mt-4 px-4">
-                        <button
+                        <Button unstyled type="submit"
                             onClick={() => setActiveCard(Math.max(0, activeCard - 1))}
                             disabled={activeCard === 0}
                             className="p-2 rounded-full bg-white/10 text-white disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                             <ChevronLeft className="h-5 w-5" />
-                        </button>
+                        </Button>
                         <span className="text-sm text-white/50">
                             {activeCard + 1} of {totalColumns}
                         </span>
-                        <button
+                        <Button unstyled type="submit"
                             onClick={() => setActiveCard(Math.min(totalColumns - 1, activeCard + 1))}
                             disabled={activeCard === totalColumns - 1}
                             className="p-2 rounded-full bg-white/10 text-white disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                             <ChevronRight className="h-5 w-5" />
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
@@ -244,13 +245,13 @@ export function ComparisonSection({ comparison, className }: ComparisonSectionPr
 
                 {cta && (
                     <div className="mt-12 text-center">
-                        <Link
+                        <Button asChild unstyled><Link
                             href={cta.url}
                             className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-8 py-4 text-base font-semibold text-brand-950 transition-all hover:bg-gold-400 hover:shadow-lg hover:shadow-gold-500/20"
                         >
                             {cta.text}
                             <ArrowRight className="h-5 w-5" />
-                        </Link>
+                        </Link></Button>
                     </div>
                 )}
             </div>

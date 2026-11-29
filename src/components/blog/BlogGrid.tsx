@@ -6,10 +6,9 @@ interface BlogGridProps {
     subtitle?: string;
     summary?: string;
     posts: SanityBlogPost[];
-    locale: string;
 }
 
-export function BlogGrid({ title, subtitle, summary, posts, locale }: BlogGridProps) {
+export function BlogGrid({ title, subtitle, summary, posts }: BlogGridProps) {
     return (
         <section>
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -32,7 +31,7 @@ export function BlogGrid({ title, subtitle, summary, posts, locale }: BlogGridPr
 
             <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 {posts.map((post) => (
-                    <BlogCard key={post._id} post={post} locale={locale} />
+                    <BlogCard key={post._id} post={post} />
                 ))}
             </div>
         </section>

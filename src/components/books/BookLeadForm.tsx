@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { useLocale } from "next-intl";
 import { PrimaryServiceEnum, type GhlPayload } from "@/lib/ghl/contract";
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
 
 const formSchema = z.object({
     firstName: z.string().min(1, "First name is required"),
@@ -20,6 +22,13 @@ const formSchema = z.object({
 });
 
 type FormData = z.infer<typeof formSchema>;
+
+const fieldClass = (invalid: boolean) => cn(
+    "w-full px-4 py-3 rounded-xl border bg-slate-50 text-brand-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors text-sm",
+    invalid
+        ? "border-feedback-error ring-1 ring-feedback-error focus:border-feedback-error focus:ring-feedback-error"
+        : "border-slate-200 focus:ring-gold-500/30 focus:border-gold-500",
+);
 
 interface BookLeadFormProps {
     bookSlug: string;
@@ -112,38 +121,42 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                 Enter your details to request a copy of this book.
             </p>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                         <label htmlFor="firstName" className="block text-sm font-medium text-slate-700 mb-1.5">
                             First Name
                         </label>
-                        <input
+                        <Input unstyled
                             id="firstName"
                             type="text"
                             autoComplete="given-name"
                             placeholder="Jane"
                             {...register("firstName")}
-                            className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-brand-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 transition-colors text-sm"
+                            aria-invalid={Boolean(errors.firstName)}
+                            aria-describedby={errors.firstName ? "firstName-error" : undefined}
+                            className={fieldClass(Boolean(errors.firstName))}
                         />
                         {errors.firstName && (
-                            <p className="mt-1.5 text-xs text-red-600">{errors.firstName.message}</p>
+                            <span id="firstName-error" role="alert" className="mt-1 block text-xs text-feedback-error">{errors.firstName.message}</span>
                         )}
                     </div>
                     <div>
                         <label htmlFor="lastName" className="block text-sm font-medium text-slate-700 mb-1.5">
                             Last Name
                         </label>
-                        <input
+                        <Input unstyled
                             id="lastName"
                             type="text"
                             autoComplete="family-name"
                             placeholder="Doe"
                             {...register("lastName")}
-                            className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-brand-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 transition-colors text-sm"
+                            aria-invalid={Boolean(errors.lastName)}
+                            aria-describedby={errors.lastName ? "lastName-error" : undefined}
+                            className={fieldClass(Boolean(errors.lastName))}
                         />
                         {errors.lastName && (
-                            <p className="mt-1.5 text-xs text-red-600">{errors.lastName.message}</p>
+                            <span id="lastName-error" role="alert" className="mt-1 block text-xs text-feedback-error">{errors.lastName.message}</span>
                         )}
                     </div>
                 </div>
@@ -152,16 +165,18 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                     <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
                         Email Address
                     </label>
-                    <input
+                    <Input unstyled
                         id="email"
                         type="email"
                         autoComplete="email"
                         placeholder="jane@company.com"
                         {...register("email")}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-brand-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 transition-colors text-sm"
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? "email-error" : undefined}
+                        className={fieldClass(Boolean(errors.email))}
                     />
                     {errors.email && (
-                        <p className="mt-1.5 text-xs text-red-600">{errors.email.message}</p>
+                        <span id="email-error" role="alert" className="mt-1 block text-xs text-feedback-error">{errors.email.message}</span>
                     )}
                 </div>
 
@@ -169,35 +184,41 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                     <label htmlFor="phone" className="block text-sm font-medium text-slate-700 mb-1.5">
                         Phone <span className="text-slate-400">(optional)</span>
                     </label>
-                    <input
+                    <Input unstyled
                         id="phone"
                         type="tel"
                         autoComplete="tel"
                         placeholder="(555) 123-4567"
                         {...register("phone")}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-brand-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 transition-colors text-sm"
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? "phone-error" : undefined}
+                        className={fieldClass(Boolean(errors.phone))}
                     />
+                    {errors.phone && <span id="phone-error" role="alert" className="mt-1 block text-xs text-feedback-error">{errors.phone.message}</span>}
                 </div>
 
                 <div>
                     <label htmlFor="companyName" className="block text-sm font-medium text-slate-700 mb-1.5">
                         Business Name <span className="text-slate-400">(optional)</span>
                     </label>
-                    <input
+                    <Input unstyled
                         id="companyName"
                         type="text"
                         autoComplete="organization"
                         placeholder="Acme Construction"
                         {...register("companyName")}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-brand-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-gold-500/30 focus:border-gold-500 transition-colors text-sm"
+                        aria-invalid={Boolean(errors.companyName)}
+                        aria-describedby={errors.companyName ? "companyName-error" : undefined}
+                        className={fieldClass(Boolean(errors.companyName))}
                     />
+                    {errors.companyName && <span id="companyName-error" role="alert" className="mt-1 block text-xs text-feedback-error">{errors.companyName.message}</span>}
                 </div>
 
                 {errorMessage && (
                     <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-xl p-4">{errorMessage}</p>
                 )}
 
-                <button
+                <Button unstyled
                     type="submit"
                     disabled={isSubmitting}
                     className="w-full py-4 px-6 bg-brand-900 hover:bg-brand-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold font-heading rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
@@ -210,7 +231,7 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                     ) : (
                         errorMessage ? "Retry Request" : "Request a Copy"
                     )}
-                </button>
+                </Button>
 
                 <p className="text-xs text-slate-400 text-center">
                     We respect your privacy. No spam, ever.

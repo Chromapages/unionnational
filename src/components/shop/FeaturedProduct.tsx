@@ -8,6 +8,7 @@ import { useCartStore } from "@/store/useCartStore";
 import { normalizeProductEdition } from "@/lib/shop/commerce";
 import { buildCartItemKey } from "@/lib/shop/types";
 import { extractString } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 interface FeaturedProductProps {
     product: {
@@ -172,21 +173,21 @@ export function FeaturedProduct({ product }: FeaturedProductProps) {
                                 </div>
 
                                 {shouldChooseFormatOnDetail ? (
-                                    <Link
+                                    <Button asChild unstyled><Link
                                         href={`/shop/${product.slug}`}
                                         className="w-full sm:w-auto bg-gold-500 text-brand-900 px-8 py-4 rounded-md text-sm font-bold uppercase tracking-widest hover:bg-gold-600 active:scale-95 transition-all shadow-sm flex items-center justify-center gap-3 shrink-0"
                                     >
                                         <ShoppingCart className="w-4 h-4" />
                                         {t("library.chooseFormat")}
-                                    </Link>
+                                    </Link></Button>
                                 ) : (
-                                    <button
+                                    <Button unstyled type="submit"
                                         onClick={handleAddToCart}
                                         className="w-full sm:w-auto bg-gold-500 text-brand-900 px-8 py-4 rounded-md text-sm font-bold uppercase tracking-widest hover:bg-gold-600 active:scale-95 transition-all shadow-sm flex items-center justify-center gap-3 shrink-0"
                                     >
                                         <ShoppingCart className="w-4 h-4" />
                                         {t("library.addToCart")}
-                                    </button>
+                                    </Button>
                                 )}
                             </div>
 

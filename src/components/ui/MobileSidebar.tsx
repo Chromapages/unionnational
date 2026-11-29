@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useCallback, useRef, useState, type RefObject } from "react";
+import { useEffect, useCallback, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { useLocale, useTranslations } from "next-intl";
-import { motion, AnimatePresence } from "framer-motion";
+import { useTranslations } from "next-intl";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
     X,
     Home,
@@ -12,31 +12,28 @@ import {
     FileText,
     Phone,
     ChevronRight,
-    Calendar,
     Briefcase,
     CircleHelp,
     BookOpen,
     type LucideIcon,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { getBookingCtaText, getBookingHref } from "@/lib/booking";
 import { cn } from "@/lib/utils";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
+import { DrawerExitCommit, useDrawerLocaleHandoff, type ReturnOpener } from "@/components/layout/drawer-locale-handoff";
 import {
     isNavigationPathActive,
     mobileNavigationSections,
     type NavigationIconName,
 } from "@/components/layout/navigationData";
+import { Button } from "@/components/ui/Button";
 
 interface MobileSidebarProps {
     isOpen: boolean;
     onClose: () => void;
-    returnFocusRef: RefObject<HTMLButtonElement | null>;
-    siteSettings?: {
-        companyName?: string;
-        ctaButtonTextLocalized?: string;
-        ctaButtonUrl?: string;
-    };
+    returnFocusRef: RefObject<HTMLElement | null>;
+    brandLogo?: ReactNode;
+    localeReturnOpener?: ReturnOpener;
 }
 
 const navigationIcons: Record<NavigationIconName, LucideIcon> = {
@@ -101,18 +98,22 @@ const sectionVariants = {
     visible: { opacity: 1, transition: { staggerChildren: 0.05 } },
 };
 
-export function MobileSidebar({ isOpen, onClose, returnFocusRef, siteSettings }: MobileSidebarProps) {
+const reducedMotionVariants = {
+    hidden: { opacity: 1, x: 0 },
+    visible: { opacity: 1, x: 0, transition: { duration: 0 } },
+    exit: { opacity: 1, x: 0, transition: { duration: 0 } },
+};
+
+export function MobileSidebar({ isOpen, onClose, returnFocusRef, brandLogo, localeReturnOpener }: MobileSidebarProps) {
     const t = useTranslations("Header");
-    const locale = useLocale();
+    const shouldReduceMotion = useReducedMotion();
     const pathname = usePathname();
     const previousPathnameRef = useRef(pathname);
     const asideRef = useRef<HTMLElement>(null);
+    const backdropRef = useRef<HTMLDivElement>(null);
+    const { closeDrawerForLocale, release, detached } = useDrawerLocaleHandoff(isOpen, onClose, asideRef, localeReturnOpener);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
-    const isScorp = pathname === "/s-corp-tax-advantage";
-    const usesUnifiedBooking = isScorp || pathname === "/industries" || pathname === "/about" || pathname === "/team" || pathname.startsWith("/shop/");
-    const ctaText = isScorp ? (locale === "es" ? "Reservar una evaluación S-Corp" : "Book an S-Corp Evaluation") : usesUnifiedBooking ? t("bookCall") : getBookingCtaText(siteSettings?.ctaButtonTextLocalized, t("bookCall"));
-    const ctaUrl = usesUnifiedBooking ? "/book" : getBookingHref(siteSettings?.ctaButtonUrl);
     useEffect(() => setPortalTarget(document.body), []);
 
     useEffect(() => {
@@ -125,19 +126,14 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, siteSettings }:
     }, [isOpen, onClose, pathname]);
 
     useEffect(() => {
-        if (!isOpen) return;
-
+        const aside = asideRef.current;
+        if (!isOpen || !portalTarget || !aside) return;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
-        return () => { document.body.style.overflow = previousOverflow; };
-    }, [isOpen]);
-
-    useEffect(() => {
-        if (!isOpen || !portalTarget) return;
 
         const backgroundElements = Array.from(
             document.querySelectorAll<HTMLElement>("header, main, footer"),
-        ).filter((element) => !element.contains(asideRef.current));
+        ).filter((element) => !element.contains(aside));
         const previousInertState = backgroundElements.map((element) => ({
             element,
             wasInert: element.hasAttribute("inert"),
@@ -151,12 +147,14 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, siteSettings }:
             previousInertState.forEach(({ element, wasInert }) => {
                 if (!wasInert) element.removeAttribute("inert");
             });
+            document.body.style.overflow = previousOverflow;
+            if (release(aside)) return;
 
             requestAnimationFrame(() => {
                 if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus();
             });
         };
-    }, [isOpen, returnFocusRef, portalTarget]);
+    }, [isOpen, returnFocusRef, portalTarget, release]);
 
     const isActive = useCallback(
         (href: string) => isNavigationPathActive(pathname, href),
@@ -201,12 +199,13 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, siteSettings }:
             {isOpen && (
                 <>
                     <motion.div
+                        ref={backdropRef}
                         key="overlay"
                         variants={overlayVariants}
                         initial="hidden"
                         animate="visible"
                         exit="exit"
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                         onClick={onClose}
                         className="fixed inset-0 z-[1300] bg-black/60 backdrop-blur-sm"
                         aria-hidden="true"
@@ -215,7 +214,7 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, siteSettings }:
                     <motion.aside
                         ref={asideRef}
                         key="sidebar"
-                        variants={sidebarVariants}
+                        variants={shouldReduceMotion ? reducedMotionVariants : sidebarVariants}
                         initial="hidden"
                         animate="visible"
                         exit="exit"
@@ -226,14 +225,14 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, siteSettings }:
                         onKeyDown={handleDialogKeyDown}
                         className="fixed top-0 right-0 bottom-0 z-[1310] w-[88vw] max-w-[380px] flex flex-col"
                     >
-                        <div className="flex h-full w-full flex-col bg-brand-950 border-l border-gold-500/20 shadow-[-4px_0_40px_rgba(0,0,0,0.5)]">
+                        <div className="flex h-full w-full flex-col bg-[#0D2E2B] border-l border-white/10 shadow-[-4px_0_40px_rgba(0,0,0,0.5)]">
 
                             {/* Header bar */}
-                            <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 shrink-0">
-                                <span className="text-base font-semibold text-gold-400 font-heading tracking-tight">
-                                    {siteSettings?.companyName || t("menuTitle")}
-                                </span>
-                                <button
+                            <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
+                                <div className="relative flex h-11 w-36 min-w-0 items-center min-[360px]:w-[172px]">
+                                    {brandLogo ?? t("defaultCompanyName")}
+                                </div>
+                                <Button unstyled
                                     ref={closeButtonRef}
                                     type="button"
                                     onClick={onClose}
@@ -241,7 +240,7 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, siteSettings }:
                                     aria-label={t("closeMenu")}
                                 >
                                     <X className="h-5 w-5" aria-hidden="true" />
-                                </button>
+                                </Button>
                             </div>
 
                             {/* Nav — scrollable */}
@@ -250,21 +249,21 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, siteSettings }:
                                 aria-label={t("mobileNavigationAria")}
                             >
                                 <motion.div
-                                    variants={sectionVariants}
+                                    variants={shouldReduceMotion ? reducedMotionVariants : sectionVariants}
                                     initial="hidden"
                                     animate="visible"
-                                    className="space-y-6"
+                                    className="space-y-0.5"
                                 >
                                     {mobileNavigationSections.map((section) => (
                                         <div key={section.id}>
                                             <ul className="space-y-0.5">
                                                 {section.items.map((item) => {
-                                                    if (usesUnifiedBooking && item.id === "contact") return null;
+                                                    if (item.id === "contact") return null;
                                                     const Icon = navigationIcons[item.icon];
                                                     const active = isActive(item.href);
                                                     return (
-                                                        <motion.li key={item.id} variants={itemVariants}>
-                                                            <Link
+                                                        <motion.li key={item.id} variants={shouldReduceMotion ? reducedMotionVariants : itemVariants}>
+                                                            <Button asChild unstyled><Link
                                                                 href={item.href}
                                                                 onClick={onClose}
                                                                 className={cn(
@@ -288,7 +287,7 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, siteSettings }:
                                                                 {!active && (
                                                                     <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-slate-400/60 shrink-0" />
                                                                 )}
-                                                            </Link>
+                                                            </Link></Button>
                                                         </motion.li>
                                                     );
                                                 })}
@@ -299,28 +298,30 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, siteSettings }:
 
                                 {/* Language at bottom of nav */}
                                 <motion.div
-                                    variants={itemVariants}
+                                    variants={shouldReduceMotion ? reducedMotionVariants : itemVariants}
                                     initial="hidden"
                                     animate="visible"
-                                    className="mt-6 pt-5 border-t border-white/5"
+                                    className="mt-6 pt-5 border-t border-white/10"
                                 >
-                                    <LocaleSwitcher mobileDrawer onLocaleChange={onClose} />
+                                    <LocaleSwitcher mobileDrawer onLocaleChange={onClose} closeDrawerForLocale={closeDrawerForLocale} />
                                 </motion.div>
                             </nav>
 
                             {/* Footer: one clear primary action — sticky at bottom */}
-                            <div className="shrink-0 border-t border-white/5 p-5 space-y-3">
-                                <Link
-                                    href={ctaUrl}
+                            <div className="shrink-0 border-t border-white/10 p-5 space-y-3">
+                                <Button asChild unstyled><Link
+                                    href="/contact"
+                                    aria-current={isActive("/contact") ? "page" : undefined}
                                     onClick={onClose}
-                                    className="no-tap-highlight flex w-full items-center justify-center gap-2 rounded-xl bg-gold-500 py-3.5 font-bold text-sm text-brand-900 shadow-lg shadow-gold-500/25 transition-all hover:bg-gold-400 active:scale-[0.98] font-heading tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-950"
+                                    className="no-tap-highlight flex w-full items-center justify-center gap-2 rounded-xl bg-gold-500 py-3.5 font-bold text-sm text-brand-950 shadow-lg shadow-gold-500/25 transition-all hover:bg-gold-400 active:scale-[0.98] font-heading tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2E2B]"
                                 >
-                                    <Calendar className="h-4 w-4" aria-hidden="true" />
-                                    {ctaText}
-                                </Link>
+                                    <Phone className="h-4 w-4" aria-hidden="true" />
+                                    {t("requestCall")}
+                                </Link></Button>
                             </div>
                         </div>
                     </motion.aside>
+                    {localeReturnOpener && <DrawerExitCommit panel={asideRef} backdrop={backdropRef} onDetached={detached} />}
                 </>
             )}
         </AnimatePresence>,

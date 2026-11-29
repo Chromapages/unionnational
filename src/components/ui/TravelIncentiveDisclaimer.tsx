@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Info, X, ShieldAlert } from "lucide-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { Button } from "@/components/ui/Button";
 
 export function TravelIncentiveDisclaimer() {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -33,12 +34,12 @@ export function TravelIncentiveDisclaimer() {
                                 <span className="font-bold text-white mr-2 italic underline decoration-gold-500 underline-offset-4">Travel Incentive Disclaimer:</span>
                                 Travel incentives are promotional bonuses provided by a third-party travel provider and are not owned or operated by Union National Tax, LLC. Incentives are subject to activation, availability, and separate terms and conditions. Taxes, fees, and incidental expenses may apply.
                             </p>
-                            <button
+                            <Button unstyled type="submit"
                                 onClick={() => setIsModalOpen(true)}
                                 className="mt-6 text-sm font-bold text-gold-500 uppercase tracking-[0.2em] hover:text-gold-400 transition-colors border-b-2 border-gold-500/40 pb-1"
                             >
                                 Read Full Disclosure
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </RevealOnScroll>
@@ -76,12 +77,12 @@ export function TravelIncentiveDisclaimer() {
                                         </div>
                                         <h3 className="text-xl font-bold text-white font-heading">Travel Incentive Disclosure</h3>
                                     </div>
-                                    <button
+                                    <Button unstyled type="submit"
                                         onClick={() => setIsModalOpen(false)}
                                         className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-all"
                                     >
                                         <X className="w-5 h-5" />
-                                    </button>
+                                    </Button>
                                 </div>
 
                                 {/* Modal Body */}
@@ -104,12 +105,12 @@ export function TravelIncentiveDisclaimer() {
 
                                 {/* Modal Footer */}
                                 <div className="px-8 py-6 border-t border-white/5 bg-white/[0.01] flex justify-end">
-                                    <button
+                                    <Button unstyled type="submit"
                                         onClick={() => setIsModalOpen(false)}
                                         className="px-6 py-2 bg-gold-500 text-brand-900 font-bold rounded-md hover:bg-gold-600 transition-colors"
                                     >
                                         I Understand
-                                    </button>
+                                    </Button>
                                 </div>
                             </div>
                         </motion.div>

@@ -4,6 +4,7 @@ import { ArrowRight, BarChart3, CalendarDays, FileText, Flag, Files, Target, Use
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { ClientResultSource } from "@/lib/testimonials/clientResults";
+import { Button } from "@/components/ui/Button";
 
 export interface TestimonialsSectionProps {
     testimonials?: ClientResultSource[];
@@ -315,14 +316,14 @@ export const TestimonialsSection = async ({
                             </p>
                         </div>
                     </div>
-                    <Link
+                    <Button asChild unstyled><Link
                         href="/client-results"
                         data-analytics="testimonials_read_more_click"
                         className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-950 px-6 py-3 font-body text-xs font-bold text-white transition-all hover:bg-brand-900 active:bg-black focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-gold-500 focus-visible:ring-offset-2 sm:text-sm xl:gap-1.5 xl:rounded-[3px] xl:px-4 xl:text-sm xl:font-normal"
                     >
                         <span>{t("ctaStrip.buttonText")}</span>
                         <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                    </Link>
+                    </Link></Button>
                     <div className="ml-8 hidden h-[6rem] w-[8.5rem] shrink-0 flex-col justify-center border-l border-[#e4dfd6] pl-10 text-[10px] uppercase leading-[1.8] tracking-[0.2em] text-slate-700 xl:flex" aria-hidden="true">
                         <span className="mb-2 h-px w-6 bg-gold-600" />
                         <span>{t("ctaStrip.motifPeople")}</span>

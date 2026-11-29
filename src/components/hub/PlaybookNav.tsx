@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ChevronRight, BookOpen } from "lucide-react";
 import { extractString } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 interface Chapter {
     _id: string;
@@ -42,8 +43,7 @@ export function PlaybookNav({ playbookTitle, chapters, currentChapterSlug, class
                     const chapterHref = `/${locale}${basePath}/${encodeURIComponent(chapter.slug)}`;
 
                     return (
-                        <Link
-                            key={chapter._id}
+                        <Button asChild unstyled key={chapter._id}><Link
                             href={chapterHref}
                             className={cn(
                                 "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200",
@@ -70,7 +70,7 @@ export function PlaybookNav({ playbookTitle, chapters, currentChapterSlug, class
                                         "group-hover:translate-x-0.5"
                                     )}
                                 />
-                        </Link>
+                        </Link></Button>
                     );
                 })}
             </div>

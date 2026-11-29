@@ -2,6 +2,7 @@
 
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { AlertTriangle, RefreshCcw } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 interface Props {
     children: ReactNode;
@@ -47,13 +48,13 @@ class ErrorBoundary extends Component<Props, State> {
                             We encountered an issue displaying this section.
                         </p>
                     </div>
-                    <button
+                    <Button unstyled type="submit"
                         onClick={this.handleReset}
                         className="flex items-center gap-2 px-4 py-2 bg-brand-700 hover:bg-brand-600 text-white rounded-lg text-sm transition-colors"
                     >
                         <RefreshCcw className="w-4 h-4" />
                         Try again
-                    </button>
+                    </Button>
                 </div>
             );
         }

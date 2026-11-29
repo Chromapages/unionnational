@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, PhoneCall, Mail, MapPin } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/Button";
 
 interface ContactModalProps {
     isOpen: boolean;
@@ -113,13 +114,13 @@ export const ContactModal = ({
                 <div className="absolute top-0 right-0 w-64 h-64 bg-gold-500/10 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
                 {/* Close Button */}
-                <button
+                <Button unstyled type="submit"
                     onClick={onClose}
                     className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors z-20"
                     aria-label="Close modal"
                 >
                     <X className="w-5 h-5" />
-                </button>
+                </Button>
 
                 <div className="relative z-10 p-8 sm:p-10 text-center">
                     <div className="w-16 h-16 rounded-2xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center mx-auto mb-6 shadow-inner shadow-gold-500/20">

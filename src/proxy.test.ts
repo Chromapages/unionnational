@@ -37,4 +37,21 @@ describe('nonce forwarding', () => {
         const response = proxy(new NextRequest('https://example.test/en/books/edition-1.0'));
         expect(response.headers.get('Content-Security-Policy')).toContain(`'nonce-${response.headers.get('x-middleware-request-x-nonce')}'`);
     });
+
+    it.each([
+        '/manifest.webmanifest', '/manifest.json', '/icon.png', '/apple-touch-icon.png',
+        '/icon-192x192.png', '/icon-512x512.png', '/icon-128x256.png',
+    ])('excludes the root metadata asset %s from locale rewriting', (path) => {
+        const matcher = new RegExp(`^${config.matcher[0]}$`);
+        expect(matcher.test(path)).toBe(false);
+    });
+
+    it.each([
+        '/en/books/edition-1.0', '/es/blog/topic.v2', '/en/blog/manifest.json',
+        '/es/books/icon-192x192.png', '/manifest.json.backup', '/manifest.webmanifest-guide',
+        '/icon-192x192.png-guide', '/icon-custom.png', '/icon-192.png', '/icons/icon.png',
+    ])('retains locale routing for the document path %s', (path) => {
+        const matcher = new RegExp(`^${config.matcher[0]}$`);
+        expect(matcher.test(path)).toBe(true);
+    });
 });

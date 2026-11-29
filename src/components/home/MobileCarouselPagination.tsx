@@ -2,24 +2,26 @@
 
 import { useEffect, useState } from "react";
 import type React from "react";
+import { Button } from "@/components/ui/Button";
 
 interface MobileCarouselPaginationProps {
     carouselId: string;
-    items: Array<{ id: string; label: string }>;
+    slideLabels: string[];
 }
 
 export const MobileCarouselPagination = ({
     carouselId,
-    items,
+    slideLabels,
 }: MobileCarouselPaginationProps): React.JSX.Element => {
     const [activeIndex, setActiveIndex] = useState(0);
 
     useEffect(() => {
         const carousel = document.getElementById(carouselId);
         if (!carousel) return;
+        const cards = [...carousel.querySelectorAll<HTMLElement>("[data-carousel-item]")];
 
         const updateActiveIndex = () => {
-            const cards = [...carousel.querySelectorAll<HTMLElement>("[data-carousel-item]")];
+            if (!cards.length) return;
             const carouselLeft = carousel.getBoundingClientRect().left;
             const closestIndex = cards.reduce((closest, card, index) => (
                 Math.abs(card.getBoundingClientRect().left - carouselLeft) < Math.abs(cards[closest].getBoundingClientRect().left - carouselLeft)
@@ -36,29 +38,30 @@ export const MobileCarouselPagination = ({
 
     const selectCard = (index: number) => {
         const carousel = document.getElementById(carouselId);
-        carousel?.querySelectorAll<HTMLElement>("[data-carousel-item]")[index]?.scrollIntoView({
-            behavior: "smooth",
-            block: "nearest",
-            inline: "start",
-        });
+        const card = carousel?.querySelectorAll<HTMLElement>("[data-carousel-item]")[index];
+        if (carousel && card) {
+            carousel.scrollBy({ left: card.getBoundingClientRect().left - carousel.getBoundingClientRect().left });
+        }
     };
 
     return (
-        <div className="mt-1 flex justify-center gap-1 md:hidden" aria-label="Comparison card pagination">
-            {items.map((item, index) => (
-                <button
-                    key={item.id}
-                    type="button"
+        <div className="flex justify-center">
+            {slideLabels.map((label, index) => (
+                <Button
+                    key={label}
+                    variant={null}
+                    size="icon"
                     onClick={() => selectCard(index)}
-                    aria-label={`Show ${item.label} comparison`}
+                    aria-label={label}
+                    aria-controls={carouselId}
                     aria-current={activeIndex === index ? "page" : undefined}
-                    className="flex h-8 w-8 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50"
+                    className="rounded-full focus-visible:outline-offset-[-3px] focus-visible:outline-[#806325]"
                 >
                     <span
-                        className={`block h-2 w-2 rounded-full transition-colors ${activeIndex === index ? "bg-brand-900" : "bg-slate-300"}`}
+                        className={`h-2 rounded-full border border-[#806325] ${activeIndex === index ? "w-5 bg-[#806325]" : "w-2 bg-transparent"}`}
                         aria-hidden="true"
                     />
-                </button>
+                </Button>
             ))}
         </div>
     );

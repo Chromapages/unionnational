@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { PortableText } from "@portabletext/react";
 import { normalizeFaqAnswer } from "@/components/faq/faqContent";
 import { safeHref } from "@/lib/security/content-urls";
+import { Button } from "@/components/ui/Button";
 
 interface FAQItem {
     _id: string;
@@ -81,7 +82,7 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
             {showCategoryFilters && categories.length > 1 && (
                 <div className="flex flex-wrap justify-center gap-4 mb-12">
                     {categories.map((cat) => (
-                        <button
+                        <Button unstyled
                             type="button"
                             key={cat}
                             aria-pressed={selectedCategory === cat}
@@ -98,7 +99,7 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
                                 }`}
                         >
                             {cat}
-                        </button>
+                        </Button>
                     ))}
                 </div>
             )}
@@ -115,7 +116,7 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
                             : `bg-white ${openItemId === item._id ? "border-gold-500 shadow-md" : "border-slate-100 hover:border-gold-500/30"}`
                             }`}
                     >
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={() => toggleItem(item._id)}
                             aria-expanded={openItemId === item._id}
@@ -136,7 +137,7 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
                                 }`}>
                                 <ChevronDown className="w-5 h-5" />
                             </span>
-                        </button>
+                        </Button>
 
                         <AnimatePresence>
                             {openItemId === item._id && (
@@ -164,9 +165,9 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
                 ))}
             </div>
             {initialLimit && filteredItems.length > initialLimit && (
-                <button type="button" onClick={() => setShowAll((value) => !value)} className="mx-auto mt-6 flex min-h-11 items-center rounded-lg px-4 text-sm font-bold text-gold-700 hover:bg-gold-50 focus-visible:outline-2 focus-visible:outline-gold-500">
+                <Button unstyled type="button" onClick={() => setShowAll((value) => !value)} className="mx-auto mt-6 flex min-h-11 items-center rounded-lg px-4 text-sm font-bold text-gold-700 hover:bg-gold-50 focus-visible:outline-2 focus-visible:outline-gold-500">
                     {showAll ? "Show fewer questions" : `View all ${filteredItems.length} questions`}
-                </button>
+                </Button>
             )}
         </div>
     );

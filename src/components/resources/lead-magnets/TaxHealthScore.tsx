@@ -5,6 +5,8 @@ import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { Activity, Check, Mail, ArrowRight, ArrowLeft, Send, Download, TrendingUp, AlertTriangle, Building, DollarSign, FileText, Calendar } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
 
 interface Answer {
     questionId: number;
@@ -181,9 +183,9 @@ export function TaxHealthScore() {
                         </p>
                     </div>
 
-                    <Link href="/contact" className="inline-flex items-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-all">
+                    <Button asChild unstyled><Link href="/contact" className="inline-flex items-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-all">
                         Discuss Your Results <ArrowRight className="w-5 h-5" />
-                    </Link>
+                    </Link></Button>
                 </div>
             </section>
         );
@@ -225,7 +227,7 @@ export function TaxHealthScore() {
 
                     <div className="space-y-3 mb-8">
                         {currentQ.options.map((option, i) => (
-                            <button
+                            <Button unstyled type="submit"
                                 key={i}
                                 onClick={() => handleAnswer(option)}
                                 className={`w-full p-4 rounded-xl border-2 text-left font-medium transition-all ${
@@ -235,35 +237,35 @@ export function TaxHealthScore() {
                                 }`}
                             >
                                 {option.label}
-                            </button>
+                            </Button>
                         ))}
                     </div>
 
                     <div className="flex justify-between">
-                        <button
+                        <Button unstyled type="submit"
                             onClick={handlePrev}
                             disabled={currentQuestion === 0}
                             className="flex items-center gap-2 px-6 py-3 text-slate-500 font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:text-slate-700"
                         >
                             <ArrowLeft className="w-4 h-4" /> Previous
-                        </button>
+                        </Button>
 
                         {currentQuestion === QUESTIONS.length - 1 ? (
-                            <button
+                            <Button unstyled type="submit"
                                 onClick={() => setShowResults(true)}
                                 disabled={answers.length !== QUESTIONS.length}
                                 className="flex items-center gap-2 px-8 py-3 bg-gold-500 hover:bg-gold-600 text-brand-900 font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 See Results <Send className="w-4 h-4" />
-                            </button>
+                            </Button>
                         ) : (
-                            <button
+                            <Button unstyled type="submit"
                                 onClick={handleNext}
                                 disabled={!answers[currentQuestion]}
                                 className="flex items-center gap-2 px-8 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Next <ArrowRight className="w-4 h-4" />
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </motion.div>
@@ -289,7 +291,7 @@ export function TaxHealthScore() {
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div>
                                     <label className="block text-sm font-semibold text-slate-700 mb-2">First Name</label>
-                                    <input
+                                    <Input unstyled
                                         type="text"
                                         required
                                         value={name}
@@ -300,7 +302,7 @@ export function TaxHealthScore() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-semibold text-slate-700 mb-2">Business Email</label>
-                                    <input
+                                    <Input unstyled
                                         type="email"
                                         required
                                         value={email}
@@ -310,20 +312,20 @@ export function TaxHealthScore() {
                                     />
                                 </div>
                                 {submitError && <p role="alert" className="text-rose-700 text-sm">{submitError}</p>}
-                                <button
+                                <Button unstyled
                                     type="submit"
                                     disabled={isSubmitting}
                                     className="w-full py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                                 >
                                     {isSubmitting ? "Sending..." : <>{submitError ? "Retry Request" : "View Results"} <Mail className="w-4 h-4" /></>}
-                                </button>
+                                </Button>
                             </form>
-                            <button
+                            <Button unstyled type="submit"
                                 onClick={() => setShowResults(false)}
                                 className="w-full mt-4 text-slate-500 font-medium hover:text-slate-700"
                             >
                                 Skip for now
-                            </button>
+                            </Button>
                         </motion.div>
                     </motion.div>
                 )}

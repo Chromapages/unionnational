@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, X } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 interface FooterDisclaimerModalProps {
     label: string;
@@ -73,7 +74,7 @@ export function FooterDisclaimerModal({ label, closeLabel, content }: FooterDisc
 
     return (
         <>
-            <button
+            <Button unstyled
                 ref={triggerRef}
                 type="button"
                 onClick={() => setIsOpen(true)}
@@ -81,11 +82,11 @@ export function FooterDisclaimerModal({ label, closeLabel, content }: FooterDisc
             >
                 {label}
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </button>
+            </Button>
 
             {isOpen && portalTarget ? createPortal(
                 <div className="fixed inset-0 z-[1300] flex items-end justify-center p-4 sm:items-center" role="presentation">
-                    <button
+                    <Button unstyled
                         type="button"
                         aria-label={closeLabel}
                         onClick={() => setIsOpen(false)}
@@ -102,7 +103,7 @@ export function FooterDisclaimerModal({ label, closeLabel, content }: FooterDisc
                             <h2 id="footer-disclaimer-title" className="font-heading text-2xl font-bold text-white">
                                 {label}
                             </h2>
-                            <button
+                            <Button unstyled
                                 ref={closeRef}
                                 type="button"
                                 onClick={() => setIsOpen(false)}
@@ -111,7 +112,7 @@ export function FooterDisclaimerModal({ label, closeLabel, content }: FooterDisc
                                 aria-label={closeLabel}
                             >
                                 <X className="h-5 w-5" aria-hidden="true" />
-                            </button>
+                            </Button>
                         </div>
                         <p className="mt-5 break-words text-[0.9375rem] leading-7 text-zinc-200">{content}</p>
                     </section>

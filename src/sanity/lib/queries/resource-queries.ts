@@ -1,4 +1,5 @@
 import { defineQuery } from 'next-sanity'
+import { BLOG_LOCALE_CONTENT_FILTER, BLOG_PUBLIC_POST_FILTER } from './blog-queries'
 
 // INDUSTRY VERTICAL QUERIES
 export const INDUSTRY_VERTICALS_QUERY = defineQuery(`
@@ -28,13 +29,14 @@ export const INDUSTRY_VERTICAL_QUERY = defineQuery(`
     },
     heroVideo,
     "painPoints": painPoints[]{ "text": coalesce(@[$locale], @.en, @) }.text,
-    "featuredPlaybookChapters": featuredPlaybookChapters[defined(@->_id) && @->isPublished != false]->{
+    "featuredPlaybookChapters": featuredPlaybookChapters[defined(@->_id) && defined(@->slug.current) && @->isPublished != false]->{
       _id,
       "title": coalesce(title[$locale], title.en, title),
       "slug": slug.current,
+      "playbookSlug": *[_type == "playbook" && isPublished != false && defined(slug.current) && ^._id in chapters[]._ref] | order(slug.current asc) [0].slug.current,
       chapterNumber
     },
-    "relatedPlaybooks": relatedPlaybooks[defined(@->_id) && @->isPublished != false]->{
+    "relatedPlaybooks": relatedPlaybooks[defined(@->_id) && defined(@->slug.current) && @->isPublished != false]->{
       _id,
       "title": coalesce(title[$locale], title.en, title),
       "slug": slug.current,
@@ -75,7 +77,7 @@ export const INDUSTRY_VERTICAL_SLUGS_QUERY = defineQuery(`
 
 // PLAYBOOK QUERIES
 export const PLAYBOOKS_QUERY = defineQuery(`
-  *[_type == "playbook" && isPublished != false] | order(displayOrder asc, isFeatured desc) {
+  *[_type == "playbook" && isPublished != false && defined(slug.current)] | order(displayOrder asc, isFeatured desc) {
     _id,
     "title": coalesce(title[$locale], title.en, title),
     "slug": slug.current,
@@ -168,23 +170,22 @@ export const RESOURCES_PAGE_QUERY = defineQuery(`
   *[_type == "resourcesPage"][0] {
     "heroTitle": coalesce(heroTitle[$locale], heroTitle.en, heroTitle),
     "heroSubtitle": coalesce(heroSubtitle[$locale], heroSubtitle.en, heroSubtitle),
-    featuredResource->{
+    "featuredResource": select(
+      featuredResource->_type == "playbook" || featuredResource->{"visible": ${BLOG_PUBLIC_POST_FILTER} && ${BLOG_LOCALE_CONTENT_FILTER}}.visible == true
+      => featuredResource->{
       _type,
       _id,
       "title": coalesce(title[$locale], title.en, title),
       "slug": slug.current,
       "description": coalesce(description[$locale], description.en, description),
-      coverImage {
+      "coverImage": select(_type == "playbook" => coverImage {
         asset->,
         "alt": coalesce(alt[$locale], alt.en, alt)
-      },
-      featuredImage {
-        asset->,
-        "alt": coalesce(alt[$locale], alt.en, alt)
-      },
+      }),
       isFeatured,
       "chapterCount": count(chapters)
-    },
+      }
+    ),
     "categories": categories[]->{
       _id,
       "title": coalesce(title[$locale], title.en, title),
@@ -222,7 +223,7 @@ export const RESOURCES_PLAYBOOKS_QUERY = defineQuery(`
 `)
 
 export const RESOURCES_BLOG_POSTS_QUERY = defineQuery(`
-  *[_type == "blogPost"] | order(publishedAt desc) {
+  *[${BLOG_PUBLIC_POST_FILTER} && ${BLOG_LOCALE_CONTENT_FILTER}] | order(publishedAt desc) {
     _id,
     "title": select(defined(title[$locale]) && title[$locale] != "" => title[$locale], defined(title.en) && title.en != "" => title.en, title),
     "slug": slug.current,
@@ -230,11 +231,7 @@ export const RESOURCES_BLOG_POSTS_QUERY = defineQuery(`
     publishedAt,
     readingTime,
     isFeatured,
-    featuredImage {
-      asset->,
-      "alt": coalesce(alt[$locale], alt.en, alt)
-    },
-    categories[]->{
+    categories[defined(@->_id)]->{
       "title": coalesce(title[$locale], title.en, title),
       "slug": slug.current
     }

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { BookOpen, ChevronRight, ChevronLeft } from "lucide-react";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 interface ProductPreviewProps {
     images?: string[];
@@ -51,7 +52,7 @@ export function ProductPreview({ images = [], title }: ProductPreviewProps) {
                     </div>
 
                     <div className="hidden md:flex gap-2">
-                        <button
+                        <Button unstyled type="submit"
                             onClick={() => scroll("left")}
                             disabled={!canScrollLeft}
                             className={cn(
@@ -60,8 +61,8 @@ export function ProductPreview({ images = [], title }: ProductPreviewProps) {
                             )}
                         >
                             <ChevronLeft className="w-6 h-6" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button unstyled type="submit"
                             onClick={() => scroll("right")}
                             disabled={!canScrollRight}
                             className={cn(
@@ -70,7 +71,7 @@ export function ProductPreview({ images = [], title }: ProductPreviewProps) {
                             )}
                         >
                             <ChevronRight className="w-6 h-6" />
-                        </button>
+                        </Button>
                     </div>
                 </div>
 

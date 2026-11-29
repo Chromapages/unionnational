@@ -3,6 +3,7 @@
 import React, { useId, useState, useRef, useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useVideoPlayer } from '@/hooks/useVideoPlayer';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 import {
     Play,
     Pause,
@@ -15,6 +16,7 @@ import {
     Loader2,
     PictureInPicture
 } from 'lucide-react';
+import { Button } from "@/components/ui/Button";
 
 const playbackRates = [0.5, 1, 1.25, 1.5, 2];
 
@@ -49,6 +51,7 @@ export function VideoPlayer({
     className = '',
     chapters = []
 }: VideoPlayerProps) {
+    const t = useTranslations('Video');
     const { videoRef, containerRef, state, controls } = useVideoPlayer({
         src,
         autoPlay,
@@ -204,7 +207,7 @@ export function VideoPlayer({
             }}
             tabIndex={0}
             role="region"
-            aria-label="Video Player"
+            aria-label={t("player")}
         >
             <video
                 ref={videoRef}
@@ -237,17 +240,17 @@ export function VideoPlayer({
             {!state.isPlaying && !state.isBuffering && <div
                 className="absolute inset-0 flex items-center justify-center pointer-events-none"
             >
-                <button
+                <Button unstyled
                     type="button"
                     onClick={() => { containerRef.current?.focus(); controls.togglePlay(); }}
                     className={cn(
                         'w-16 h-16 rounded-full bg-brand-900/80 flex items-center justify-center text-white',
                         'pointer-events-auto hover:ring-2 hover:ring-gold-500 transition-all transform hover:scale-105'
                     )}
-                    aria-label="Play"
+                    aria-label={t("play")}
                 >
                     <Play className="w-8 h-8 fill-current ml-1" />
-                </button>
+                </Button>
             </div>}
 
             {/* Control Bar */}
@@ -265,8 +268,8 @@ export function VideoPlayer({
                 <input type="range" min="0" max={duration} step="0.1"
                     value={Number.isFinite(state.currentTime) ? Math.min(Math.max(0, state.currentTime), duration) : 0}
                     disabled={duration === 0}
-                    aria-label="Seek video"
-                    aria-valuetext={`${formatTime(state.currentTime)} of ${formatTime(duration)}`}
+                    aria-label={t("seek")}
+                    aria-valuetext={t("position", { current: formatTime(state.currentTime), duration: formatTime(duration) })}
                     onChange={event => controls.seek(Number(event.target.value))}
                     className="h-6 w-full cursor-pointer accent-gold-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300" />
 
@@ -274,29 +277,29 @@ export function VideoPlayer({
                 <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
                     <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-4">
                         {/* Play/Pause */}
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={controls.togglePlay}
                             className="text-white hover:text-gold-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-lg p-1"
-                            aria-label={state.isPlaying ? "Pause" : "Play"}
+                            aria-label={t(state.isPlaying ? "pause" : "play")}
                         >
                             {state.isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
-                        </button>
+                        </Button>
 
                         {/* Volume */}
                         <div className="flex items-center gap-2 group/volume">
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={controls.toggleMute}
                                 className="text-white hover:text-gold-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-lg p-1"
-                                aria-label={state.isMuted ? "Unmute" : "Mute"}
+                                aria-label={t(state.isMuted ? "unmute" : "mute")}
                             >
                                 {state.isMuted || state.volume === 0 ? (
                                     <VolumeX className="w-6 h-6" />
                                 ) : (
                                     <Volume2 className="w-6 h-6" />
                                 )}
-                            </button>
+                            </Button>
                             <div className="w-16 sm:w-20">
                                 <input
                                     type="range"
@@ -306,7 +309,7 @@ export function VideoPlayer({
                                     value={state.isMuted ? 0 : state.volume}
                                     onChange={(e) => controls.setVolume(parseFloat(e.target.value))}
                                     className="h-6 w-full cursor-pointer accent-gold-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300"
-                                    aria-label="Volume"
+                                    aria-label={t("volume")}
                                 />
                             </div>
                         </div>
@@ -330,7 +333,7 @@ export function VideoPlayer({
                                     speedTriggerRef.current?.focus();
                                 }
                             }}>
-                            <button
+                            <Button unstyled
                                 ref={speedTriggerRef}
                                 type="button"
                                 aria-expanded={speedOpen}
@@ -340,13 +343,13 @@ export function VideoPlayer({
                                     if (event.key === 'ArrowDown') { event.preventDefault(); setSpeedOpen(true); }
                                 }}
                                 className="text-white hover:text-gold-400 transition-colors text-xs font-bold w-8 h-8 flex items-center justify-center rounded-lg"
-                                aria-label="Playback Speed"
+                                aria-label={t("speed")}
                             >
                                 {state.playbackRate}x
-                            </button>
-                            {speedOpen && <div id={speedPanelId} role="group" aria-label="Playback speeds" className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 max-h-28 overflow-y-auto overscroll-contain bg-brand-900/95 border border-white/10 rounded-lg shadow-xl flex flex-col min-w-[60px]">
+                            </Button>
+                            {speedOpen && <div id={speedPanelId} role="group" aria-label={t("speeds")} className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 max-h-28 overflow-y-auto overscroll-contain bg-brand-900/95 border border-white/10 rounded-lg shadow-xl flex flex-col min-w-[60px]">
                                 {playbackRates.map((rate, index) => (
-                                    <button
+                                    <Button unstyled
                                         key={rate}
                                         ref={node => { speedOptionRefs.current[index] = node; }}
                                         type="button"
@@ -367,54 +370,54 @@ export function VideoPlayer({
                                         className={`min-h-11 px-3 py-2 text-xs font-medium hover:bg-white/10 transition-colors text-left flex items-center justify-between ${state.playbackRate === rate ? 'text-gold-500' : 'text-slate-300'}`}
                                     >
                                         {rate}x
-                                    </button>
+                                    </Button>
                                 ))}
                             </div>}
                         </div>
 
                         {/* PiP (only if supported) */}
                         {isClient && typeof document !== 'undefined' && document.pictureInPictureEnabled && (
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={controls.togglePip}
                                 className={`text-white hover:text-gold-400 transition-colors hidden sm:block p-1 ${state.isPip ? 'text-gold-500' : ''}`}
-                                aria-label={state.isPip ? "Exit Picture-in-Picture" : "Enter Picture-in-Picture"}
+                                aria-label={t(state.isPip ? "exitPip" : "enterPip")}
                             >
                                 <PictureInPicture className="w-5 h-5" />
-                            </button>
+                            </Button>
                         )}
 
                         {/* Skip Buttons (optional, but good for UX) */}
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={() => controls.seekRelative(-10)}
                             className="text-white hover:text-gold-400 transition-colors hidden sm:block p-1"
-                            aria-label="Rewind 10 seconds"
+                            aria-label={t("rewind")}
                         >
                             <SkipBack className="w-5 h-5" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button unstyled
                             type="button"
                             onClick={() => controls.seekRelative(10)}
                             className="text-white hover:text-gold-400 transition-colors hidden sm:block p-1"
-                            aria-label="Forward 10 seconds"
+                            aria-label={t("forward")}
                         >
                             <SkipForward className="w-5 h-5" />
-                        </button>
+                        </Button>
 
                         {/* Fullscreen */}
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={controls.toggleFullscreen}
                             className="text-white hover:text-gold-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-lg p-1"
-                            aria-label={state.isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
+                            aria-label={t(state.isFullscreen ? "exitFullscreen" : "enterFullscreen")}
                         >
                             {state.isFullscreen ? (
                                 <Minimize className="w-6 h-6" />
                             ) : (
                                 <Maximize className="w-6 h-6" />
                             )}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>

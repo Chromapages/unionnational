@@ -9,6 +9,7 @@ import { FooterDisclaimerModal } from "@/components/layout/FooterDisclaimerModal
 import { TrackingPreferences } from "@/components/privacy/TrackingPreferences";
 import { fetchWithLocale, type SanityLocale } from "@/sanity/lib/client";
 import { FOOTER_LEGAL_PAGES_QUERY, SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
+import { Button } from "@/components/ui/Button";
 
 type FooterSettings = {
     companyName?: string;
@@ -132,12 +133,12 @@ export async function Footer({ bookingCta = false, compact = false, bookingLabel
 
     const rawCopyright = siteSettings?.copyrightText || tFooter("copyrightTextFallback");
     const copyrightCompany = rawCopyright.replace(/^(?:©\s*(?:\{year\}|\d{4})\s*)+/i, "").trim();
-    const currentYear = new Date().getFullYear();
+    const copyrightYear = 2027;
 
     if (compact) return <footer id="site-footer" className="border-t border-white/10 bg-[#071d1a] text-slate-200">
         <FooterAnalytics />
         <div className="mx-auto flex w-full max-w-[94rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm sm:px-6 lg:px-8">
-            <p className="text-sm leading-relaxed">© {currentYear} {copyrightCompany}</p>
+            <p className="text-sm leading-relaxed">© {copyrightYear} {copyrightCompany}</p>
             <nav aria-label={tFooter("legalNavigationLabel")}><ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
                 {legalLinks.map(link => <li key={link.href}><Link href={link.href} data-footer-event={link.analyticsEvent} data-footer-destination-id={link.destinationId} className="inline-flex min-h-11 items-center rounded-sm text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400">{link.label}</Link></li>)}
                 <li><Link href="/contact" data-footer-event="footer_contact_activate" data-footer-destination-id="contact_page" className="inline-flex min-h-11 items-center rounded-sm text-slate-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400">{tFooter("contactTitle")}</Link></li>
@@ -199,7 +200,7 @@ export async function Footer({ bookingCta = false, compact = false, bookingLabel
                         </p>
 
                         <div className="mt-6">
-                            <Link
+                            <Button asChild unstyled><Link
                                 href={bookingCta ? "/book" : "/contact"}
                                 data-footer-event="footer_contact_activate"
                                 data-footer-destination-id={bookingCta ? "booking_page" : "contact_page"}
@@ -207,7 +208,7 @@ export async function Footer({ bookingCta = false, compact = false, bookingLabel
                             >
                                 <span>{bookingLabel || (bookingCta ? tHeader("bookCall") : tFooter("contactTitle"))}</span>
                                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                            </Link>
+                            </Link></Button>
                         </div>
 
                     </div>
@@ -224,7 +225,7 @@ export async function Footer({ bookingCta = false, compact = false, bookingLabel
                 {/* 2. Bottom Legal Bar & Copyright */}
                 <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 font-sans text-xs text-slate-400 sm:mt-16 sm:flex-row sm:pt-8">
                     <p className="text-center sm:text-left">
-                        © {currentYear} {copyrightCompany}
+                        © {copyrightYear} {copyrightCompany}
                     </p>
 
                     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">

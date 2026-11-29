@@ -7,6 +7,8 @@ import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { cn, extractString } from "@/lib/utils";
 import { useLocale } from "next-intl";
 import { faqAnswerText, normalizeFaqAnswer } from "./faqContent";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
 
 interface FAQItem {
     _id: string;
@@ -66,7 +68,7 @@ export const FAQList = ({ items }: FAQListProps) => {
                     <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none">
                         <Search className="h-5 w-5 text-slate-400 group-focus-within:text-gold-500 transition-colors" />
                     </div>
-                    <input
+                    <Input unstyled
                         ref={searchRef}
                         type="search"
                         aria-label={copy.search}
@@ -76,14 +78,14 @@ export const FAQList = ({ items }: FAQListProps) => {
                         className="w-full bg-white border-2 border-slate-100 focus:border-gold-500/50 focus:ring-4 focus:ring-gold-500/5 outline-none rounded-2xl pl-14 pr-12 py-5 text-brand-900 placeholder:text-slate-400 transition-all shadow-sm"
                     />
                     {searchQuery && (
-                        <button 
+                        <Button unstyled
                             type="button"
                             aria-label={copy.clear}
                             onClick={() => { setSearchQuery(""); searchRef.current?.focus(); }}
                             className="absolute inset-y-0 right-3 flex min-h-11 min-w-11 items-center justify-center text-slate-700 hover:text-brand-900 transition-colors"
                         >
                             <X className="h-5 w-5" />
-                        </button>
+                        </Button>
                     )}
                 </div>
 
@@ -92,7 +94,7 @@ export const FAQList = ({ items }: FAQListProps) => {
                         <Filter className="h-3 w-3" aria-hidden="true" /> {copy.filter}
                     </div>
                     {categories.map((cat) => (
-                        <button
+                        <Button unstyled
                             key={cat}
                             type="button"
                             aria-pressed={activeCategory === cat}
@@ -105,7 +107,7 @@ export const FAQList = ({ items }: FAQListProps) => {
                             )}
                         >
                             {cat === "All" ? copy.all : cat}
-                        </button>
+                        </Button>
                     ))}
                 </div>
             </div>

@@ -8,6 +8,8 @@ import { TeamMemberModal } from "./TeamMemberModal";
 import { matchesTeamMember, teamGroups, type TeamGroup } from "./teamDirectory";
 
 import { type TeamMember } from "@/types/sanity";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
 
 interface TeamGridProps {
     members: TeamMember[];
@@ -54,20 +56,20 @@ export function TeamGrid({ members, title, subtitle }: TeamGridProps) {
                 </div>
                 <div className="mt-7 flex flex-wrap items-center gap-4">
                     <div role="group" aria-label={t("filterLabel")} className="flex min-w-0 flex-[1_1_44rem] flex-wrap gap-3">
-                        {teamGroups.map(key => <button key={key} type="button" aria-pressed={group === key} aria-controls="team-directory-grid" onClick={() => setGroup(key)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-5 py-2 text-sm font-semibold transition-colors active:brightness-95 motion-reduce:transition-none ${focusRing} ${group === key ? "bg-brand-500 text-white hover:bg-brand-600" : "bg-brand-50/50 text-brand-500 hover:bg-brand-50"}`}>{group === key && <Check className="mr-1 size-4 shrink-0" aria-hidden="true" />}{t(`groups.${key}`)}<span>({members.filter(member => matchesTeamMember(member, key, "")).length})</span></button>)}
+                        {teamGroups.map(key => <Button unstyled key={key} type="button" aria-pressed={group === key} aria-controls="team-directory-grid" onClick={() => setGroup(key)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-5 py-2 text-sm font-semibold transition-colors active:brightness-95 motion-reduce:transition-none ${focusRing} ${group === key ? "bg-brand-500 text-white hover:bg-brand-600" : "bg-brand-50/50 text-brand-500 hover:bg-brand-50"}`}>{group === key && <Check className="mr-1 size-4 shrink-0" aria-hidden="true" />}{t(`groups.${key}`)}<span>({members.filter(member => matchesTeamMember(member, key, "")).length})</span></Button>)}
                     </div>
                     <form role="search" onSubmit={event => event.preventDefault()} className="flex min-h-11 flex-[1_1_16rem] items-center gap-3 rounded-lg border border-slate-600 bg-white px-3 focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-gold-700 lg:max-w-72">
                         <Search className="size-5 shrink-0 text-brand-500" aria-hidden="true" />
                         <label htmlFor="team-search" className="sr-only">{t("searchLabel")}</label>
-                        <input id="team-search" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t("searchPlaceholder")} aria-controls="team-directory-grid" className="min-h-11 min-w-0 flex-1 rounded-sm bg-white text-sm text-brand-950 outline-none placeholder:text-slate-700" />
-                        {search && <button type="button" aria-label={t("clearSearch")} onClick={() => { setSearch(""); document.getElementById("team-search")?.focus(); }} className={`flex size-11 shrink-0 items-center justify-center rounded-sm text-brand-500 ${focusRing}`}><X className="size-4" aria-hidden="true" /></button>}
+                        <Input unstyled id="team-search" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t("searchPlaceholder")} aria-controls="team-directory-grid" className="min-h-11 min-w-0 flex-1 rounded-sm bg-white text-sm text-brand-950 outline-none placeholder:text-slate-700" />
+                        {search && <Button unstyled type="button" aria-label={t("clearSearch")} onClick={() => { setSearch(""); document.getElementById("team-search")?.focus(); }} className={`flex size-11 shrink-0 items-center justify-center rounded-sm text-brand-500 ${focusRing}`}><X className="size-4" aria-hidden="true" /></Button>}
                     </form>
                 </div>
                 <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">{t("resultCount", { count: visibleMembers.length })}</p>
                 <div id="team-directory-grid" data-team-directory className="mt-6 grid auto-rows-fr gap-4 @min-[40rem]/roster:grid-cols-2 @min-[64rem]/roster:grid-cols-3">
                     {visibleMembers.map(member => <TeamMemberCard key={member._id} member={member} onClick={() => setSelectedMember(member)} />)}
                 </div>
-                {!members.length ? <p className="mt-7 text-base text-slate-700">{t("empty")}</p> : !visibleMembers.length && <div className="mt-6 rounded-xl border border-slate-200 p-6 text-center"><h3 className="font-heading text-xl font-bold text-brand-950">{t("noResults")}</h3><p className="mt-2 text-base text-slate-700">{t("noResultsBody")}</p><button type="button" onClick={() => { setGroup("all"); setSearch(""); }} className={`mt-4 min-h-11 rounded-lg bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-600 ${focusRing}`}>{t("resetFilters")}</button></div>}
+                {!members.length ? <p className="mt-7 text-base text-slate-700">{t("empty")}</p> : !visibleMembers.length && <div className="mt-6 rounded-xl border border-slate-200 p-6 text-center"><h3 className="font-heading text-xl font-bold text-brand-950">{t("noResults")}</h3><p className="mt-2 text-base text-slate-700">{t("noResultsBody")}</p><Button unstyled type="button" onClick={() => { setGroup("all"); setSearch(""); }} className={`mt-4 min-h-11 rounded-lg bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-600 ${focusRing}`}>{t("resetFilters")}</Button></div>}
             </div>
 
             <TeamMemberModal

@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Input, NativeSelect } from "@/components/ui/FormControls";
 
 // Form Schema
 const formSchema = z.object({
@@ -80,7 +82,7 @@ export default function ApplicationForm() {
                     <label htmlFor="firstName" className="block text-sm font-medium text-brand-100 font-sans">
                         First Name
                     </label>
-                    <input
+                    <Input unstyled
                         {...register("firstName")}
                         id="firstName"
                         aria-invalid={!!errors.firstName}
@@ -99,7 +101,7 @@ export default function ApplicationForm() {
                     <label htmlFor="lastName" className="block text-sm font-medium text-brand-100 font-sans">
                         Last Name
                     </label>
-                    <input
+                    <Input unstyled
                         {...register("lastName")}
                         id="lastName"
                         aria-invalid={!!errors.lastName}
@@ -121,7 +123,7 @@ export default function ApplicationForm() {
                     <label htmlFor="email" className="block text-sm font-medium text-brand-100 font-sans">
                         Email Address
                     </label>
-                    <input
+                    <Input unstyled
                         {...register("email")}
                         id="email"
                         aria-invalid={!!errors.email}
@@ -140,7 +142,7 @@ export default function ApplicationForm() {
                     <label htmlFor="phone" className="block text-sm font-medium text-brand-100 font-sans">
                         Phone Number
                     </label>
-                    <input
+                    <Input unstyled
                         {...register("phone")}
                         id="phone"
                         aria-invalid={!!errors.phone}
@@ -160,7 +162,7 @@ export default function ApplicationForm() {
                 <label htmlFor="companyName" className="block text-sm font-medium text-brand-100 font-sans">
                     Company Name
                 </label>
-                <input
+                <Input unstyled
                     {...register("companyName")}
                     id="companyName"
                     aria-invalid={!!errors.companyName}
@@ -180,7 +182,7 @@ export default function ApplicationForm() {
                     What is your current annual revenue? <span className="text-emerald-500">*</span>
                 </label>
                 <div className="relative">
-                    <select
+                    <NativeSelect unstyled
                         {...register("revenue")}
                         defaultValue=""
                         id="revenue"
@@ -195,7 +197,7 @@ export default function ApplicationForm() {
                         <option value="1M_3M">$1M - $3M</option>
                         <option value="3M_5M">$3M - $5M</option>
                         <option value="5M_PLUS">$5M+</option>
-                    </select>
+                    </NativeSelect>
                     {/* Custom Arrow */}
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-brand-400">
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -210,7 +212,7 @@ export default function ApplicationForm() {
 
             {/* Submit Button */}
             {submitError && <p role="alert" className="text-red-400 text-sm">{submitError}</p>}
-            <button
+            <Button unstyled
                 type="submit"
                 disabled={isSubmitting}
                 className="w-full py-4 mt-6 rounded-xl bg-emerald-500 text-white font-bold text-lg hover:bg-emerald-600 active:scale-[0.99] transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 font-heading disabled:opacity-70 disabled:cursor-not-allowed group"
@@ -226,7 +228,7 @@ export default function ApplicationForm() {
                         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </>
                 )}
-            </button>
+            </Button>
 
             <p className="text-center text-xs text-brand-400 font-sans mt-4">
                 <CheckCircle2 className="w-3 h-3 inline-block mr-1 text-emerald-500" />

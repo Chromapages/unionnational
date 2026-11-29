@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 interface FAQItem {
     question: string;
@@ -34,7 +35,7 @@ export function ServiceFAQ({ items }: ServiceFAQProps) {
                                 : "border-zinc-200 bg-white hover:border-zinc-300"
                         )}
                     >
-                        <h3><button
+                        <h3><Button unstyled
                             type="button"
                             id={`${id}-question-${index}`}
                             onClick={() => setOpenIndex(isOpen ? null : index)}
@@ -54,7 +55,7 @@ export function ServiceFAQ({ items }: ServiceFAQProps) {
                             )}>
                                 {isOpen ? <Minus className="w-4 h-4" aria-hidden="true" /> : <Plus className="w-4 h-4" aria-hidden="true" />}
                             </span>
-                        </button></h3>
+                        </Button></h3>
 
                                 <div
                                     id={`${id}-panel-${index}`}

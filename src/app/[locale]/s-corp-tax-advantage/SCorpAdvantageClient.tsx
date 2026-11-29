@@ -32,6 +32,7 @@ import {
     SCORP_ADVANTAGE_AGITATION_DESC,
     SCORP_ADVANTAGE_FEATURES,
 } from "@/lib/scorp/scorp-data";
+import { Button } from "@/components/ui/Button";
 
 interface SCorpAdvantageClientProps {
     locale: string;
@@ -144,19 +145,19 @@ export default function SCorpAdvantageClient({ service }: SCorpAdvantageClientPr
                                 transition={{ delay: 0.3 }}
                                 className="flex flex-col sm:flex-row gap-5"
                             >
-                                <button
+                                <Button unstyled type="submit"
                                     onClick={scrollToEstimator}
                                     className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gold-500 hover:bg-gold-600 text-brand-900 font-bold rounded-xl shadow-lg shadow-gold-500/20 transition-all group"
                                 >
                                     See If You Qualify
                                     <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-                                </button>
-                                <Link
+                                </Button>
+                                <Button asChild unstyled><Link
                                     href="/book"
                                     className="inline-flex items-center justify-center px-8 py-4 border border-white/20 text-white font-bold rounded-xl hover:bg-white/10 transition-all"
                                 >
                                     Strategy Call
-                                </Link>
+                                </Link></Button>
                             </motion.div>
 
                             <motion.div
@@ -496,19 +497,19 @@ export default function SCorpAdvantageClient({ service }: SCorpAdvantageClientPr
                                 </p>
                                 
                                 <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-                                    <Link 
+                                    <Button asChild unstyled><Link
                                         href="/intake"
                                         className="group inline-flex items-center justify-center gap-3 px-10 py-5 bg-gold-500 hover:bg-gold-600 text-brand-900 font-bold rounded-xl shadow-lg shadow-gold-500/20 transition-all text-xl"
                                     >
                                         Get S-Corp Review
                                         <ArrowRight size={24} className="group-hover:translate-x-1 transition-transform" />
-                                    </Link>
-                                    <Link
+                                    </Link></Button>
+                                    <Button asChild unstyled><Link
                                         href="/book"
                                         className="inline-flex items-center justify-center gap-2 px-10 py-5 border border-white/20 text-white font-bold rounded-xl hover:bg-white/10 transition-all text-xl"
                                     >
                                         Strategy Call
-                                    </Link>
+                                    </Link></Button>
                                 </div>
 
                                 <div className="mt-16 flex items-center justify-center gap-4 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">

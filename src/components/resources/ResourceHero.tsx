@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, FileText } from "lucide-react";
 import { extractString } from "@/lib/utils";
 import { InnerPageHeader } from "@/components/layout/InnerPageHeader";
 import { resourceHref } from "./resourceHref";
+import { Button } from "@/components/ui/Button";
 
 interface FeaturedResource {
     _type: string;
@@ -13,12 +14,6 @@ interface FeaturedResource {
     slug: string;
     description?: string;
     coverImage?: {
-        asset: {
-            url: string;
-        };
-        alt?: string;
-    };
-    featuredImage?: {
         asset: {
             url: string;
         };
@@ -36,9 +31,10 @@ interface ResourceHeroProps {
 
 export function ResourceHero({ title, subtitle, featuredResource }: ResourceHeroProps) {
     const locale = useLocale();
-    const imageUrl = featuredResource?.coverImage?.asset?.url || featuredResource?.featuredImage?.asset?.url;
-    const imageAlt = featuredResource?.coverImage?.alt || featuredResource?.featuredImage?.alt || (featuredResource ? extractString(featuredResource.title, locale) : "");
     const isLeadMagnet = featuredResource?._type === "playbook";
+    const cover = isLeadMagnet ? featuredResource?.coverImage : undefined;
+    const imageUrl = cover?.asset?.url;
+    const imageAlt = cover?.alt || (featuredResource ? extractString(featuredResource.title, locale) : "");
 
     return (
         <>
@@ -51,7 +47,7 @@ export function ResourceHero({ title, subtitle, featuredResource }: ResourceHero
                 <section className="bg-brand-900 px-4 pb-8 sm:px-6">
                     <div className="mx-auto max-w-screen-2xl">
                         <div className="bg-brand-800/50 backdrop-blur-sm border border-gold-500/20 rounded-2xl overflow-hidden">
-                            <div className="grid lg:grid-cols-2 gap-0">
+                            <div className={isLeadMagnet ? "grid lg:grid-cols-2" : "grid"}>
                                 {imageUrl && (
                                     <div className="relative aspect-video lg:aspect-auto min-h-[280px]">
                                         <Image
@@ -93,13 +89,13 @@ export function ResourceHero({ title, subtitle, featuredResource }: ResourceHero
                                         </p>
                                     )}
                                     <div className="mt-8 flex flex-wrap gap-4">
-                                        <Link
+                                        <Button asChild unstyled><Link
                                             href={resourceHref(featuredResource._type, featuredResource.slug)}
                                             className="inline-flex items-center justify-center rounded-xl bg-brand-900 px-6 py-3.5 text-sm font-bold uppercase tracking-widest text-white shadow-lg shadow-brand-900/20 transition hover:bg-gold-500 hover:text-brand-900"
                                         >
                                             {isLeadMagnet ? "Read Lead Magnet" : "Read Article"}
                                             <ArrowRight className="ml-2 w-4 h-4" />
-                                        </Link>
+                                        </Link></Button>
                                     </div>
                                 </div>
                             </div>
