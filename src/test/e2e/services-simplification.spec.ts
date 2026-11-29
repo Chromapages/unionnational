@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 const firstSteps = [
-  { slug: "tax-planning", en: "Plan ahead for taxes", es: "Planificar mis impuestos", heading: /tax|fiscal|impuestos/i },
+  { slug: "tax-planning", en: "Plan ahead for taxes", es: "Planificar mis impuestos", heading: /filing is not a strategy|tax|fiscal|impuestos/i },
   { slug: "strategic-bookkeeping", en: "Catch up on books", es: "Poner al día mis libros", heading: /bookkeeping|books|contabilidad|libros/i },
   { slug: "back-taxes-irs-tax-resolution", en: "Get help with an IRS notice", es: "Aviso del IRS", heading: { en: "Back Taxes & IRS Tax Resolution", es: "Impuestos atrasados y resolución de deudas con el IRS." } },
 ];
@@ -85,13 +85,18 @@ for (const locale of ["en", "es"] as const) {
 
 test("Services FAQ keeps a single open answer and updates its decision guide", async ({ page }) => {
   await page.goto("/en/services");
+  // Dismiss the client-rendered notice before testing React's FAQ guidance.
+  await page.getByRole("button", { name: "Essential Only", exact: true }).click();
   const faq = page.locator("#services-common-questions");
   const cards = faq.locator("details");
   const guide = faq.locator("#services-faq-guide ul");
   await expect(cards).toHaveCount(4);
   await expect(cards.nth(0)).toHaveAttribute("open", "");
   const originalGuidance = await guide.textContent();
-  await cards.nth(1).locator("summary").press("Enter");
+  const summary = cards.nth(1).locator("summary");
+  await summary.focus();
+  await expect(summary).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(cards.nth(1)).toHaveAttribute("open", "");
   await expect(cards.nth(0)).not.toHaveAttribute("open", "");
   await expect(guide).not.toHaveText(originalGuidance || "");
