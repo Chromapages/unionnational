@@ -19,10 +19,14 @@ describe('request nonce policy', () => {
     });
     it.each([false, true])('permits version metadata only in Studio connect-src (development=%s)', (development) => {
         const studio = getContentSecurityPolicy(undefined, true, development).split('; ');
+        const publicPolicy = getContentSecurityPolicy('synthetic-nonce', false, development).split('; ');
         const connect = studio.find((directive) => directive.startsWith('connect-src '))!;
+        const hasMetadataHost = (directive: string) => directive.split(' ').some((source) =>
+            /^https:\/\/(?:\*\.)?sanity-cdn\.com(?:[/:]|$)/.test(source),
+        );
         expect(connect.split(' ')).toContain('https://sanity-cdn.com/v1/modules/');
-        expect(studio.filter((directive) => directive.includes('sanity-cdn.com'))).toEqual([connect]);
-        expect(getContentSecurityPolicy('synthetic-nonce', false, development)).not.toContain('sanity-cdn.com');
+        expect(studio.filter(hasMetadataHost)).toEqual([connect]);
+        expect(publicPolicy.some(hasMetadataHost)).toBe(false);
     });
     it('permits Stripe form targets only when payment is enabled, without removing booking', () => {
         try {
