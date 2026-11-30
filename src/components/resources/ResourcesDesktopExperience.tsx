@@ -74,6 +74,7 @@ export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts
   const resources = getCatalogResources(showBlogPosts ? blogPosts : [], showPlaybooks ? playbooks : []);
   const results = getResourceResults(resources, getIntentRecommendations(resources, intent), topic, search, sort, locale);
   const primary = results.featured[0];
+  const primaryImage = primary && imageFor(primary);
   const useful = results.featured.slice(1, 4);
   const visible = results.grid.slice(0, visibleLimit);
   const resetVisible = () => { setVisibleLimit(6); setAnnouncement(""); };
@@ -140,18 +141,24 @@ export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts
           </div>
         </div>
         <div id="resources-recommendations">
-          {primary && <div className="mt-6 grid items-stretch gap-6 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div className="flex min-w-0 flex-col items-start py-1"><p className="text-xs font-semibold uppercase tracking-[.1em] text-gold-800">{t.recommended}</p><h3 className="mt-3 font-heading text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">{t.recommendationTitle}</h3><p className="mt-3 max-w-[30ch] text-base leading-relaxed text-slate-700">{t.recommendationBody}</p><Button asChild unstyled><Link href={resourceHref(primary._type, primary.slug)} aria-label={`${primary._type === "playbook" ? t.readGuide : t.readArticle}: ${primary.title}`} className={`mt-6 inline-flex min-h-11 items-center gap-3 rounded-lg bg-[#06352f] px-5 py-3 font-heading text-sm font-semibold text-white hover:bg-brand-900 lg:mt-auto ${focusRing}`}>{primary._type === "playbook" ? t.readGuide : t.readArticle}<ArrowRight className="size-5" aria-hidden="true" /></Link></Button></div>
-            <article data-resource-card="featured" data-resource-slug={primary.slug} data-resource-href={`/${locale}${resourceHref(primary._type, primary.slug)}`} aria-labelledby="recommended-resource-title" className="relative isolate flex min-h-[19rem] min-w-0 flex-col overflow-hidden rounded-xl bg-[#06352f] p-6 text-white">
-              {imageFor(primary) && <Image src={imageFor(primary)!} alt="" fill sizes="(min-width: 1536px) 630px, (min-width: 1024px) 44vw, 100vw" className="-z-20 object-cover object-right" />}
-              <div className="absolute inset-0 -z-10 bg-[#022e29]/90 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#022e29] lg:via-[#022e29]/95 lg:to-[#022e29]/25" aria-hidden="true" />
-              <div className="lg:max-w-[70%]"><p className="text-xs font-semibold uppercase tracking-[.08em] text-gold-300">{t.featuredLabel}</p><h3 id="recommended-resource-title" className="mt-3 font-heading text-2xl font-bold leading-[1.15] tracking-tight lg:text-[1.625rem]">{primary.title}</h3>{(primary.excerpt || primary.description) && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-white/95">{primary.excerpt || primary.description}</p>}</div>
-              <div className="relative mt-auto pt-6">{metadata(primary, true)}</div>
+          {primary && <div className={`mt-6 grid gap-6 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.4fr)_minmax(0,1fr)] ${primaryImage ? "items-stretch" : "items-start"}`}>
+            <div className="flex min-w-0 flex-col items-start py-1"><p className="text-xs font-semibold uppercase tracking-[.1em] text-gold-800">{t.recommended}</p><h3 className="mt-3 font-heading text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">{t.recommendationTitle}</h3><p className="mt-3 max-w-[30ch] text-base leading-relaxed text-slate-700">{t.recommendationBody}</p><Button asChild unstyled><Link href={resourceHref(primary._type, primary.slug)} aria-label={`${primary._type === "playbook" ? t.readGuide : t.readArticle}: ${primary.title}`} className={`mt-6 inline-flex min-h-11 items-center gap-3 rounded-lg bg-[#06352f] px-5 py-3 font-heading text-sm font-semibold text-white hover:bg-brand-900 ${primaryImage ? "lg:mt-auto" : ""} ${focusRing}`}>{primary._type === "playbook" ? t.readGuide : t.readArticle}<ArrowRight className="size-5" aria-hidden="true" /></Link></Button></div>
+            <article data-resource-card="featured" data-resource-slug={primary.slug} data-resource-href={`/${locale}${resourceHref(primary._type, primary.slug)}`} aria-labelledby="recommended-resource-title" className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-xl bg-[#06352f] text-white ${primaryImage ? "min-h-[19rem] p-6" : "p-4 sm:p-5"}`}>
+              {primaryImage && <>
+                <Image src={primaryImage} alt="" fill sizes="(min-width: 1536px) 630px, (min-width: 1024px) 44vw, 100vw" className="-z-20 object-cover object-right" />
+                <div className="absolute inset-0 -z-10 bg-[#022e29]/90 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#022e29] lg:via-[#022e29]/95 lg:to-[#022e29]/25" aria-hidden="true" />
+              </>}
+              <div className={primaryImage ? "lg:max-w-[70%]" : undefined}><p className="text-xs font-semibold uppercase tracking-[.08em] text-gold-300">{t.featuredLabel}</p><h3 id="recommended-resource-title" className="mt-3 font-heading text-2xl font-bold leading-[1.15] tracking-tight lg:text-[1.625rem]">{primary.title}</h3>{(primary.excerpt || primary.description) && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-white/95">{primary.excerpt || primary.description}</p>}</div>
+              <div className={primaryImage ? "mt-auto pt-6" : "pt-4"}>{metadata(primary, true)}</div>
             </article>
             {useful.length > 0 && <div className="flex min-w-0 flex-col"><div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h3 className="text-xs font-semibold uppercase tracking-[.1em] text-gold-800">{t.alsoUseful}</h3><Button unstyled type="button" onClick={() => { setTopic(resourceIntentTopics[intent]); setSearch(""); resetVisible(); requestAnimationFrame(() => document.getElementById("resource-catalog")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })); }} className={`inline-flex min-h-11 items-center gap-2 text-xs font-medium text-brand-900 ${focusRing}`}>{t.viewTopic}<ArrowRight className="size-4" aria-hidden="true" /></Button></div><div className="grid flex-1 gap-2">
-              {useful.map(resource => <Link key={resourceHref(resource._type, resource.slug)} href={resourceHref(resource._type, resource.slug)} data-resource-card="featured" data-resource-slug={resource.slug} className={`grid min-h-20 min-w-0 grid-cols-[5rem_minmax(0,1fr)_1rem] items-center gap-3 overflow-hidden rounded-lg border border-slate-200 bg-white pr-3 hover:border-gold-700 ${focusRing}`}>
-                <div className="relative h-full min-h-20 overflow-hidden bg-slate-100">{imageFor(resource) && <Image src={imageFor(resource)!} alt="" fill sizes="80px" className="object-cover" />}</div><div className="min-w-0 py-2"><h4 className="line-clamp-2 font-heading text-sm font-bold leading-tight">{resource.title}</h4><div className="mt-2">{metadata(resource)}</div></div><ArrowRight className="size-4 shrink-0 text-brand-900" aria-hidden="true" />
-              </Link>)}
+              {useful.map(resource => {
+                const image = imageFor(resource);
+                return <Link key={resourceHref(resource._type, resource.slug)} href={resourceHref(resource._type, resource.slug)} data-resource-card="featured" data-resource-slug={resource.slug} className={`grid min-w-0 items-center gap-3 overflow-hidden rounded-lg border border-slate-200 bg-white pr-3 hover:border-gold-700 ${image ? "min-h-20 grid-cols-[5rem_minmax(0,1fr)_1rem]" : "min-h-11 grid-cols-[minmax(0,1fr)_1rem] pl-3"} ${focusRing}`}>
+                  {image && <div className="relative h-full min-h-20 overflow-hidden bg-slate-100"><Image src={image} alt="" fill sizes="80px" className="object-cover" /></div>}
+                  <div className="min-w-0 py-2"><h4 className="line-clamp-2 font-heading text-sm font-bold leading-tight">{resource.title}</h4><div className="mt-2">{metadata(resource)}</div></div><ArrowRight className="size-4 shrink-0 text-brand-900" aria-hidden="true" />
+                </Link>;
+              })}
             </div></div>}
           </div>}
         </div>
