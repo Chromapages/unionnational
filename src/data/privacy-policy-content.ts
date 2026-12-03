@@ -9,7 +9,7 @@
  * - CAN-SPAM / TCPA (SMS & Email Marketing)
  * - COPPA (Children's Privacy)
  *
- * Last updated: 2026-03-10
+ * Last updated: 2026-12-03
  *
  * THIS IS A TEMPLATE FOR INFORMATIONAL PURPOSES.
  * Consult with a qualified attorney for legal advice specific to your situation.
@@ -17,7 +17,7 @@
 
 export const PRIVACY_POLICY_DATA = {
     title: "Privacy Policy",
-    lastUpdated: "2026-03-10",
+    lastUpdated: "2026-12-03",
     intro: [
         {
             _key: "intro1",
@@ -142,7 +142,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "We use your data strictly to provide tax resolution and accounting services. Specific uses include:"
+                    text: "We use personal information to provide and administer tax resolution and accounting services. We also use limited website activity for optional Meta advertising measurement when you opt in, as described in section 4.C. Our tax and accounting uses include:"
                 }
             ]
         },
@@ -312,7 +312,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "We do not sell, rent, or trade your personal information to third parties for their marketing purposes. We may share your information in the following circumstances:"
+                    text: "We disclose personal information as described below. This includes limited information about visits to eligible public pages that we share with Meta for optional advertising measurement only if you opt in. Section 4.C explains what Meta may receive and how to change your choice."
                 }
             ]
         },
@@ -420,6 +420,37 @@ export const PRIVACY_POLICY_DATA = {
                     text: "All service providers are contractually bound to protect your personal information and use it only for the purposes we have authorized. Each service provider signs a data processing agreement that includes confidentiality obligations, security requirements, and restrictions on further disclosure."
                 }
             ]
+        },
+        {
+            _key: "h4c",
+            _type: "block",
+            style: "h3",
+            children: [{ _type: "span", text: "4.C. Optional Meta advertising measurement" }]
+        },
+        {
+            _key: "metaPurpose",
+            _type: "block",
+            style: "normal",
+            children: [{ _type: "span", text: "When this feature is available, if you choose Allow Meta measurement in Privacy preferences, Union National Tax uses Meta Pixel, a browser tool provided by Meta, on eligible public pages to measure page visits and understand how people find those pages, including visits through approved campaign links. We do not use this Pixel integration to record leads, bookings, or purchases. We keep it off tax and financial forms, assessments, estimators, booking, cart, checkout, payment, and receipt pages." }]
+        },
+        {
+            _key: "metaData",
+            _type: "block",
+            style: "normal",
+            children: [{ _type: "span", text: "Depending on the browser and Meta’s settings, Meta may receive information about a page visit, such as the page address, an approved campaign tag, limited referring information, visit time, IP address, browser or device information, and cookie or similar identifiers. Those identifiers may help Meta recognize a browser. We do not configure the Pixel to send form answers, tax or financial details, or transaction data. The Pixel does not run on every page." }]
+        },
+        {
+            _key: "metaPrivacyPolicy",
+            _type: "block",
+            style: "normal",
+            markDefs: [{ _key: "metaPrivacyLink", _type: "link", href: "https://www.facebook.com/privacy/policy/" }],
+            children: [{ _type: "span", text: "Meta Privacy Policy", marks: ["metaPrivacyLink"] }]
+        },
+        {
+            _key: "metaWithdrawal",
+            _type: "block",
+            style: "normal",
+            children: [{ _type: "span", text: "Meta measurement is off unless you opt in. Your choice applies in this browser for up to 180 days and is separate from chat. To withdraw, open Privacy preferences and select Keep Meta measurement off. Contact and booking work without Meta measurement. A saved withdrawal stops future measurement through this integration in this browser; it does not erase information already sent to Meta or necessarily delete existing cookies. If your browser prevents us from saving the change, this page pauses measurement and tells you the choice may not persist." }]
         },
 
         // SECTION 5: SMS & Mobile Messaging
@@ -803,7 +834,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "Right to Opt-Out of Sale/Sharing: We do not sell or share your personal information for cross-context behavioral advertising. If this changes, we will update this policy and provide opt-out mechanisms."
+                    text: "Right to opt out of sale or sharing: Where applicable law gives you the right to opt out of the sale of your personal information or its sharing for cross-context behavioral advertising, you can exercise that right by contacting us as described in section 16. To decline or withdraw permission for Meta advertising measurement in this browser, open Privacy preferences and select Keep Meta measurement off when that option is available. We do not send website events through this Pixel integration without a separate opt-in. Section 4.C describes the information we may share with Meta."
                 }
             ]
         },
