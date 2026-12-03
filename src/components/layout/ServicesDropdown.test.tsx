@@ -50,14 +50,14 @@ describe("ServicesDropdown", () => {
     render(<ServicesDropdown />);
 
     const trigger = screen.getByRole("button", { name: "Services" });
-    expect(trigger).toHaveAttribute("aria-haspopup", "true");
     fireEvent.pointerEnter(trigger.parentElement!, { pointerType: "mouse" });
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
     await user.click(trigger);
 
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("region", { name: "Services" })).toBeInTheDocument();
+    const panel = screen.getByRole("region", { name: "Services" });
+    expect(document.getElementById(trigger.getAttribute("aria-controls") ?? "")).toBe(panel);
   });
 
   it("opens with the keyboard, closes with Escape, and restores trigger focus", async () => {

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import type { ComponentPropsWithoutRef } from 'react';
 import Link from 'next/link';
@@ -18,8 +18,6 @@ const realWindow = window;
 const reload = vi.fn();
 const assign = vi.fn();
 const replace = vi.fn();
-const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
-const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
 
 function TrackingPreferences(props: ComponentPropsWithoutRef<typeof PreferencesControl>) {
     return <><TrackingPreferencesGuard /><PreferencesControl {...props} /></>;
@@ -55,19 +53,9 @@ beforeEach(() => {
     realWindow.history.replaceState({}, '', route.path);
     setTrackingChoice(false); localStorage.clear();
     installNavigationFixture();
-    // Simulate the native dialog open/close protocol, including its close event.
-    // Escape cancellation is completed by the browser, not custom React code.
-    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: vi.fn(function (this: HTMLDialogElement) {
-        this.setAttribute('open', ''); this.querySelector<HTMLButtonElement>('button')?.focus();
-    }) });
-    Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value: vi.fn(function (this: HTMLDialogElement) {
-        this.removeAttribute('open'); this.dispatchEvent(new Event('close'));
-    }) });
 });
 afterEach(() => {
     cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals();
-    if (originalShowModal) Object.defineProperty(HTMLDialogElement.prototype, 'showModal', originalShowModal); else Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
-    if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, 'close', originalClose); else Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
 });
 
 describe('real privacy preference behavior', () => {
@@ -81,26 +69,25 @@ describe('real privacy preference behavior', () => {
         expect(getTrackingChoice()).toBeNull();
     });
 
-    it('opens with associated text and restores the opener after native Escape/cancel dismissal', () => {
+    it('opens with associated text and restores the opener after Escape or Close', async () => {
         render(<TrackingPreferences />);
         const opener = screen.getByRole('button', { name: 'Privacy preferences' });
         fireEvent.click(opener);
         const dialog = screen.getByRole('dialog', { name: 'Optional analytics and chat' });
-        expect(dialog).toHaveAttribute('aria-describedby', 'tracking-preference-description');
+        expect(dialog).toHaveAccessibleDescription(/Choose whether to enable optional analytics/);
         expect(screen.getByRole('button', { name: 'Keep optional tools off' })).toHaveFocus();
-        fireEvent.keyDown(dialog, { key: 'Escape', code: 'Escape' });
-        const cancellation = new Event('cancel', { cancelable: true });
-        act(() => { dialog.dispatchEvent(cancellation); if (!cancellation.defaultPrevented) (dialog as HTMLDialogElement).close(); });
-        expect(dialog).not.toHaveAttribute('open');
-        expect(opener).toHaveFocus();
+        fireEvent.keyDown(document.activeElement!, { key: 'Escape', code: 'Escape' });
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await waitFor(() => expect(opener).toHaveFocus());
         expect(reload).not.toHaveBeenCalled();
         fireEvent.click(opener);
         fireEvent.click(screen.getByRole('button', { name: 'Close preferences' }));
-        expect(opener).toHaveFocus();
-        expect(dialog).not.toHaveAttribute('open');
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await waitFor(() => expect(opener).toHaveFocus());
+        expect(getTrackingChoice()).toBeNull();
     });
 
-    it('persists explicit opt-in, closes the dialog and reloads to apply the choice', () => {
+    it('persists explicit opt-in, closes the dialog and reloads to apply the choice', async () => {
         render(<TrackingPreferences />);
         fireEvent.click(screen.getByRole('button', { name: 'Privacy preferences' }));
         fireEvent.click(screen.getByRole('button', { name: 'Enable optional tools' }));
@@ -109,7 +96,7 @@ describe('real privacy preference behavior', () => {
         expect(preference.expiresAt).toBeGreaterThan(Date.now());
         expect(reload).toHaveBeenCalledTimes(1);
         expect(screen.queryByRole('dialog')).toBeNull();
-        expect(screen.getByRole('button', { name: 'Privacy preferences' })).toHaveFocus();
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Privacy preferences' })).toHaveFocus());
     });
 
     it("warns before the choices on dirty Contact without delaying opt-out or reload", () => {
@@ -240,7 +227,6 @@ describe('real privacy preference behavior', () => {
     it('renders conservative server snapshots without enabling optional scripts', () => {
         setTrackingChoice(true);
         const html = renderToString(<><TrackingPreferences /><ToolProbe /></>);
-        expect(html).toContain('Optional tools are off.');
         expect(html).toContain('Optional tools inactive');
         expect(html).not.toContain('<script');
     });

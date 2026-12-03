@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 const chapters = [
     {
@@ -100,7 +101,7 @@ function MobileCarousel() {
 
             <div className="flex justify-center gap-1.5 mt-6">
                 {chapters.map((_, index) => (
-                    <button
+                    <Button unstyled type="submit"
                         key={index}
                         onClick={() => emblaApi?.scrollTo(index)}
                         className={cn(

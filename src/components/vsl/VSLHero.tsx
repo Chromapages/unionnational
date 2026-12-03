@@ -8,6 +8,8 @@ import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import VideoEmbed from "@/components/ui/VideoEmbed";
 import { safeHref } from "@/lib/security/content-urls";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface VSLHeroProps {
     badge?: string;
@@ -50,15 +52,11 @@ export function VSLHero({
             <div className="relative max-w-5xl mx-auto flex flex-col items-center">
                 {/* Badge */}
                 {badge && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mb-8 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 backdrop-blur-sm"
-                    >
-                        <span className="text-[11px] font-bold text-emerald-400 tracking-[0.2em] uppercase font-body">
+                    <Badge asChild variant="inverse" className="mb-8 border-emerald-400/40 px-4 py-1.5 font-body font-bold uppercase tracking-wider text-emerald-300">
+                        <motion.span initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
                             {badge}
-                        </span>
-                    </motion.div>
+                        </motion.span>
+                    </Badge>
                 )}
 
                 {/* Headline */}
@@ -118,13 +116,13 @@ export function VSLHero({
                         <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </CtaLink>
 
-                    <Link
+                    <Button asChild unstyled><Link
                         href="tel:+13854255410"
                         className="w-full md:w-auto px-12 py-5 bg-white/5 hover:bg-white/10 text-white font-bold text-lg rounded-xl border border-white/15 transition-all flex items-center justify-center gap-2"
                     >
                         <Phone className="w-5 h-5" />
                         {t("call")}
-                    </Link>
+                    </Link></Button>
                 </motion.div>
 
                 {/* Urgency Trigger */}

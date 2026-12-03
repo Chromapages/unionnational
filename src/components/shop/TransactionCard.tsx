@@ -3,10 +3,12 @@
 import { motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, Lock, ShieldCheck, ShoppingCart, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { useCartStore } from "@/store/useCartStore";
 import { useState } from "react";
 import { buildCartItemKey } from "@/lib/shop/types";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
 
 interface TransactionCardProps {
     id?: string;
@@ -45,11 +47,10 @@ export function TransactionCard({
     };
 
     return (
-        <motion.aside
+        <Card asChild className="sticky top-[calc(var(--header-height)+1.5rem)] h-fit rounded-3xl bg-white/90 p-6 shadow-2xl shadow-slate-200/50 backdrop-blur-xl transition-all hover:shadow-gold-500/5"><motion.aside
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
-            className="sticky top-[calc(var(--header-height)+1.5rem)] h-fit rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-2xl shadow-slate-200/50 backdrop-blur-xl transition-all hover:shadow-gold-500/5"
         >
             <div className="flex items-end justify-between gap-3">
                 <div>
@@ -59,9 +60,9 @@ export function TransactionCard({
                 {compareAtPrice && (
                     <div className="text-right">
                         <div className="text-sm font-medium text-slate-400 line-through decoration-slate-300 decoration-2">{formatPrice(compareAtPrice)}</div>
-                        <div className="mt-1 inline-flex items-center rounded-full bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-emerald-700">
+                        <Badge variant="success" className="mt-1 font-bold uppercase tracking-wider">
                              {t("save")} {formatPrice(compareAtPrice - price)}
-                        </div>
+                        </Badge>
                     </div>
                 )}
             </div>
@@ -92,7 +93,7 @@ export function TransactionCard({
             )}
 
             <div className="mt-8 pt-6 border-t border-slate-100 space-y-3">
-                <motion.button
+                <Button asChild unstyled><motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => {
@@ -107,12 +108,6 @@ export function TransactionCard({
                             buyLink,
                         });
                         setIsAdded(true);
-                        trackMetaEvent("AddToCart", { 
-                            content_id: slug, 
-                            content_type: "product",
-                            value: price,
-                            currency: "USD"
-                        });
                         // Automatically open cart after short delay
                         setTimeout(() => toggleCart(), 500);
                     }}
@@ -122,23 +117,23 @@ export function TransactionCard({
                     <span className="relative flex items-center gap-2">
                         {isAdded ? "Added to Cart" : t("securePurchase")} <ShoppingCart className="w-3.5 h-3.5 mb-0.5" />
                     </span>
-                </motion.button>
+                </motion.button></Button>
 
                 {isAdded && (
-                    <motion.button
+                    <Button asChild unstyled><motion.button
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         onClick={() => toggleCart()}
                         className="w-full py-3 px-6 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-widest hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
                     >
                         View Cart <ArrowRight className="w-3 h-3" />
-                    </motion.button>
+                    </motion.button></Button>
                 )}
                 
                 <p className="mt-4 text-center text-[10px] font-medium text-slate-400 uppercase tracking-wider">
                     {t("instantDelivery")}
                 </p>
             </div>
-        </motion.aside>
+        </motion.aside></Card>
     );
 }

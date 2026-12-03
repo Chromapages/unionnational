@@ -19,6 +19,8 @@ import { BlueprintAuthorBio } from "@/components/construction/profit-blueprint/B
 import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG } from "@/lib/shop/commerce";
 import { blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
 import type { ClientReturn } from "next-sanity";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await props.params;
@@ -188,7 +190,7 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
                             </ul>
 
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-7">
-                                 <a
+                                 <Button asChild unstyled><a
                                      id="hero-get-blueprint-link"
                                      href="#book-sales"
                                      className="inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-8 py-4 bg-gold-500 hover:bg-gold-600 active:scale-[0.98] active:bg-gold-600 text-white font-black uppercase tracking-wider rounded-full transition-all shadow-lg shadow-gold-500/30 w-full sm:w-auto text-center"
@@ -200,7 +202,7 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
                                      <span className="text-xs font-bold normal-case tracking-normal text-white/90">
                                          {t("offerLine", { price: CONSTRUCTION_BLUEPRINT_PRICE })}
                                      </span>
-                                 </a>
+                                 </a></Button>
                              </div>
 
                             <div className="flex items-center gap-3 mt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -253,9 +255,9 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
                         <div className="absolute -bottom-40 -left-24 h-[320px] w-[320px] rounded-full bg-gold-600/10 blur-[80px]" />
                     </div>
                     <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-                        <span className="mb-6 inline-flex rounded-full border border-gold-500/20 bg-gold-500/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-gold-400">
+                        <Badge variant="inverse" className="mb-6 border-gold-500/30 px-4 py-2 font-bold uppercase tracking-wider text-gold-300">
                             {locale === "es" ? "Próximo Paso" : "Next Step"}
-                        </span>
+                        </Badge>
                         <h2 className="font-heading text-3xl font-black uppercase leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
                             {locale === "es" ? "¿Listo para identificar sus fugas de ganancias específicas?" : "Ready to Find Your Specific Profit Leaks?"}
                         </h2>
@@ -264,13 +266,13 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
                                 ? "Después de obtener el plan, realice la Evaluación de Rentabilidad de la Construcción: un diagnóstico de 6 preguntas que identifica exactamente dónde su empresa está perdiendo el control."
                                 : "After you get the blueprint, take the Construction Profitability Assessment — a 6-question diagnostic that identifies exactly where your business is losing control."}
                         </p>
-                        <Link
+                        <Button asChild unstyled><Link
                             href="/construction-profitability-assessment"
                             className="mt-8 inline-flex min-h-11 items-center justify-center gap-3 rounded-full bg-gold-500 px-8 py-4 text-sm font-bold uppercase tracking-widest text-brand-900 shadow-lg shadow-gold-500/20 transition-colors hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
                         >
                             {locale === "es" ? "Realizar la Evaluación" : "Take the Assessment"}
                             <ArrowRight size={18} aria-hidden="true" />
-                        </Link>
+                        </Link></Button>
                     </div>
                 </section>
             </RevealOnScroll>
@@ -294,9 +296,9 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
             </main>
             <Footer />
             <CartSidebar />
-            <a href="#book-sales" className="fixed inset-x-4 bottom-4 z-40 flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand-900 px-5 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] text-center font-bold text-gold-400 shadow-lg md:hidden">
+            <Button asChild unstyled><a href="#book-sales" className="fixed inset-x-4 bottom-4 z-40 flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand-900 px-5 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] text-center font-bold text-gold-400 shadow-lg md:hidden">
                 {t("offerDetails")}<ArrowRight className="size-4" aria-hidden="true" />
-            </a>
+            </a></Button>
         </div>
     );
 }

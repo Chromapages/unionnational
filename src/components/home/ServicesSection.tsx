@@ -20,6 +20,9 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getCoreServiceCards, type ServiceCard, type ServiceCardSource } from "@/lib/services/coreServiceCards";
 import { ServicesDesktopShowcase } from "./ServicesDesktopShowcase";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
 
 const iconMap: Record<string, LucideIcon> = {
     BadgeDollarSign,
@@ -91,15 +94,15 @@ export const ServicesSection = async ({ cards, services }: ServicesSectionProps 
 
                             return (
                                 <li key={outcome.id} className="w-[85vw] max-w-[340px] shrink-0 snap-center md:h-full md:w-auto md:max-w-none md:shrink">
-                                    <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-8 shadow-[0_18px_42px_-36px_rgba(24,24,27,0.4)]">
+                                    <Card asChild className="flex h-full flex-col rounded-2xl p-8 shadow-[0_18px_42px_-36px_rgba(24,24,27,0.4)]"><article>
                                         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-50 text-gold-800" aria-hidden="true">
                                             <Icon className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
                                         </div>
                                         <p className="mt-5 text-xs font-bold uppercase tracking-[0.1em] text-gold-900">{outcome.categoryLabel}</p>
                                         {outcome.isFlagship ? (
-                                            <span className="mt-2 inline-flex min-h-6 w-fit items-center rounded-full bg-gold-200/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-950">
+                                            <Badge variant="accent" className="mt-2 min-h-6 bg-gold-200 font-bold uppercase tracking-wider text-brand-950">
                                                 {t("recommendedBadge")}
-                                            </span>
+                                            </Badge>
                                         ) : null}
                                         <h3 className="home-card-heading mt-2 text-brand-900">{outcome.heading}</h3>
                                         <p className="mt-3 flex-1 leading-relaxed text-slate-700">{outcome.description}</p>
@@ -113,7 +116,7 @@ export const ServicesSection = async ({ cards, services }: ServicesSectionProps 
                                             {outcome.exploreLinkLabel}
                                             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                                         </Link>
-                                    </article>
+                                    </article></Card>
                                 </li>
                             );
                         })}
@@ -331,7 +334,7 @@ export const ServicesSection = async ({ cards, services }: ServicesSectionProps 
                                     </div>
                                 ) : null}
 
-                                <article className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_4px_24px_-8px_rgba(0,0,0,0.06)] transition-all duration-200 hover:shadow-md sm:rounded-3xl sm:p-8 lg:p-9">
+                                <Card asChild className="flex h-full flex-col justify-between rounded-2xl border-slate-200/90 p-6 shadow-[0_4px_24px_-8px_rgba(0,0,0,0.06)] transition-all duration-200 hover:shadow-md sm:rounded-3xl sm:p-8 lg:p-9"><article>
 
                                     {/* Card Header with Cream Number Circle */}
                                     <div className="flex items-start gap-4 sm:gap-5">
@@ -397,7 +400,7 @@ export const ServicesSection = async ({ cards, services }: ServicesSectionProps 
                                             );
                                         })}
                                     </div>
-                                </article>
+                                </article></Card>
                             </div>
                         ))}
                     </div>
@@ -421,7 +424,7 @@ export const ServicesSection = async ({ cards, services }: ServicesSectionProps 
 
                         {/* Center: CTA Button */}
                         <div className="flex justify-start lg:col-span-3 lg:justify-center">
-                            <Link
+                            <Button asChild unstyled><Link
                                 href="/services"
                                 data-testid="services-section-compare-all"
                                 data-analytics="services_section_compare_all_click"
@@ -429,7 +432,7 @@ export const ServicesSection = async ({ cards, services }: ServicesSectionProps 
                             >
                                 {resolvedBannerCta}
                                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                            </Link>
+                            </Link></Button>
                         </div>
 
                         {/* Right: 3 Benefit Checkmarks */}

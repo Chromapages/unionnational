@@ -66,7 +66,7 @@ for (const locale of ["en", "es"] as const) {
       await expect(tabs.last()).toBeFocused();
       await tabs.last().press("ArrowRight");
       await expect(tabs.first()).toBeFocused();
-      await expect(experience.locator("#services-common-questions details")).toHaveCount(4);
+      await expect(experience.locator("#services-common-questions [data-slot=accordion-trigger]")).toHaveCount(4);
       await expect(experience.locator('a[data-analytics="strategy_call_cta"]')).toHaveCount(3);
       await expect(experience.locator("#support-plans").getByRole("link", { name: locale === "en" ? "View all pricing" : "Ver todos los precios" })).toHaveAttribute("href", `/${locale}/pricing`);
       expect(await page.evaluate(() => document.body.scrollWidth > innerWidth)).toBe(false);
@@ -75,16 +75,21 @@ for (const locale of ["en", "es"] as const) {
 }
 
 test("Services FAQ keeps a single open answer and updates its decision guide", async ({ page }) => {
-  await page.goto(`${process.env.SERVICES_TEST_ORIGIN || "http://localhost:3000"}/en/services`);
+  await page.goto("/en/services");
   const faq = page.locator("#services-common-questions");
-  const cards = faq.locator("details");
+  const questions = faq.locator("[data-slot=accordion-trigger]");
   const guide = faq.locator("#services-faq-guide ul");
-  await expect(cards).toHaveCount(4);
-  await expect(cards.nth(0)).toHaveAttribute("open", "");
+  await expect(questions).toHaveCount(4);
+  await expect(questions.nth(0)).toHaveAttribute("aria-expanded", "true");
   const originalGuidance = await guide.textContent();
-  await cards.nth(1).locator("summary").press("Enter");
-  await expect(cards.nth(1)).toHaveAttribute("open", "");
-  await expect(cards.nth(0)).not.toHaveAttribute("open", "");
+  await questions.nth(0).press("ArrowDown");
+  await expect(questions.nth(1)).toBeFocused();
+  await questions.nth(1).press("Enter");
+  await expect(questions.nth(1)).toHaveAttribute("aria-expanded", "true");
+  await expect(questions.nth(0)).toHaveAttribute("aria-expanded", "false");
+  await expect(guide).not.toHaveText(originalGuidance || "");
+  await questions.nth(1).press("Space");
+  await expect(questions.nth(1)).toHaveAttribute("aria-expanded", "false");
   await expect(guide).not.toHaveText(originalGuidance || "");
   await expect(faq.locator('a[data-analytics="strategy_call_cta"]')).toHaveCount(1);
   await expect(faq.locator('a[href="#support-plans"]')).toBeVisible();

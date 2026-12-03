@@ -1,36 +1,53 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MetaPixel, trackMetaEvent } from './MetaPixel';
+import { MetaPixel } from './MetaPixel';
 import { setTrackingChoice } from '@/lib/analytics/privacy';
+import type { MetaClientConfig } from '@/lib/analytics/meta-config';
 import { CspNonceProvider } from '@/components/security/CspNonceProvider';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/en', useSearchParams: () => new URLSearchParams() }));
-vi.mock('next/script', () => ({ default: ({ src, nonce }: { src: string; nonce?: string }) => <span data-testid="optional-script" data-src={src} data-nonce={nonce} /> }));
-beforeEach(() => { localStorage.clear(); window.history.replaceState({}, '', '/en'); delete (window as Window & { fbq?: unknown }).fbq; });
+const config: MetaClientConfig = { origin: window.location.origin, pixelId: '100000000000001', approvedPageKeys: ['about'] };
+const browser = window as Window & { fbq?: { queue: unknown[][] }; _fbq?: unknown };
+vi.mock('next/navigation', () => ({ usePathname: () => '/en/about', useSearchParams: () => new URLSearchParams() }));
+vi.mock('next/script', () => ({ default: ({ nonce, onLoad }: { nonce?: string; onLoad: () => void }) =>
+    <button data-nonce={nonce} onClick={onLoad}>Complete SDK fixture</button> }));
+beforeEach(() => {
+    localStorage.clear();
+    window.history.replaceState({}, '', '/en/about');
+    delete browser.fbq;
+    delete browser._fbq;
+});
 
 describe('Meta optional loader', () => {
-    it('loads nothing and queues nothing before explicit opt-in', () => {
-        render(<MetaPixel />);
-        trackMetaEvent('Lead', { source: 'fixture' });
-        expect(screen.queryByTestId('optional-script')).toBeNull();
-        expect((window as Window & { fbq?: unknown }).fbq).toBeUndefined();
+    it('loads nothing and queues nothing before explicit opt-in on an approved page', () => {
+        render(<MetaPixel config={config} />);
+        expect(screen.queryByRole('button', { name: 'Complete SDK fixture' })).toBeNull();
+        expect(browser.fbq).toBeUndefined();
+        expect(browser._fbq).toBeUndefined();
     });
-    it('carries the document nonce after opt-in and rejects sensitive event fields', () => {
+    it('carries the document nonce and sends only a PageView after configuring the intended Pixel', () => {
         setTrackingChoice(true);
-        render(<CspNonceProvider nonce="fixture-nonce"><MetaPixel /></CspNonceProvider>);
-        expect(screen.getByTestId('optional-script')).toHaveAttribute('data-nonce', 'fixture-nonce');
-        const pixel = (window as Window & { fbq?: { queue: unknown[][] } }).fbq!;
-        trackMetaEvent('Lead', { email: 'fixture@example.test', content_name: 'fixture@example.test', value: 100 });
-        expect(pixel.queue).toEqual([['track', 'Lead', { value: 100 }]]);
+        render(<CspNonceProvider nonce="fixture-nonce"><MetaPixel config={config} /></CspNonceProvider>);
+        const script = screen.getByRole('button', { name: 'Complete SDK fixture' });
+        expect(script).toHaveAttribute('data-nonce', 'fixture-nonce');
+        fireEvent.click(script);
+        expect(browser.fbq?.queue).toEqual([['init', config.pixelId], ['track', 'PageView']]);
         act(() => setTrackingChoice(false));
-        expect(screen.queryByTestId('optional-script')).toBeNull();
-        trackMetaEvent('Lead');
-        expect(pixel.queue).toHaveLength(0);
+        expect(screen.queryByRole('button', { name: 'Complete SDK fixture' })).toBeNull();
+        expect(browser.fbq?.queue).toEqual([]);
     });
-    it('suppresses optional scripts on receipt and input routes after opt-in', () => {
+    it.each(['/es/team', '/en', '/en/%61bout', '/en/about?utm_source=test', '/en/about#top', '/en/shop/success?receipt=order_fixture'])(
+        'suppresses optional scripts on %s even with consent', path => {
+            setTrackingChoice(true);
+            window.history.replaceState({}, '', path);
+            render(<MetaPixel config={config} />);
+            expect(screen.queryByRole('button', { name: 'Complete SDK fixture' })).toBeNull();
+            expect(browser.fbq).toBeUndefined();
+        },
+    );
+    it('does not load an approved pathname on an unapproved origin', () => {
         setTrackingChoice(true);
-        window.history.replaceState({}, '', '/en/shop/success?receipt=order_fixture');
-        render(<MetaPixel />);
-        expect(screen.queryByTestId('optional-script')).toBeNull();
+        render(<MetaPixel config={{ ...config, origin: 'https://other.example.test' }} />);
+        expect(screen.queryByRole('button', { name: 'Complete SDK fixture' })).toBeNull();
+        expect(browser.fbq).toBeUndefined();
     });
 });

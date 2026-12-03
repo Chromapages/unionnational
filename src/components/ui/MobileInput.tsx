@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useId, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Eye, EyeOff, Check, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Input, Textarea, NativeSelect } from "@/components/ui/FormControls";
 
 interface MobileInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label: string;
@@ -88,7 +90,7 @@ export function MobileInput({
                 )}
 
                 {/* Input */}
-                <input
+                <Input unstyled
                     ref={inputRef}
                     type={inputType}
                     inputMode={autoInputMode}
@@ -125,14 +127,14 @@ export function MobileInput({
 
                 {/* Password Toggle */}
                 {isPassword && (
-                    <button
+                    <Button unstyled
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/60 transition-colors touch-target"
                         aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                         {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
+                    </Button>
                 )}
 
                 {/* Error Icon */}
@@ -213,7 +215,7 @@ export function MobileTextarea({
                     ${disabled ? "opacity-50 cursor-not-allowed" : ""}
                 `}
             >
-                <textarea
+                <Textarea unstyled
                     rows={rows}
                     className="
                         w-full bg-transparent text-white
@@ -261,14 +263,23 @@ export function MobileSelect({
     options,
     className = "",
     disabled,
+    id,
+    helperText,
     required,
+    onBlur,
+    "aria-describedby": describedBy,
+    "aria-invalid": invalid,
     ...props
 }: MobileSelectProps) {
     const [touched, setTouched] = useState(false);
+    const generatedId = useId();
+    const selectId = id ?? generatedId;
+    const showError = Boolean(error && touched);
+    const description = showError || helperText ? `${selectId}-description` : undefined;
 
     return (
         <div className={`w-full ${className}`}>
-            <label className="block text-sm font-medium text-white/70 mb-2">
+            <label htmlFor={selectId} className="block text-sm font-medium text-white/70 mb-2">
                 {label}
                 {required && <span className="text-red-400 ml-0.5">*</span>}
             </label>
@@ -277,55 +288,47 @@ export function MobileSelect({
                 className={`
                     relative bg-brand-800/50 rounded-xl
                     border transition-all duration-200
-                    ${error && touched
+                    ${showError
                         ? "border-red-500/50 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-500/20"
                         : "border-white/10 focus-within:border-gold-500/50 focus-within:ring-2 focus-within:ring-gold-500/20"
                     }
-                    ${disabled ? "opacity-50 cursor-not-allowed" : ""}
                 `}
             >
-                <select
+                <NativeSelect unstyled
+                    id={selectId}
+                    iconClassName="text-white/70"
+                    aria-invalid={showError ? true : invalid}
+                    aria-describedby={[describedBy, description].filter(Boolean).join(" ") || undefined}
+                    {...props}
                     className="
                         w-full bg-transparent text-white
-                        py-4 px-4 pr-10 text-base min-h-[56px]
-                        focus:outline-none
+                        py-4 px-4 text-base min-h-[56px]
+                        focus-visible:outline-gold-300
                         disabled:cursor-not-allowed
                         rounded-xl
-                        appearance-none
                         cursor-pointer
                     "
                     disabled={disabled}
                     required={required}
-                    onFocus={(e) => {
-                        props.onFocus?.(e);
-                    }}
                     onBlur={(e) => {
                         setTouched(true);
-                        props.onBlur?.(e);
+                        onBlur?.(e);
                     }}
-                    {...props}
                 >
                     {options.map((option) => (
                         <option key={option.value} value={option.value} className="bg-brand-900 text-white">
                             {option.label}
                         </option>
                     ))}
-                </select>
-
-                {/* Custom chevron */}
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-white/40">
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                </div>
+                </NativeSelect>
             </div>
 
-            {error && touched && (
-                <p className="mt-1.5 text-xs text-red-400 flex items-center gap-1">
+            {showError ? (
+                <p id={description} className="mt-1.5 text-xs text-red-400 flex items-center gap-1">
                     <AlertCircle className="w-3 h-3" />
                     {error}
                 </p>
-            )}
+            ) : helperText && <p id={description} className="mt-1.5 text-xs text-white/70">{helperText}</p>}
         </div>
     );
 }

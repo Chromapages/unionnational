@@ -1,6 +1,7 @@
 import { LucideIcon, ShieldCheck, Lock, Clock, Award } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/Badge";
 
 interface TrustBadge {
     icon: LucideIcon;
@@ -19,13 +20,10 @@ export function TrustBadges({ className }: { className?: string }) {
     return (
         <div className={cn("flex flex-wrap gap-3 justify-center", className)}>
             {badges.map((badge, i) => (
-                <div
-                    key={i}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/10 text-white/90 text-xs sm:text-sm font-medium tracking-wide shadow-sm"
-                >
-                    <badge.icon className="w-4 h-4 text-gold-500" />
+                <Badge key={i} variant="inverse" className="gap-2 px-4 py-2 font-medium tracking-wide sm:text-sm">
+                    <badge.icon className="size-4 text-gold-300" aria-hidden="true" />
                     <span>{badge.label}</span>
-                </div>
+                </Badge>
             ))}
         </div>
     );

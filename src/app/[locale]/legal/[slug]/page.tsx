@@ -5,6 +5,7 @@ import { LEGAL_PAGE_QUERY } from "@/sanity/lib/queries";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { Badge } from "@/components/ui/Badge";
 import { client } from "@/sanity/lib/client";
 import { LegalContentClient } from "@/components/legal/LegalContentClient";
 import { PRIVACY_POLICY_DATA } from "@/data/privacy-policy-content";
@@ -76,9 +77,9 @@ export default async function LegalPage(props: { params: Promise<{ locale: strin
                 <div className="max-w-6xl mx-auto px-6">
                     <RevealOnScroll>
                         <header className="mb-16 border-b border-slate-200 pb-12 max-w-3xl">
-                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em] mb-8 font-sans">
+                            <Badge variant="outline" className="mb-8 px-3 py-1 font-sans font-bold uppercase tracking-wider">
                                 {t("badge")}
-                            </div>
+                            </Badge>
                             <h1 className="text-4xl sm:text-5xl font-bold text-brand-900 tracking-tight mb-6 font-heading leading-[1.1]">
                                 {page.title}
                             </h1>

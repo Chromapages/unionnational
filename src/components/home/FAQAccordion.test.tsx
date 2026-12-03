@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FAQAccordion } from "./FAQAccordion";
@@ -8,11 +8,7 @@ import type { ServicePage } from "@/types/sanity";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
 
-const state = vi.hoisted(() => ({ reduceMotion: true, locale: "en" as "en" | "es", fetch: vi.fn() }));
-vi.mock("framer-motion", async (importOriginal) => ({
-    ...await importOriginal<typeof import("framer-motion")>(),
-    useReducedMotion: () => state.reduceMotion,
-}));
+const state = vi.hoisted(() => ({ locale: "en" as "en" | "es", fetch: vi.fn() }));
 vi.mock("@/sanity/lib/live", () => ({ sanityFetch: state.fetch }));
 vi.mock("next-intl/server", () => ({
     getLocale: async () => state.locale,
@@ -21,7 +17,7 @@ vi.mock("next-intl/server", () => ({
         return (key: keyof typeof messages) => messages[key];
     },
 }));
-beforeEach(() => { state.reduceMotion = true; state.locale = "en"; state.fetch.mockReset(); });
+beforeEach(() => { state.locale = "en"; state.fetch.mockReset(); });
 afterEach(cleanup);
 
 it("keeps other callers collapsed and lets the Shop open and switch answers", () => {
@@ -38,7 +34,7 @@ it("keeps other callers collapsed and lets the Shop open and switch answers", ()
     fireEvent.click(screen.getByRole("button", { name: "Delivery?" }));
     expect(screen.getByRole("button", { name: "Formats?" })).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByRole("button", { name: "Delivery?" })).toHaveAttribute("aria-expanded", "true");
-    expect(document.getElementById("faq-answer-delivery")).toHaveTextContent("Confirmed delivery guidance.");
+    expect(screen.getByRole("region", { name: "Delivery?" })).toHaveTextContent("Confirmed delivery guidance.");
 });
 
 it("falls back to an available category after items change", () => {
@@ -80,7 +76,6 @@ describe("FAQ visitor interactions", () => {
 
     it("lets keyboard users open and close answers without category filters or a question limit", async () => {
         const user = userEvent.setup();
-        state.reduceMotion = false;
         render(<FAQAccordion items={items.slice(0, 2)} variant="dark" showCategoryFilters={false} initialLimit={0} />);
         expect(screen.queryByRole("button", { name: "Tax" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /View all/ })).not.toBeInTheDocument();
@@ -92,7 +87,7 @@ describe("FAQ visitor interactions", () => {
         expect(document.getElementById(trigger.getAttribute("aria-controls")!)).toHaveTextContent("Start with the entity review.");
         await user.keyboard(" ");
         expect(trigger).toHaveAttribute("aria-expanded", "false");
-        await waitFor(() => expect(document.getElementById(trigger.getAttribute("aria-controls")!)).not.toBeInTheDocument());
+        expect(screen.queryByRole("region", { name: "How does the review start?" })).not.toBeInTheDocument();
     });
 
     it("shows localized rich answers with emphasis/lists while preserving safe destinations and rejecting executable links", () => {
@@ -109,7 +104,7 @@ describe("FAQ visitor interactions", () => {
             ] },
         ];
         render(<FAQAccordion items={[{ _id: "localized", question: "¿Cómo funciona?", answer: { en: "English fallback should stay hidden.", es: answer }, category: "General" }]} variant="soft" locale="es" initialOpenId="localized" />);
-        const panel = document.getElementById("faq-answer-localized")!;
+        const panel = screen.getByRole("region", { name: "¿Cómo funciona?" });
         expect(within(panel).getByText("Revisión documentada").tagName).toBe("STRONG");
         expect(within(panel).getByText("y seguimiento").tagName).toBe("EM");
         expect(within(panel).getAllByRole("list").map((list) => list.tagName)).toEqual(["UL", "OL"]);

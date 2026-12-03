@@ -20,8 +20,11 @@ import {
 import Image from "next/image";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import Link from "next/link";
+import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 const FAQ_ITEMS = [
     {
@@ -100,18 +103,18 @@ export default function FractionalCFOClient() {
                             transition={{ delay: 0.3 }}
                             className="flex flex-col sm:flex-row gap-6"
                         >
-                            <Link 
+                            <Button asChild unstyled><Link 
                                 href="/intake"
                                 className="px-12 py-6 bg-gold-500 text-brand-950 font-black rounded-2xl hover:bg-gold-400 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl shadow-gold-500/30 text-2xl flex items-center justify-center gap-4 group"
                             >
                                 Book Strategy Audit <ArrowRight size={28} className="group-hover:translate-x-1 transition-transform" />
-                            </Link>
-                            <Link 
+                            </Link></Button>
+                            <Button asChild unstyled><Link 
                                 href="/book"
                                 className="px-12 py-6 bg-transparent border-2 border-white/20 text-white font-bold rounded-2xl hover:bg-white/5 transition-all text-2xl flex items-center justify-center"
                             >
                                 Direct Booking
-                            </Link>
+                            </Link></Button>
                         </motion.div>
                     </div>
                 </div>
@@ -255,7 +258,7 @@ export default function FractionalCFOClient() {
                                     <div className="w-16 h-16 bg-brand-950 rounded-2xl flex items-center justify-center mb-10 group-hover:scale-110 transition-transform">
                                         <pillar.icon size={28} className="text-gold-500" />
                                     </div>
-                                    <span className="inline-block text-[10px] font-black uppercase tracking-[0.2em] text-gold-600 mb-4 bg-gold-500/5 px-3 py-1 rounded-full">{pillar.bullet}</span>
+                                    <Badge variant="accent" className="mb-4 px-3 py-1 font-bold uppercase tracking-wider">{pillar.bullet}</Badge>
                                     <h3 className="text-3xl font-bold text-brand-950 mb-6 font-heading tracking-tighter not-italic">{pillar.title}</h3>
                                     <p className="text-slate-500 leading-relaxed text-lg font-light not-italic">{pillar.description}</p>
                                 </div>
@@ -380,19 +383,19 @@ export default function FractionalCFOClient() {
             <section className="py-32 px-6 bg-white">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-20">
-                        <h2 className="text-4xl lg:text-6xl font-bold text-brand-950 font-heading mb-6 tracking-tighter leading-none">Advisory vs. <span className="italic text-slate-300">Compliance.</span></h2>
+                        <h2 id="cfo-comparison-heading" className="text-4xl lg:text-6xl font-bold text-brand-950 font-heading mb-6 tracking-tighter leading-none">Advisory vs. <span className="italic text-slate-300">Compliance.</span></h2>
                     </div>
                     
                     <div className="border border-slate-100 rounded-[2.5rem] overflow-hidden shadow-2xl">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-brand-950 text-white">
-                                    <th className="p-8 lg:p-12 text-lg font-heading tracking-tight">Feature / Service</th>
-                                    <th className="p-8 lg:p-12 text-lg font-heading tracking-tight text-slate-400">Generic Bookkeeping</th>
-                                    <th className="p-8 lg:p-12 text-lg font-heading tracking-tight text-gold-500">Union National CFO</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
+                        <Table aria-labelledby="cfo-comparison-heading" className="min-w-[30rem] text-base" containerProps={{ tabIndex: 0, role: "region", "aria-labelledby": "cfo-comparison-heading" }}>
+                            <TableHeader>
+                                <TableRow className="border-0 bg-brand-950 text-white">
+                                    <TableHead scope="col" className="text-lg font-heading tracking-tight md:p-8 lg:p-12">Feature / Service</TableHead>
+                                    <TableHead scope="col" className="text-lg font-heading tracking-tight text-slate-300 md:p-8 lg:p-12">Generic Bookkeeping</TableHead>
+                                    <TableHead scope="col" className="text-lg font-heading tracking-tight text-gold-500 md:p-8 lg:p-12">Union National CFO</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
                                 {[
                                     { f: "Forward-Looking Strategy", g: "Historical records only", u: "Predictive modeling and forecasting" },
                                     { f: "Margin & Profit Analysis", g: "Basic P&L statement", u: "Deep dive into project/service ROI" },
@@ -400,14 +403,14 @@ export default function FractionalCFOClient() {
                                     { f: "Cash Flow Management", g: "Manual checkbooks", u: "90-day rolling cash flow forecasting" },
                                     { f: "Executive Leadership", g: "Data entry clerk", u: "Board-level advisory partnership" }
                                 ].map((row, i) => (
-                                    <tr key={i} className="hover:bg-slate-50 transition-colors">
-                                        <td className="p-8 lg:px-12 font-bold text-brand-950 italic">{row.f}</td>
-                                        <td className="p-8 lg:px-12 text-slate-500 font-light">{row.g}</td>
-                                        <td className="p-8 lg:px-12 font-bold text-brand-900 bg-gold-500/5">{row.u}</td>
-                                    </tr>
+                                    <TableRow key={i} className="border-slate-100 transition-colors hover:bg-slate-50">
+                                        <TableHead scope="row" className="font-bold italic text-brand-950 md:p-8 lg:px-12">{row.f}</TableHead>
+                                        <TableCell className="text-slate-600 md:p-8 lg:px-12">{row.g}</TableCell>
+                                        <TableCell className="bg-gold-500/5 font-bold text-brand-900 md:p-8 lg:px-12">{row.u}</TableCell>
+                                    </TableRow>
                                 ))}
-                            </tbody>
-                        </table>
+                            </TableBody>
+                        </Table>
                     </div>
                 </div>
             </section>
@@ -421,13 +424,13 @@ export default function FractionalCFOClient() {
                     <div className="space-y-4">
                         {FAQ_ITEMS.map((faq, i) => (
                             <div key={i} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                                <button 
+                                <Button unstyled type="submit" 
                                     onClick={() => toggleFaq(i)}
                                     className="w-full flex items-center justify-between p-8 text-left group"
                                 >
                                     <span className="text-xl font-bold text-brand-950 font-heading tracking-tighter group-hover:text-gold-600 transition-colors">{faq.question}</span>
                                     <ChevronDown className={cn("text-gold-500 transition-transform duration-300", openFaq === i && "rotate-180")} />
-                                </button>
+                                </Button>
                                 <div className={cn("overflow-hidden transition-all duration-300", openFaq === i ? "max-h-96" : "max-h-0")}>
                                     <div className="p-8 pt-0 text-slate-500 font-light leading-relaxed text-lg border-t border-slate-50">
                                         {faq.answer}
@@ -479,12 +482,12 @@ export default function FractionalCFOClient() {
                             Take the first step toward institutional-grade financial leadership. See if our Fractional CFO partnership is the right fit for your next stage of growth.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-6 justify-center">
-                            <Link 
+                            <Button asChild unstyled><Link 
                                 href="/intake"
                                 className="px-14 py-7 bg-gold-500 text-brand-950 font-black rounded-2xl hover:bg-gold-400 hover:scale-[1.05] active:scale-[0.98] transition-all shadow-[0_15px_60px_rgba(212,175,55,0.3)] text-3xl group flex items-center justify-center gap-4"
                             >
                                 Get Started <ArrowRight size={36} className="group-hover:translate-x-2 transition-transform" />
-                            </Link>
+                            </Link></Button>
                         </div>
                         <p className="mt-12 text-slate-500 font-bold uppercase tracking-[0.2em] text-[10px]">
                             Strategy Audit • 100% Confidential • Professional Grade

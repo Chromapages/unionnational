@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import type { PricingTier } from "@/types/sanity";
 import { formatOfferPrice, getOfferHref } from "@/lib/pricing/offers";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 export function AdvisoryPricingCards({ tiers, locale = "en" }: { tiers: PricingTier[]; locale?: string }) {
     if (!tiers?.length) return null;
@@ -9,7 +11,7 @@ export function AdvisoryPricingCards({ tiers, locale = "en" }: { tiers: PricingT
     return (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {tiers.map((tier) => (
-                <article key={tier._id} className="flex min-w-0 flex-col rounded-2xl border border-brand-100 bg-white p-6 text-brand-900 md:p-8">
+                <Card asChild key={tier._id} className="flex min-w-0 flex-col rounded-2xl border-brand-100 p-6 text-brand-900 md:p-8"><article>
                     <h3 className="text-2xl font-bold font-heading leading-tight">{tier.name}</h3>
                     {tier.tagline && <p className="mt-2 text-sm leading-relaxed text-brand-700">{tier.tagline}</p>}
                     <p className="mt-6 text-2xl font-bold font-data tabular-nums sm:text-3xl">{formatOfferPrice(tier, locale)}</p>
@@ -27,11 +29,11 @@ export function AdvisoryPricingCards({ tiers, locale = "en" }: { tiers: PricingT
                     )}
                     {tier.priceNote && <p className="mt-5 border-t border-brand-100 pt-4 text-sm leading-relaxed text-brand-700">{tier.priceNote}</p>}
                     <div className="mt-auto pt-6">
-                        <Link href={getOfferHref(tier, locale)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-brand-900 px-5 py-3 text-sm font-semibold text-brand-900 transition-colors hover:bg-brand-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
+                        <Button asChild unstyled><Link href={getOfferHref(tier, locale)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-brand-900 px-5 py-3 text-sm font-semibold text-brand-900 transition-colors hover:bg-brand-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
                             {tier.ctaText || (locale === "es" ? "Consultar" : "Inquire")}
-                        </Link>
+                        </Link></Button>
                     </div>
-                </article>
+                </article></Card>
             ))}
         </div>
     );

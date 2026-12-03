@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { HealthCheckSurvey } from "@/components/health-check/HealthCheckSurvey";
 import { JobCostCalculator } from "./calculators/JobCostCalculator";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 const tools = [
     {
@@ -85,13 +87,13 @@ export function InteractiveToolsList({ embedded = false }: InteractiveToolsListP
                 {!embedded && (
                     <div className="bg-white border-b border-slate-200">
                         <div className="w-full px-4 sm:px-6 py-4">
-                            <button
+                            <Button unstyled type="submit"
                                 onClick={handleBack}
                                 className="inline-flex items-center gap-2 text-slate-500 hover:text-brand-900 transition-colors font-medium"
                             >
                                 <ChevronRight className="w-4 h-4 rotate-180" />
                                 Back to Tools
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}
@@ -142,9 +144,9 @@ export function InteractiveToolsList({ embedded = false }: InteractiveToolsListP
                                                 <Icon className={`w-7 h-7 ${colors.text}`} />
                                             </div>
                                             {tool.featured && (
-                                                <span className="px-2 py-1 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-700 text-[10px] font-bold uppercase tracking-wider">
+                                                <Badge variant="accent" className="rounded-md py-1 font-bold uppercase tracking-wider">
                                                     Free
-                                                </span>
+                                                </Badge>
                                             )}
                                         </div>
 
@@ -164,7 +166,7 @@ export function InteractiveToolsList({ embedded = false }: InteractiveToolsListP
                                                 Coming Soon
                                             </div>
                                         ) : (
-                                            <button
+                                            <Button unstyled type="submit"
                                                 onClick={() => handleToolSelect(tool.id)}
                                                 className={`
                                                     inline-flex items-center gap-2 font-bold transition-all
@@ -173,7 +175,7 @@ export function InteractiveToolsList({ embedded = false }: InteractiveToolsListP
                                             >
                                                 Start Free
                                                 <ArrowRight className="w-5 h-5" />
-                                            </button>
+                                            </Button>
                                         )}
                                     </div>
                                 </motion.div>

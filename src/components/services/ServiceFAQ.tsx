@@ -1,8 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
 import { Plus, Minus } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/Accordion";
 
 interface FAQItem {
     question: string;
@@ -14,61 +13,22 @@ interface ServiceFAQProps {
 }
 
 export function ServiceFAQ({ items }: ServiceFAQProps) {
-    const id = useId();
-    const [openIndex, setOpenIndex] = useState<number | null>(0);
-
     if (!items || items.length === 0) return null;
 
     return (
-        <div className="space-y-4">
-            {items.map((item, index) => {
-                const isOpen = openIndex === index;
-
-                return (
-                    <div
-                        key={index}
-                        className={cn(
-                            "border rounded-xl transition-all duration-300 overflow-hidden",
-                            isOpen
-                                ? "border-brand-200 bg-brand-50/30"
-                                : "border-zinc-200 bg-white hover:border-zinc-300"
-                        )}
-                    >
-                        <h3><button
-                            type="button"
-                            id={`${id}-question-${index}`}
-                            onClick={() => setOpenIndex(isOpen ? null : index)}
-                            aria-expanded={isOpen}
-                            aria-controls={`${id}-panel-${index}`}
-                            className="w-full min-h-11 flex items-center justify-between p-6 text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-900"
-                        >
-                            <span className={cn(
-                                "font-medium text-lg pr-8",
-                                isOpen ? "text-brand-900" : "text-zinc-700"
-                            )}>
-                                {item.question}
-                            </span>
-                            <span className={cn(
-                                "shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors",
-                                isOpen ? "bg-brand-900 text-white" : "bg-zinc-100 text-zinc-500 group-hover:bg-zinc-200"
-                            )}>
-                                {isOpen ? <Minus className="w-4 h-4" aria-hidden="true" /> : <Plus className="w-4 h-4" aria-hidden="true" />}
-                            </span>
-                        </button></h3>
-
-                                <div
-                                    id={`${id}-panel-${index}`}
-                                    role="region"
-                                    aria-labelledby={`${id}-question-${index}`}
-                                    hidden={!isOpen}
-                                >
-                                    <div className="px-6 pb-6 pt-0 text-zinc-600 leading-relaxed">
-                                        {item.answer}
-                                    </div>
-                                </div>
-                    </div>
-                );
-            })}
-        </div>
+        <Accordion type="single" collapsible defaultValue="0" className="space-y-4">
+            {items.map((item, index) => (
+                <AccordionItem key={index} value={String(index)} className="overflow-hidden rounded-xl border border-zinc-200 bg-white transition-colors hover:border-zinc-300 data-[state=open]:border-brand-200 data-[state=open]:bg-brand-50/30 motion-reduce:transition-none">
+                    <AccordionTrigger className="flex items-center justify-between p-6 focus-visible:-outline-offset-4 focus-visible:outline-brand-900">
+                        <span className="pr-8 text-lg font-medium text-zinc-700 group-data-[state=open]:text-brand-900">{item.question}</span>
+                        <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 transition-colors group-hover:bg-zinc-200 group-data-[state=open]:bg-brand-900 group-data-[state=open]:text-white motion-reduce:transition-none">
+                            <Plus className="size-4 group-data-[state=open]:hidden" />
+                            <Minus className="hidden size-4 group-data-[state=open]:block" />
+                        </span>
+                    </AccordionTrigger>
+                    <AccordionContent className="px-6 pb-6 leading-relaxed text-zinc-600">{item.answer}</AccordionContent>
+                </AccordionItem>
+            ))}
+        </Accordion>
     );
 }

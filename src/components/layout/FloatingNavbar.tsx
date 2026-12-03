@@ -16,6 +16,8 @@ import {
 } from "./navigationData";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { usable } from "./drawer-locale-handoff";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/Tooltip";
+import { Button } from "@/components/ui/Button";
 
 type FloatingNavbarProps = {
     siteSettings?: {
@@ -27,10 +29,6 @@ type FloatingNavbarProps = {
     };
     services?: ServiceSummary[];
 };
-
-const navbarStyles = {
-    cta: "hidden md:inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gold-500 px-6 py-3 font-heading text-sm font-bold text-brand-950 transition-colors duration-200 hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 motion-reduce:transition-none",
-} as const;
 
 export const VaultNavbar = ({ siteSettings, services }: FloatingNavbarProps) => {
     const t = useTranslations("Header");
@@ -226,33 +224,31 @@ export const VaultNavbar = ({ siteSettings, services }: FloatingNavbarProps) => 
                             <div className="strategy-locale hidden xl:block"><LocaleSwitcher dock /></div>
 
                             {/* Mobile conversion CTA — compact to preserve logo and menu touch targets. */}
-                            {pathname !== "/contact" && <Link
-                                href="/contact"
-                                onClick={handleBookingClick}
-                                aria-label={ctaText}
-                                title={ctaText}
-                                className="inline-flex h-12 w-auto shrink-0 touch-manipulation items-center justify-center gap-1.5 rounded-md px-2 text-gold-300 transition-[background-color,color,transform] hover:bg-white/10 hover:text-gold-200 active:scale-[0.96] active:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 motion-reduce:transition-none md:hidden"
-                            >
-                                <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
-                                <span className="text-xs font-bold">{t("requestShort")}</span>
-                            </Link>}
+                            {pathname !== "/contact" && <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button asChild variant="ghost" size="sm" className="h-12 shrink-0 touch-manipulation gap-1.5 px-2 py-0 font-sans text-gold-300 hover:bg-white/10 hover:text-gold-200 active:scale-[0.96] active:bg-white/15 focus-visible:outline-offset-2 focus-visible:outline-gold-300 motion-safe:transition-[background-color,color,transform] md:hidden">
+                                        <Link href="/contact" onClick={handleBookingClick} aria-label={ctaText}>
+                                            <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
+                                            <span className="text-xs font-bold">{t("requestShort")}</span>
+                                        </Link>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">{ctaText}</TooltipContent>
+                            </Tooltip>}
 
                             {/* Primary CTA — always visible, sticky in fixed header */}
-                            <Link
-                                href="/contact"
-                                onClick={handleBookingClick}
-                                className={`${navbarStyles.cta} strategy-booking-cta`}
-                            >
-                                {ctaText}
-                                <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-                            </Link>
+                            <Button asChild variant="accent" className="strategy-booking-cta hidden min-h-12 whitespace-nowrap rounded-full px-6 py-3 focus-visible:outline-offset-2 focus-visible:outline-gold-300 motion-safe:duration-200 md:inline-flex">
+                                <Link href="/contact" onClick={handleBookingClick}>
+                                    {ctaText}
+                                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                </Link>
+                            </Button>
 
                             {/* Mobile and tablet drawer trigger. */}
-                            <button
+                            <Button variant="ghost" size="icon"
                                 ref={mobileMenuButtonRef}
-                                type="button"
                                 onClick={handleToggleMenu}
-                                className="flex h-12 w-12 shrink-0 touch-manipulation items-center justify-center rounded-md text-slate-200 transition-[background-color,color,transform] hover:bg-white/5 hover:text-white active:scale-[0.96] active:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 motion-reduce:transition-none xl:hidden"
+                                className="size-12 touch-manipulation text-slate-200 hover:bg-white/5 hover:text-white active:scale-[0.96] active:bg-white/10 focus-visible:outline-offset-2 focus-visible:outline-gold-300 motion-safe:transition-[background-color,color,transform] xl:hidden"
                                 aria-expanded={sidebarOpen || tabletMenuOpen}
                                 aria-controls={tabletMenuOpen ? "tablet-navigation" : "mobile-navigation"}
                                 aria-label={tabletMenuOpen || sidebarOpen ? t("closeMenu") : t("openMenu")}
@@ -260,7 +256,7 @@ export const VaultNavbar = ({ siteSettings, services }: FloatingNavbarProps) => 
                                 {tabletMenuOpen
                                     ? <CloseIcon className="h-6 w-6" aria-hidden="true" />
                                     : <MenuIcon className="h-6 w-6" aria-hidden="true" />}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

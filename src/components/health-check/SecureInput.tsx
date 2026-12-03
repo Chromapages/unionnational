@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2 } from "lucide-react";
+import { Input } from "@/components/ui/FormControls";
 
 interface SecureInputProps {
     id: string;
@@ -25,7 +26,7 @@ export function SecureInput({
 }: SecureInputProps) {
     return (
         <div className="relative">
-            <input
+            <Input unstyled
                 id={id}
                 type={type}
                 value={value}

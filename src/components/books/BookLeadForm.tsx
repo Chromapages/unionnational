@@ -5,11 +5,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { motion } from "framer-motion";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocale } from "next-intl";
 import { PrimaryServiceEnum, type GhlPayload } from "@/lib/ghl/contract";
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 const formSchema = z.object({
     firstName: z.string().min(1, "First name is required"),
@@ -125,7 +129,7 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                         <label htmlFor="firstName" className="block text-sm font-medium text-slate-700 mb-1.5">
                             First Name
                         </label>
-                        <input
+                        <Input unstyled
                             id="firstName"
                             type="text"
                             autoComplete="given-name"
@@ -143,7 +147,7 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                         <label htmlFor="lastName" className="block text-sm font-medium text-slate-700 mb-1.5">
                             Last Name
                         </label>
-                        <input
+                        <Input unstyled
                             id="lastName"
                             type="text"
                             autoComplete="family-name"
@@ -163,7 +167,7 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                     <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
                         Email Address
                     </label>
-                    <input
+                    <Input unstyled
                         id="email"
                         type="email"
                         autoComplete="email"
@@ -182,7 +186,7 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                     <label htmlFor="phone" className="block text-sm font-medium text-slate-700 mb-1.5">
                         Phone <span className="text-slate-400">(optional)</span>
                     </label>
-                    <input
+                    <Input unstyled
                         id="phone"
                         type="tel"
                         autoComplete="tel"
@@ -199,7 +203,7 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                     <label htmlFor="companyName" className="block text-sm font-medium text-slate-700 mb-1.5">
                         Business Name <span className="text-slate-400">(optional)</span>
                     </label>
-                    <input
+                    <Input unstyled
                         id="companyName"
                         type="text"
                         autoComplete="organization"
@@ -213,23 +217,23 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                 </div>
 
                 {errorMessage && (
-                    <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-xl p-4">{errorMessage}</p>
+                    <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>
                 )}
 
-                <button
+                <Button unstyled
                     type="submit"
                     disabled={isSubmitting}
                     className="w-full py-4 px-6 bg-brand-900 hover:bg-brand-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold font-heading rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
                 >
                     {isSubmitting ? (
                         <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Spinner />
                             Sending...
                         </>
                     ) : (
                         errorMessage ? "Retry Request" : "Request a Copy"
                     )}
-                </button>
+                </Button>
 
                 <p className="text-xs text-slate-400 text-center">
                     We respect your privacy. No spam, ever.

@@ -4,6 +4,10 @@ import { Link } from "@/i18n/navigation";
 import { ServicePageContainer } from "@/components/services/ServicePageContainer";
 import { MultiStepContactForm } from "@/components/contact/MultiStepContactForm";
 import { getIndustryServiceContent, type IndustryKey } from "@/lib/industries/service-content";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/Accordion";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900";
 
@@ -13,14 +17,16 @@ export function IndustryServiceExperience({ industry, locale }: { industry: Indu
     const Icon = construction ? HardHat : Utensils;
     const SecondaryArrow = construction ? ArrowRight : ArrowDown;
     const anchor = "#consultation-form";
-    const inquiry = <a href={anchor} className={`inline-flex min-h-14 max-w-full items-center justify-center gap-3 rounded-full bg-gold-500 px-6 py-3 text-center font-heading text-base font-semibold text-brand-950 transition-colors hover:bg-gold-400 active:bg-gold-300 motion-reduce:transition-none ${focus}`}><span>{copy.cta}</span><ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a>;
+    const inquiry = <Button asChild unstyled><a href={anchor} className={`inline-flex min-h-14 max-w-full items-center justify-center gap-3 rounded-full bg-gold-500 px-6 py-3 text-center font-heading text-base font-semibold text-brand-950 transition-colors hover:bg-gold-400 active:bg-gold-300 motion-reduce:transition-none ${focus}`}><span>{copy.cta}</span><ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a></Button>;
 
     return <>
         <section aria-labelledby="industry-heading" className="border-b border-brand-100 bg-white py-8 lg:py-12">
             <ServicePageContainer>
-                <nav aria-label={locale === "es" ? "Ruta de navegación" : "Breadcrumb"} className="mb-6 flex flex-wrap items-center gap-3 text-sm text-slate-700">
-                    <Link href="/industries" className={`inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 ${focus}`}>{copy.directory}</Link><span aria-hidden="true">/</span><span aria-current="page">{copy.name}</span>
-                </nav>
+                <Breadcrumbs
+                    includeHome={false}
+                    items={[{ label: copy.directory, href: "/industries" }, { label: copy.name, href: `/industries/${industry}` }]}
+                    className="mb-6"
+                />
                 <div className={`grid items-center gap-8 lg:gap-12 ${construction ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,.8fr)]"}`}>
                     <div className="min-w-0">
                         <p className="flex items-center gap-3 font-body text-xs font-semibold uppercase leading-relaxed tracking-[.12em] text-gold-700 sm:text-sm"><Icon aria-hidden="true" className="size-5 shrink-0" />{copy.eyebrow}</p>
@@ -54,7 +60,7 @@ export function IndustryServiceExperience({ industry, locale }: { industry: Indu
         <section id="industry-topics" aria-labelledby="industry-topics-heading" className="scroll-mt-[calc(var(--header-height)+1.5rem)] border-y border-brand-100 bg-slate-50 py-10 lg:py-14">
             <ServicePageContainer>
                 <div className="max-w-3xl"><h2 id="industry-topics-heading" className="font-heading text-3xl font-bold leading-tight tracking-tight text-brand-900 sm:text-4xl">{copy.topicsTitle}</h2><p className="mt-4 text-base leading-relaxed text-slate-700 sm:text-lg">{copy.topicsIntro}</p></div>
-                <div className="mt-7 grid gap-5 md:grid-cols-2">{copy.topics.map(topic => <article key={topic.title} className="min-w-0 rounded-xl border border-brand-100 bg-white p-6 sm:p-8"><h3 className="font-heading text-xl font-semibold text-brand-900">{topic.title}</h3><p className="mt-3 text-base leading-relaxed text-slate-700">{topic.description}</p></article>)}</div>
+                <div className="mt-7 grid gap-5 md:grid-cols-2">{copy.topics.map(topic => <Card asChild key={topic.title} className="min-w-0 border-brand-100 p-6 sm:p-8"><article><h3 className="font-heading text-xl font-semibold text-brand-900">{topic.title}</h3><p className="mt-3 text-base leading-relaxed text-slate-700">{topic.description}</p></article></Card>)}</div>
             </ServicePageContainer>
         </section>
 
@@ -74,7 +80,17 @@ export function IndustryServiceExperience({ industry, locale }: { industry: Indu
         <section aria-labelledby="industry-faq-heading" className="bg-white py-10 lg:py-14">
             <ServicePageContainer variant="narrow">
                 <h2 id="industry-faq-heading" className="font-heading text-3xl font-bold leading-tight tracking-tight text-brand-900 sm:text-4xl">{copy.faqTitle}</h2>
-                <div className="mt-7 divide-y divide-brand-100 border-y border-brand-100">{copy.faqs.map(faq => <details key={faq.question} className="group py-1"><summary className={`flex min-h-14 cursor-pointer items-center gap-4 rounded-sm py-4 font-heading text-lg font-semibold leading-snug text-brand-900 ${focus}`}><span className="min-w-0 flex-1">{faq.question}</span><ArrowDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" /></summary><p className="pb-5 pr-8 text-base leading-relaxed text-slate-700">{faq.answer}</p></details>)}</div>
+                <Accordion type="multiple" className="mt-7 divide-y divide-brand-100 border-y border-brand-100">
+                    {copy.faqs.map(faq => (
+                        <AccordionItem key={faq.question} value={faq.question} className="py-1">
+                            <AccordionTrigger className={`flex min-h-14 items-center gap-4 py-4 font-heading text-lg font-semibold leading-snug text-brand-900 ${focus}`}>
+                                <span className="min-w-0 flex-1">{faq.question}</span>
+                                <ArrowDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+                            </AccordionTrigger>
+                            <AccordionContent forceMount className="pb-5 pr-8 text-base leading-relaxed text-slate-700"><p>{faq.answer}</p></AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
             </ServicePageContainer>
         </section>
 

@@ -85,7 +85,7 @@ describe("WhyUsEvidenceModule", () => {
 
   it("renders loading skeleton state when isLoading is true", () => {
     render(<WhyUsEvidenceModule enabled={true} isLoading={true} items={sampleItems} />);
-    expect(screen.getByTestId("evidence-loading-state")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading evidence details");
     expect(screen.queryByTestId("why-us-evidence-module")).not.toBeInTheDocument();
   });
 

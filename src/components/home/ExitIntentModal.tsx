@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X, ArrowRight, ClipboardCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/Button";
 
 export const ExitIntentModal = (): React.JSX.Element | null => {
   const t = useTranslations("HomePage.ExitIntentModal");
@@ -247,14 +248,14 @@ export const ExitIntentModal = (): React.JSX.Element | null => {
               aria-labelledby="exit-intent-modal-title"
               aria-describedby="exit-intent-modal-desc"
             >
-              <button
+              <Button unstyled
                 type="button"
                 onClick={handleClose}
                 aria-label={t("closeModal")}
                 className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 flex h-11 w-11 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
-              </button>
+              </Button>
 
               <div className="text-center">
                 <div
@@ -275,25 +276,25 @@ export const ExitIntentModal = (): React.JSX.Element | null => {
                   {t("subtitle")}
                 </p>
 
-                <Link
+                <Button asChild unstyled><Link
                   href={{ pathname: "/health-check" }}
                   onClick={handleClose}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-6 py-3.5 sm:py-4 font-bold text-brand-900 transition-all hover:bg-gold-400 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 shadow-md hover:shadow-lg"
                 >
                   {t("cta")} <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                </Link>
+                </Link></Button>
 
                 <p className="mt-3 text-xs text-slate-600 font-medium">
                   {t("meta")}
                 </p>
 
-                <button
+                <Button unstyled
                   type="button"
                   onClick={handleClose}
                   className="mt-3.5 inline-block rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:text-brand-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2"
                 >
                   {t("dismiss")}
-                </button>
+                </Button>
               </div>
             </motion.div>
           </motion.div>
@@ -323,21 +324,21 @@ export const ExitIntentModal = (): React.JSX.Element | null => {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <Link
+              <Button asChild unstyled><Link
                 href={{ pathname: "/health-check" }}
                 onClick={handleClose}
                 className="rounded-lg bg-gold-500 px-4 py-2 text-sm font-bold text-brand-900 transition-colors hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
               >
                 {t("cta")}
-              </Link>
-              <button
+              </Link></Button>
+              <Button unstyled
                 type="button"
                 onClick={handleClose}
                 className="rounded-lg p-2 text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
                 aria-label={t("closeModal")}
               >
                 <X className="h-5 w-5" aria-hidden="true" />
-              </button>
+              </Button>
             </div>
           </div>
         </aside>

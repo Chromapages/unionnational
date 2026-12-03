@@ -9,11 +9,13 @@ import { cn } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { submitContactForm } from "@/app/[locale]/contact/actions";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { ContactCalendar } from "./ContactCalendar";
 import { DEFAULT_GHL_CALENDAR_URL } from "@/lib/booking";
 import { getCalendarUrl } from "@/lib/security/content-urls";
 import { useContactDraftNavigation, type ContactProtection } from "./ContactDraftNavigation";
+import { Button } from "@/components/ui/Button";
+import { Input, Textarea } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 const consultationGoal = z.enum(["tax-reduction", "audit-defense", "restructure", "partnership", "industry-inquiry"]);
 const contactFormSchema = z.object({
@@ -81,12 +83,12 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
     const inFlight = useRef(false);
     const retryData = useRef<ContactData | null>(null);
     const request = useRef<AbortController | null>(null);
-    const deliveryAlert = useRef<HTMLParagraphElement>(null);
+    const deliveryAlert = useRef<HTMLDivElement>(null);
     const previousView = useRef(view);
     const previousScheduleStage = useRef<ScheduleStage>("form");
 
     useEffect(() => {
-        if ((previousView.current !== view || previousScheduleStage.current !== scheduleStage) && !document.querySelector("dialog[open]")) {
+        if ((previousView.current !== view || previousScheduleStage.current !== scheduleStage) && !document.querySelector("dialog[open], [data-privacy-preferences-dialog]")) {
             const heading = stepHeadingRef.current;
             heading?.focus({ preventScroll: true });
             heading?.scrollIntoView?.({ block: "start", behavior: "instant" });
@@ -101,7 +103,7 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
 
     useEffect(() => () => request.current?.abort(), []);
     useEffect(() => {
-        if ((submission.status === "unconfirmed" || submission.status === "conflict") && !document.querySelector("dialog[open]")) deliveryAlert.current?.focus();
+        if ((submission.status === "unconfirmed" || submission.status === "conflict") && !document.querySelector("dialog[open], [data-privacy-preferences-dialog]")) deliveryAlert.current?.focus();
     }, [submission.status]);
 
     const { control, register, handleSubmit, reset, setValue, clearErrors, formState: { errors, isSubmitting } } = useForm<ContactDraft, unknown, ContactData>({
@@ -168,10 +170,7 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                 for (const [key, value] of Object.entries(fields)) form.append(key, value);
                 form.append("industry", industry);
                 const result = await submitContactForm(null, form);
-                if (result.status === "success") {
-                    trackMetaEvent("Lead", { content_name: "Contact Form", content_category: industry });
-                    setSubmission({ status: "success" });
-                } else setSubmission({ status: "error" });
+                setSubmission({ status: result.status === "success" ? "success" : "error" });
                 return;
             }
 
@@ -228,11 +227,7 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
     }, [industry, publish, protectionKind, deliveryReason]);
     useLayoutEffect(() => industry ? undefined : clearRegistration, [industry, clearRegistration]);
 
-    const fieldClass = (invalid: boolean) => cn(
-        "min-h-12 w-full rounded-lg border bg-white px-4 py-3 text-brand-900 transition",
-        industry ? "text-sm outline-none placeholder:text-slate-700 focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2 focus-visible:border-brand-900" : `text-base placeholder:text-slate-600 placeholder:opacity-100 ${contactFocus}`,
-        industry ? invalid ? "border-rose-700" : "border-slate-700" : invalid ? "border-rose-700" : "border-slate-600"
-    );
+    const fieldOverrides = industry ? "border-slate-700 text-sm placeholder:text-slate-700 focus-visible:border-brand-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2" : undefined;
 
     if (submission.status === "success") {
         return (
@@ -249,7 +244,7 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
     const heading = showReceipt ? t(showingCalendar ? "schedule.title" : "success.title")
         : view === "goal" ? title || t("step1.fallbackTitle") : industry && title || t("step2.title");
     const linkButton = `inline-flex min-h-11 items-center rounded-sm text-left text-sm font-semibold text-brand-900 underline underline-offset-4 ${contactFocus}`;
-    const call = officePhone && <a href={officePhone.href} className={cn(linkButton, "mt-2")}>{officePhone.label}</a>;
+    const call = officePhone && <Button asChild unstyled><a href={officePhone.href} className={cn(linkButton, "mt-2")}>{officePhone.label}</a></Button>;
     const embedUrl = showingCalendar ? new URL(getCalendarUrl(calendarUrl) ?? DEFAULT_GHL_CALENDAR_URL) : null;
     const firstNameError = errors.firstName && t(errors.firstName.type === "too_big" ? "validation.nameTooLong" : "validation.firstNameRequired");
     const lastNameError = errors.lastName && t(errors.lastName.type === "too_big" ? "validation.nameTooLong" : "validation.lastNameRequired");
@@ -271,7 +266,7 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                     {showingCalendar ? (
                         <>
                             <div className="mt-2 flex flex-wrap gap-x-5">
-                                <button type="button" className={linkButton} onClick={() => changeSchedule("later")}>{t("schedule.later")}</button>
+                                <Button unstyled type="button" className={linkButton} onClick={() => changeSchedule("later")}>{t("schedule.later")}</Button>
                                 {call}
                             </div>
                             {embedUrl && <ContactCalendar url={embedUrl.origin + embedUrl.pathname} />}
@@ -279,8 +274,8 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                     ) : (
                         <>
                             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
-                                <button type="button" className={linkButton} onClick={() => changeSchedule("calendar")}>{t("schedule.reopen")}</button>
-                                <button type="button" className={linkButton} onClick={startAnotherRequest}>{t("schedule.another")}</button>
+                                <Button unstyled type="button" className={linkButton} onClick={() => changeSchedule("calendar")}>{t("schedule.reopen")}</Button>
+                                <Button unstyled type="button" className={linkButton} onClick={startAnotherRequest}>{t("schedule.another")}</Button>
                             </div>
                             {call}
                         </>
@@ -307,7 +302,7 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                             <div className="mt-6 grid gap-3" role="radiogroup" aria-label={t("step1.fallbackTitle")} aria-invalid={goalError} aria-describedby={goalError ? "consultation-goal-error" : undefined}>
                                 {goals.map(({ id, label, helper, icon: Icon }) => (
                                     <label key={id} htmlFor={`consultation-goal-${id}`} data-contact-field className={cn("relative flex min-h-11 cursor-pointer items-start gap-2 rounded-xl border-2 p-3 text-left focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-900", selectedGoal === id ? "border-gold-700 bg-gold-50" : "border-slate-600 hover:bg-slate-50")}>
-                                        <input
+                                        <Input unstyled
                                             id={`consultation-goal-${id}`}
                                             type="radio"
                                             value={id}
@@ -322,9 +317,9 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                                 ))}
                             </div>
                             {(goalError || errors.goal) && <p id="consultation-goal-error" className="mt-3 flex items-center gap-2 text-sm text-rose-700" role="alert"><AlertCircle className="h-4 w-4" aria-hidden="true" />{t("step1.errorMessage")}</p>}
-                            <button type="button" onClick={continueToDetails} className={cn("mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-900 px-5 font-bold text-white transition hover:bg-gold-500 hover:text-brand-950", contactFocus)}>
+                            <Button unstyled type="button" onClick={continueToDetails} className={cn("mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-900 px-5 font-bold text-white transition hover:bg-gold-500 hover:text-brand-950", contactFocus)}>
                                 {t("step1.continueButton")}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-                            </button>
+                            </Button>
                             {call}
                             <p className="mt-3 text-sm leading-5 text-slate-700">{t("microcopy")}</p>
                         </div>
@@ -336,7 +331,7 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                                 <>
                                     <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 rounded-lg border border-gold-200 bg-gold-50 px-3 py-1">
                                         <p className="text-sm"><strong>{t("selectedGoal")}</strong> {selected.label}</p>
-                                        <button type="button" aria-label={t("changeGoal")} disabled={sending || unconfirmed || conflict} onClick={() => setView("goal")} className={cn(linkButton, "disabled:opacity-60")}>{t("change")}</button>
+                                        <Button unstyled type="button" aria-label={t("changeGoal")} disabled={sending || unconfirmed || conflict} onClick={() => setView("goal")} className={cn(linkButton, "disabled:opacity-60")}>{t("change")}</Button>
                                     </div>
                                     <p className="mt-4 text-sm text-slate-700">{t("draftNotice")}</p>
                                     <p className="mt-2 text-sm text-slate-700">{t("requiredFields")}</p>
@@ -344,25 +339,30 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                             )}
                             <fieldset disabled={!industry && (sending || unconfirmed)}>
                             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                                <Field id="firstName" label={t("step2.labels.firstName")} error={firstNameError} industry={industry}><input id="firstName" required maxLength={100} autoComplete="given-name" {...register("firstName")} aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? "firstName-error" : undefined} className={fieldClass(Boolean(errors.firstName))} placeholder={t("step2.placeholders.firstName")} /></Field>
-                                <Field id="lastName" label={t("step2.labels.lastName")} error={lastNameError} industry={industry}><input id="lastName" required maxLength={100} autoComplete="family-name" {...register("lastName")} aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? "lastName-error" : undefined} className={fieldClass(Boolean(errors.lastName))} placeholder={t("step2.placeholders.lastName")} /></Field>
-                                <Field id="email" label={t("step2.labels.email")} error={emailError} industry={industry}><input id="email" required maxLength={254} type="email" autoComplete="email" {...register("email")} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} className={fieldClass(Boolean(errors.email))} placeholder={t("step2.placeholders.email")} /></Field>
-                                <Field id="phone" label={t("step2.labels.phone")} error={errors.phone && t("validation.phoneInvalid")} industry={industry}><input id="phone" type="tel" autoComplete="tel" maxLength={30} {...register("phone")} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "phone-error" : undefined} className={fieldClass(Boolean(errors.phone))} placeholder={t("step2.placeholders.phone")} /></Field>
+                                <Field id="firstName" label={t("step2.labels.firstName")} error={firstNameError} industry={industry}><Input id="firstName" required maxLength={100} autoComplete="given-name" {...register("firstName")} aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? "firstName-error" : undefined} className={fieldOverrides} placeholder={t("step2.placeholders.firstName")} /></Field>
+                                <Field id="lastName" label={t("step2.labels.lastName")} error={lastNameError} industry={industry}><Input id="lastName" required maxLength={100} autoComplete="family-name" {...register("lastName")} aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? "lastName-error" : undefined} className={fieldOverrides} placeholder={t("step2.placeholders.lastName")} /></Field>
+                                <Field id="email" label={t("step2.labels.email")} error={emailError} industry={industry}><Input id="email" required maxLength={254} type="email" autoComplete="email" {...register("email")} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} className={fieldOverrides} placeholder={t("step2.placeholders.email")} /></Field>
+                                <Field id="phone" label={t("step2.labels.phone")} error={errors.phone && t("validation.phoneInvalid")} industry={industry}><Input id="phone" type="tel" autoComplete="tel" maxLength={30} {...register("phone")} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "phone-error" : undefined} className={fieldOverrides} placeholder={t("step2.placeholders.phone")} /></Field>
                             </div>
                             <Field id="message" label={t("step2.labels.message")} error={errors.message && t("validation.messageInvalid")} industry={industry} className="mt-4">
                                 <p id="message-warning" className={cn("mb-2 leading-5 text-slate-700", industry ? "text-xs" : "text-sm")}>{t("messageWarning")}</p>
-                                <textarea id="message" rows={2} maxLength={2_000} {...register("message")} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-warning message-error" : "message-warning"} className={cn(fieldClass(Boolean(errors.message)), "resize-y")} placeholder={t("step2.placeholders.message")} />
+                                <Textarea id="message" rows={2} maxLength={2_000} {...register("message")} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-warning message-error" : "message-warning"} className={fieldOverrides} placeholder={t("step2.placeholders.message")} />
                             </Field>
                             <label data-contact-field={!industry || undefined} className={cn("mt-4 flex min-h-11 cursor-pointer items-start gap-3 leading-5 text-slate-700", industry ? "text-xs" : "text-sm")}>
-                                <input type="checkbox" required {...register("privacy")} aria-invalid={Boolean(errors.privacy)} aria-describedby={errors.privacy ? "privacy-error" : undefined} className={cn("mt-1 size-5 shrink-0 accent-brand-900", contactFocus)} />
+                                <Input unstyled type="checkbox" required {...register("privacy")} aria-invalid={Boolean(errors.privacy)} aria-describedby={errors.privacy ? "privacy-error" : undefined} className={cn("mt-1 size-5 shrink-0 accent-brand-900", contactFocus)} />
                                 <span>{!industry && <><strong>{t("required")}</strong>{" · "}</>}{t.rich("step2.privacyText", { privacyLink: chunks => <Link href="/legal/privacy-policy" className={cn("rounded-sm font-semibold underline", contactFocus, industry && "inline-flex min-h-11 items-center")}>{chunks}</Link> })}</span>
                             </label>
                             {errors.privacy && <p id="privacy-error" className={cn("mt-1 text-rose-700", industry ? "text-xs" : "text-sm")} role="alert">{t("validation.privacyRequired")}</p>}
                             </fieldset>
-                            {submission.status === "error" && <p className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700" role="alert">{t("errorMessage")}</p>}
-                            {!industry && (unconfirmed || conflict) && <p ref={deliveryAlert} tabIndex={-1} className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700" role="alert">{t(conflict ? "conflictMessage" : "timeoutMessage")}</p>}
+                            {submission.status === "error" && <Alert variant="destructive" className="mt-4"><AlertDescription>{t("errorMessage")}</AlertDescription></Alert>}
+                            {!industry && (unconfirmed || conflict) && (
+                                <Alert ref={deliveryAlert} tabIndex={-1} variant={conflict ? "destructive" : "warning"} className="mt-4 focus:outline-2 focus:outline-offset-2 focus:outline-solid focus:outline-brand-900">
+                                    <AlertCircle aria-hidden="true" />
+                                    <AlertDescription>{t(conflict ? "conflictMessage" : "timeoutMessage")}</AlertDescription>
+                                </Alert>
+                            )}
                             {!industry && <span className="sr-only" role="status">{sending ? t("step2.sending") : ""}</span>}
-                            <button type="submit" disabled={sending || conflict} className={cn("mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-5 font-bold text-brand-950 transition hover:bg-gold-400 disabled:opacity-60", contactFocus)}>{sending ? t("step2.sending") : unconfirmed || (industry && submission.status === "error") ? t("step2.retryButton") : t("step2.submitButton")} {!sending && <ArrowRight className="h-4 w-4" aria-hidden="true" />}</button>
+                            <Button unstyled type="submit" disabled={sending || conflict} className={cn("mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-5 font-bold text-brand-950 transition hover:bg-gold-400 disabled:opacity-60", contactFocus)}>{sending ? t("step2.sending") : unconfirmed || (industry && submission.status === "error") ? t("step2.retryButton") : t("step2.submitButton")} {!sending && <ArrowRight className="h-4 w-4" aria-hidden="true" />}</Button>
                             {call}
                             <p className={cn("mt-3 text-center leading-5 text-slate-700", industry ? "text-xs" : "text-sm")}>{t("microcopy")}</p>
                         </div>

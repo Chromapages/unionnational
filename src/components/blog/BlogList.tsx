@@ -3,22 +3,28 @@
 import { useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { SanityBlogPost } from "@/types/sanity";
+import { Button } from "@/components/ui/Button";
 import { BlogCard } from "./BlogCard";
+import { Input } from "@/components/ui/FormControls";
+import { BlogPagination } from "./BlogPagination";
 
 interface BlogListProps {
     initialPosts: SanityBlogPost[];
+    currentPage: number;
+    pageSize: number;
 }
 
-export function BlogList({ initialPosts }: BlogListProps) {
+export function BlogList({ initialPosts, currentPage, pageSize }: BlogListProps) {
     const t = useTranslations("Blog");
     const searchId = useId();
     const headingId = useId();
     const search = useRef<HTMLInputElement>(null);
     const [query, setQuery] = useState("");
     const term = query.trim().toLowerCase();
+    const offset = (currentPage - 1) * pageSize;
     const posts = term
         ? initialPosts.filter(post => post.title.toLowerCase().includes(term) || post.excerpt?.toLowerCase().includes(term))
-        : initialPosts;
+        : initialPosts.slice(offset, offset + pageSize);
 
     if (initialPosts.length === 0) {
         return (
@@ -35,12 +41,12 @@ export function BlogList({ initialPosts }: BlogListProps) {
     }
 
     return (
-        <section aria-labelledby={headingId} className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 md:pb-24 md:pt-12">
+        <section id="blog-articles" aria-labelledby={headingId} className="mx-auto max-w-7xl scroll-mt-[calc(var(--header-height)+1rem)] px-4 pb-16 pt-8 sm:px-6 md:pb-24 md:pt-12">
             <h2 id={headingId} className="sr-only">{t("articlesTitle")}</h2>
             <div role="search" className="mb-6 max-w-xl">
                 <label htmlFor={searchId} className="mb-2 block text-sm font-semibold">{t("searchLabel")}</label>
                 <div className="flex flex-wrap gap-2">
-                    <input
+                    <Input unstyled
                         ref={search}
                         id={searchId}
                         type="search"
@@ -50,13 +56,9 @@ export function BlogList({ initialPosts }: BlogListProps) {
                         className="min-h-11 min-w-40 flex-1 rounded-lg border border-slate-400 bg-white px-3 text-base placeholder:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
                     />
                     {query !== "" && (
-                        <button
-                            type="button"
-                            onClick={clearSearch}
-                            className="min-h-11 rounded-lg px-3 text-sm font-semibold underline underline-offset-4 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
-                        >
+                        <Button variant="link" size="sm" onClick={clearSearch} className="rounded-lg font-body font-semibold focus-visible:outline-offset-2">
                             {t("clearSearch")}
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>
@@ -71,6 +73,7 @@ export function BlogList({ initialPosts }: BlogListProps) {
                     <p className="mt-2 text-slate-700">{t("noMatchesDescription")}</p>
                 </div>
             )}
+            {!term && <BlogPagination currentPage={currentPage} totalPages={Math.ceil(initialPosts.length / pageSize)} />}
         </section>
     );
 }

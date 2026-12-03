@@ -3,6 +3,9 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Info, AlertTriangle, TrendingDown } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Badge } from "@/components/ui/Badge";
 
 interface CalculatorResultPanelProps {
     results: {
@@ -32,15 +35,15 @@ export function CalculatorResultPanel({ results, revenue }: CalculatorResultPane
                 >
                     {formatCurrency(results.trueTakeHome)}
                 </motion.h2>
-                <div className="flex items-center justify-center gap-2 mt-4">
-                    <span className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold uppercase tracking-wider">
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <Badge variant="success" className="px-3 py-1 font-bold uppercase tracking-wider">
                         {results.profitMargin.toFixed(1)}% Real Margin
-                    </span>
+                    </Badge>
                     {taxImpactPercent > 30 && (
-                        <span className="flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-bold uppercase tracking-wider">
-                            <TrendingDown className="w-3 h-3" />
+                        <Badge variant="warning" className="px-3 py-1 font-bold uppercase tracking-wider">
+                            <TrendingDown aria-hidden="true" />
                             High Tax Impact
-                        </span>
+                        </Badge>
                     )}
                 </div>
             </div>
@@ -72,17 +75,15 @@ export function CalculatorResultPanel({ results, revenue }: CalculatorResultPane
                 </div>
             </div>
 
-            <div className="p-5 bg-gold-500/5 rounded-2xl border border-gold-500/10 flex items-start gap-4">
-                <AlertTriangle className="w-5 h-5 text-gold-600 shrink-0 mt-1" />
-                <div>
-                    <h5 className="text-sm font-bold text-brand-900">Tax Leakage Warning</h5>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                        You're losing <span className="font-bold text-brand-900">{taxImpactPercent.toFixed(0)}%</span> of your job profit to taxes. A strategic S-Corp election or specialized deductions could save you over $10,000 annually.
-                    </p>
-                </div>
-            </div>
+            <Alert variant="warning" role={undefined}>
+                <AlertTriangle aria-hidden="true" />
+                <h5 className="col-start-2 font-semibold">Tax Leakage Warning</h5>
+                <AlertDescription>
+                    You're losing <span className="font-bold">{taxImpactPercent.toFixed(0)}%</span> of your job profit to taxes. A strategic S-Corp election or specialized deductions could save you over $10,000 annually.
+                </AlertDescription>
+            </Alert>
 
-            <Link
+            <Button asChild unstyled><Link
                 href="/contact?topic=calculator"
                 className="w-full flex items-center justify-center gap-3 bg-brand-900 text-white rounded-2xl py-5 px-6 text-sm font-bold uppercase tracking-[0.2em] hover:bg-brand-800 transition-all shadow-xl shadow-brand-900/10 group whitespace-nowrap"
             >
@@ -90,7 +91,7 @@ export function CalculatorResultPanel({ results, revenue }: CalculatorResultPane
                     Get Your Profit Plan
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </span>
-            </Link>
+            </Link></Button>
         </div>
     );
 }

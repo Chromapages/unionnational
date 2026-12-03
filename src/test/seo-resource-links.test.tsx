@@ -1,5 +1,6 @@
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { evaluate, parse } from "groq-js";
 import { NextIntlClientProvider } from "next-intl";
 import { createElement } from "react";
@@ -7,6 +8,7 @@ import IndustryPage from "@/app/[locale]/hub/industries/[slug]/page";
 import ResourcesPage from "@/app/[locale]/resources/page";
 import { HubHero } from "@/components/hub/HubHero";
 import { BlogCard } from "@/components/blog/BlogCard";
+import { ResourcesDesktopExperience } from "@/components/resources/ResourcesDesktopExperience";
 import { INDUSTRY_VERTICAL_QUERY, RESOURCES_PAGE_QUERY } from "@/sanity/lib/queries/resource-queries";
 import { BLOG_POST_QUERY, BLOG_POSTS_QUERY } from "@/sanity/lib/queries/blog-queries";
 import es from "@/messages/es.json";
@@ -94,6 +96,49 @@ describe("SEO resource links", () => {
             expect(page.featuredResource.coverImage).toBeNull();
         }
         expect(page.featuredResource).not.toHaveProperty("featuredImage");
+    });
+
+    it("lets a Spanish keyboard user load the remaining resource cards", async () => {
+        const blogPosts = Array.from({ length: 12 }, (_, index) => ({
+            _type: "blogPost" as const, _id: `guide-${index}`, slug: `guide-${index}`, title: `Guía ${index + 1}`,
+        }));
+        const user = userEvent.setup();
+        render(<NextIntlClientProvider locale="es" timeZone="UTC" messages={es}>
+            <ResourcesDesktopExperience blogPosts={blogPosts} playbooks={[]} showBlogPosts showPlaybooks={false} />
+        </NextIntlClientProvider>);
+        const catalog = within(screen.getByRole("region", { name: "Todos los recursos" }));
+        expect(catalog.getAllByRole("link")).toHaveLength(6);
+        catalog.getByRole("button", { name: "Cargar más" }).focus();
+        await user.keyboard("{Enter}");
+        expect(catalog.getAllByRole("link")).toHaveLength(8);
+        expect(catalog.queryByRole("button", { name: "Cargar más" })).not.toBeInTheDocument();
+        expect(screen.getByText("Se cargaron 2 recursos adicionales. 8 recursos en la lista.")).toBeInTheDocument();
+    });
+
+    it("sorts the Spanish catalog without resetting the selection when the panel is dismissed", async () => {
+        const blogPosts = Array.from({ length: 8 }, (_, index) => ({
+            _type: "blogPost" as const, _id: `sort-${index}`, slug: `sort-${index}`, title: `Guía ${index + 1}`,
+            publishedAt: `2026-11-0${index + 1}T00:00:00Z`,
+        }));
+        const user = userEvent.setup();
+        render(<NextIntlClientProvider locale="es" timeZone="UTC" messages={es}>
+            <ResourcesDesktopExperience blogPosts={blogPosts} playbooks={[]} showBlogPosts showPlaybooks={false} />
+        </NextIntlClientProvider>);
+        const catalog = within(screen.getByRole("region", { name: "Todos los recursos" }));
+        const trigger = catalog.getByRole("button", { name: "Ordenar" });
+        const firstResource = () => catalog.getAllByRole("link")[0];
+        expect(firstResource()).not.toHaveAttribute("href", "/es/blog/sort-7");
+        trigger.focus();
+        await user.keyboard("{Enter}");
+        const picker = within(screen.getByRole("dialog", { name: "Ordenar" }));
+        const select = picker.getByRole("combobox", { name: "Ordenar" });
+        expect(select).toHaveFocus();
+        await user.selectOptions(select, "newest");
+        expect(firstResource()).toHaveAttribute("href", "/es/blog/sort-7");
+        await user.keyboard("{Escape}");
+        expect(screen.queryByRole("dialog", { name: "Ordenar" })).not.toBeInTheDocument();
+        await user.click(trigger);
+        expect(screen.getByRole("combobox", { name: "Ordenar" })).toHaveValue("newest");
     });
 
     it("projects the owning published playbook and links string slugs to their localized canonical routes", async () => {

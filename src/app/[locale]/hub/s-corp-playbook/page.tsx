@@ -13,6 +13,7 @@ import { extractString } from "@/lib/utils";
 import { Playbook } from "@/types/sanity";
 import Link from "next/link";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { Badge } from "@/components/ui/Badge";
 import type { PlaybookData } from "../playbooks/[slug]/playbook-data";
 
 export const revalidate = 60;
@@ -86,9 +87,9 @@ export default async function PlaybookPage(props: PageProps) {
                             )}
                             <div className="flex flex-wrap items-center gap-6 pt-4">
                                 <div className="flex items-center gap-2 text-sm text-white/60">
-                                    <span className="rounded-full bg-white/10 px-3 py-1">
+                                    <Badge variant="inverse" className="px-3 py-1 text-sm font-normal">
                                         {chapters.length} Chapters
-                                    </span>
+                                    </Badge>
                                 </div>
                                 {typedPlaybook.gatedPdfUrl && (
                                     <GatedPdfButton pdfUrl={typedPlaybook.gatedPdfUrl} locale={locale} />

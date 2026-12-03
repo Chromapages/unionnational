@@ -8,6 +8,8 @@ import { Link } from "@/i18n/navigation";
 import { classifyFulfillment, CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, getDefaultProductEdition, hasPublishedProductDescription, storefrontBookCopyKeys as bookCopy } from "@/lib/shop/commerce";
 import { ShopFAQ } from "./ShopFAQ";
 import { FinalBookingCTA } from "@/components/home/FinalBookingCTA";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 export interface ShopDesktopProduct {
   _id: string;
@@ -128,7 +130,7 @@ export function ShopDesktopExperience({ products, featuredProduct, faqItems = []
                 {featuredPrice !== undefined && <p className="font-data text-4xl font-bold tabular-nums">{formatPrice(featuredPrice)}</p>}
                 {featuredPrice !== undefined && featured.slug !== CONSTRUCTION_BLUEPRINT_SLUG && <p className="border-l border-white/25 pl-5 text-sm leading-relaxed text-white">{t("featured.editionNote")}</p>}
               </div>
-              <Link href={`/shop/${featured.slug}`} className="mt-5 inline-flex min-h-14 w-full max-w-xs items-center justify-center gap-5 rounded-xl bg-gold-300 px-6 py-3 text-lg font-semibold text-brand-950 hover:bg-gold-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">{t("actions.viewBook")}<ArrowRight className="h-6 w-6" aria-hidden="true" /></Link>
+              <Button asChild unstyled><Link href={`/shop/${featured.slug}`} className="mt-5 inline-flex min-h-14 w-full max-w-xs items-center justify-center gap-5 rounded-xl bg-gold-300 px-6 py-3 text-lg font-semibold text-brand-950 hover:bg-gold-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">{t("actions.viewBook")}<ArrowRight className="h-6 w-6" aria-hidden="true" /></Link></Button>
             </div>
             {featured.slug === "the-s-corp-playbook" && <ul className="mx-6 mb-6 hidden gap-5 border-t border-white/25 pt-6 md:col-span-2 md:grid md:grid-cols-2 md:gap-x-8 xl:col-span-1 xl:m-0 xl:my-9 xl:mr-7 xl:grid-cols-1 xl:gap-0 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
               {[TrendingUp, ShieldCheck, Target, UsersRound].map((Icon, index) => <li key={index} className="flex gap-4 border-white/25 xl:py-4 xl:not-last:border-b"><Icon className="h-8 w-8 shrink-0 text-gold-300" aria-hidden="true" /><div><h3 className="font-heading text-lg font-semibold leading-tight">{t(`featured.topics.${index}.title`)}</h3><p className="mt-2 text-sm leading-relaxed text-white">{t(`featured.topics.${index}.body`)}</p></div></li>)}
@@ -144,13 +146,13 @@ export function ShopDesktopExperience({ products, featuredProduct, faqItems = []
         <h2 id="shop-library-heading" className="mt-4 font-heading text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{t("goals.title")}</h2>
         <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">{t("goals.subtitle")}</p>
         <div role="group" aria-label={t("goals.title")} className="mt-6 flex flex-wrap gap-3">
-          <button type="button" aria-pressed={goal === null} aria-controls="shop-book-grid" onClick={() => setGoal(null)} className={`flex min-h-14 items-center justify-center gap-3 rounded-lg border px-6 py-3 text-base font-semibold shadow-sm ${focus} ${goal === null ? "border-brand-900 bg-brand-900 text-white" : "border-slate-600 bg-white text-brand-950 hover:border-gold-700"}`}>
+          <Button unstyled type="button" aria-pressed={goal === null} aria-controls="shop-book-grid" onClick={() => setGoal(null)} className={`flex min-h-14 items-center justify-center gap-3 rounded-lg border px-6 py-3 text-base font-semibold shadow-sm ${focus} ${goal === null ? "border-brand-900 bg-brand-900 text-white" : "border-slate-600 bg-white text-brand-950 hover:border-gold-700"}`}>
             <LayoutGrid className="h-5 w-5 shrink-0" aria-hidden="true" />{t("library.allBooks")}{goal === null && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-          </button>
+          </Button>
           {goals.map(({ key, icon: Icon, match }, index) => (
-            <button key={key} type="button" aria-pressed={goal === key} aria-controls="shop-book-grid" disabled={!gridProducts.some((product) => match.test(product.slug))} onClick={() => setGoal(goal === key ? null : key)} className={`flex min-h-14 items-center justify-center gap-3 rounded-lg border px-6 py-3 text-left text-base font-semibold disabled:opacity-60 ${focus} ${goal === key ? "border-brand-900 bg-brand-900 text-white" : "border-slate-600 bg-white text-brand-950 hover:border-gold-700"}`}>
+            <Button unstyled key={key} type="button" aria-pressed={goal === key} aria-controls="shop-book-grid" disabled={!gridProducts.some((product) => match.test(product.slug))} onClick={() => setGoal(goal === key ? null : key)} className={`flex min-h-14 items-center justify-center gap-3 rounded-lg border px-6 py-3 text-left text-base font-semibold disabled:opacity-60 ${focus} ${goal === key ? "border-brand-900 bg-brand-900 text-white" : "border-slate-600 bg-white text-brand-950 hover:border-gold-700"}`}>
               <Icon className="h-5 w-5 shrink-0" aria-hidden="true" /><span>{t(`goals.items.${index}.title`)}</span>{goal === key && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
@@ -161,7 +163,7 @@ export function ShopDesktopExperience({ products, featuredProduct, faqItems = []
           {visibleProducts.map((product) => {
             const price = displayPrice(product);
             return (
-            <article key={product._id} className="grid min-w-0 grid-cols-[6.25rem_minmax(0,1fr)] gap-4 rounded-md border border-slate-200 bg-white p-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-5 xl:grid-cols-[9rem_minmax(0,1fr)] xl:gap-5">
+            <Card asChild key={product._id} className="grid min-w-0 grid-cols-[6.25rem_minmax(0,1fr)] gap-4 rounded-md p-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-5 xl:grid-cols-[9rem_minmax(0,1fr)] xl:gap-5"><article>
               <div className="relative min-h-56 self-stretch">
                 {product.imageUrl ? <Image src={product.imageUrl} alt={product.title} fill sizes="(min-width: 1280px) 144px, (min-width: 640px) 120px, 100px" className="object-contain object-top drop-shadow-[4px_8px_5px_rgba(0,0,0,.18)]" /> : <BookOpen className="absolute left-0 right-0 top-8 mx-auto h-12 w-12 text-gold-800" aria-hidden="true" />}
               </div>
@@ -175,7 +177,7 @@ export function ShopDesktopExperience({ products, featuredProduct, faqItems = []
                   <Link href={`/shop/${product.slug}`} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded px-1 text-sm font-semibold text-brand-900 hover:text-gold-900 ${focus}`}>{t("actions.viewBook")}<ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Link>
                 </div>
               </div>
-            </article>
+            </article></Card>
             );
           })}
         </div>

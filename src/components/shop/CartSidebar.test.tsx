@@ -22,10 +22,9 @@ describe("CartSidebar", () => {
         const outside = screen.getByTestId("outside");
         await user.click(outside);
         const close = screen.getByRole("button", { name: "Close shopping cart" });
+        expect(screen.queryByRole("button", { name: "Open drawer" })).not.toBeInTheDocument();
         outside.focus();
-        await user.keyboard("{Tab}");
         expect(close).toHaveFocus();
-        outside.focus();
         await user.keyboard("{Shift>}{Tab}{/Shift}");
         expect(screen.getByRole("button", { name: "Continue Shopping" })).toHaveFocus();
         await user.click(close);
@@ -37,12 +36,12 @@ describe("CartSidebar", () => {
     it("closes the empty drawer through its continue action and overlay", async () => {
         const user = userEvent.setup();
         useCartStore.getState().setIsOpen(true);
-        const { container } = render(<CartSidebar />);
+        render(<CartSidebar />);
         await user.click(screen.getByRole("button", { name: "Continue Shopping" }));
         expect(useCartStore.getState().isOpen).toBe(false);
         useCartStore.getState().setIsOpen(true);
         await screen.findByRole("dialog");
-        fireEvent.click(container.querySelector("[data-cart-overlay]")!);
+        await user.click(document.querySelector<HTMLElement>('[data-slot="sheet-overlay"]')!);
         expect(useCartStore.getState().isOpen).toBe(false);
     });
     it.each([
@@ -53,15 +52,16 @@ describe("CartSidebar", () => {
     ] as const)("preserves configured $format fulfillment without claiming unconfigured delivery", async offer => {
         useCartStore.getState().addItem({ id: "variant", productId: "variant", slug: "the-s-corp-playbook", title: "Approved title — Approved edition", editionName: "Approved edition", price: 20.5, image: "/images/fixture.png", format: offer.format, fulfillmentType: offer.fulfillmentType, requiresShipping: offer.requiresShipping });
         useCartStore.getState().setIsOpen(true);
-        const { container } = render(<CartSidebar />);
+        render(<CartSidebar />);
         expect(await screen.findByRole("dialog")).toBeInTheDocument();
         expect(screen.getByRole("heading", { name: "Approved title" })).toBeInTheDocument();
-        expect(container.querySelector("img")).toHaveAttribute("alt", "");
+        expect(screen.getByRole("dialog").querySelector("img")).toHaveAttribute("alt", "");
         expect(screen.getByText(offer.label)).toBeInTheDocument();
         expect(screen.getByText("books.scorp.description")).toBeInTheDocument();
-        if (offer.delivery) expect(container.querySelector("[data-cart-delivery]")).toHaveTextContent(offer.delivery);
-        else expect(container.querySelector("[data-cart-delivery]")).toBeNull();
-        expect(container.querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "20.5");
+        const dialog = screen.getByRole("dialog");
+        if (offer.delivery) expect(dialog.querySelector("[data-cart-delivery]")).toHaveTextContent(offer.delivery);
+        else expect(dialog.querySelector("[data-cart-delivery]")).toBeNull();
+        expect(dialog.querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "20.5");
     });
     it("decreases quantities, removes a final unit and closes via the full-cart link", async () => {
         const user = userEvent.setup();
@@ -69,9 +69,9 @@ describe("CartSidebar", () => {
         useCartStore.getState().addItem(item);
         useCartStore.getState().addItem(item);
         useCartStore.getState().setIsOpen(true);
-        const { container } = render(<CartSidebar />);
+        render(<CartSidebar />);
         await user.click(screen.getByRole("button", { name: "Decrease quantity for Book without suffix" }));
-        expect(container.querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "29");
+        expect(screen.getByRole("dialog").querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "29");
         await user.click(screen.getByRole("button", { name: "Decrease quantity for Book without suffix" }));
         expect(await screen.findByText("Your cart is empty")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Close shopping cart" })).toHaveFocus();
@@ -120,14 +120,14 @@ describe("CartSidebar", () => {
         await user.click(trigger);
         expect(await screen.findByRole("dialog", { name: "Shopping Cart" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Close shopping cart" })).toHaveFocus();
-        expect(trigger).toHaveAttribute("inert");
+        expect(screen.queryByRole("button", { name: "Open cart" })).not.toBeInTheDocument();
         await user.keyboard("{Shift>}{Tab}{/Shift}");
         expect(screen.getByRole("button", { name: "Continue Shopping" })).toHaveFocus();
         await user.keyboard("{Tab}");
         expect(screen.getByRole("button", { name: "Close shopping cart" })).toHaveFocus();
         await user.keyboard("{Escape}");
         await waitFor(() => expect(trigger).toHaveFocus());
-        expect(trigger).not.toHaveAttribute("inert");
+        expect(screen.getByRole("button", { name: "Open cart" })).toBe(trigger);
     });
 
     it("keeps full-cart controls named and announces checkout failure without closing", async () => {
@@ -149,15 +149,16 @@ describe("CartSidebar", () => {
         useCartStore.getState().addItem({ id: "pdf", productId: "pdf", slug: "pdf", title: "Digital book", price: 29, image: "", format: "digital", fulfillmentType: "digital", requiresShipping: false });
         useCartStore.getState().addItem({ id: "print", productId: "print", slug: "print", title: "Printed book", price: 39, image: "", format: "physical", fulfillmentType: "physical", requiresShipping: true });
         useCartStore.getState().setIsOpen(true);
-        const { container } = render(<CartSidebar />);
+        render(<CartSidebar />);
         expect(await screen.findByRole("dialog", { name: "Shopping Cart" })).toBeInTheDocument();
-        expect(container.querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "68");
-        expect(container.querySelector("[data-cart-delivery]")).toHaveTextContent("Shipping details");
+        const dialog = screen.getByRole("dialog");
+        expect(dialog.querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "68");
+        expect(dialog.querySelector("[data-cart-delivery]")).toHaveTextContent("Shipping details");
         await user.click(screen.getByRole("button", { name: "Remove Printed book from cart" }));
-        expect(container.querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "29");
-        expect(container.querySelector("[data-cart-delivery]")).toHaveTextContent("Digital delivery");
+        expect(dialog.querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "29");
+        expect(dialog.querySelector("[data-cart-delivery]")).toHaveTextContent("Digital delivery");
         await user.click(screen.getByRole("button", { name: "Increase quantity for Digital book" }));
-        expect(container.querySelector("[data-cart-line-total]")).toHaveAttribute("data-cart-line-total", "58");
-        expect(container.querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "58");
+        expect(dialog.querySelector("[data-cart-line-total]")).toHaveAttribute("data-cart-line-total", "58");
+        expect(dialog.querySelector("[data-cart-total]")).toHaveAttribute("data-cart-total", "58");
     });
 });

@@ -3,6 +3,7 @@ import { CheckCircle2, ArrowRight } from "lucide-react";
 import { urlFor } from "@/sanity/lib/image";
 
 import { type TeamPageSettings } from "@/types/sanity";
+import { Button } from "@/components/ui/Button";
 
 interface HiringSectionProps {
     settings: TeamPageSettings;
@@ -44,13 +45,13 @@ export function HiringSection({ settings }: HiringSectionProps) {
                         ))}
                     </div>
 
-                    <a 
+                    <Button asChild unstyled><a 
                         href={settings.hiringCtaUrl} 
                         className="group bg-gold-500 text-brand-900 px-8 py-4 rounded-full font-bold text-lg hover:bg-gold-400 hover:scale-105 transition-all duration-300 shadow-lg shadow-gold-500/20 flex items-center gap-2"
                     >
                         {settings.hiringCtaText}
                         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                    </a>
+                    </a></Button>
                 </div>
             </RevealOnScroll>
         </section>

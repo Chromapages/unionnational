@@ -94,6 +94,41 @@
     }
 }
 
+@keyframes sheet-slide-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes sheet-slide-out {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+}
+
+@keyframes sheet-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes sheet-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes accordion-reveal {
+    from { height: 0; opacity: 0; }
+    to { height: var(--radix-accordion-content-height); opacity: 1; }
+}
+
+@keyframes footer-links-expand {
+    from { height: 0; opacity: 0; }
+    to { height: var(--radix-collapsible-content-height); opacity: 1; }
+}
+
+@keyframes footer-links-collapse {
+    from { height: var(--radix-collapsible-content-height); opacity: 1; }
+    to { height: 0; opacity: 0; }
+}
+
 /* Resolve Next.js runtime font variables directly in Tailwind utilities. */
 @theme inline {
     --font-heading: var(--font-outfit), sans-serif;
@@ -1314,9 +1349,9 @@ chat-widget[data-footer-visible] {
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
 }
 
-[data-contact-scope] dialog[aria-labelledby="tracking-preference-title"] {
-    max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    overflow-y: auto;
+/* Lock the background without Radix Overlay injecting a nonce-less stylesheet. */
+body:has([data-privacy-preferences-dialog]) {
+    overflow: hidden;
 }
 
 body:has([data-contact-scope]) #mobile-navigation {

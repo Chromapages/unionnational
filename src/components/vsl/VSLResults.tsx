@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/Button";
 
 interface VSLResultsProps {
   stats?: { value: string; label: string }[];
@@ -77,13 +78,13 @@ export function VSLResults({ stats, title, subheadline }: VSLResultsProps) {
           whileInView={{ opacity: 1, y: 0 }}
           className="flex justify-center"
         >
-          <Link
+          <Button asChild unstyled><Link
             href="/apply"
             className="group px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-xl border border-white/20 transition-all flex items-center gap-3 text-lg font-bold"
           >
             See More Success Stories
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </Link>
+          </Link></Button>
         </motion.div>
       </div>
     </section>

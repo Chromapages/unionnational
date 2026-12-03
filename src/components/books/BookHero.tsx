@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { Star, ShieldCheck, Award, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Book } from "@/types/book";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface BookHeroProps {
     book: Book;
@@ -64,9 +66,9 @@ export function BookHero({ book, className }: BookHeroProps) {
                         className="flex-1 text-center lg:text-left"
                     >
                         {book.badge && (
-                            <span className="inline-block text-[10px] font-black uppercase tracking-[0.3em] text-gold-500 mb-6 bg-gold-500/10 px-4 py-1.5 rounded-full border border-gold-500/20">
+                            <Badge variant="inverse" className="mb-6 border-gold-500/30 px-4 py-1.5 font-bold uppercase tracking-wider text-gold-300">
                                 {book.badge}
-                            </span>
+                            </Badge>
                         )}
 
                         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white font-heading leading-[1.05] tracking-tight mb-6">
@@ -112,13 +114,13 @@ export function BookHero({ book, className }: BookHeroProps) {
                         </div>
 
                         {/* CTA Button */}
-                        <a
+                        <Button asChild unstyled><a
                             href="#get-copy"
                             className="inline-flex items-center gap-3 bg-gold-500 text-brand-900 px-8 py-4 rounded-xl font-black text-sm uppercase tracking-[0.15em] shadow-[0_10px_30px_rgba(212,175,55,0.3)] hover:bg-gold-400 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all"
                         >
                             <Zap className="w-5 h-5" />
                             Request a Free Copy
-                        </a>
+                        </a></Button>
 
                         {/* Trust Elements */}
                         <div className="flex flex-wrap items-center justify-center lg:justify-start gap-8 mt-10 pt-10 border-t border-white/10">

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/Accordion";
+import { Badge } from "@/components/ui/Badge";
 
 const faqs = [
     {
@@ -31,83 +32,36 @@ const faqs = [
 export function BlueprintFAQ({ checkoutEnabled }: { checkoutEnabled: boolean }) {
     const t = useTranslations("ConstructionBlueprint");
     const questions = [{ q: t("offerShippingQuestion"), a: t(checkoutEnabled ? "offerFulfillment" : "offerShippingAnswer") }, ...faqs];
-    const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-    const handleToggle = (i: number) => {
-        setOpenIndex((prev) => (prev === i ? null : i));
-    };
-
-    const handleKeyDown = (e: React.KeyboardEvent, i: number) => {
-        if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            handleToggle(i);
-        }
-    };
 
     return (
         <RevealOnScroll>
             <section className="py-20 lg:py-24 bg-surface">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-12 lg:mb-16">
-                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-900/5 border border-brand-900/10 text-[10px] font-bold uppercase tracking-widest text-brand-900 mb-6">
+                        <Badge className="mb-6 px-4 py-2 font-bold uppercase tracking-wider">
                             Got Questions?
-                        </span>
+                        </Badge>
                         <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black font-heading text-brand-900 tracking-tight leading-[1.05] uppercase">
                             Frequently Asked Questions
                         </h2>
                     </div>
 
-                    <div className="space-y-4">
-                        {questions.map((faq, i) => {
-                            const isOpen = openIndex === i;
-                            return (
-                                <RevealOnScroll key={i} delay={i * 60}>
-                                    <div
-                                        className="border border-slate-200 rounded-2xl overflow-hidden bg-white"
-                                    >
-                                        <button
-                                            type="button"
-                                            id={`faq-btn-${i}`}
-                                            aria-expanded={isOpen}
-                                            aria-controls={`faq-panel-${i}`}
-                                            onClick={() => handleToggle(i)}
-                                            onKeyDown={(e) => handleKeyDown(e, i)}
-                                            className="w-full flex items-center justify-between p-6 cursor-pointer text-left hover:bg-slate-50 transition-colors"
-                                        >
-                                            <span className="font-bold font-heading text-brand-900 pr-4">
-                                                {faq.q}
-                                            </span>
-                                            <span
-                                                aria-hidden="true"
-                                                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                                                    isOpen
-                                                        ? "bg-brand-900 text-white"
-                                                        : "bg-slate-100 text-slate-500"
-                                                }`}
-                                            >
-                                                {isOpen ? (
-                                                    <Minus size={14} />
-                                                ) : (
-                                                    <Plus size={14} />
-                                                )}
-                                            </span>
-                                        </button>
-
-                                        {isOpen && (
-                                            <div
-                                                id={`faq-panel-${i}`}
-                                                role="region"
-                                                aria-labelledby={`faq-btn-${i}`}
-                                                className="px-6 pb-6 pt-0 text-slate-600 text-sm leading-relaxed border-l-2 border-brand-900/20"
-                                            >
-                                                {faq.a}
-                                            </div>
-                                        )}
-                                    </div>
-                                </RevealOnScroll>
-                            );
-                        })}
-                    </div>
+                    <Accordion type="single" collapsible className="space-y-4">
+                        {questions.map((faq, index) => (
+                            <RevealOnScroll key={index} delay={index * 60}>
+                                <AccordionItem value={String(index)} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                                    <AccordionTrigger className="flex items-center justify-between gap-4 p-6 transition-colors hover:bg-slate-50 focus-visible:outline-offset-[-3px] motion-reduce:transition-none">
+                                        <span className="font-heading font-bold text-brand-900">{faq.q}</span>
+                                        <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors group-data-[state=open]:bg-brand-900 group-data-[state=open]:text-white motion-reduce:transition-none">
+                                            <Plus size={14} className="group-data-[state=open]:hidden" />
+                                            <Minus size={14} className="hidden group-data-[state=open]:block" />
+                                        </span>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="border-l-2 border-brand-900/20 px-6 pb-6 text-sm leading-relaxed text-slate-600">{faq.a}</AccordionContent>
+                                </AccordionItem>
+                            </RevealOnScroll>
+                        ))}
+                    </Accordion>
                 </div>
             </section>
         </RevealOnScroll>

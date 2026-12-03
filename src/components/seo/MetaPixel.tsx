@@ -1,16 +1,14 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { useOptionalTracking } from "@/components/privacy/TrackingPreferences";
 import { useCspNonce } from "@/components/security/CspNonceProvider";
-import { canUseOptionalTracking, markOptionalToolsLoaded } from "@/lib/analytics/privacy";
+import { canUseOptionalTracking } from "@/lib/analytics/privacy";
+import type { MetaClientConfig } from "@/lib/analytics/meta-config";
 
-const META_PIXEL_ID = "1320632069943065";
-type EventData = Record<string, string | number | string[] | number[]>;
 type Pixel = ((...args: unknown[]) => void) & { callMethod?: (...args: unknown[]) => void; queue: unknown[][]; loaded: boolean; version: string; push?: Pixel };
 type PixelWindow = Window & { fbq?: Pixel; _fbq?: Pixel };
-const ALLOWED_DATA_KEYS = new Set(["content_name", "content_id", "content_ids", "content_type", "content_category", "value", "currency", "num_items", "name", "category", "source", "step", "percent", "video_name", "progress"]);
 
 function installPixelQueue() {
     const win = window as PixelWindow;
@@ -28,35 +26,22 @@ function installPixelQueue() {
     win._fbq = pixel;
 }
 
-function sanitizeEventData(data?: EventData): EventData {
-    const clean: EventData = {};
-    for (const [key, value] of Object.entries(data || {})) {
-        if (!ALLOWED_DATA_KEYS.has(key)) continue;
-        const safe = (item: unknown) => typeof item === "number" ? Number.isFinite(item) && Math.abs(item) <= 1e9
-            : typeof item === "string" && item.length <= 160 && !/[\u0000-\u001f<>@]|(?:https?:|token=|session_id=)/i.test(item);
-        if (Array.isArray(value)) {
-            if (value.length <= 20 && value.every(safe)) clean[key] = value;
-        } else if (safe(value)) clean[key] = value;
-    }
-    return clean;
+function isMetaLocationAllowed({ origin, approvedPageKeys }: MetaClientConfig) {
+    const { href, pathname } = window.location;
+    return href === origin + pathname &&
+        approvedPageKeys.some(key => pathname === `/en/${key}` || pathname === `/es/${key}`);
 }
 
-export function trackMetaEvent(eventName: string, data?: EventData) {
-    if (!canUseOptionalTracking() || !/^[A-Za-z][A-Za-z0-9_]{1,60}$/.test(eventName)) return;
-    installPixelQueue();
-    (window as PixelWindow).fbq?.("track", eventName, sanitizeEventData(data));
-}
-
-export function MetaPixel({ event, customData }: { event?: string; customData?: EventData }) {
-    const enabled = useOptionalTracking();
+export function MetaPixel({ config }: { config: MetaClientConfig }) {
+    const optionalTracking = useOptionalTracking();
     const nonce = useCspNonce();
-    useEffect(() => { if (enabled) { markOptionalToolsLoaded(); installPixelQueue(); } }, [enabled]);
-    useEffect(() => { if (enabled && event) trackMetaEvent(event, customData); }, [enabled, event, customData]);
+    const enabled = optionalTracking && isMetaLocationAllowed(config);
+    useLayoutEffect(() => { if (enabled) installPixelQueue(); }, [enabled]);
     if (!enabled) return null;
     return <Script id="meta-pixel-library" src="https://connect.facebook.net/en_US/fbevents.js" nonce={nonce} strategy="afterInteractive" onLoad={() => {
-        if (!canUseOptionalTracking()) return;
-        markOptionalToolsLoaded();
-        (window as PixelWindow).fbq?.("init", META_PIXEL_ID);
-        trackMetaEvent("PageView");
+        if (!canUseOptionalTracking() || !isMetaLocationAllowed(config)) return;
+        const pixel = (window as PixelWindow).fbq;
+        pixel?.("init", config.pixelId);
+        pixel?.("track", "PageView");
     }} />;
 }

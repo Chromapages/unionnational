@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { BookOpen, ChevronRight, ChevronLeft } from "lucide-react";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface ProductPreviewProps {
     images?: string[];
@@ -38,10 +40,10 @@ export function ProductPreview({ images = [], title }: ProductPreviewProps) {
             <div className="container mx-auto px-6">
                 <div className="flex items-end justify-between mb-12">
                     <div className="max-w-2xl">
-                        <div className="inline-flex items-center gap-2 rounded-full border border-gold-200 bg-gold-50/50 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-gold-700 mb-4">
-                            <BookOpen className="h-3.5 w-3.5" />
+                        <Badge variant="accent" className="mb-4 gap-2 px-3 py-1 font-bold uppercase tracking-wider">
+                            <BookOpen aria-hidden="true" />
                             Tangible Value
-                        </div>
+                        </Badge>
                         <h2 className="text-3xl md:text-4xl font-bold text-brand-900 font-heading mb-4">
                             Look Inside the Playbook
                         </h2>
@@ -51,7 +53,7 @@ export function ProductPreview({ images = [], title }: ProductPreviewProps) {
                     </div>
 
                     <div className="hidden md:flex gap-2">
-                        <button
+                        <Button unstyled type="submit"
                             onClick={() => scroll("left")}
                             disabled={!canScrollLeft}
                             className={cn(
@@ -60,8 +62,8 @@ export function ProductPreview({ images = [], title }: ProductPreviewProps) {
                             )}
                         >
                             <ChevronLeft className="w-6 h-6" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button unstyled type="submit"
                             onClick={() => scroll("right")}
                             disabled={!canScrollRight}
                             className={cn(
@@ -70,7 +72,7 @@ export function ProductPreview({ images = [], title }: ProductPreviewProps) {
                             )}
                         >
                             <ChevronRight className="w-6 h-6" />
-                        </button>
+                        </Button>
                     </div>
                 </div>
 

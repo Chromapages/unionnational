@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/Badge";
 
 type SectionHeaderProps = {
     label: string;
@@ -12,9 +13,9 @@ type SectionHeaderProps = {
 export function SectionHeader({ label, heading, description, className, dark = false, headingId }: SectionHeaderProps) {
     return (
         <div className={cn("mx-auto max-w-3xl text-center", className)}>
-            {label && <span className={cn("mb-4 inline-flex rounded-full border px-4 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.2em]", dark ? "border-gold-500/30 bg-gold-500/10 text-gold-400" : "border-gold-200 bg-gold-50 text-gold-600")}>
+            {label && <Badge variant={dark ? "inverse" : "accent"} className={cn("mb-4 px-4 py-1.5 font-bold uppercase tracking-wider", dark && "border-gold-500/30 text-gold-300")}>
                 {label}
-            </span>}
+            </Badge>}
             <h2 id={headingId} className={cn("scroll-mt-[calc(var(--header-height)+1.5rem)] font-heading text-3xl font-bold tracking-tight md:text-4xl", dark ? "text-white" : "text-brand-900")}>
                 {heading}
             </h2>

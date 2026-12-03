@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { HealthScores } from "./useHealthScore";
+import { Button } from "@/components/ui/Button";
 
 type Tier = "critical" | "stable" | "growth";
 
@@ -94,13 +95,13 @@ export function ResultDashboard({ scores, tier, name }: ResultDashboardProps) {
                         <p className="mt-3 text-sm text-slate-500">
                             {t("serviceDescription")}
                         </p>
-                        <Link
+                        <Button asChild unstyled><Link
                             href={content.ctaLink}
                             className="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-brand-900 px-6 py-4 text-sm font-bold uppercase tracking-[0.2em] text-white shadow-lg shadow-brand-900/20 transition hover:bg-gold-400 hover:text-brand-900"
                         >
                             {t(`${tier}.cta`)}
                             <ArrowRight className="ml-2 w-4 h-4" />
-                        </Link>
+                        </Link></Button>
                     </div>
                 </div>
 

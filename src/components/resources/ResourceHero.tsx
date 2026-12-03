@@ -5,6 +5,8 @@ import { ArrowRight, BookOpen, FileText } from "lucide-react";
 import { extractString } from "@/lib/utils";
 import { InnerPageHeader } from "@/components/layout/InnerPageHeader";
 import { resourceHref } from "./resourceHref";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface FeaturedResource {
     _type: string;
@@ -60,19 +62,19 @@ export function ResourceHero({ title, subtitle, featuredResource }: ResourceHero
                                 )}
                                 <div className="p-8 lg:p-12 flex flex-col justify-center">
                                     <div className="flex items-center gap-2 mb-4">
-                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-sm font-medium">
+                                        <Badge variant="inverse" className="border-gold-500/30 px-3 py-1 text-sm font-medium text-gold-300">
                                             {isLeadMagnet ? (
                                                 <>
-                                                    <BookOpen className="w-3.5 h-3.5" />
+                                                    <BookOpen aria-hidden="true" />
                                                     Lead Magnet
                                                 </>
                                             ) : (
                                                 <>
-                                                    <FileText className="w-4 h-4" />
+                                                    <FileText aria-hidden="true" />
                                                     Blog Post
                                                 </>
                                             )}
-                                        </span>
+                                        </Badge>
                                     </div>
                                     <h2 className="text-2xl md:text-3xl font-bold text-white mb-4 font-heading">
                                         {extractString(featuredResource.title, locale, 'Featured Resource')}
@@ -88,13 +90,13 @@ export function ResourceHero({ title, subtitle, featuredResource }: ResourceHero
                                         </p>
                                     )}
                                     <div className="mt-8 flex flex-wrap gap-4">
-                                        <Link
+                                        <Button asChild unstyled><Link
                                             href={resourceHref(featuredResource._type, featuredResource.slug)}
                                             className="inline-flex items-center justify-center rounded-xl bg-brand-900 px-6 py-3.5 text-sm font-bold uppercase tracking-widest text-white shadow-lg shadow-brand-900/20 transition hover:bg-gold-500 hover:text-brand-900"
                                         >
                                             {isLeadMagnet ? "Read Lead Magnet" : "Read Article"}
                                             <ArrowRight className="ml-2 w-4 h-4" />
-                                        </Link>
+                                        </Link></Button>
                                     </div>
                                 </div>
                             </div>

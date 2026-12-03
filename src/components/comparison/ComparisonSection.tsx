@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Check, X, Star, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 interface Feature {
     featureName: string;
@@ -37,19 +40,20 @@ interface ComparisonSectionProps {
     className?: string;
 }
 
-function CheckIcon({ className }: { className?: string }) {
-    return <Check className={cn("h-5 w-5 text-gold-400", className)} />;
-}
-
-function XIcon({ className }: { className?: string }) {
-    return <X className={cn("h-5 w-5 text-white/30", className)} />;
+function ComparisonMark({ checked, highlighted }: { checked: boolean; highlighted?: boolean }) {
+    return (
+        <>
+            <span className="sr-only">{checked ? "Yes" : "No"}</span>
+            {checked
+                ? <Check aria-hidden="true" className={cn("size-5", highlighted ? "text-gold-400" : "text-white/60")} />
+                : <X aria-hidden="true" className="size-5 text-white/60" />}
+        </>
+    );
 }
 
 function UnionValue({ value, highlight, isCheckmark }: { value: string; highlight?: boolean; isCheckmark?: boolean }) {
     if (isCheckmark) {
-        return value.toLowerCase().includes("true") || value.toLowerCase().includes("yes") || value.toLowerCase().includes("check") 
-            ? <CheckIcon /> 
-            : <XIcon />;
+        return <ComparisonMark checked={/true|yes|check/i.test(value)} highlighted />;
     }
 
     return (
@@ -64,9 +68,7 @@ function UnionValue({ value, highlight, isCheckmark }: { value: string; highligh
 
 function CompetitorValue({ value, isCheckmark }: { value: string; isCheckmark?: boolean }) {
     if (isCheckmark) {
-        return value.toLowerCase().includes("true") || value.toLowerCase().includes("yes") || value.toLowerCase().includes("check")
-            ? <Check className="h-5 w-5 text-white/40" />
-            : <XIcon />;
+        return <ComparisonMark checked={/true|yes|check/i.test(value)} />;
     }
 
     return <span className="text-white/60">{value}</span>;
@@ -74,6 +76,7 @@ function CompetitorValue({ value, isCheckmark }: { value: string; isCheckmark?: 
 
 export function ComparisonSection({ comparison, className }: ComparisonSectionProps) {
     const [activeCard, setActiveCard] = useState(0);
+    const headingId = useId();
     const { title, subtitle, competitors, features, cta, badge, unionNationalLabel, showUnionNational } = comparison;
 
     const totalColumns = showUnionNational ? competitors.length + 1 : competitors.length;
@@ -84,12 +87,12 @@ export function ComparisonSection({ comparison, className }: ComparisonSectionPr
                 <RevealOnScroll>
                     <div className="text-center mb-12">
                         {badge && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-500/20 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-gold-300 mb-4">
-                                <Star className="h-3 w-3" />
+                            <Badge variant="inverse" className="mb-4 px-3 py-1 font-bold uppercase tracking-wider text-gold-300">
+                                <Star aria-hidden="true" />
                                 {badge}
-                            </span>
+                            </Badge>
                         )}
-                        <h2 className="text-3xl md:text-4xl font-bold text-white font-heading mb-4 tracking-tighter leading-[1.1]">
+                        <h2 id={headingId} className="text-3xl md:text-4xl font-bold text-white font-heading mb-4 tracking-tighter leading-[1.1]">
                             {title}
                         </h2>
                         {subtitle && (
@@ -134,7 +137,7 @@ export function ComparisonSection({ comparison, className }: ComparisonSectionPr
                     {/* Navigation Dots */}
                     <div className="flex justify-center gap-2 mt-6">
                         {Array.from({ length: totalColumns }).map((_, index) => (
-                            <button
+                            <Button unstyled type="submit"
                                 key={index}
                                 onClick={() => setActiveCard(index)}
                                 className={cn(
@@ -147,36 +150,36 @@ export function ComparisonSection({ comparison, className }: ComparisonSectionPr
 
                     {/* Arrow Navigation */}
                     <div className="flex justify-between items-center mt-4 px-4">
-                        <button
+                        <Button unstyled type="submit"
                             onClick={() => setActiveCard(Math.max(0, activeCard - 1))}
                             disabled={activeCard === 0}
                             className="p-2 rounded-full bg-white/10 text-white disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                             <ChevronLeft className="h-5 w-5" />
-                        </button>
+                        </Button>
                         <span className="text-sm text-white/50">
                             {activeCard + 1} of {totalColumns}
                         </span>
-                        <button
+                        <Button unstyled type="submit"
                             onClick={() => setActiveCard(Math.min(totalColumns - 1, activeCard + 1))}
                             disabled={activeCard === totalColumns - 1}
                             className="p-2 rounded-full bg-white/10 text-white disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                             <ChevronRight className="h-5 w-5" />
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
                 {/* Desktop View - Full Table */}
                 <div className="hidden lg:block overflow-hidden rounded-2xl border border-white/10 bg-brand-900/50">
-                    <table className="w-full">
-                        <thead>
-                            <tr className="border-b border-white/10">
-                                <th className="p-6 text-left text-sm font-medium text-white/60 uppercase tracking-wider w-1/3">
+                    <Table aria-labelledby={headingId}>
+                        <TableHeader>
+                            <TableRow className="border-white/10">
+                                <TableHead scope="col" className="w-1/3 p-6 text-sm font-medium uppercase tracking-wider text-white/70">
                                     Feature
-                                </th>
+                                </TableHead>
                                 {showUnionNational && (
-                                    <th className="p-6 text-center w-1/3">
+                                    <TableHead scope="col" className="w-1/3 p-6 text-center">
                                         <div className="inline-flex flex-col items-center">
                                             <span className="text-lg font-semibold text-gold-200 font-heading">
                                                 {unionNationalLabel}
@@ -187,36 +190,33 @@ export function ComparisonSection({ comparison, className }: ComparisonSectionPr
                                                 </span>
                                             )}
                                         </div>
-                                    </th>
+                                    </TableHead>
                                 )}
                                 {competitors.map((competitor, index) => (
-                                    <th 
-                                        key={index} 
-                                        className="p-6 text-center w-1/3"
-                                    >
-                                        <span className="text-lg font-medium text-white/50">
+                                    <TableHead scope="col" key={index} className="w-1/3 p-6 text-center">
+                                        <span className="text-lg font-medium text-white/70">
                                             {competitor}
                                         </span>
-                                    </th>
+                                    </TableHead>
                                 ))}
-                            </tr>
-                        </thead>
-                        <tbody>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
                             {features.map((feature, index) => (
-                                <tr 
+                                <TableRow
                                     key={index} 
                                     className={cn(
                                         "border-b border-white/5",
                                         index % 2 === 0 ? "bg-white/[0.02]" : "bg-transparent"
                                     )}
                                 >
-                                    <td className="p-6">
+                                    <TableHead scope="row" className="p-6">
                                         <span className="text-white font-medium">
                                             {feature.featureName}
                                         </span>
-                                    </td>
+                                    </TableHead>
                                     {showUnionNational && (
-                                        <td className="p-6 text-center">
+                                        <TableCell className="p-6 text-center">
                                             <div className="flex items-center justify-center">
                                                 <UnionValue 
                                                     value={feature.unionValue} 
@@ -224,33 +224,33 @@ export function ComparisonSection({ comparison, className }: ComparisonSectionPr
                                                     isCheckmark={feature.isCheckmark}
                                                 />
                                             </div>
-                                        </td>
+                                        </TableCell>
                                     )}
                                     {feature.competitorValues?.map((value, cIndex) => (
-                                        <td key={cIndex} className="p-6 text-center">
+                                        <TableCell key={cIndex} className="p-6 text-center">
                                             <div className="flex items-center justify-center">
                                                 <CompetitorValue 
                                                     value={value} 
                                                     isCheckmark={feature.isCheckmark}
                                                 />
                                             </div>
-                                        </td>
+                                        </TableCell>
                                     ))}
-                                </tr>
+                                </TableRow>
                             ))}
-                        </tbody>
-                    </table>
+                        </TableBody>
+                    </Table>
                 </div>
 
                 {cta && (
                     <div className="mt-12 text-center">
-                        <Link
+                        <Button asChild unstyled><Link
                             href={cta.url}
                             className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-8 py-4 text-base font-semibold text-brand-950 transition-all hover:bg-gold-400 hover:shadow-lg hover:shadow-gold-500/20"
                         >
                             {cta.text}
                             <ArrowRight className="h-5 w-5" />
-                        </Link>
+                        </Link></Button>
                     </div>
                 )}
             </div>

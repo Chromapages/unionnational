@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { CartLineItem } from "@/lib/shop/types";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/Alert";
 
 export function CartPriceReview({ items, prices }: { items: CartLineItem[]; prices: ReadonlyMap<string, number> }) {
     const t = useTranslations("Shop.Cart");
@@ -17,10 +18,12 @@ export function CartPriceReview({ items, prices }: { items: CartLineItem[]; pric
         );
     });
     return (
-        <div role="status" className="my-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            <p className="font-semibold">{t("quoteReview")}</p>
-            <ul className="my-2 list-disc space-y-1 pl-4">{changes}</ul>
-            <p>{t("quotedSubtotal", { amount: money.format(subtotal / 100) })}</p>
-        </div>
+        <Alert variant="warning" role="status" className="my-4">
+            <AlertTitle>{t("quoteReview")}</AlertTitle>
+            <AlertDescription>
+                <ul className="my-2 list-disc space-y-1 pl-4">{changes}</ul>
+                <p>{t("quotedSubtotal", { amount: money.format(subtotal / 100) })}</p>
+            </AlertDescription>
+        </Alert>
     );
 }

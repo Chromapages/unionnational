@@ -22,13 +22,14 @@ describe('optional vendor document isolation', () => {
         localStorage.clear(); route.path = '/en/about'; route.query = '';
         window.history.replaceState({}, '', route.path);
         setTrackingChoice(true);
+        const config = { origin: window.location.origin, pixelId: '100000000000001', approvedPageKeys: ['about'] as ['about'] };
         const privateRender = vi.fn();
         function PrivatePage() { privateRender(); return <input aria-label="Private fixture" defaultValue="synthetic-private-value" />; }
-        const view = render(<><MetaPixel /><OptionalTrackingBoundary><p>Approved public page</p></OptionalTrackingBoundary></>);
+        const view = render(<><MetaPixel config={config} /><OptionalTrackingBoundary><p>Approved public page</p></OptionalTrackingBoundary></>);
         expect(pendingScripts.length).toBeGreaterThan(0);
         route.path = '/en/contact';
         window.history.replaceState({}, '', route.path);
-        view.rerender(<><MetaPixel /><OptionalTrackingBoundary><PrivatePage /></OptionalTrackingBoundary></>);
+        view.rerender(<><MetaPixel config={config} /><OptionalTrackingBoundary><PrivatePage /></OptionalTrackingBoundary></>);
         expect(privateRender).not.toHaveBeenCalled();
         expect(screen.queryByLabelText('Private fixture')).toBeNull();
         act(() => pendingScripts.forEach((finish) => finish()));
@@ -39,7 +40,7 @@ describe('optional vendor document isolation', () => {
         route.path = '/en/about'; route.query = '';
         window.history.replaceState({}, '', route.path);
         setTrackingChoice(true);
-        render(<><MetaPixel /><OptionalTrackingBoundary><p>Page to replace</p></OptionalTrackingBoundary></>);
+        render(<><MetaPixel config={{ origin: window.location.origin, pixelId: '100000000000001', approvedPageKeys: ['about'] }} /><OptionalTrackingBoundary><p>Page to replace</p></OptionalTrackingBoundary></>);
         expect(screen.getByText('Page to replace')).toBeInTheDocument();
         act(() => setTrackingChoice(false));
         expect(screen.queryByText('Page to replace')).toBeNull();

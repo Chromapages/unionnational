@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { safeHref } from "@/lib/security/content-urls";
+import { Button } from "@/components/ui/Button";
 
 interface DifferentiationSectionProps {
     data?: {
@@ -202,7 +203,7 @@ export function DifferentiationSection({ data }: DifferentiationSectionProps) {
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                            <Link
+                            <Button asChild unstyled><Link
                                 href={safeHref(content.ctaUrl) || "/contact"}
                                 aria-label={content.ctaPrimary}
                                 className={cn(
@@ -217,7 +218,7 @@ export function DifferentiationSection({ data }: DifferentiationSectionProps) {
                             >
                                 {content.ctaPrimary}
                                 <ArrowRight className="w-5 h-5" />
-                            </Link>
+                            </Link></Button>
 
                             <Link
                                 href="/about"

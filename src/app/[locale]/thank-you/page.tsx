@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { Button } from "@/components/ui/Button";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
@@ -43,12 +44,12 @@ export default async function ThankYouPage() {
                     </section>
 
                     <div className="mt-8 flex flex-wrap gap-4">
-                        <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-full bg-gold-500 px-6 py-3 text-center font-heading font-semibold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">
+                        <Button asChild unstyled><Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-full bg-gold-500 px-6 py-3 text-center font-heading font-semibold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">
                             {t("returnHome")}
-                        </Link>
-                        <Link href="/hub" className="inline-flex min-h-11 items-center justify-center rounded-full border border-gold-500 px-6 py-3 text-center font-heading font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">
+                        </Link></Button>
+                        <Button asChild unstyled><Link href="/hub" className="inline-flex min-h-11 items-center justify-center rounded-full border border-gold-500 px-6 py-3 text-center font-heading font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">
                             {t("exploreHub")}
-                        </Link>
+                        </Link></Button>
                     </div>
                 </div>
             </main>

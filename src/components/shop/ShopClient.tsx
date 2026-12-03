@@ -8,6 +8,9 @@ import { ProductGrid } from "./ProductGrid";
 import { motion, AnimatePresence } from "framer-motion";
 import { CategoryFilter } from "./CategoryFilter";
 import { SearchBar } from "./SearchBar";
+import { Button } from "@/components/ui/Button";
+import { NativeSelect } from "@/components/ui/FormControls";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface ShopClientProduct {
     _id: string;
@@ -100,12 +103,12 @@ export function ShopClient({ products }: ShopClientProps) {
         return (
             <div className="max-w-7xl mx-auto px-6 mb-32 min-h-[600px]">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 bg-white/50 backdrop-blur-md p-6 rounded-3xl border border-slate-200">
-                    <div className="h-10 w-64 bg-slate-100 animate-pulse rounded-xl" />
-                    <div className="h-10 w-48 bg-slate-100 animate-pulse rounded-xl" />
+                    <Skeleton className="h-10 w-64 max-w-full rounded-xl" />
+                    <Skeleton className="h-10 w-48 max-w-full rounded-xl" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {[1, 2, 3].map((i) => (
-                        <div key={i} className="h-96 bg-slate-50 animate-pulse rounded-2xl border border-slate-200" />
+                        <Skeleton key={i} className="h-96 rounded-2xl border border-slate-200" />
                     ))}
                 </div>
             </div>
@@ -125,7 +128,7 @@ export function ShopClient({ products }: ShopClientProps) {
                         value={searchQuery} 
                         onChange={handleSearchChange} 
                     />
-                    <select
+                    <NativeSelect unstyled
                         value={sortOrder}
                         onChange={(e) => handleSortChange(e.target.value)}
                         className="bg-white border border-brand-100 rounded-xl px-4 py-2.5 text-sm text-brand-900 focus:outline-none focus:ring-2 focus:ring-gold-500/20 focus:border-gold-500 transition-all cursor-pointer shadow-sm"
@@ -135,7 +138,7 @@ export function ShopClient({ products }: ShopClientProps) {
                         <option value="price-desc">{t("sortHigh")}</option>
                         <option value="rating">{t("sortRating")}</option>
                         <option value="title">{t("sortName")}</option>
-                    </select>
+                    </NativeSelect>
                 </div>
             </div>
 
@@ -153,12 +156,12 @@ export function ShopClient({ products }: ShopClientProps) {
                         {filteredProducts.length === 0 && (
                             <div className="text-center py-20 text-slate-400 bg-white/30 rounded-3xl border border-dashed border-slate-200">
                                 <p className="text-lg font-medium">{t("mobileEmpty")}</p>
-                                <button 
+                                <Button unstyled type="submit" 
                                     onClick={() => updateQueryParams({ category: "all", q: "" })}
                                     className="mt-4 text-gold-600 font-bold hover:text-gold-700 transition-colors"
                                 >
                                     {t("clear")}
-                                </button>
+                                </Button>
                             </div>
                         )}
                     </motion.div>

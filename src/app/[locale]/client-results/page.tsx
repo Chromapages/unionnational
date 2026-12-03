@@ -6,6 +6,7 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { Card } from "@/components/ui/Card";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
@@ -30,16 +31,16 @@ export default async function ClientResultsPage({ params }: { params: Promise<{ 
                     <h1 id="client-results-heading" className="home-section-heading mt-4">{t("readMoreClientResults")}</h1>
                     <div className="mt-10 grid gap-6 lg:grid-cols-3">
                         {clientResults.map((result) => result.format === "case-study" ? (
-                            <article key={result.id} className="rounded-2xl bg-brand-900 p-8 text-white" aria-labelledby={`${result.id}-heading`}>
+                            <Card asChild unstyled key={result.id} className="rounded-2xl bg-brand-900 p-8 text-white"><article aria-labelledby={`${result.id}-heading`}>
                                 <h2 id={`${result.id}-heading`} className="home-eyebrow text-gold-400">{result.eyebrowLabel}</h2>
                                 <dl className="mt-6 space-y-5 text-sm leading-relaxed">
                                     <div><dt className="font-bold text-gold-400">{t("before")}</dt><dd className="mt-1.5 text-slate-300">{result.before}</dd></div>
                                     <div><dt className="font-bold text-gold-400">{t("after")}</dt><dd className="mt-1.5 text-slate-300">{result.after}</dd></div>
                                     <div><dt className="font-bold text-gold-400">{t("outcome")}</dt><dd className="mt-1.5 text-slate-300">{result.outcome}</dd></div>
                                 </dl>
-                            </article>
+                            </article></Card>
                         ) : (
-                            <figure key={result.id} className="flex min-h-[22rem] flex-col rounded-2xl border border-slate-200 bg-white p-8">
+                            <Card asChild key={result.id} className="flex min-h-[22rem] flex-col rounded-2xl p-8"><figure>
                                 <blockquote cite={result.attribution.kind === "googleReview" ? result.attribution.url : undefined} className="pb-5 text-base leading-7 text-brand-900">{result.quoteText}</blockquote>
                                 <figcaption className="mt-auto border-t border-slate-100 pt-4 text-sm">
                                     <p className="font-semibold text-brand-900">{result.name}</p>
@@ -52,7 +53,7 @@ export default async function ClientResultsPage({ params }: { params: Promise<{ 
                                         <p className="mt-1 text-slate-700">{result.attribution.kind === "client" ? `${result.attribution.role} · ${result.attribution.company}` : t("verifiedClient")}</p>
                                     )}
                                 </figcaption>
-                            </figure>
+                            </figure></Card>
                         ))}
                     </div>
                 </div>

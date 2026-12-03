@@ -12,7 +12,7 @@ try {
   const featured = ["tax-planning", "strategic-bookkeeping", null, "fractional-cfo", "new-business-formation"];
   for (const [index, slug] of featured.entries()) {
     await tabs.nth(index).click();
-    const panel = page.locator("#challenge-recommendations");
+    const panel = page.locator("#challenge-recommendations").getByRole("tabpanel");
     if (index < firstSteps.length) {
       const action = panel.getByRole("link");
       assert.equal(await action.count(), 1);
@@ -20,6 +20,7 @@ try {
     }
     assert.equal(await page.locator('#construction-services [aria-selected="true"]').count(), 1);
     assert.equal(await panel.getAttribute("aria-labelledby"), await tabs.nth(index).getAttribute("id"));
+    assert.equal(await panel.getAttribute("id"), await tabs.nth(index).getAttribute("aria-controls"));
     if (!slug) continue;
     if (index < 2) await panel.locator("summary").press("Enter");
     assert.equal(await panel.locator("article").count(), 3);

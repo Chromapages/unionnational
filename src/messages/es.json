@@ -2,6 +2,7 @@
     "Video": {
         "playVideo": "Reproducir video", "embedTitle": "Reproductor de video", "thumbnail": "Miniatura del video",
         "unsupported": "Este formato de archivo de video no es compatible con el navegador. Suba un archivo `mp4` o `webm` para mostrarlo aquí.",
+        "buffering": "Cargando video…",
         "player": "Reproductor de video", "play": "Reproducir", "pause": "Pausar", "seek": "Buscar en el video", "position": "{current} de {duration}",
         "mute": "Silenciar", "unmute": "Activar sonido", "volume": "Volumen", "speed": "Velocidad de reproducción", "speeds": "Velocidades de reproducción",
         "exitPip": "Salir de imagen en imagen", "enterPip": "Activar imagen en imagen", "rewind": "Retroceder 10 segundos", "forward": "Avanzar 10 segundos",
@@ -146,6 +147,8 @@
     },
     "Header": {
         "home": "Inicio",
+        "breadcrumbNavigationAria": "Ruta de navegación",
+        "breadcrumbEcommerce": "Comercio electrónico",
         "services": "Servicios",
         "industries": "A quién ayudamos",
         "about": "Nosotros",
@@ -291,6 +294,7 @@
         "closeDisclaimer": "Cerrar aviso legal"
     },
     "Common": {
+        "loading": "Cargando…",
         "featuredResult": "Resultado destacado",
         "before": "Antes",
         "after": "Después",
@@ -1923,6 +1927,8 @@
             "title": "Construido sobre tres pilares."
         },
         "profileClose": "Cerrar perfil",
+        "profileLinkedIn": "Perfil de LinkedIn",
+        "profileContact": "Contacto",
         "directory": {
             "eyebrow": "Nuestro equipo",
             "heroTitle": "Las personas detrás de su estrategia financiera.",
@@ -2271,6 +2277,10 @@
             "recoveryBody": "Hable con nuestro equipo si necesita ayuda para elegir el recurso adecuado.",
             "recoveryCta": "Contactar al equipo de ayuda",
             "removeItem": "Quitar {title} del carrito",
+            "removedToastTitle": "Artículo retirado del carrito",
+            "toastAnnouncement": "Actualización del carrito",
+            "toastRegion": "Notificaciones del carrito ({shortcut})",
+            "dismissToast": "Cerrar notificación",
             "decreaseQuantity": "Reducir la cantidad de {title}",
             "increaseQuantity": "Aumentar la cantidad de {title}",
             "lineTotal": "Total del artículo",
@@ -3246,7 +3256,14 @@
         "emptyTitle": "Aún no hay artículos",
         "emptyDescription": "Vuelva más adelante para leer artículos sobre impuestos y gestión de su negocio.",
         "readArticle": "Leer artículo",
-        "backToBlog": "Volver a los artículos"
+        "backToBlog": "Volver a los artículos",
+        "pagination": {
+            "label": "Páginas de artículos",
+            "previous": "Página anterior",
+            "next": "Página siguiente",
+            "page": "Página {page}",
+            "status": "Página {page} de {total}"
+        }
     },
     "Hub": {
         "industryTeasers": {

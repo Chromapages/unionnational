@@ -1,6 +1,7 @@
 "use client";
 
 import { CalculatorState } from "./useJobCostCalculator";
+import { Input } from "@/components/ui/FormControls";
 
 interface CalculatorInputGroupProps {
     state: CalculatorState;
@@ -32,7 +33,7 @@ export function CalculatorInputGroup({ state, onUpdate }: CalculatorInputGroupPr
                         </label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">$</span>
-                            <input
+                            <Input unstyled
                                 type="number"
                                 value={state[input.field as keyof CalculatorState]}
                                 onChange={(e) => onUpdate(input.field as keyof CalculatorState, Number(e.target.value))}
@@ -54,7 +55,7 @@ export function CalculatorInputGroup({ state, onUpdate }: CalculatorInputGroupPr
                                 {state[slider.field as keyof CalculatorState]}{slider.suffix}
                             </span>
                         </div>
-                        <input
+                        <Input unstyled
                             type="range"
                             min={slider.min}
                             max={slider.max}

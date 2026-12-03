@@ -12,6 +12,8 @@ import { getEnv } from "@/lib/config/env";
 import { isCheckoutSessionId, receiptCookieName, receiptReferenceCandidates, receiptSessionWithSecrets, receiptSigningSecrets, shopOrderHash } from "@/lib/shop/payment-security";
 import { checkRateLimit } from "@/lib/security/rate-limiter";
 import { leadRequesterKey } from "@/lib/security/lead-ingress";
+import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -102,18 +104,18 @@ export default async function ShopSuccessPage({ searchParams, params }: SuccessP
                     {supportReference && <p className="mb-6 break-all text-sm text-slate-700">{t("receiptReference", { reference: supportReference })}</p>}
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                         {(state === "pending" || temporaryError) && reference && (
-                            <a href={`${base}?receipt=${reference}`} className="w-full sm:w-auto px-8 py-4 bg-brand-900 text-gold-400 font-bold rounded-2xl">
+                            <Button asChild unstyled><a href={`${base}?receipt=${reference}`} className="w-full sm:w-auto px-8 py-4 bg-brand-900 text-gold-400 font-bold rounded-2xl">
                                 {t("tryAgain")}
-                            </a>
+                            </a></Button>
                         )}
                         {state === "expired" && (
-                            <Link href="/shop/cart" className="w-full sm:w-auto px-8 py-4 bg-brand-900 text-gold-400 font-bold rounded-2xl">
+                            <Button asChild unstyled><Link href="/shop/cart" className="w-full sm:w-auto px-8 py-4 bg-brand-900 text-gold-400 font-bold rounded-2xl">
                                 {t("returnCart")}
-                            </Link>
+                            </Link></Button>
                         )}
-                        <Link href="/contact" className="w-full sm:w-auto px-8 py-4 bg-white border-2 border-slate-200 text-brand-900 font-bold rounded-2xl">
+                        <Button asChild unstyled><Link href="/contact" className="w-full sm:w-auto px-8 py-4 bg-white border-2 border-slate-200 text-brand-900 font-bold rounded-2xl">
                             {t("contactSupport")}
-                        </Link>
+                        </Link></Button>
                     </div>
                 </div>
             </main>
@@ -161,7 +163,7 @@ export default async function ShopSuccessPage({ searchParams, params }: SuccessP
                     {t("paidBody")}
                 </p>
                 {session.metadata?.fulfillment_status !== "fulfilled" && (
-                    <p className="mb-8 text-sm text-amber-800" role="status">{t("fulfillmentPending")}</p>
+                    <Alert variant="warning" role="status" className="mx-auto mb-8 max-w-xl"><AlertDescription>{t("fulfillmentPending")}</AlertDescription></Alert>
                 )}
 
                     <div className="mb-12 bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden text-left mx-auto max-w-lg">
@@ -258,20 +260,20 @@ export default async function ShopSuccessPage({ searchParams, params }: SuccessP
 
                 {/* Actions */}
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <Link
+                    <Button asChild unstyled><Link
                         href="/shop"
                         className="w-full sm:w-auto px-10 py-5 bg-brand-900 text-gold-400 font-black uppercase tracking-[0.2em] rounded-2xl shadow-2xl shadow-brand-900/20 hover:bg-brand-800 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-3"
                     >
                         <ShoppingBag className="w-5 h-5" />
                         {t("continueShopping")}
-                    </Link>
-                    <Link
+                    </Link></Button>
+                    <Button asChild unstyled><Link
                         href="/"
                         className="w-full sm:w-auto px-10 py-5 bg-white border-2 border-slate-200 text-brand-900 font-bold rounded-2xl hover:bg-slate-50 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-3"
                     >
                         {t("returnHome")}
                         <ArrowRight className="w-5 h-5" />
-                    </Link>
+                    </Link></Button>
                 </div>
 
                 <div className="mt-20 pt-8 border-t border-slate-200/60 max-w-xl mx-auto">

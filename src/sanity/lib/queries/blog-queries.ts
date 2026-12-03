@@ -8,7 +8,7 @@ export const BLOG_SETTINGS_QUERY = defineQuery(`
   }
 `)
 
-// shortcut: fetch the current small catalog in full, add crawlable pagination as the archive grows.
+// Fetch the full small catalog so archive search covers every page.
 export const BLOG_POSTS_QUERY = defineQuery(`
   *[_type == "blogPost"] | order(publishedAt desc) {
     _id,

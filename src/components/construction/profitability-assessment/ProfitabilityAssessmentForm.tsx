@@ -8,7 +8,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
     ArrowRight,
     ArrowLeft,
-    Loader2,
     CheckCircle2,
     TrendingDown,
     DollarSign,
@@ -22,6 +21,10 @@ import { useLocale } from "next-intl";
 import { normalizeRevenue, type GhlPayload } from "@/lib/ghl/contract";
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
 import { BOOKING_ROUTE } from "@/lib/booking";
+import { Button } from "@/components/ui/Button";
+import { NativeSelect, Input } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 // ─── SECTIONS (3 stages) ───────────────────────────────────────────────────────
 
@@ -379,13 +382,16 @@ export function ProfitabilityAssessmentForm() {
                                 <div className="space-y-6">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-2">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
+                                            <label htmlFor="assessment-trade-type" className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
                                                 Trade Type
                                             </label>
-                                            <select
+                                            <NativeSelect unstyled
+                                                id="assessment-trade-type"
+                                                aria-invalid={Boolean(errors.tradeType)}
+                                                aria-describedby={errors.tradeType ? "assessment-trade-type-error" : undefined}
                                                 onChange={(e) => setValue("tradeType", e.target.value, { shouldValidate: true })}
                                                 value={values.tradeType || ""}
-                                                className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all text-sm appearance-none"
+                                                className="bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-xl px-4 py-3 transition-all text-sm"
                                             >
                                                 <option value="">Select...</option>
                                                 {tradeTypes.map((t) => (
@@ -393,19 +399,22 @@ export function ProfitabilityAssessmentForm() {
                                                         {t}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </NativeSelect>
                                             {errors.tradeType && (
-                                                <p className="text-rose-500 text-[10px] font-bold">{errors.tradeType.message}</p>
+                                                <p id="assessment-trade-type-error" className="text-rose-500 text-[10px] font-bold">{errors.tradeType.message}</p>
                                             )}
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
+                                            <label htmlFor="assessment-revenue-band" className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
                                                 Annual Revenue
                                             </label>
-                                            <select
+                                            <NativeSelect unstyled
+                                                id="assessment-revenue-band"
+                                                aria-invalid={Boolean(errors.revenueBand)}
+                                                aria-describedby={errors.revenueBand ? "assessment-revenue-band-error" : undefined}
                                                 onChange={(e) => setValue("revenueBand", e.target.value, { shouldValidate: true })}
                                                 value={values.revenueBand || ""}
-                                                className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all text-sm appearance-none"
+                                                className="bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-xl px-4 py-3 transition-all text-sm"
                                             >
                                                 <option value="">Select...</option>
                                                 {revenueBands.map((r) => (
@@ -413,22 +422,25 @@ export function ProfitabilityAssessmentForm() {
                                                         {r}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </NativeSelect>
                                             {errors.revenueBand && (
-                                                <p className="text-rose-500 text-[10px] font-bold">{errors.revenueBand.message}</p>
+                                                <p id="assessment-revenue-band-error" className="text-rose-500 text-[10px] font-bold">{errors.revenueBand.message}</p>
                                             )}
                                         </div>
                                     </div>
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-2">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
+                                            <label htmlFor="assessment-employee-count" className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
                                                 Number of Employees
                                             </label>
-                                            <select
+                                            <NativeSelect unstyled
+                                                id="assessment-employee-count"
+                                                aria-invalid={Boolean(errors.employeeCount)}
+                                                aria-describedby={errors.employeeCount ? "assessment-employee-count-error" : undefined}
                                                 onChange={(e) => setValue("employeeCount", e.target.value, { shouldValidate: true })}
                                                 value={values.employeeCount || ""}
-                                                className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all text-sm appearance-none"
+                                                className="bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-xl px-4 py-3 transition-all text-sm"
                                             >
                                                 <option value="">Select...</option>
                                                 {employeeCounts.map((e) => (
@@ -436,19 +448,22 @@ export function ProfitabilityAssessmentForm() {
                                                         {e}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </NativeSelect>
                                             {errors.employeeCount && (
-                                                <p className="text-rose-500 text-[10px] font-bold">{errors.employeeCount.message}</p>
+                                                <p id="assessment-employee-count-error" className="text-rose-500 text-[10px] font-bold">{errors.employeeCount.message}</p>
                                             )}
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
+                                            <label htmlFor="assessment-challenge" className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
                                                 Biggest Challenge
                                             </label>
-                                            <select
+                                            <NativeSelect unstyled
+                                                id="assessment-challenge"
+                                                aria-invalid={Boolean(errors.biggestChallenge)}
+                                                aria-describedby={errors.biggestChallenge ? "assessment-challenge-error" : undefined}
                                                 onChange={(e) => setValue("biggestChallenge", e.target.value, { shouldValidate: true })}
                                                 value={values.biggestChallenge || ""}
-                                                className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all text-sm appearance-none"
+                                                className="bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-xl px-4 py-3 transition-all text-sm"
                                             >
                                                 <option value="">Select...</option>
                                                 {biggestChallenges.map((c) => (
@@ -456,9 +471,9 @@ export function ProfitabilityAssessmentForm() {
                                                         {c}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </NativeSelect>
                                             {errors.biggestChallenge && (
-                                                <p className="text-rose-500 text-[10px] font-bold">{errors.biggestChallenge.message}</p>
+                                                <p id="assessment-challenge-error" className="text-rose-500 text-[10px] font-bold">{errors.biggestChallenge.message}</p>
                                             )}
                                         </div>
                                     </div>
@@ -475,7 +490,7 @@ export function ProfitabilityAssessmentForm() {
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                             {["Yes", "Sometimes", "No"].map((opt) => (
-                                                <button
+                                                <Button unstyled
                                                     key={opt}
                                                     type="button"
                                                     onClick={() => setValue("jobCostingKnowsProfit", opt, { shouldValidate: true })}
@@ -487,7 +502,7 @@ export function ProfitabilityAssessmentForm() {
                                                     )}
                                                 >
                                                     {opt}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -499,7 +514,7 @@ export function ProfitabilityAssessmentForm() {
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                             {["Yes", "Sometimes", "No"].map((opt) => (
-                                                <button
+                                                <Button unstyled
                                                     key={opt}
                                                     type="button"
                                                     onClick={() => setValue("cashFlowForecast", opt, { shouldValidate: true })}
@@ -511,7 +526,7 @@ export function ProfitabilityAssessmentForm() {
                                                     )}
                                                 >
                                                     {opt}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -523,7 +538,7 @@ export function ProfitabilityAssessmentForm() {
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                                             {["Yes", "Usually", "Sometimes", "No"].map((opt) => (
-                                                <button
+                                                <Button unstyled
                                                     key={opt}
                                                     type="button"
                                                     onClick={() => setValue("operationalChangeOrders", opt, { shouldValidate: true })}
@@ -535,7 +550,7 @@ export function ProfitabilityAssessmentForm() {
                                                     )}
                                                 >
                                                     {opt}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -547,7 +562,7 @@ export function ProfitabilityAssessmentForm() {
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                                             {["Yes", "Somewhat", "Using old data", "Starting"].map((opt) => (
-                                                <button
+                                                <Button unstyled
                                                     key={opt}
                                                     type="button"
                                                     onClick={() => setValue("estimatingCurrentData", opt, { shouldValidate: true })}
@@ -559,7 +574,7 @@ export function ProfitabilityAssessmentForm() {
                                                     )}
                                                 >
                                                     {opt}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -571,7 +586,7 @@ export function ProfitabilityAssessmentForm() {
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {["Yes", "No"].map((opt) => (
-                                                <button
+                                                <Button unstyled
                                                     key={opt}
                                                     type="button"
                                                     onClick={() => setValue("cashFlowPayrollStress", opt, { shouldValidate: true })}
@@ -583,7 +598,7 @@ export function ProfitabilityAssessmentForm() {
                                                     )}
                                                 >
                                                     {opt}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -595,7 +610,7 @@ export function ProfitabilityAssessmentForm() {
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                                             {["Yes", "Usually", "Sometimes", "No"].map((opt) => (
-                                                <button
+                                                <Button unstyled
                                                     key={opt}
                                                     type="button"
                                                     onClick={() => setValue("operationalSubAccountability", opt, { shouldValidate: true })}
@@ -607,7 +622,7 @@ export function ProfitabilityAssessmentForm() {
                                                     )}
                                                 >
                                                     {opt}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -621,7 +636,7 @@ export function ProfitabilityAssessmentForm() {
                                         <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
                                             Full Name
                                         </label>
-                                        <input
+                                        <Input unstyled
                                             onChange={(e) => setValue("fullName", e.target.value, { shouldValidate: true })}
                                             value={values.fullName || ""}
                                             className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all text-sm"
@@ -635,7 +650,7 @@ export function ProfitabilityAssessmentForm() {
                                         <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
                                             Business Name
                                         </label>
-                                        <input
+                                        <Input unstyled
                                             onChange={(e) => setValue("businessName", e.target.value, { shouldValidate: true })}
                                             value={values.businessName || ""}
                                             className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all text-sm"
@@ -649,7 +664,7 @@ export function ProfitabilityAssessmentForm() {
                                         <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
                                             Business Email
                                         </label>
-                                        <input
+                                        <Input unstyled
                                             onChange={(e) => setValue("email", e.target.value, { shouldValidate: true })}
                                             value={values.email || ""}
                                             type="email"
@@ -664,7 +679,7 @@ export function ProfitabilityAssessmentForm() {
                                         <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
                                             Phone
                                         </label>
-                                        <input
+                                        <Input unstyled
                                             onChange={(e) => setValue("phone", e.target.value, { shouldValidate: true })}
                                             value={values.phone || ""}
                                             type="tel"
@@ -681,36 +696,37 @@ export function ProfitabilityAssessmentForm() {
                     </AnimatePresence>
 
                     {/* Controls */}
-                    {submitError && <p role="alert" className="mt-6 text-rose-700">{submitError}</p>}
+                    {submitError && <Alert variant="destructive" className="mt-6"><AlertDescription>{submitError}</AlertDescription></Alert>}
                     <div className="flex justify-between items-center mt-12 pt-8 border-t border-slate-100">
                         {step > 0 ? (
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={handleBack}
                                 className="flex items-center gap-2 text-slate-400 font-bold hover:text-brand-900 transition-colors uppercase tracking-[0.2em] text-[10px]"
                             >
                                 <ArrowLeft className="w-4 h-4" /> Back
-                            </button>
+                            </Button>
                         ) : (
                             <div />
                         )}
 
                         {step < 2 ? (
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={handleNext}
                                 className="bg-brand-900 text-white font-black px-8 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-lg shadow-brand-900/10 group"
                             >
                                 Continue <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                            </button>
+                            </Button>
                         ) : (
-                            <button
+                            <Button unstyled
                                 type="submit"
                                 disabled={isSubmitting}
+                                aria-label={isSubmitting ? (locale === "es" ? "Enviando…" : "Submitting…") : undefined}
                                 className="bg-brand-900 text-white font-black px-10 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-xl shadow-brand-900/20 disabled:opacity-50"
                             >
-                                {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : submitError ? "Retry Submission" : "See My Results"}
-                            </button>
+                                {isSubmitting ? <Spinner className="size-5" /> : submitError ? "Retry Submission" : "See My Results"}
+                            </Button>
                         )}
                     </div>
                 </form>
@@ -767,12 +783,12 @@ function AssessmentResults({ score, band, leaks, highIntent, firstName }: Assess
                 )}
 
                 <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-                    <button
+                    <Button unstyled type="submit"
                         onClick={() => window.open(bookingUrl, "_blank")}
                         className="bg-brand-900 text-white font-black px-10 py-5 rounded-2xl flex items-center justify-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all text-sm uppercase tracking-widest shadow-2xl shadow-brand-900/20 group"
                     >
                         Book Your Strategy Call <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                    </button>
+                    </Button>
                 </div>
             </div>
 

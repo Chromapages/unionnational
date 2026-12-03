@@ -16,7 +16,6 @@ import {
     CheckCircle2,
     ArrowRight,
     ArrowLeft,
-    Loader2,
     TrendingUp,
     Briefcase
 } from "lucide-react";
@@ -25,6 +24,10 @@ import { RestaurantAssessmentResults } from "./RestaurantAssessmentResults";
 import { useLocale } from "next-intl";
 import { normalizeRevenue, type GhlPayload } from "@/lib/ghl/contract";
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 const formSchema = z.object({
     primeCost: z.enum(["Never", "Occasionally", "Weekly"]),
@@ -285,7 +288,7 @@ export const RestaurantProfitLeakAssessment = () => {
                             {step === 1 && (
                                 <div className="space-y-3">
                                     {["Never", "Occasionally", "Weekly"].map((opt) => (
-                                        <button
+                                        <Button unstyled
                                             key={opt}
                                             type="button"
                                             onClick={() => {
@@ -306,7 +309,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                                     values.primeCost === opt ? "text-gold-500" : "text-slate-200"
                                                 )}
                                             />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -315,7 +318,7 @@ export const RestaurantProfitLeakAssessment = () => {
                             {step === 2 && (
                                 <div className="space-y-3">
                                     {["Guesswork", "Partial costing", "Full plate costing"].map((opt) => (
-                                        <button
+                                        <Button unstyled
                                             key={opt}
                                             type="button"
                                             onClick={() => {
@@ -336,7 +339,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                                     values.foodCost === opt ? "text-gold-500" : "text-slate-200"
                                                 )}
                                             />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -345,7 +348,7 @@ export const RestaurantProfitLeakAssessment = () => {
                             {step === 3 && (
                                 <div className="space-y-3">
                                     {["Over 35%", "30–35%", "Under 30%"].map((opt) => (
-                                        <button
+                                        <Button unstyled
                                             key={opt}
                                             type="button"
                                             onClick={() => {
@@ -366,7 +369,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                                     values.laborBurden === opt ? "text-gold-500" : "text-slate-200"
                                                 )}
                                             />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -376,7 +379,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                 <div className="space-y-3">
                                     {["Never", "Over 12 months ago", "6–12 months ago", "Within 6 months"].map(
                                         (opt) => (
-                                            <button
+                                            <Button unstyled
                                                 key={opt}
                                                 type="button"
                                                 onClick={() => {
@@ -397,7 +400,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                                         values.menuPricing === opt ? "text-gold-500" : "text-slate-200"
                                                     )}
                                                 />
-                                            </button>
+                                            </Button>
                                         )
                                     )}
                                 </div>
@@ -407,7 +410,7 @@ export const RestaurantProfitLeakAssessment = () => {
                             {step === 5 && (
                                 <div className="space-y-3">
                                     {["Never", "Monthly", "1–2 weeks", "Within days"].map((opt) => (
-                                        <button
+                                        <Button unstyled
                                             key={opt}
                                             type="button"
                                             onClick={() => {
@@ -428,7 +431,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                                     values.financialRhythm === opt ? "text-gold-500" : "text-slate-200"
                                                 )}
                                             />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -437,7 +440,7 @@ export const RestaurantProfitLeakAssessment = () => {
                             {step === 6 && (
                                 <div className="space-y-3">
                                     {["Blind", "Reactive", "Real-time"].map((opt) => (
-                                        <button
+                                        <Button unstyled
                                             key={opt}
                                             type="button"
                                             onClick={() => {
@@ -458,7 +461,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                                     values.cashFlow === opt ? "text-gold-500" : "text-slate-200"
                                                 )}
                                             />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -467,7 +470,7 @@ export const RestaurantProfitLeakAssessment = () => {
                             {step === 7 && (
                                 <div className="space-y-3">
                                     {["No", "Partially", "Yes, fully"].map((opt) => (
-                                        <button
+                                        <Button unstyled
                                             key={opt}
                                             type="button"
                                             onClick={() => {
@@ -488,7 +491,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                                     values.taxCompliance === opt ? "text-gold-500" : "text-slate-200"
                                                 )}
                                             />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -503,7 +506,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                             {["Under $100K", "$100K-$500K", "$500K-$1M", "$1M-$3M", "$3M-$5M", "$5M+"].map((range) => (
-                                                <button
+                                                <Button unstyled
                                                     key={range}
                                                     type="button"
                                                     onClick={() =>
@@ -527,7 +530,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                                     <span className="font-black text-brand-900 uppercase tracking-widest text-xs">
                                                         {range}
                                                     </span>
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -537,7 +540,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">
                                                 First Name
                                             </label>
-                                            <input
+                                            <Input unstyled
                                                 {...register("firstName")}
                                                 className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic"
                                                 placeholder="e.g. Maria"
@@ -552,7 +555,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">
                                                 Last Name
                                             </label>
-                                            <input
+                                            <Input unstyled
                                                 {...register("lastName")}
                                                 className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic"
                                                 placeholder="e.g. Russo"
@@ -568,7 +571,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                         <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">
                                             Business Email
                                         </label>
-                                        <input
+                                        <Input unstyled
                                             {...register("email")}
                                             type="email"
                                             className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic"
@@ -585,7 +588,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">
                                                 Direct Phone
                                             </label>
-                                            <input
+                                            <Input unstyled
                                                 {...register("phone")}
                                                 className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic"
                                                 placeholder="(555) 000-0000"
@@ -600,7 +603,7 @@ export const RestaurantProfitLeakAssessment = () => {
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">
                                                 Restaurant Name
                                             </label>
-                                            <input
+                                            <Input unstyled
                                                 {...register("companyName")}
                                                 className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic font-bold"
                                                 placeholder="Bella Italia Ristorante"
@@ -618,16 +621,16 @@ export const RestaurantProfitLeakAssessment = () => {
                     </AnimatePresence>
 
                     {/* Controls */}
-                    {submitError && <p role="alert" className="mt-6 text-rose-700">{submitError}</p>}
+                    {submitError && <Alert variant="destructive" className="mt-6"><AlertDescription>{submitError}</AlertDescription></Alert>}
                     <div className="flex justify-between items-center mt-12 pt-8 border-t border-slate-100">
                         {step > 1 ? (
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={handleBack}
                                 className="flex items-center gap-2 text-slate-400 font-bold hover:text-brand-900 transition-colors uppercase tracking-[0.2em] text-[10px]"
                             >
                                 <ArrowLeft className="w-4 h-4" /> Back
-                            </button>
+                            </Button>
                         ) : (
                             <div className="text-slate-300 uppercase tracking-[0.2em] text-[10px] font-bold italic flex items-center gap-2">
                                 <Briefcase size={14} /> Hospitality Specialization
@@ -635,25 +638,26 @@ export const RestaurantProfitLeakAssessment = () => {
                         )}
 
                         {step < 8 ? (
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={handleNext}
                                 className="bg-brand-900 text-white font-black px-8 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-lg shadow-brand-900/10 group"
                             >
                                 Continue <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                            </button>
+                            </Button>
                         ) : (
-                            <button
+                            <Button unstyled
                                 type="submit"
                                 disabled={isSubmitting}
+                                aria-label={isSubmitting ? (locale === "es" ? "Enviando…" : "Submitting…") : undefined}
                                 className="bg-brand-900 text-white font-black px-10 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-xl shadow-brand-900/20 disabled:opacity-50"
                             >
                                 {isSubmitting ? (
-                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                    <Spinner className="size-5" />
                                 ) : (
                                     submitError ? "Retry Submission" : "Unlock Your Analysis"
                                 )}
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </form>

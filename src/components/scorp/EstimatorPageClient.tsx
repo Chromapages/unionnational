@@ -7,6 +7,7 @@ import { SavingsEstimatorForm, SCorpEstimatorFormData } from "@/components/scorp
 import { calculateFitScore, calculateSCorpSavings, isHighIntent } from "@/lib/scorp-advantage/calculator";
 import { sanitizeReferrerUrl } from "@/lib/scorp-advantage/referrer";
 import { clearEstimatorResult, saveEstimatorResult } from "@/lib/scorp-advantage/result-storage";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 export function EstimatorPageClient() {
     const submissionId = useRef(crypto.randomUUID());
@@ -95,9 +96,7 @@ export function EstimatorPageClient() {
     return (
         <div>
             {error && (
-                <div className="mx-auto mb-6 max-w-3xl rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
-                    {error}
-                </div>
+                <Alert variant="destructive" className="mx-auto mb-6 max-w-3xl"><AlertDescription>{error}</AlertDescription></Alert>
             )}
             <SavingsEstimatorForm onSubmit={handleSubmit} isLoading={isLoading} />
         </div>

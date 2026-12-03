@@ -129,11 +129,11 @@ for (const [locale, width, height] of areas) {
         await name.focus();
         await checkFocus(name);
         await save(page, `${locale}-${width}-details`);
-        const prefs = locale === "en" ? ["Privacy preferences", "Close preferences", "Changing this preference reloads"] : ["Preferencias de privacidad", "Cerrar preferencias", "Cambiar esta preferencia recarga"];
+        const prefs = locale === "en" ? ["Privacy preferences", "Close preferences", "Changing this preference reloads", "Optional analytics and chat"] : ["Preferencias de privacidad", "Cerrar preferencias", "Cambiar esta preferencia recarga", "Analítica y chat opcionales"];
         const preferencesButton = page.getByRole("button", { name: prefs[0] });
         await preferencesButton.click();
-        const preferences = page.locator("dialog[open]");
-        await expect(preferences).toHaveCount(1);
+        const preferences = page.getByRole("dialog", { name: prefs[3], exact: true });
+        await expect(preferences).toBeVisible();
         await expect(preferences).toHaveAccessibleDescription(new RegExp(prefs[2]));
         await preferences.getByRole("button", { name: prefs[1] }).click();
         await expect(preferencesButton).toBeFocused();

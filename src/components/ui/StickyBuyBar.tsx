@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ShoppingBag } from "lucide-react";
 import { formatProductPrice } from "@/lib/shop/commerce";
+import { Button } from "@/components/ui/Button";
 
 interface StickyBuyBarProps {
     price: number;
@@ -41,9 +42,9 @@ export function StickyBuyBar({ price, format, disabled = false, onAddToCart }: S
                 <p className="text-sm font-semibold leading-snug text-white">{format}</p>
                 <p data-sticky-price={price} className="mt-1 font-data text-xl font-bold tabular-nums">{formatProductPrice(price)}</p>
             </div>
-            <button id="sticky-add-to-cart" type="button" disabled={disabled} onClick={onAddToCart} className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-gold-800 bg-gold-500 px-5 py-3 font-heading text-base font-bold text-brand-950 hover:bg-gold-400 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">
+            <Button unstyled id="sticky-add-to-cart" type="button" disabled={disabled} onClick={onAddToCart} className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-gold-800 bg-gold-500 px-5 py-3 font-heading text-base font-bold text-brand-950 hover:bg-gold-400 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">
                 <ShoppingBag className="size-5" aria-hidden="true" />{t("addToCart")}
-            </button>
+            </Button>
         </div>
     </aside>;
 }

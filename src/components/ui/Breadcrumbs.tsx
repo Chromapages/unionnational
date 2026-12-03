@@ -1,5 +1,7 @@
+import { useTranslations } from "next-intl";
+import { Home } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { ChevronRight, Home } from "lucide-react";
+import { Breadcrumb, BreadcrumbItem as BreadcrumbListItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/Breadcrumb";
 import { cn } from "@/lib/utils";
 
 export interface BreadcrumbItem {
@@ -10,34 +12,43 @@ export interface BreadcrumbItem {
 interface BreadcrumbsProps {
   items: BreadcrumbItem[];
   variant?: "light" | "dark";
+  includeHome?: boolean;
   className?: string;
 }
 
-export const Breadcrumbs = ({ items, variant = "light", className }: BreadcrumbsProps) => {
+export const Breadcrumbs = ({ items, variant = "light", includeHome = true, className }: BreadcrumbsProps) => {
+  const t = useTranslations("Header");
   const isDark = variant === "dark";
+  const linkTone = isDark ? "hover:text-white focus-visible:outline-gold-300" : "hover:text-brand-950 focus-visible:outline-brand-900";
+
+  if (!includeHome && items.length === 0) return null;
 
   return (
-    <nav aria-label="Breadcrumb" className={cn("text-sm font-medium leading-[1.3]", isDark ? "text-white/65" : "text-slate-600", className)}>
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <li>
-          <Link href="/" className={cn("flex items-center gap-1 transition-colors", isDark ? "hover:text-white" : "hover:text-slate-950")}>
-            <Home size={14} aria-hidden="true" />
-            Home
-          </Link>
-        </li>
-        {items.map((item, index) => (
-          <li key={item.href} className="flex items-center gap-2">
-            <ChevronRight size={14} className={isDark ? "text-white/35" : "text-slate-400"} aria-hidden="true" />
-            {index === items.length - 1 ? (
-              <span className={isDark ? "text-white/80" : "text-slate-700"} aria-current="page">{item.label}</span>
-            ) : (
-              <Link href={item.href} className={cn("transition-colors", isDark ? "hover:text-white" : "hover:text-slate-950")}>
-                {item.label}
+    <Breadcrumb aria-label={t("breadcrumbNavigationAria")} className={cn("font-medium", isDark ? "text-white/85" : "text-slate-700", className)}>
+      <BreadcrumbList>
+        {includeHome && (
+          <BreadcrumbListItem>
+            <BreadcrumbLink asChild className={linkTone}>
+              <Link href="/">
+                <Home className="size-3.5 shrink-0" aria-hidden="true" />
+                {t("home")}
               </Link>
+            </BreadcrumbLink>
+          </BreadcrumbListItem>
+        )}
+        {items.map((item, index) => (
+          <BreadcrumbListItem key={item.href}>
+            {(includeHome || index > 0) && <BreadcrumbSeparator />}
+            {index === items.length - 1 ? (
+              <BreadcrumbPage className={isDark ? "text-white" : "text-brand-950"}>{item.label}</BreadcrumbPage>
+            ) : (
+              <BreadcrumbLink asChild className={linkTone}>
+                <Link href={item.href}>{item.label}</Link>
+              </BreadcrumbLink>
             )}
-          </li>
+          </BreadcrumbListItem>
         ))}
-      </ol>
-    </nav>
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 };

@@ -17,6 +17,7 @@ import { ScorpEstimatorShell } from "@/components/scorp/ScorpEstimatorShell";
 import { FAQItem } from "@/components/scorp/FAQItem";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import Link from "next/link";
+import { Badge } from "@/components/ui/Badge";
 import { type SanityBlock } from "@/types/sanity";
 import {
     FALLBACK_FAQS,
@@ -32,6 +33,8 @@ import {
     SCORP_ADVANTAGE_AGITATION_DESC,
     SCORP_ADVANTAGE_FEATURES,
 } from "@/lib/scorp/scorp-data";
+import { Button } from "@/components/ui/Button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 interface SCorpAdvantageClientProps {
     locale: string;
@@ -101,19 +104,15 @@ export default function SCorpAdvantageClient({ service }: SCorpAdvantageClientPr
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-20 lg:py-0">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
                         <div className="lg:col-span-7">
-                            <motion.div
-                                initial={{ opacity: 0, y: -20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8"
-                            >
-                                <span className="flex h-2 w-2 relative">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span>
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-gold-500"></span>
-                                </span>
-                                <span className="text-[10px] font-bold uppercase tracking-widest text-gold-400">
+                            <Badge asChild variant="inverse" className="mb-8 gap-3 px-4 py-2 font-bold uppercase tracking-wider text-gold-300">
+                                <motion.span initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
+                                    <span aria-hidden="true" className="relative flex size-2 shrink-0">
+                                        <span className="absolute inset-0 rounded-full bg-gold-400 opacity-75 motion-safe:animate-ping" />
+                                        <span className="relative size-2 rounded-full bg-gold-500" />
+                                    </span>
                                     {impactGoal}
-                                </span>
-                            </motion.div>
+                                </motion.span>
+                            </Badge>
 
                             <motion.h1
                                 initial={{ opacity: 0, y: 20 }}
@@ -144,19 +143,19 @@ export default function SCorpAdvantageClient({ service }: SCorpAdvantageClientPr
                                 transition={{ delay: 0.3 }}
                                 className="flex flex-col sm:flex-row gap-5"
                             >
-                                <button
+                                <Button unstyled type="submit"
                                     onClick={scrollToEstimator}
                                     className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gold-500 hover:bg-gold-600 text-brand-900 font-bold rounded-xl shadow-lg shadow-gold-500/20 transition-all group"
                                 >
                                     See If You Qualify
                                     <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-                                </button>
-                                <Link
+                                </Button>
+                                <Button asChild unstyled><Link
                                     href="/book"
                                     className="inline-flex items-center justify-center px-8 py-4 border border-white/20 text-white font-bold rounded-xl hover:bg-white/10 transition-all"
                                 >
                                     Strategy Call
-                                </Link>
+                                </Link></Button>
                             </motion.div>
 
                             <motion.div
@@ -406,7 +405,7 @@ export default function SCorpAdvantageClient({ service }: SCorpAdvantageClientPr
                             <div className="mb-6">
                                 <span className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 font-body">Comparison</span>
                             </div>
-                            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-brand-900 font-heading leading-[1.1] mb-8">
+                            <h2 id="scorp-strategy-comparison-heading" className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-brand-900 font-heading leading-[1.1] mb-8">
                                 Institutional Strategy <br />
                                 <span className="text-slate-400 italic">vs. Generic Prep.</span>
                             </h2>
@@ -415,31 +414,29 @@ export default function SCorpAdvantageClient({ service }: SCorpAdvantageClientPr
                     
                     <RevealOnScroll>
                         <div className="bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden max-w-5xl mx-auto">
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr className="bg-brand-900 text-white">
-                                            <th className="p-6 lg:p-10 text-xs font-bold font-body uppercase tracking-[0.2em] text-slate-400 border-r border-white/5">Focus Area</th>
-                                            <th className="p-6 lg:p-10 text-xs font-bold font-body uppercase tracking-[0.2em] text-slate-400 border-r border-white/5">Generic Tax Prep</th>
-                                            <th className="p-6 lg:p-10 text-xs font-bold font-body uppercase tracking-[0.2em] text-gold-500">S-Corp strategy</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100">
-                                        {comparisonPoints.map((row: any, i: number) => (
-                                            <tr key={i} className="hover:bg-slate-50 transition-colors group">
-                                                <td className="p-6 lg:p-10 font-bold text-brand-900 font-heading text-sm sm:text-base border-r border-slate-100">{row.feature}</td>
-                                                <td className="p-6 lg:p-10 text-slate-500 font-light text-sm sm:text-base border-r border-slate-100">{row.diy || row.bigFirm ? "Generic Prep" : "Reactive filing"}</td>
-                                                <td className="p-6 lg:p-10 text-brand-900 font-medium bg-gold-500/[0.03] text-sm sm:text-base group-hover:bg-gold-500/5 transition-colors">
-                                                    <div className="flex items-center gap-3 font-heading font-bold">
-                                                        <Check size={18} className="text-gold-500 shrink-0" />
-                                                        {row.unionNational || "S-Corp strategy"}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                            <Table aria-labelledby="scorp-strategy-comparison-heading" className="min-w-[30rem]" containerProps={{ tabIndex: 0, role: "region", "aria-labelledby": "scorp-strategy-comparison-heading" }}>
+                                <TableHeader>
+                                    <TableRow className="border-0 bg-brand-900 text-white">
+                                        <TableHead scope="col" className="border-r border-white/5 font-body text-xs font-bold uppercase tracking-[0.2em] text-slate-300 md:p-6 lg:p-10">Focus Area</TableHead>
+                                        <TableHead scope="col" className="border-r border-white/5 font-body text-xs font-bold uppercase tracking-[0.2em] text-slate-300 md:p-6 lg:p-10">Generic Tax Prep</TableHead>
+                                        <TableHead scope="col" className="font-body text-xs font-bold uppercase tracking-[0.2em] text-gold-500 md:p-6 lg:p-10">S-Corp strategy</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {comparisonPoints.map((row, i) => (
+                                        <TableRow key={i} className="group border-slate-100 transition-colors hover:bg-slate-50">
+                                            <TableHead scope="row" className="border-r border-slate-100 font-heading font-bold text-brand-900 sm:text-base md:p-6 lg:p-10">{row.feature}</TableHead>
+                                            <TableCell className="border-r border-slate-100 text-slate-600 sm:text-base md:p-6 lg:p-10">{row.diy || row.bigFirm ? "Generic Prep" : "Reactive filing"}</TableCell>
+                                            <TableCell className="bg-gold-500/[0.03] font-medium text-brand-900 transition-colors group-hover:bg-gold-500/5 sm:text-base md:p-6 lg:p-10">
+                                                <div className="flex items-center gap-3 font-heading font-bold">
+                                                    <Check size={18} className="shrink-0 text-gold-500" aria-hidden="true" />
+                                                    {row.unionNational || "S-Corp strategy"}
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
                         </div>
                     </RevealOnScroll>
                 </div>
@@ -484,9 +481,9 @@ export default function SCorpAdvantageClient({ service }: SCorpAdvantageClientPr
 
                             <div className="relative z-10 max-w-4xl mx-auto">
                                 <div className="mb-8">
-                                    <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-500/10 border border-gold-500/20 text-[10px] font-bold uppercase tracking-widest text-gold-500">
+                                    <Badge variant="inverse" className="border-gold-500/30 px-4 py-2 font-bold uppercase tracking-wider text-gold-300">
                                         Take Control of Your Strategy
-                                    </span>
+                                    </Badge>
                                 </div>
                                 <h2 className="text-4xl sm:text-5xl lg:text-7xl font-bold text-white font-heading tracking-tight leading-[1.1] mb-10">
                                     Manage Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold-400 to-gold-600 italic">Outcome.</span>
@@ -496,19 +493,19 @@ export default function SCorpAdvantageClient({ service }: SCorpAdvantageClientPr
                                 </p>
                                 
                                 <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-                                    <Link 
+                                    <Button asChild unstyled><Link 
                                         href="/intake"
                                         className="group inline-flex items-center justify-center gap-3 px-10 py-5 bg-gold-500 hover:bg-gold-600 text-brand-900 font-bold rounded-xl shadow-lg shadow-gold-500/20 transition-all text-xl"
                                     >
                                         Get S-Corp Review
                                         <ArrowRight size={24} className="group-hover:translate-x-1 transition-transform" />
-                                    </Link>
-                                    <Link
+                                    </Link></Button>
+                                    <Button asChild unstyled><Link
                                         href="/book"
                                         className="inline-flex items-center justify-center gap-2 px-10 py-5 border border-white/20 text-white font-bold rounded-xl hover:bg-white/10 transition-all text-xl"
                                     >
                                         Strategy Call
-                                    </Link>
+                                    </Link></Button>
                                 </div>
 
                                 <div className="mt-16 flex items-center justify-center gap-4 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">

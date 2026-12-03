@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 
 import { SecureInput } from "./SecureInput";
 import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/Button";
 
 interface SecureLeadCaptureProps {
     formData: { firstName: string; lastName: string; email: string; phone: string };
@@ -108,14 +109,14 @@ export function SecureLeadCapture({ formData, setFormData, isSubmitting, onSubmi
                             autoComplete="tel"
                         />
 
-                        <button
+                        <Button unstyled
                             type="submit"
                             disabled={isSubmitting}
                             className="w-full group inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 px-6 py-4 text-sm font-bold uppercase tracking-[0.25em] text-brand-900 shadow-xl shadow-gold-400/30 transition hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed"
                         >
                             {isSubmitting ? t("submitting") : t("submit")}
                             <ChevronRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                        </button>
+                        </Button>
                     </form>
                     <p id="health-contact-notice" className="mt-6 text-sm text-slate-600">
                         {t.rich("notice", {privacy: chunks => <Link href="/legal/privacy-policy" className="underline">{chunks}</Link>})}

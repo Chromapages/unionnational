@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { canUseOptionalTracking } from "@/lib/analytics/privacy";
+import { Button } from "@/components/ui/Button";
 
 export interface WhyUsConversionAreaProps {
     conclusion: string;
@@ -154,7 +155,7 @@ export const WhyUsConversionArea = ({
 
                 {/* Center / Action zone */}
                 <div className="flex flex-col items-start gap-3.5 lg:col-span-4 lg:items-start lg:justify-center lg:border-l lg:border-white/20 lg:pl-9">
-                    <Link
+                    <Button asChild unstyled><Link
                         href={primaryHref}
                         onClick={handlePrimaryClick}
                         data-analytics="why_us_primary_cta"
@@ -163,7 +164,7 @@ export const WhyUsConversionArea = ({
                     >
                         <span>{primaryCtaText}</span>
                         <ArrowRight className="h-4 w-4 shrink-0 stroke-[2.5]" aria-hidden="true" />
-                    </Link>
+                    </Link></Button>
                     {secondaryCtaText ? (
                         <div className="flex flex-wrap items-center gap-1 text-xs sm:text-sm text-slate-300 lg:block">
                             <span className="lg:block">{secondaryPreText}</span>

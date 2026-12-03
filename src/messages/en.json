@@ -2,6 +2,7 @@
     "Video": {
         "playVideo": "Play video", "embedTitle": "Video player", "thumbnail": "Video Thumbnail",
         "unsupported": "This video file format is not supported in the browser. Upload an `mp4` or `webm` file to display it here.",
+        "buffering": "Loading video…",
         "player": "Video Player", "play": "Play", "pause": "Pause", "seek": "Seek video", "position": "{current} of {duration}",
         "mute": "Mute", "unmute": "Unmute", "volume": "Volume", "speed": "Playback Speed", "speeds": "Playback speeds",
         "exitPip": "Exit Picture-in-Picture", "enterPip": "Enter Picture-in-Picture", "rewind": "Rewind 10 seconds", "forward": "Forward 10 seconds",
@@ -146,6 +147,8 @@
     },
     "Header": {
         "home": "Home",
+        "breadcrumbNavigationAria": "Breadcrumb",
+        "breadcrumbEcommerce": "E-commerce",
         "services": "Services",
         "industries": "Who We Help",
         "about": "About",
@@ -289,6 +292,7 @@
         "metaAdvisor": "Work with an Enrolled Agent"
     },
     "Common": {
+        "loading": "Loading…",
         "featuredResult": "Featured result",
         "before": "Before",
         "after": "After",
@@ -1915,6 +1919,8 @@
             "title": "Built on three pillars."
         },
         "profileClose": "Close profile",
+        "profileLinkedIn": "LinkedIn profile",
+        "profileContact": "Contact",
         "directory": {
             "eyebrow": "Our team",
             "heroTitle": "The People Behind Your Financial Strategy.",
@@ -2263,6 +2269,10 @@
             "recoveryBody": "Talk with our team if you need help choosing the right resource.",
             "recoveryCta": "Contact Support",
             "removeItem": "Remove {title} from cart",
+            "removedToastTitle": "Removed from cart",
+            "toastAnnouncement": "Cart update",
+            "toastRegion": "Cart notifications ({shortcut})",
+            "dismissToast": "Dismiss notification",
             "decreaseQuantity": "Decrease quantity for {title}",
             "increaseQuantity": "Increase quantity for {title}",
             "lineTotal": "Line total",
@@ -3270,7 +3280,14 @@
         "emptyTitle": "No articles yet",
         "emptyDescription": "Check back for articles on taxes and running your business.",
         "readArticle": "Read article",
-        "backToBlog": "Back to articles"
+        "backToBlog": "Back to articles",
+        "pagination": {
+            "label": "Article pages",
+            "previous": "Previous page",
+            "next": "Next page",
+            "page": "Page {page}",
+            "status": "Page {page} of {total}"
+        }
     },
     "Hub": {
         "industryTeasers": {

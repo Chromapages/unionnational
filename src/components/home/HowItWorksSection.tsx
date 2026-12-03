@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/Button";
 
 export interface HowItWorksStep {
     id: number;
@@ -148,7 +149,7 @@ export const HowItWorksSection = async (
                         <div className="xl:pt-9">
                         {/* Primary CTA */}
                         <div className="mt-6 sm:mt-7 xl:mt-0">
-                            <Link
+                            <Button asChild unstyled><Link
                                 href={resolvedCtaHref}
                                 className="group inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-brand-950 px-7 py-3.5 text-sm font-bold text-white transition-all hover:bg-brand-900 active:bg-black focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-gold-500 focus-visible:ring-offset-2 xl:min-h-16 xl:w-full xl:text-lg"
                                 data-analytics="how_it_works_cta_click"
@@ -160,7 +161,7 @@ export const HowItWorksSection = async (
                                     className="h-4 w-4 transition-transform group-hover:translate-x-0.5 stroke-[2.5] xl:h-5 xl:w-5"
                                     aria-hidden="true"
                                 />
-                            </Link>
+                            </Link></Button>
                         </div>
 
                         {/* Discovery Call Meta Strip */}

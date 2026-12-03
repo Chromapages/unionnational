@@ -4,9 +4,13 @@ import Image from "next/image";
 import { useLocale } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, CalendarDays, ChartNoAxesColumnIncreasing, ChartPie, Check, ChevronDown, Clock3, Coins, FileText, Lightbulb, Search, ShieldCheck, Store, UsersRound } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { resourceHref } from "./resourceHref";
 import { getCatalogResources, getIntentRecommendations, getResourceResults, resourceIntentTopics, resourceTopics, type Resource, type ResourceIntent, type SortKey, type TopicKey } from "./resourceCatalog";
+import { Input, NativeSelect } from "@/components/ui/FormControls";
+import { Card } from "@/components/ui/Card";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
 
 const container = "mx-auto w-full max-w-[94rem] px-4 sm:px-6 lg:px-8";
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900";
@@ -72,6 +76,7 @@ export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts
   const resources = getCatalogResources(showBlogPosts ? blogPosts : [], showPlaybooks ? playbooks : []);
   const results = getResourceResults(resources, getIntentRecommendations(resources, intent), topic, search, sort, locale);
   const primary = results.featured[0];
+  const primaryImage = primary && imageFor(primary);
   const useful = results.featured.slice(1, 4);
   const visible = results.grid.slice(0, visibleLimit);
   const resetVisible = () => { setVisibleLimit(6); setAnnouncement(""); };
@@ -91,7 +96,7 @@ export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts
     </span>;
   };
   const card = (resource: Resource) => (
-    <Link key={resourceHref(resource._type, resource.slug)} href={resourceHref(resource._type, resource.slug)} data-resource-card="grid" data-resource-slug={resource.slug} className={`group flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white text-brand-950 hover:border-gold-700 ${focusRing}`}>
+    <Card asChild key={resourceHref(resource._type, resource.slug)} className={`group flex min-w-0 flex-col overflow-hidden rounded-lg text-brand-950 hover:border-gold-700 ${focusRing}`}><Link href={resourceHref(resource._type, resource.slug)} data-resource-card="grid" data-resource-slug={resource.slug}>
       {imageFor(resource) && <div className="relative aspect-[16/6] overflow-hidden bg-brand-900"><Image src={imageFor(resource)!} alt="" fill sizes="(min-width: 1536px) 460px, (min-width: 1024px) 32vw, (min-width: 640px) 48vw, 100vw" className="object-cover" /></div>}
       <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
         <span className="self-start bg-[#fff0ce] px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[.04em] text-gold-900">{categoryFor(resource)}</span>
@@ -101,7 +106,7 @@ export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts
           <ArrowRight className="size-5 shrink-0 text-gold-800" aria-hidden="true" />
         </span>
       </div>
-    </Link>
+    </Link></Card>
   );
 
   return (
@@ -114,8 +119,8 @@ export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts
           <p className="mt-5 text-lg leading-relaxed text-white/90 sm:text-xl">{t.subtitle}</p>
           <form onSubmit={submitSearch} role="search" className="mt-6 flex max-w-[42rem] items-center rounded-lg border border-white bg-white p-1 text-brand-950 focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-gold-300">
             <label htmlFor="resource-search" className="sr-only">{t.search}</label>
-            <input id="resource-search" type="search" value={search} onChange={event => { setSearch(event.target.value); resetVisible(); }} placeholder={t.searchPlaceholder} className="min-h-11 min-w-0 flex-1 rounded-md bg-white px-3 text-base outline-none placeholder:text-slate-700" />
-            <button type="submit" aria-label={t.search} className={`flex size-11 shrink-0 items-center justify-center rounded-md text-brand-900 ${focusRing}`}><Search className="size-5" aria-hidden="true" /></button>
+            <Input unstyled id="resource-search" type="search" value={search} onChange={event => { setSearch(event.target.value); resetVisible(); }} placeholder={t.searchPlaceholder} className="min-h-11 min-w-0 flex-1 rounded-md bg-white px-3 text-base outline-none placeholder:text-slate-700" />
+            <Button type="submit" variant="ghost" size="icon" aria-label={t.search}><Search className="size-5" aria-hidden="true" /></Button>
           </form>
         </div>
       </section>
@@ -131,25 +136,31 @@ export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts
           <div className="grid gap-5 @min-[80rem]/intent:grid-cols-[minmax(0,1.7fr)_minmax(0,6fr)]">
             <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-[.08em] text-brand-500">{t.intentLabel}</p><h3 id="resource-intents-title" className="mt-2 font-heading text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">{t.intentTitle}</h3><p className="mt-2 text-sm leading-relaxed text-slate-700">{t.intentBody}</p></div>
             <div role="group" aria-labelledby="resource-intents-title" className="flex min-w-0 gap-2 overflow-x-auto p-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:p-0 lg:grid-cols-6">
-              {intents.map(({ key, icon: Icon }) => <button key={key} type="button" data-resource-intent={key} aria-pressed={intent === key} aria-controls="resources-recommendations" onClick={() => { setIntent(key); setTopic("all"); setSearch(""); resetVisible(); const next = getIntentRecommendations(resources, key)[0]; if (next) setAnnouncement(`${t.recommendationChanged}: ${next.title}`); }} className={`relative flex min-h-36 w-40 shrink-0 flex-col items-center justify-center rounded-xl border p-4 text-center sm:w-auto ${focusRing} ${intent === key ? "border-brand-900 bg-[#06352f] text-white" : "border-slate-200 bg-white text-brand-950 hover:border-gold-700"}`}>
+              {intents.map(({ key, icon: Icon }) => <Button unstyled key={key} type="button" data-resource-intent={key} aria-pressed={intent === key} aria-controls="resources-recommendations" onClick={() => { setIntent(key); setTopic("all"); setSearch(""); resetVisible(); const next = getIntentRecommendations(resources, key)[0]; if (next) setAnnouncement(`${t.recommendationChanged}: ${next.title}`); }} className={`relative flex min-h-36 w-40 shrink-0 flex-col items-center justify-center rounded-xl border p-4 text-center sm:w-auto ${focusRing} ${intent === key ? "border-brand-900 bg-[#06352f] text-white" : "border-slate-200 bg-white text-brand-950 hover:border-gold-700"}`}>
                 {intent === key && <Check className="absolute right-2 top-2 size-4 text-gold-200" aria-hidden="true" />}<Icon className="size-8 shrink-0" strokeWidth={1.5} aria-hidden="true" /><span className="mt-3 font-heading text-base font-semibold leading-tight">{t.intents[key].title}</span><span className={`mt-2 text-xs leading-snug ${intent === key ? "text-white/90" : "text-slate-700"}`}>{t.intents[key].detail}</span>
-              </button>)}
+              </Button>)}
             </div>
           </div>
         </div>
         <div id="resources-recommendations">
-          {primary && <div className="mt-6 grid items-stretch gap-6 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div className="flex min-w-0 flex-col items-start py-1"><p className="text-xs font-semibold uppercase tracking-[.1em] text-gold-800">{t.recommended}</p><h3 className="mt-3 font-heading text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">{t.recommendationTitle}</h3><p className="mt-3 max-w-[30ch] text-base leading-relaxed text-slate-700">{t.recommendationBody}</p><Link href={resourceHref(primary._type, primary.slug)} aria-label={`${primary._type === "playbook" ? t.readGuide : t.readArticle}: ${primary.title}`} className={`mt-6 inline-flex min-h-11 items-center gap-3 rounded-lg bg-[#06352f] px-5 py-3 font-heading text-sm font-semibold text-white hover:bg-brand-900 lg:mt-auto ${focusRing}`}>{primary._type === "playbook" ? t.readGuide : t.readArticle}<ArrowRight className="size-5" aria-hidden="true" /></Link></div>
-            <article data-resource-card="featured" data-resource-slug={primary.slug} data-resource-href={`/${locale}${resourceHref(primary._type, primary.slug)}`} aria-labelledby="recommended-resource-title" className="relative isolate flex min-h-[19rem] min-w-0 flex-col overflow-hidden rounded-xl bg-[#06352f] p-6 text-white">
-              {imageFor(primary) && <Image src={imageFor(primary)!} alt="" fill sizes="(min-width: 1536px) 630px, (min-width: 1024px) 44vw, 100vw" className="-z-20 object-cover object-right" />}
-              <div className="absolute inset-0 -z-10 bg-[#022e29]/90 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#022e29] lg:via-[#022e29]/95 lg:to-[#022e29]/25" aria-hidden="true" />
-              <div className="lg:max-w-[70%]"><p className="text-xs font-semibold uppercase tracking-[.08em] text-gold-300">{t.featuredLabel}</p><h3 id="recommended-resource-title" className="mt-3 font-heading text-2xl font-bold leading-[1.15] tracking-tight lg:text-[1.625rem]">{primary.title}</h3>{(primary.excerpt || primary.description) && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-white/95">{primary.excerpt || primary.description}</p>}</div>
-              <div className="relative mt-auto pt-6">{metadata(primary, true)}</div>
-            </article>
-            {useful.length > 0 && <div className="flex min-w-0 flex-col"><div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h3 className="text-xs font-semibold uppercase tracking-[.1em] text-gold-800">{t.alsoUseful}</h3><button type="button" onClick={() => { setTopic(resourceIntentTopics[intent]); setSearch(""); resetVisible(); requestAnimationFrame(() => document.getElementById("resource-catalog")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })); }} className={`inline-flex min-h-11 items-center gap-2 text-xs font-medium text-brand-900 ${focusRing}`}>{t.viewTopic}<ArrowRight className="size-4" aria-hidden="true" /></button></div><div className="grid flex-1 gap-2">
-              {useful.map(resource => <Link key={resourceHref(resource._type, resource.slug)} href={resourceHref(resource._type, resource.slug)} data-resource-card="featured" data-resource-slug={resource.slug} className={`grid min-h-20 min-w-0 grid-cols-[5rem_minmax(0,1fr)_1rem] items-center gap-3 overflow-hidden rounded-lg border border-slate-200 bg-white pr-3 hover:border-gold-700 ${focusRing}`}>
-                <div className="relative h-full min-h-20 overflow-hidden bg-slate-100">{imageFor(resource) && <Image src={imageFor(resource)!} alt="" fill sizes="80px" className="object-cover" />}</div><div className="min-w-0 py-2"><h4 className="line-clamp-2 font-heading text-sm font-bold leading-tight">{resource.title}</h4><div className="mt-2">{metadata(resource)}</div></div><ArrowRight className="size-4 shrink-0 text-brand-900" aria-hidden="true" />
-              </Link>)}
+          {primary && <div className={`mt-6 grid gap-6 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.4fr)_minmax(0,1fr)] ${primaryImage ? "items-stretch" : "items-start"}`}>
+            <div className="flex min-w-0 flex-col items-start py-1"><p className="text-xs font-semibold uppercase tracking-[.1em] text-gold-800">{t.recommended}</p><h3 className="mt-3 font-heading text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">{t.recommendationTitle}</h3><p className="mt-3 max-w-[30ch] text-base leading-relaxed text-slate-700">{t.recommendationBody}</p><Button asChild unstyled><Link href={resourceHref(primary._type, primary.slug)} aria-label={`${primary._type === "playbook" ? t.readGuide : t.readArticle}: ${primary.title}`} className={`mt-6 inline-flex min-h-11 items-center gap-3 rounded-lg bg-[#06352f] px-5 py-3 font-heading text-sm font-semibold text-white hover:bg-brand-900 ${primaryImage ? "lg:mt-auto" : ""} ${focusRing}`}>{primary._type === "playbook" ? t.readGuide : t.readArticle}<ArrowRight className="size-5" aria-hidden="true" /></Link></Button></div>
+            <Card asChild unstyled className={`relative isolate flex min-w-0 flex-col overflow-hidden rounded-xl bg-[#06352f] text-white ${primaryImage ? "min-h-[19rem] p-6" : "p-4 sm:p-5"}`}><article data-resource-card="featured" data-resource-slug={primary.slug} data-resource-href={`/${locale}${resourceHref(primary._type, primary.slug)}`} aria-labelledby="recommended-resource-title">
+              {primaryImage && <>
+                <Image src={primaryImage} alt="" fill sizes="(min-width: 1536px) 630px, (min-width: 1024px) 44vw, 100vw" className="-z-20 object-cover object-right" />
+                <div className="absolute inset-0 -z-10 bg-[#022e29]/90 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#022e29] lg:via-[#022e29]/95 lg:to-[#022e29]/25" aria-hidden="true" />
+              </>}
+              <div className={primaryImage ? "lg:max-w-[70%]" : undefined}><p className="text-xs font-semibold uppercase tracking-[.08em] text-gold-300">{t.featuredLabel}</p><h3 id="recommended-resource-title" className="mt-3 font-heading text-2xl font-bold leading-[1.15] tracking-tight lg:text-[1.625rem]">{primary.title}</h3>{(primary.excerpt || primary.description) && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-white/95">{primary.excerpt || primary.description}</p>}</div>
+              <div className={primaryImage ? "mt-auto pt-6" : "pt-4"}>{metadata(primary, true)}</div>
+            </article></Card>
+            {useful.length > 0 && <div className="flex min-w-0 flex-col"><div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h3 className="text-xs font-semibold uppercase tracking-[.1em] text-gold-800">{t.alsoUseful}</h3><Button unstyled type="button" onClick={() => { setTopic(resourceIntentTopics[intent]); setSearch(""); resetVisible(); requestAnimationFrame(() => document.getElementById("resource-catalog")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })); }} className={`inline-flex min-h-11 items-center gap-2 text-xs font-medium text-brand-900 ${focusRing}`}>{t.viewTopic}<ArrowRight className="size-4" aria-hidden="true" /></Button></div><div className="grid flex-1 gap-2">
+              {useful.map(resource => {
+                const image = imageFor(resource);
+                return <Card asChild key={resourceHref(resource._type, resource.slug)} className={`grid min-w-0 items-center gap-3 overflow-hidden rounded-lg pr-3 hover:border-gold-700 ${image ? "min-h-20 grid-cols-[5rem_minmax(0,1fr)_1rem]" : "min-h-11 grid-cols-[minmax(0,1fr)_1rem] pl-3"} ${focusRing}`}><Link href={resourceHref(resource._type, resource.slug)} data-resource-card="featured" data-resource-slug={resource.slug}>
+                  {image && <div className="relative h-full min-h-20 overflow-hidden bg-slate-100"><Image src={image} alt="" fill sizes="80px" className="object-cover" /></div>}
+                  <div className="min-w-0 py-2"><h4 className="line-clamp-2 font-heading text-sm font-bold leading-tight">{resource.title}</h4><div className="mt-2">{metadata(resource)}</div></div><ArrowRight className="size-4 shrink-0 text-brand-900" aria-hidden="true" />
+                </Link></Card>;
+              })}
             </div></div>}
           </div>}
         </div>
@@ -159,9 +170,9 @@ export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts
       <section aria-label={t.browse} className={`${container} pt-10 pb-6 lg:pt-12`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div role="group" aria-label={t.browse} className="flex flex-wrap gap-2">
-            {resourceTopics.map(key => <button key={key} type="button" aria-pressed={topic === key} onClick={() => { setTopic(key); resetVisible(); }} className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium ${focusRing} ${topic === key ? "border-brand-900 bg-brand-900 text-white" : "border-slate-600 bg-white text-brand-950 hover:border-gold-700"}`}>
+            {resourceTopics.map(key => <Button unstyled key={key} type="button" aria-pressed={topic === key} onClick={() => { setTopic(key); resetVisible(); }} className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium ${focusRing} ${topic === key ? "border-brand-900 bg-brand-900 text-white" : "border-slate-600 bg-white text-brand-950 hover:border-gold-700"}`}>
               {topic === key && <Check className="size-4 shrink-0" aria-hidden="true" />}{t.topics[key]}
-            </button>)}
+            </Button>)}
           </div>
           <p id="resource-count" tabIndex={-1} role="status" aria-live="polite" aria-atomic="true" className={`text-sm font-semibold text-slate-700 ${focusRing}`}>{results.count} {results.count === 1 ? t.resource : t.resources}</p>
         </div>
@@ -170,23 +181,25 @@ export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts
       {(results.grid.length > 0 || results.count === 0) && <section id="resource-catalog" aria-labelledby="all-resources-heading" className={`${container} scroll-mt-24 pb-10 lg:pb-12`}>
         <header className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6">
           <h2 id="all-resources-heading" className="font-heading text-3xl font-bold leading-[1.12] tracking-[-.025em] sm:text-4xl lg:text-[2.75rem]">{t.allResources}</h2>
-          <details className="group relative">
-            <summary className={`box-border! inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm font-medium ${focusRing} [&::-webkit-details-marker]:hidden`}>{t.sort}<ChevronDown className="size-4 group-open:rotate-180" aria-hidden="true" /></summary>
-            <div className="absolute right-0 top-full z-10 mt-2 w-48 rounded-lg border border-slate-600 bg-white p-3 shadow-lg">
-              <label htmlFor="resource-sort" className="sr-only">{t.sort}</label><select id="resource-sort" value={sort} onChange={event => { setSort(event.target.value as SortKey); resetVisible(); }} className={`min-h-11 w-full rounded-md border border-slate-600 bg-white px-2 text-sm text-brand-950 ${focusRing}`}>{(["featured", "newest", "az"] as const).map(key => <option key={key} value={key}>{t.sorts[key]}</option>)}</select>
-            </div>
-          </details>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button unstyled className={`group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm font-medium ${focusRing}`}>{t.sort}<ChevronDown className="size-4 group-data-[state=open]:rotate-180" aria-hidden="true" /></Button>
+            </PopoverTrigger>
+            <PopoverContent portal={false} align="end" aria-label={t.sort} className="w-48 border-slate-600">
+              <label htmlFor="resource-sort" className="sr-only">{t.sort}</label><NativeSelect unstyled id="resource-sort" value={sort} onChange={event => { setSort(event.target.value as SortKey); resetVisible(); }} className={`min-h-11 w-full rounded-md border border-slate-600 bg-white px-2 text-sm text-brand-950 ${focusRing}`}>{(["featured", "newest", "az"] as const).map(key => <option key={key} value={key}>{t.sorts[key]}</option>)}</NativeSelect>
+            </PopoverContent>
+          </Popover>
         </header>
         <div id="resource-grid" className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visible.map(resource => card(resource))}</div>
-        {results.count === 0 && <div className="mt-6 rounded-lg border border-slate-200 px-6 py-8 text-center"><h3 className="font-heading text-xl font-bold">{t.emptyTitle}</h3><p className="mt-2 text-base text-slate-700">{t.emptyBody}</p><button type="button" onClick={clearFilters} className={`mt-4 min-h-11 rounded-lg border border-slate-600 px-4 text-sm font-semibold text-brand-900 ${focusRing}`}>{t.clear}</button></div>}
-        {visible.length < results.grid.length && <div className="mt-6 text-center"><button type="button" aria-controls="resource-grid" onClick={() => { const added = Math.min(12, results.grid.length - visible.length); setVisibleLimit(limit => limit + 12); setAnnouncement(t.loaded(added, visible.length + added)); }} className={`min-h-11 rounded-lg border border-slate-600 bg-white px-6 py-3 font-heading text-base font-semibold text-brand-900 hover:border-gold-700 ${focusRing}`}>{t.loadMore}</button></div>}
+        {results.count === 0 && <div className="mt-6 rounded-lg border border-slate-200 px-6 py-8 text-center"><h3 className="font-heading text-xl font-bold">{t.emptyTitle}</h3><p className="mt-2 text-base text-slate-700">{t.emptyBody}</p><Button variant="outline" onClick={clearFilters} className="mt-4 rounded-lg px-4 font-body font-semibold">{t.clear}</Button></div>}
+        {visible.length < results.grid.length && <div className="mt-6 text-center"><Button variant="outline" size="lg" aria-controls="resource-grid" onClick={() => { const added = Math.min(12, results.grid.length - visible.length); setVisibleLimit(limit => limit + 12); setAnnouncement(t.loaded(added, visible.length + added)); }} className="rounded-lg px-6 py-3 text-base font-semibold">{t.loadMore}</Button></div>}
       </section>}
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-load-announcement>{announcement}</p>
 
       <section id="resource-newsletter" aria-labelledby="resource-newsletter-heading" className="bg-[#06362f] text-white">
         <div className={`${container} grid items-center gap-5 py-10 lg:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]`}>
           <h2 id="resource-newsletter-heading" className="font-heading text-3xl font-bold leading-[1.12] tracking-[-.025em] sm:text-4xl lg:text-[2.75rem]">{t.newsletterTitle}</h2>
-          <div><form onSubmit={requestUpdates} className="flex flex-wrap gap-3"><label htmlFor="resource-newsletter-email" className="sr-only">{t.emailLabel}</label><input id="resource-newsletter-email" name="email" type="email" required placeholder={t.emailPlaceholder} className="min-h-11 min-w-0 flex-[1_1_14rem] rounded-md border border-white bg-white px-4 py-3 text-base text-brand-950 placeholder:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300" /><button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#f6cf7a] px-5 py-3 text-base font-semibold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{t.emailButton}<ArrowRight className="size-4 shrink-0" aria-hidden="true" /></button></form><p className="mt-3 text-sm leading-relaxed text-white/90">{t.emailNote}</p></div>
+          <div><form onSubmit={requestUpdates} className="flex flex-wrap gap-3"><label htmlFor="resource-newsletter-email" className="sr-only">{t.emailLabel}</label><Input unstyled id="resource-newsletter-email" name="email" type="email" required placeholder={t.emailPlaceholder} className="min-h-11 min-w-0 flex-[1_1_14rem] rounded-md border border-white bg-white px-4 py-3 text-base text-brand-950 placeholder:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300" /><Button type="submit" variant="accent" className="py-3 font-body text-base font-semibold focus-visible:outline-white">{t.emailButton}<ArrowRight className="size-4 shrink-0" aria-hidden="true" /></Button></form><p className="mt-3 text-sm leading-relaxed text-white/90">{t.emailNote}</p></div>
         </div>
       </section>
     </div>

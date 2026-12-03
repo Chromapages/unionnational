@@ -6,6 +6,7 @@ import { Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { getMediaUrl, getVideoEmbedUrl } from "@/lib/security/content-urls";
+import { Button } from "@/components/ui/Button";
 
 interface VideoEmbedProps {
     videoUrl?: string; // Sanity file URL or external embed URL
@@ -54,7 +55,7 @@ export default function VideoEmbed({ videoUrl, posterImage, autoPlay = false }: 
                     </div>
                     {/* Poster / Thumbnail Overlay - Only show if not playing and poster exists */}
                     {!isPlaying && posterImage && (
-                        <button
+                        <Button unstyled
                             type="button"
                             className="absolute inset-0 z-10 cursor-pointer group"
                             onClick={handlePlay}
@@ -72,7 +73,7 @@ export default function VideoEmbed({ videoUrl, posterImage, autoPlay = false }: 
                                     <Play className="w-8 h-8 text-white fill-white ml-1" />
                                 </span>
                             </span>
-                        </button>
+                        </Button>
                     )}
                 </>
             )}
@@ -92,7 +93,7 @@ export default function VideoEmbed({ videoUrl, posterImage, autoPlay = false }: 
                     )}
                     {/* Poster / Thumbnail Overlay for YouTube/Vimeo */}
                     {!isPlaying && posterImage && (
-                        <button
+                        <Button unstyled
                             type="button"
                             className="absolute inset-0 z-10 cursor-pointer group"
                             onClick={handlePlay}
@@ -110,7 +111,7 @@ export default function VideoEmbed({ videoUrl, posterImage, autoPlay = false }: 
                                     <Play className="w-8 h-8 text-white fill-white ml-1" />
                                 </span>
                             </span>
-                        </button>
+                        </Button>
                     )}
                 </>
             )}

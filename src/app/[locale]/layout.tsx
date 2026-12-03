@@ -19,7 +19,9 @@ import { OptionalTrackingBoundary } from "@/components/privacy/OptionalTrackingB
 import { Ga4Boundary } from "@/components/analytics/Ga4Boundary";
 import { Ga4Tracking } from "@/components/analytics/Ga4Tracking";
 import { getGa4ClientConfig } from "@/lib/analytics/ga4-config";
+import { getMetaClientConfig } from "@/lib/analytics/meta-config";
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
+import { TooltipProvider } from "@/components/ui/Tooltip";
 import englishMessages from "@/messages/en.json";
 import spanishMessages from "@/messages/es.json";
 
@@ -98,6 +100,7 @@ export default async function RootLayout(props: {
   const messages = await getMessages();
   const nonce = (await headers()).get("x-nonce") || undefined;
   const t = await getTranslations({ locale, namespace: "Header" });
+  const metaConfig = getMetaClientConfig();
 
   return (
     <html lang={locale} className="scroll-smooth" suppressHydrationWarning>
@@ -109,8 +112,10 @@ export default async function RootLayout(props: {
         <NextIntlClientProvider locale={locale} messages={messages}>
           <CspNonceProvider nonce={nonce}>
           <ThemeProvider>
-            <MetaPixel />
-            <Ga4Boundary locale={locale}><OptionalTrackingBoundary locale={locale}>{props.children}</OptionalTrackingBoundary></Ga4Boundary>
+            {metaConfig && <MetaPixel config={metaConfig} />}
+            <TooltipProvider>
+              <Ga4Boundary locale={locale}><OptionalTrackingBoundary locale={locale}>{props.children}</OptionalTrackingBoundary></Ga4Boundary>
+            </TooltipProvider>
             <Ga4Tracking config={getGa4ClientConfig()} nonce={nonce} locale={locale} />
             <ChatWidget />
             <ProgressBar />

@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useState } from "react";
 import { ArrowRight, ChartNoAxesColumnIncreasing, Check, Coins, FileText, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/Button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 
 const services = [
     { key: 1, href: "/tax-planning", tabIcon: Coins, serviceIcon: FileText },
@@ -13,45 +15,24 @@ const services = [
 
 export function HomeOutcomeTabs(): React.JSX.Element {
     const t = useTranslations("ConsumerHome.outcomes");
-    const [selected, setSelected] = useState(0);
-    const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-
-    function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-        let next: number;
-        switch (event.key) {
-            case "ArrowRight": next = (index + 1) % services.length; break;
-            case "ArrowLeft": next = (index + services.length - 1) % services.length; break;
-            case "Home": next = 0; break;
-            case "End": next = services.length - 1; break;
-            default: return;
-        }
-        event.preventDefault();
-        tabs.current[next]?.focus();
-    }
+    const [selected, setSelected] = useState("1");
 
     return (
-        <div className="mt-6 lg:mt-8">
-            <div role="tablist" aria-labelledby="outcomes-heading" className="grid max-w-[64rem] grid-cols-3 gap-2 sm:gap-3">
-                {services.map(({ key, tabIcon: Icon }, index) => (
-                    <button
+        <Tabs value={selected} onValueChange={setSelected} className="mt-6 lg:mt-8">
+            <TabsList aria-labelledby="outcomes-heading" className="grid max-w-[64rem] grid-cols-3 gap-2 sm:gap-3">
+                {services.map(({ key, tabIcon: Icon }) => (
+                    <TabsTrigger
                         key={key}
-                        ref={(node) => { tabs.current[index] = node; }}
-                        type="button"
-                        role="tab"
+                        value={String(key)}
                         id={`home-outcome-tab-${key}`}
                         aria-controls={`home-outcome-panel-${key}`}
-                        aria-selected={selected === index}
-                        tabIndex={selected === index ? 0 : -1}
-                        onFocus={() => setSelected(index)}
-                        onClick={() => setSelected(index)}
-                        onKeyDown={(event) => handleKeyDown(event, index)}
-                        className={`relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-center font-heading text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 sm:min-h-20 sm:flex-row sm:gap-4 sm:px-6 sm:text-xl lg:text-2xl ${selected === index ? "border-brand-500 bg-brand-500 text-white after:absolute after:-bottom-1 after:h-1 after:w-1/3 after:rounded-full after:bg-[#c49b45]" : "border-[#e4e0d8] bg-white/40 text-brand-500 hover:bg-[#f5f1e8]"}`}
+                        className="relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-[#e4e0d8] bg-white/40 px-2 py-3 text-center font-heading text-sm font-semibold text-brand-500 hover:bg-[#f5f1e8] motion-safe:transition-colors focus-visible:outline-gold-700 data-[state=active]:border-brand-500 data-[state=active]:bg-brand-500 data-[state=active]:text-white data-[state=active]:after:absolute data-[state=active]:after:-bottom-1 data-[state=active]:after:h-1 data-[state=active]:after:w-1/3 data-[state=active]:after:rounded-full data-[state=active]:after:bg-[#c49b45] data-[state=active]:hover:bg-brand-500 sm:min-h-20 sm:flex-row sm:gap-4 sm:px-6 sm:text-xl lg:text-2xl"
                     >
-                        <Icon className={`size-6 shrink-0 sm:size-7 ${selected === index ? "text-gold-300" : "text-[#65725f]"}`} strokeWidth={1.6} aria-hidden="true" />
+                        <Icon className="size-6 shrink-0 text-[#65725f] group-data-[state=active]:text-gold-300 sm:size-7" strokeWidth={1.6} aria-hidden="true" />
                         <span>{t(`items.${key}.tabLabel`)}</span>
-                    </button>
+                    </TabsTrigger>
                 ))}
-            </div>
+            </TabsList>
 
             <div data-outcome-panels className="@container relative isolate mt-6 overflow-hidden rounded-xl border border-[#e4e0d8] bg-white/65">
                 <div className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden @min-[56rem]:block" aria-hidden="true">
@@ -60,16 +41,17 @@ export function HomeOutcomeTabs(): React.JSX.Element {
                     <div className="absolute top-28 -right-[23rem] size-[29rem] rounded-full border border-[#b99443]" />
                 </div>
                 <div className="grid">
-                    {services.map(({ key, href, serviceIcon: Icon }, index) => (
-                        <div
+                    {services.map(({ key, href, serviceIcon: Icon }) => (
+                        <TabsContent
                             key={key}
-                            role="tabpanel"
+                            value={String(key)}
+                            forceMount
                             id={`home-outcome-panel-${key}`}
                             aria-labelledby={`home-outcome-tab-${key}`}
-                            aria-hidden={selected !== index || undefined}
-                            inert={selected !== index}
-                            tabIndex={selected === index ? 0 : -1}
-                            className={`relative grid min-w-0 items-start gap-4 p-6 [grid-area:1/1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-gold-700 sm:p-8 @min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] @min-[56rem]:items-stretch @min-[56rem]:gap-0 @min-[56rem]:p-10 ${selected !== index ? "pointer-events-none invisible" : ""}`}
+                            aria-hidden={selected !== String(key) || undefined}
+                            inert={selected !== String(key)}
+                            tabIndex={selected === String(key) ? 0 : -1}
+                            className="relative grid min-w-0 items-start gap-4 p-6 [grid-area:1/1] focus-visible:outline focus-visible:outline-offset-[-4px] focus-visible:outline-gold-700 data-[state=inactive]:pointer-events-none data-[state=inactive]:invisible sm:p-8 @min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.85fr)] @min-[56rem]:items-stretch @min-[56rem]:gap-0 @min-[56rem]:p-10"
                         >
                             <div className="flex min-w-0 flex-col border-b border-[#e6e1d8] pb-4 @min-[56rem]:justify-center @min-[56rem]:border-r @min-[56rem]:border-b-0 @min-[56rem]:pr-10 @min-[56rem]:pb-0">
                                 <h3 className="max-w-[18ch] font-heading text-[2rem] font-semibold leading-[1.15] tracking-[-0.025em] text-balance text-brand-500 lg:text-[2.5rem]">{t(`items.${key}.title`)}</h3>
@@ -93,14 +75,16 @@ export function HomeOutcomeTabs(): React.JSX.Element {
                                         </li>
                                     ))}
                                 </ul>
-                                <Link data-outcome-primary href={href} className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-[8px] bg-brand-500 px-6 py-3 text-center font-heading text-lg font-semibold text-white transition-colors hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 sm:w-fit @min-[56rem]:ml-24">
-                                    <span className="min-w-0">{t(`items.${key}.link`)}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" />
-                                </Link>
+                                <Button asChild className="mt-6 min-h-14 w-full gap-3 rounded-[8px] border-0 bg-brand-500 px-6 py-3 text-lg font-semibold shadow-none hover:bg-brand-600 hover:text-white focus-visible:outline-gold-700 sm:w-fit @min-[56rem]:ml-24">
+                                    <Link data-outcome-primary href={href}>
+                                        <span className="min-w-0">{t(`items.${key}.link`)}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+                                    </Link>
+                                </Button>
                             </div>
-                        </div>
+                        </TabsContent>
                     ))}
                 </div>
             </div>
-        </div>
+        </Tabs>
     );
 }

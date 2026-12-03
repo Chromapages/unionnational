@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 const FRAME_ID = "unt-contact-calendar";
 const RESIZER = "[iFrameSizer]";
@@ -47,10 +49,10 @@ function CalendarFrame({ url, retry }: { url: string; retry: () => void }) {
         <div className="relative mt-4" aria-busy={height === "loading"}>
             {height === "loading" && <p role="status" className="py-3 text-sm text-slate-700">{t("loading")}</p>}
             {height === "error" && (
-                <div className="rounded-lg border border-slate-200 p-4">
-                    <p role="alert" className="text-sm leading-6 text-slate-700">{t("error")}</p>
-                    <button type="button" onClick={retry} className="mt-1 min-h-11 font-semibold text-brand-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700">{t("retry")}</button>
-                </div>
+                <Alert variant="destructive" role={undefined}>
+                    <AlertDescription role="alert">{t("error")}</AlertDescription>
+                    <Button unstyled type="button" onClick={retry} className="col-start-2 min-h-11 justify-self-start font-semibold text-brand-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900">{t("retry")}</Button>
+                </Alert>
             )}
             <iframe
                 ref={frame}

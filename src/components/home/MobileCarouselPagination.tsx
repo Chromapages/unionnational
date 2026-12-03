@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type React from "react";
+import { Button } from "@/components/ui/Button";
 
 interface MobileCarouselPaginationProps {
     carouselId: string;
@@ -46,20 +47,21 @@ export const MobileCarouselPagination = ({
     return (
         <div className="flex justify-center">
             {slideLabels.map((label, index) => (
-                <button
+                <Button
                     key={label}
-                    type="button"
+                    variant={null}
+                    size="icon"
                     onClick={() => selectCard(index)}
                     aria-label={label}
                     aria-controls={carouselId}
                     aria-current={activeIndex === index ? "page" : undefined}
-                    className="flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#806325]"
+                    className="rounded-full focus-visible:outline-offset-[-3px] focus-visible:outline-[#806325]"
                 >
                     <span
                         className={`h-2 rounded-full border border-[#806325] ${activeIndex === index ? "w-5 bg-[#806325]" : "w-2 bg-transparent"}`}
                         aria-hidden="true"
                     />
-                </button>
+                </Button>
             ))}
         </div>
     );

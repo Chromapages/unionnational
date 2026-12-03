@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId, useState, useRef, useCallback, useEffect, useSyncExternalStore } from 'react';
+import React, { useState, useRef, useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useVideoPlayer } from '@/hooks/useVideoPlayer';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
@@ -13,9 +13,11 @@ import {
     Minimize,
     SkipBack,
     SkipForward,
-    Loader2,
     PictureInPicture
 } from 'lucide-react';
+import { Button } from "@/components/ui/Button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
+import { Spinner } from "@/components/ui/Spinner";
 
 const playbackRates = [0.5, 1, 1.25, 1.5, 2];
 
@@ -64,10 +66,7 @@ export function VideoPlayer({
     const noopSubscribe = () => () => {};
     const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
     const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const speedContainerRef = useRef<HTMLDivElement>(null);
-    const speedTriggerRef = useRef<HTMLButtonElement>(null);
     const speedOptionRefs = useRef<(HTMLButtonElement | null)[]>([]);
-    const speedPanelId = useId();
     const controlsVisible = showControls || !state.isPlaying || hasFocusWithin;
     const duration = Number.isFinite(state.duration) ? Math.max(0, state.duration) : 0;
 
@@ -122,17 +121,6 @@ export function VideoPlayer({
             if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
         };
     }, []);
-
-    useEffect(() => {
-        if (!speedOpen) return;
-        const selectedIndex = playbackRates.indexOf(state.playbackRate);
-        speedOptionRefs.current[Math.max(0, selectedIndex)]?.focus();
-        const closeOutside = (event: PointerEvent) => {
-            if (!speedContainerRef.current?.contains(event.target as Node)) setSpeedOpen(false);
-        };
-        document.addEventListener('pointerdown', closeOutside);
-        return () => document.removeEventListener('pointerdown', closeOutside);
-    }, [speedOpen, state.playbackRate]);
 
     // Keyboard shortcuts
     useEffect(() => {
@@ -189,7 +177,7 @@ export function VideoPlayer({
     return (
         <div
             ref={containerRef}
-            className={`relative group bg-brand-900 overflow-hidden outline-none ${className}`}
+            className={`@container/video-player relative group bg-brand-900 overflow-hidden outline-none ${className}`}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             onPointerDown={() => setShowControls(true)}
@@ -201,7 +189,6 @@ export function VideoPlayer({
             onBlurCapture={event => {
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
                     setHasFocusWithin(false);
-                    setSpeedOpen(false);
                 }
             }}
             tabIndex={0}
@@ -228,10 +215,10 @@ export function VideoPlayer({
                 } : undefined}
             />
 
-            {/* Loading Spinner */}
+            <span role="status" className="sr-only">{state.isBuffering ? t("buffering") : null}</span>
             {state.isBuffering && (
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <Loader2 className="w-12 h-12 text-gold-500 animate-spin" />
+                <div className="pointer-events-none absolute inset-x-0 top-0 flex h-6 items-center justify-center @lg/video-player:inset-0 @lg/video-player:h-auto">
+                    <Spinner className="text-gold-500 @lg/video-player:size-12" />
                 </div>
             )}
 
@@ -239,7 +226,7 @@ export function VideoPlayer({
             {!state.isPlaying && !state.isBuffering && <div
                 className="absolute inset-0 flex items-center justify-center pointer-events-none"
             >
-                <button
+                <Button unstyled
                     type="button"
                     onClick={() => { containerRef.current?.focus(); controls.togglePlay(); }}
                     className={cn(
@@ -249,7 +236,7 @@ export function VideoPlayer({
                     aria-label={t("play")}
                 >
                     <Play className="w-8 h-8 fill-current ml-1" />
-                </button>
+                </Button>
             </div>}
 
             {/* Control Bar */}
@@ -276,18 +263,18 @@ export function VideoPlayer({
                 <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
                     <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-4">
                         {/* Play/Pause */}
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={controls.togglePlay}
                             className="text-white hover:text-gold-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-lg p-1"
                             aria-label={t(state.isPlaying ? "pause" : "play")}
                         >
                             {state.isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
-                        </button>
+                        </Button>
 
                         {/* Volume */}
                         <div className="flex items-center gap-2 group/volume">
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={controls.toggleMute}
                                 className="text-white hover:text-gold-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-lg p-1"
@@ -298,7 +285,7 @@ export function VideoPlayer({
                                 ) : (
                                     <Volume2 className="w-6 h-6" />
                                 )}
-                            </button>
+                            </Button>
                             <div className="w-16 sm:w-20">
                                 <input
                                     type="range"
@@ -321,39 +308,38 @@ export function VideoPlayer({
 
                     <div className="flex items-center gap-2">
                         {/* Speed Control */}
-                        <div ref={speedContainerRef} className="relative"
-                            onBlurCapture={event => {
-                                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSpeedOpen(false);
-                            }}
-                            onKeyDown={event => {
-                                if (event.key === 'Escape') {
+                        <Popover open={speedOpen} onOpenChange={setSpeedOpen}>
+                            <PopoverTrigger asChild>
+                                <Button unstyled
+                                    type="button"
+                                    onKeyDown={event => {
+                                        if (event.key === 'ArrowDown') { event.preventDefault(); setSpeedOpen(true); }
+                                    }}
+                                    className="flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-white transition-colors hover:text-gold-400 focus-visible:outline-2 focus-visible:outline-gold-300"
+                                    aria-label={t("speed")}
+                                >
+                                    {state.playbackRate}x
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent
+                                portal={false}
+                                side="top"
+                                collisionBoundary={containerRef.current ?? undefined}
+                                collisionPadding={4}
+                                aria-label={t("speeds")}
+                                className="max-h-[min(7rem,var(--radix-popover-content-available-height))] w-auto min-w-[60px] overflow-y-auto overscroll-contain border-white/10 bg-brand-900 p-0 text-white shadow-xl"
+                                onOpenAutoFocus={event => {
                                     event.preventDefault();
-                                    setSpeedOpen(false);
-                                    speedTriggerRef.current?.focus();
-                                }
-                            }}>
-                            <button
-                                ref={speedTriggerRef}
-                                type="button"
-                                aria-expanded={speedOpen}
-                                aria-controls={speedPanelId}
-                                onClick={() => setSpeedOpen(open => !open)}
-                                onKeyDown={event => {
-                                    if (event.key === 'ArrowDown') { event.preventDefault(); setSpeedOpen(true); }
+                                    speedOptionRefs.current[Math.max(0, playbackRates.indexOf(state.playbackRate))]?.focus();
                                 }}
-                                className="text-white hover:text-gold-400 transition-colors text-xs font-bold w-8 h-8 flex items-center justify-center rounded-lg"
-                                aria-label={t("speed")}
                             >
-                                {state.playbackRate}x
-                            </button>
-                            {speedOpen && <div id={speedPanelId} role="group" aria-label={t("speeds")} className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 max-h-28 overflow-y-auto overscroll-contain bg-brand-900/95 border border-white/10 rounded-lg shadow-xl flex flex-col min-w-[60px]">
                                 {playbackRates.map((rate, index) => (
-                                    <button
+                                    <Button unstyled
                                         key={rate}
                                         ref={node => { speedOptionRefs.current[index] = node; }}
                                         type="button"
                                         aria-pressed={state.playbackRate === rate}
-                                        onClick={() => { controls.setPlaybackRate(rate); setSpeedOpen(false); speedTriggerRef.current?.focus(); }}
+                                        onClick={() => { controls.setPlaybackRate(rate); setSpeedOpen(false); }}
                                         onKeyDown={event => {
                                             let next: number;
                                             switch (event.key) {
@@ -366,46 +352,46 @@ export function VideoPlayer({
                                             event.preventDefault();
                                             speedOptionRefs.current[next]?.focus();
                                         }}
-                                        className={`min-h-11 px-3 py-2 text-xs font-medium hover:bg-white/10 transition-colors text-left flex items-center justify-between ${state.playbackRate === rate ? 'text-gold-500' : 'text-slate-300'}`}
+                                        className={`flex min-h-11 w-full items-center justify-between px-3 py-2 text-left text-xs font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold-300 ${state.playbackRate === rate ? 'text-gold-400' : 'text-slate-300'}`}
                                     >
                                         {rate}x
-                                    </button>
+                                    </Button>
                                 ))}
-                            </div>}
-                        </div>
+                            </PopoverContent>
+                        </Popover>
 
                         {/* PiP (only if supported) */}
                         {isClient && typeof document !== 'undefined' && document.pictureInPictureEnabled && (
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={controls.togglePip}
                                 className={`text-white hover:text-gold-400 transition-colors hidden sm:block p-1 ${state.isPip ? 'text-gold-500' : ''}`}
                                 aria-label={t(state.isPip ? "exitPip" : "enterPip")}
                             >
                                 <PictureInPicture className="w-5 h-5" />
-                            </button>
+                            </Button>
                         )}
 
                         {/* Skip Buttons (optional, but good for UX) */}
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={() => controls.seekRelative(-10)}
                             className="text-white hover:text-gold-400 transition-colors hidden sm:block p-1"
                             aria-label={t("rewind")}
                         >
                             <SkipBack className="w-5 h-5" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button unstyled
                             type="button"
                             onClick={() => controls.seekRelative(10)}
                             className="text-white hover:text-gold-400 transition-colors hidden sm:block p-1"
                             aria-label={t("forward")}
                         >
                             <SkipForward className="w-5 h-5" />
-                        </button>
+                        </Button>
 
                         {/* Fullscreen */}
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={controls.toggleFullscreen}
                             className="text-white hover:text-gold-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-lg p-1"
@@ -416,7 +402,7 @@ export function VideoPlayer({
                             ) : (
                                 <Maximize className="w-6 h-6" />
                             )}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>

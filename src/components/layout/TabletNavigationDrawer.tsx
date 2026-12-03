@@ -17,6 +17,9 @@ import {
     siteNavigationItems,
     type ServiceSummary,
 } from "./navigationData";
+import { Button } from "@/components/ui/Button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/Collapsible";
+import { NavigationSheetPanel, Sheet } from "@/components/ui/Sheet";
 
 type TabletNavigationDrawerProps = {
     isOpen: boolean;
@@ -67,6 +70,7 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
 
         const modal = modalRef.current;
         const drawer = drawerRef.current;
+        const backdrop = backdropRef.current;
         const toggle = toggleRef.current;
         if (!modal || !drawer) return;
 
@@ -75,43 +79,36 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
         let ancestor: HTMLElement | null = modal;
         while (ancestor && ancestor !== document.body) {
             for (const sibling of ancestor.parentElement?.children ?? []) {
-                if (sibling !== ancestor && !sibling.hasAttribute("inert")) {
-                    backgroundElements.push(sibling);
-                    sibling.setAttribute("inert", "");
-                }
+                // Leave noninteractive document metadata alone; its subtree may still be hydrating.
+                if (sibling === ancestor || sibling.hasAttribute("inert") || sibling.matches("style, script, link, meta, template")) continue;
+                backgroundElements.push(sibling);
+                sibling.setAttribute("inert", "");
             }
             ancestor = ancestor.parentElement;
         }
         drawer.removeAttribute("inert");
+        if (backdrop) backdrop.style.pointerEvents = "";
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
 
         const focusDrawer = () => (getFocusableElements(drawer)[0] ?? modal).focus();
         const handleDocumentKeyDown = (event: globalThis.KeyboardEvent) => {
-            if (event.key === "Escape") {
-                event.preventDefault();
-                onClose();
-                return;
-            }
-            if (event.key !== "Tab") return;
+            if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
             const elements = getFocusableElements(modal);
-            const first = elements[0];
-            const last = elements[elements.length - 1];
-            if (!first || !last) {
+            const active = document.activeElement;
+            const index = active instanceof HTMLElement ? elements.indexOf(active) : -1;
+            const adjacent = elements[index + (event.shiftKey ? -1 : 1)];
+            if (index < 0 || !adjacent || drawer.contains(active) !== drawer.contains(adjacent)) {
                 event.preventDefault();
-                modal.focus();
-            } else if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
+                // Crossing the sheet boundary stays in the tablet modal, which also owns the persistent header.
+                event.stopPropagation();
+                (adjacent || (event.shiftKey ? elements.at(-1) : elements[0]) || modal).focus();
             }
         };
         const handleFocusIn = (event: FocusEvent) => {
             if (event.target instanceof Node && !modal.contains(event.target)) focusDrawer();
         };
-        document.addEventListener("keydown", handleDocumentKeyDown);
+        document.addEventListener("keydown", handleDocumentKeyDown, true);
         document.addEventListener("focusin", handleFocusIn);
 
         const focusFrame = requestAnimationFrame(focusDrawer);
@@ -119,9 +116,10 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
         return () => {
             cancelAnimationFrame(focusFrame);
             drawer.setAttribute("inert", "");
+            if (backdrop) backdrop.style.pointerEvents = "none";
             backgroundElements.forEach((element) => element.removeAttribute("inert"));
             document.body.style.overflow = previousOverflow;
-            document.removeEventListener("keydown", handleDocumentKeyDown);
+            document.removeEventListener("keydown", handleDocumentKeyDown, true);
             document.removeEventListener("focusin", handleFocusIn);
             if (release(drawer)) return;
             requestAnimationFrame(() => {
@@ -132,13 +130,12 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
         };
     }, [isOpen, onClose, toggleRef, modalRef, release]);
 
-    const handleToggleServices = () => setServicesExpanded((expanded) => !expanded);
-
     const renderActiveIndicator = () => (
         <span aria-hidden="true" className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-gold-400" />
     );
 
     return (
+        <Sheet open={isOpen} onOpenChange={open => { if (!open && isOpen) onClose(); }} modal={false}>
         <AnimatePresence onExitComplete={() => setServicesExpanded(false)}>
             {isOpen && (
                 <>
@@ -150,9 +147,11 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
                         exit={{ opacity: 0 }}
                         transition={motionTransition}
                         onClick={onClose}
+                        data-slot="sheet-overlay"
                         aria-hidden="true"
                         className="fixed inset-x-0 bottom-0 top-[var(--header-height)] z-[1190] bg-black/60 xl:hidden"
                     />
+                    <NavigationSheetPanel asChild role="presentation" className="bottom-0 right-0 top-[var(--header-height)] z-[1195] w-[44vw] min-w-[17rem] max-w-[30rem] overflow-y-auto bg-[#0D2E2B] px-5 pb-8 pt-4 xl:hidden">
                     <motion.div
                         key="tablet-navigation-drawer"
                         ref={drawerRef}
@@ -161,27 +160,24 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
                         animate={{ x: 0 }}
                         exit={{ x: "100%" }}
                         transition={motionTransition}
-                        className="fixed bottom-0 right-0 top-[var(--header-height)] z-[1195] flex w-[44vw] min-w-[17rem] max-w-[30rem] flex-col overflow-y-auto bg-[#0D2E2B] px-5 pb-8 pt-4 xl:hidden"
                     >
                         <nav aria-label={t("mobileNavigationAria")}>
                             <ul className="m-0 list-none space-y-1 p-0">
-                                <li>
-                                    <button
-                                        type="button"
-                                        id="tablet-services-button"
-                                        onClick={handleToggleServices}
-                                        aria-expanded={servicesExpanded}
-                                        aria-controls="tablet-services-list"
-                                        className={cn(drawerLinkClassName, "w-full justify-between text-left")}
-                                    >
-                                        {isServicesActive && renderActiveIndicator()}
-                                        <span>{t("services")}</span>
-                                        <ChevronDown
-                                            aria-hidden="true"
-                                            className={cn("h-5 w-5 transition-transform motion-reduce:transition-none", servicesExpanded && "rotate-180")}
-                                        />
-                                    </button>
-                                    <ul
+                                <Collapsible asChild open={servicesExpanded} onOpenChange={setServicesExpanded}><li>
+                                    <CollapsibleTrigger asChild aria-controls="tablet-services-list">
+                                        <Button unstyled
+                                            id="tablet-services-button"
+                                            className={cn(drawerLinkClassName, "w-full justify-between text-left")}
+                                        >
+                                            {isServicesActive && renderActiveIndicator()}
+                                            <span>{t("services")}</span>
+                                            <ChevronDown
+                                                aria-hidden="true"
+                                                className={cn("h-5 w-5 transition-transform motion-reduce:transition-none", servicesExpanded && "rotate-180")}
+                                            />
+                                        </Button>
+                                    </CollapsibleTrigger>
+                                    <CollapsibleContent asChild forceMount><ul
                                         id="tablet-services-list"
                                         hidden={!servicesExpanded}
                                         className="m-0 list-none space-y-0.5 p-0 pb-2 pl-3"
@@ -214,8 +210,8 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
                                                 {t("servicesDropdownViewAll")}
                                             </Link>
                                         </li>
-                                    </ul>
-                                </li>
+                                    </ul></CollapsibleContent>
+                                </li></Collapsible>
                                 {navigationLinks.map((link) => {
                                     const isActive = isNavigationPathActive(pathname, link.href);
                                     return (
@@ -237,9 +233,11 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
                         <div aria-hidden="true" className="my-5 h-px bg-white/20" />
                         <LocaleSwitcher dock onLocaleChange={onClose} closeDrawerForLocale={closeDrawerForLocale} />
                     </motion.div>
+                    </NavigationSheetPanel>
                     {localeReturnOpener && <DrawerExitCommit panel={drawerRef} backdrop={backdropRef} onDetached={detached} />}
                 </>
             )}
         </AnimatePresence>
+        </Sheet>
     );
 };

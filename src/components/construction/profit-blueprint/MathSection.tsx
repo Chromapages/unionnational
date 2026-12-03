@@ -5,6 +5,9 @@ import { ArrowRight, TrendingDown, TrendingUp, Calculator } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CONSTRUCTION_BLUEPRINT_PRICE } from "@/lib/shop/commerce";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
+import { Badge } from "@/components/ui/Badge";
 
 const LOW_MARGIN = 0.05;
 const HIGH_MARGIN = 0.18;
@@ -27,10 +30,10 @@ export function MathSection() {
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <RevealOnScroll>
                     <div className="text-center mb-8 md:mb-10">
-                        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200/60 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] text-rose-700 mb-4 sm:mb-5 hover:scale-[1.02] active:scale-95 transition-all">
-                            <Calculator className="w-3.5 h-3.5 animate-pulse" />
+                        <Badge variant="destructive" className="mb-4 gap-2 px-3.5 py-1.5 font-bold uppercase tracking-wider sm:mb-5">
+                            <Calculator aria-hidden="true" />
                             The Cost of Inaction
-                        </span>
+                        </Badge>
                         <h2 className="text-3xl xs:text-4xl md:text-5xl lg:text-6xl font-black font-heading text-brand-900 tracking-tighter sm:tracking-tight leading-[1.1] sm:leading-[1.05] uppercase">
                             The Math Most <br className="xs:hidden" /> Contractors
                             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-rose-600 to-rose-800 italic font-black pr-2 sm:pr-4 drop-shadow-[0_2px_10px_rgba(225,29,72,0.18)]">
@@ -52,7 +55,7 @@ export function MathSection() {
                         <div className="text-3xl xs:text-4xl font-black text-brand-900 font-data mb-4 tabular-nums">
                             {fmt(revenue)}
                         </div>
-                        <input
+                        <Input unstyled
                             id="revenue-slider"
                             type="range"
                             min={250000}
@@ -179,13 +182,13 @@ export function MathSection() {
                 {/* CTA */}
                 <RevealOnScroll delay={500}>
                     <div className="text-center px-4">
-                        <a
+                        <Button asChild unstyled><a
                             href="#book-sales"
                             className="inline-flex items-center justify-center gap-2 px-6 py-4 xs:px-10 xs:py-5 bg-gold-500 hover:bg-gold-600 text-white font-black uppercase tracking-wider text-xs xs:text-sm sm:text-base rounded-full transition-colors shadow-lg shadow-gold-500/30 w-full xs:w-auto focus:outline-none focus:ring-2 focus:ring-gold-500 cursor-pointer"
                         >
                             <span>{t("offerDetails")}</span>
                             <ArrowRight size={18} className="shrink-0" />
-                        </a>
+                        </a></Button>
                         <p className="mt-3 text-xs font-bold text-slate-600">
                             {t("offerLine", { price: CONSTRUCTION_BLUEPRINT_PRICE })}
                         </p>

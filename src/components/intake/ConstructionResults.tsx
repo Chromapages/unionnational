@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BOOKING_ROUTE } from "@/lib/booking";
+import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/Alert";
 
 interface ConstructionResultsProps {
     score: number;
@@ -86,29 +88,27 @@ export const ConstructionResults = ({ score, label, urgency, highIntent }: Const
                     </div>
 
                     {highIntent && (
-                        <div className="mt-8 p-4 bg-rose-50 border border-rose-100 rounded-2xl flex items-center gap-4 text-left max-w-xl mx-auto">
-                            <ShieldAlert className="text-rose-500 shrink-0" size={32} />
-                            <div>
-                                <p className="text-rose-900 font-bold text-sm uppercase tracking-tight">High Priority Vulnerability</p>
-                                <p className="text-rose-700 text-xs italic">Your revenue scale combined with current visibility gaps creates a high risk for tax overpayment and cash flow instability.</p>
-                            </div>
-                        </div>
+                        <Alert variant="warning" role={undefined} className="mx-auto mt-8 max-w-xl text-left">
+                            <ShieldAlert aria-hidden="true" />
+                            <AlertTitle>High Priority Vulnerability</AlertTitle>
+                            <AlertDescription>Your revenue scale combined with current visibility gaps creates a high risk for tax overpayment and cash flow instability.</AlertDescription>
+                        </Alert>
                     )}
                 </div>
 
                 <div className="mt-16 flex flex-col sm:flex-row gap-4 justify-center">
-                    <button 
+                    <Button unstyled type="submit" 
                         onClick={() => window.open(bookingUrl, '_blank')}
                         className="bg-brand-900 text-white font-black px-10 py-5 rounded-2xl flex items-center justify-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all text-sm uppercase tracking-widest shadow-2xl shadow-brand-900/20 group"
                     >
                         Book Strategy Call Now <Calendar className="w-5 h-5 group-hover:rotate-12 transition-transform" />
-                    </button>
-                    <button 
+                    </Button>
+                    <Button unstyled type="submit" 
                         onClick={() => router.push("/shop")}
                         className="bg-white border-2 border-slate-100 text-brand-900 font-black px-10 py-5 rounded-2xl flex items-center justify-center gap-4 hover:border-gold-500 transition-all text-sm uppercase tracking-widest group"
                     >
                         Buy the Blueprint Book <BookOpen className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                    </button>
+                    </Button>
                 </div>
             </div>
 
@@ -152,12 +152,12 @@ export const ConstructionResults = ({ score, label, urgency, highIntent }: Const
                         </div>
                     </div>
 
-                    <button 
+                    <Button unstyled type="submit" 
                         onClick={() => window.open(bookingUrl, '_blank')}
                         className="mt-10 w-full py-4 border-2 border-brand-900 rounded-xl text-brand-900 font-black text-xs uppercase tracking-[0.2em] hover:bg-brand-900 hover:text-white transition-all flex items-center justify-center gap-3"
                     >
                         Schedule Audit <ArrowRight size={16} />
-                    </button>
+                    </Button>
                 </div>
             </div>
 

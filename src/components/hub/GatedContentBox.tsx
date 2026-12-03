@@ -1,6 +1,7 @@
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { safeHref } from "@/lib/security/content-urls";
+import { Button } from "@/components/ui/Button";
 
 export function GatedContentBox({ locale = "en", className }: { locale?: string; className?: string }) {
     return (
@@ -18,10 +19,10 @@ export function GatedContentBox({ locale = "en", className }: { locale?: string;
                     ? "Comparta sus datos de contacto y su pregunta para solicitar orientación de nuestro equipo."
                     : "Share your contact details and question to request guidance from our team."}
             </p>
-            <a href={locale === "es" ? "/es/contact" : "/en/contact"} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold-500 px-4 py-2.5 text-sm font-semibold text-brand-950 hover:bg-gold-400">
+            <Button asChild unstyled><a href={locale === "es" ? "/es/contact" : "/en/contact"} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold-500 px-4 py-2.5 text-sm font-semibold text-brand-950 hover:bg-gold-400">
                 {locale === "es" ? "Solicitar orientación" : "Request guidance"}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            </a></Button>
         </div>
     );
 }
@@ -31,7 +32,7 @@ export function GatedPdfButton({ pdfUrl, locale = "en", className }: { pdfUrl?: 
     if (!safePdfUrl) return null;
 
     return (
-        <a
+        <Button asChild unstyled><a
             href={safePdfUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -39,6 +40,6 @@ export function GatedPdfButton({ pdfUrl, locale = "en", className }: { pdfUrl?: 
         >
             {locale === "es" ? "Abrir PDF" : "Open PDF"}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </a>
+        </a></Button>
     );
 }

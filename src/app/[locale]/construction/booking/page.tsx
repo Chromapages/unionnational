@@ -3,6 +3,8 @@ import Link from "next/link";
 import { BookingCalendar } from "@/components/booking/BookingCalendar";
 import { X, CheckCircle2, Palmtree, Calendar } from "lucide-react";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
@@ -28,13 +30,13 @@ export default async function ConstructionBookingPage(props: { params: Promise<{
                         <span className="text-xs font-bold uppercase tracking-widest text-brand-400">
                             Step 3 of 3: Booking
                         </span>
-                        <Link
+                        <Button asChild unstyled><Link
                             href="/vsl/construction"
                             className="p-2 rounded-full hover:bg-brand-800 text-brand-400 hover:text-white transition-colors"
                             aria-label="Close booking and return to VSL"
                         >
                             <X className="w-5 h-5" />
-                        </Link>
+                        </Link></Button>
                     </div>
                 </div>
                 {/* Progress Bar (100%) */}
@@ -53,10 +55,10 @@ export default async function ConstructionBookingPage(props: { params: Promise<{
                     <div className="lg:sticky lg:top-32 space-y-8">
 
                         {/* Approval Badge */}
-                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-bold uppercase tracking-widest">
-                            <CheckCircle2 className="w-4 h-4" />
+                        <Badge variant="inverse" className="gap-2 border-emerald-400/40 px-4 py-2 text-sm font-bold uppercase tracking-wider text-emerald-300">
+                            <CheckCircle2 aria-hidden="true" />
                             Application Approved
-                        </div>
+                        </Badge>
 
                         <div className="space-y-4">
                             <h1 className="text-4xl md:text-5xl font-bold text-white font-heading leading-tight">
@@ -76,9 +78,9 @@ export default async function ConstructionBookingPage(props: { params: Promise<{
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-gold-500/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
 
                                 {/* Badge */}
-                                <span className="inline-block px-3 py-1 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-brand-900 text-xs font-bold uppercase tracking-wider mb-4 shadow-lg shadow-gold-500/20">
+                                <Badge variant="accent" className="mb-4 border-gold-400 bg-gold-400 px-3 py-1 font-bold uppercase tracking-wider text-brand-950">
                                     Fast Action Bonus
-                                </span>
+                                </Badge>
 
                                 <div className="flex items-start gap-4 mb-4">
                                     <div className="w-12 h-12 rounded-xl bg-brand-800 border border-brand-700 flex items-center justify-center shrink-0 text-gold-400">

@@ -13,6 +13,7 @@ import { extractString, cn } from "@/lib/utils";
 import { buildCartItemKey } from "@/lib/shop/types";
 import { useCartStore } from "@/store/useCartStore";
 import { ConstructionBookSalesSection } from "@/components/construction/profit-blueprint/ConstructionBookSalesSection";
+import { Button } from "@/components/ui/Button";
 
 export interface ProductEdition {
     id: string;
@@ -122,9 +123,9 @@ export function ProductHero({
                         {activeMedia?.type === "video" ? <VideoEmbed videoUrl={activeMedia.url} posterImage={videoThumbnail?.url} /> : activeMedia ? <Image src={activeMedia.url} alt={title} fill priority sizes="(max-width: 768px) 70vw, 352px" className="object-contain" placeholder={activeMedia.metadata?.lqip ? "blur" : "empty"} blurDataURL={activeMedia.metadata?.lqip} /> : <BookOpen className="absolute inset-0 m-auto size-16 text-brand-500" aria-hidden="true" />}
                     </div>
                 </div>
-                {media.length > 1 && <div className="mt-4 flex flex-wrap justify-center gap-3">{media.map((entry, index) => <button key={entry.url} type="button" aria-label={t("viewMedia", { type: entry.type === "video" ? t("video") : t("image"), number: index + 1 })} aria-pressed={mediaIndex === index} onClick={() => setMediaIndex(index)} className={cn("relative min-h-14 w-14 overflow-hidden rounded-lg border-2 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700", mediaIndex === index ? "border-brand-500" : "border-slate-600")}>
+                {media.length > 1 && <div className="mt-4 flex flex-wrap justify-center gap-3">{media.map((entry, index) => <Button unstyled key={entry.url} type="button" aria-label={t("viewMedia", { type: entry.type === "video" ? t("video") : t("image"), number: index + 1 })} aria-pressed={mediaIndex === index} onClick={() => setMediaIndex(index)} className={cn("relative min-h-14 w-14 overflow-hidden rounded-lg border-2 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700", mediaIndex === index ? "border-brand-500" : "border-slate-600")}>
                     {entry.type === "video" ? <Play className="m-auto size-6 text-brand-500" aria-hidden="true" /> : <Image src={entry.url} alt="" fill sizes="56px" className="object-contain p-1" />}
-                </button>)}</div>}
+                </Button>)}</div>}
                 <ul data-book-highlights className="grid grid-cols-3 gap-2 py-6 sm:gap-4 sm:py-8">
                     {bookHighlightIcons[highlightGroup].map((Icon, index) => <li key={index} className="min-w-0 px-1 text-center [&:not(:first-child)]:border-l [&:not(:first-child)]:border-slate-200 sm:px-3">
                         <span className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-brand-50 text-brand-500 sm:size-16"><Icon className="size-6 sm:size-8" aria-hidden="true" /></span>
@@ -142,9 +143,9 @@ export function ProductHero({
                     {isBlueprint ? <ConstructionBookSalesSection checkout={blueprintCheckout} /> : <>
                     {selectedEdition && <div className="mb-4"><span data-selected-price={selectedEdition.price} className="font-data text-4xl font-bold tabular-nums text-brand-900 sm:text-5xl">{formatProductPrice(selectedEdition.price)}</span><span data-selected-format className="sr-only">{selectedEdition.name}</span></div>}
                     {sortedEditions.length > 0 && <ProductOfferSelector editions={sortedEditions} selectedId={selectedEdition?.id || ""} groupId={"format-" + id} onSelect={setSelectedId} />}
-                    {canAdd ? <button id="product-add-to-cart" type="button" onClick={handleAddToCart} className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border border-gold-800 bg-gold-500 px-6 py-4 font-heading text-lg font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700">
+                    {canAdd ? <Button unstyled id="product-add-to-cart" type="button" onClick={handleAddToCart} className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border border-gold-800 bg-gold-500 px-6 py-4 font-heading text-lg font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700">
                         <ShoppingCart className="size-6" aria-hidden="true" />{t("addToCart")}
-                    </button> : <p className="mt-3 text-sm leading-relaxed text-slate-700">{page("purchaseUnavailable")}</p>}
+                    </Button> : <p className="mt-3 text-sm leading-relaxed text-slate-700">{page("purchaseUnavailable")}</p>}
                     {selectedEdition && <div data-purchase-support className="mt-6 grid gap-5 sm:grid-cols-2">
                         <div className="flex min-w-0 items-start gap-3"><Package className="mt-1 size-7 shrink-0 text-brand-500" aria-hidden="true" /><div><p className="font-heading text-sm font-bold text-brand-900">{page("editionContents")}</p><p className="mt-1 text-sm leading-relaxed text-slate-700">{selectedEdition.description || selectedEdition.name}</p></div></div>
                         <div className="flex min-w-0 items-start gap-3"><ShieldCheck className="mt-1 size-7 shrink-0 text-brand-500" aria-hidden="true" /><div><p className="font-heading text-sm font-bold text-brand-900">{page("stripeCheckout")}</p><p className="mt-1 text-sm leading-relaxed text-slate-700">{page("cartCheckout")}</p></div></div>

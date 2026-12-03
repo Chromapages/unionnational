@@ -2,8 +2,12 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { formatCurrency } from "@/lib/scorp-advantage/calculator";
+import { Button } from "@/components/ui/Button";
+import { Input, NativeSelect } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 export type SCorpEstimatorFormData = {
     firstName: string;
@@ -156,23 +160,23 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                     <div className="mt-8 grid gap-5 md:grid-cols-2">
                         <div>
                             <label htmlFor="firstName" className="font-semibold text-gray-900">First name</label>
-                            <input id="firstName" className={fieldClass()} value={formData.firstName} onChange={(event) => updateField("firstName", event.target.value)} required />
+                            <Input unstyled id="firstName" className={fieldClass()} value={formData.firstName} onChange={(event) => updateField("firstName", event.target.value)} required />
                         </div>
                         <div>
                             <label htmlFor="lastName" className="font-semibold text-gray-900">Last name</label>
-                            <input id="lastName" className={fieldClass()} value={formData.lastName} onChange={(event) => updateField("lastName", event.target.value)} required />
+                            <Input unstyled id="lastName" className={fieldClass()} value={formData.lastName} onChange={(event) => updateField("lastName", event.target.value)} required />
                         </div>
                         <div>
                             <label htmlFor="email" className="font-semibold text-gray-900">Email</label>
-                            <input id="email" type="email" className={fieldClass()} value={formData.email} onChange={(event) => updateField("email", event.target.value)} required />
+                            <Input unstyled id="email" type="email" className={fieldClass()} value={formData.email} onChange={(event) => updateField("email", event.target.value)} required />
                         </div>
                         <div>
                             <label htmlFor="phone" className="font-semibold text-gray-900">Phone (optional)</label>
-                            <input id="phone" type="tel" className={fieldClass()} value={formData.phone} onChange={(event) => updateField("phone", event.target.value)} />
+                            <Input unstyled id="phone" type="tel" className={fieldClass()} value={formData.phone} onChange={(event) => updateField("phone", event.target.value)} />
                         </div>
                         <div className="md:col-span-2">
                             <label htmlFor="businessName" className="font-semibold text-gray-900">Business name (optional)</label>
-                            <input id="businessName" className={fieldClass()} value={formData.businessName} onChange={(event) => updateField("businessName", event.target.value)} />
+                            <Input unstyled id="businessName" className={fieldClass()} value={formData.businessName} onChange={(event) => updateField("businessName", event.target.value)} />
                         </div>
                     </div>
                 </div>
@@ -189,7 +193,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                         <div className="mt-4 grid gap-3">
                             {entityOptions.map((option) => (
                                 <label key={option.value} className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-4 text-gray-700 transition hover:border-indigo-600">
-                                    <input type="radio" name="entityType" value={option.value} checked={formData.entityType === option.value} onChange={() => updateField("entityType", option.value)} />
+                                    <Input unstyled type="radio" name="entityType" value={option.value} checked={formData.entityType === option.value} onChange={() => updateField("entityType", option.value)} />
                                     {option.label}
                                 </label>
                             ))}
@@ -198,7 +202,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
 
                     <div className="mt-6">
                         <label htmlFor="nicheVertical" className="font-semibold text-gray-900">Niche vertical</label>
-                        <select id="nicheVertical" className={fieldClass()} value={formData.nicheVertical} onChange={(event) => updateField("nicheVertical", event.target.value as SCorpEstimatorFormData["nicheVertical"])}>
+                        <NativeSelect unstyled id="nicheVertical" wrapperClassName="mt-2" className={`${fieldClass()} mt-0`} value={formData.nicheVertical} onChange={(event) => updateField("nicheVertical", event.target.value as SCorpEstimatorFormData["nicheVertical"])}>
                             <option value="CONSTRUCTION">Construction / HVAC</option>
                             <option value="REAL_ESTATE">Real Estate</option>
                             <option value="RESTAURANT">Restaurant / Food Service</option>
@@ -206,7 +210,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                             <option value="INSURANCE">Insurance Agency</option>
                             <option value="SERVICE">General Service Business</option>
                             <option value="OTHER">Other</option>
-                        </select>
+                        </NativeSelect>
                     </div>
                 </div>
             )}
@@ -222,7 +226,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                         <div className="mt-4 grid gap-3 md:grid-cols-2">
                             {revenueOptions.map((option) => (
                                 <label key={option.value} className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-4 text-gray-700 transition hover:border-indigo-600">
-                                    <input type="radio" name="annualRevenueBand" value={option.value} checked={formData.annualRevenueBand === option.value} onChange={() => updateField("annualRevenueBand", option.value)} />
+                                    <Input unstyled type="radio" name="annualRevenueBand" value={option.value} checked={formData.annualRevenueBand === option.value} onChange={() => updateField("annualRevenueBand", option.value)} />
                                     {option.label}
                                 </label>
                             ))}
@@ -233,7 +237,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                         <label htmlFor="estimatedNetProfit" className="font-semibold text-gray-900">
                             Estimated annual net profit: {formatCurrency(formData.estimatedNetProfit)}
                         </label>
-                        <input
+                        <Input unstyled
                             id="estimatedNetProfit"
                             type="range"
                             min={0}
@@ -243,7 +247,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                             onChange={(event) => updateField("estimatedNetProfit", Number(event.target.value))}
                             className="mt-4 w-full accent-indigo-600"
                         />
-                        <input
+                        <Input unstyled
                             id="estimatedNetProfitNumber"
                             type="number"
                             min={0}
@@ -270,7 +274,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                         <div className="mt-4 grid gap-3">
                             {painOptions.map((option) => (
                                 <label key={option.value} className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-4 text-gray-700 transition hover:border-indigo-600">
-                                    <input type="radio" name="primaryPainPoint" value={option.value} checked={formData.primaryPainPoint === option.value} onChange={() => updateField("primaryPainPoint", option.value)} />
+                                    <Input unstyled type="radio" name="primaryPainPoint" value={option.value} checked={formData.primaryPainPoint === option.value} onChange={() => updateField("primaryPainPoint", option.value)} />
                                     {option.label}
                                 </label>
                             ))}
@@ -282,7 +286,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                         <div className="mt-4 grid gap-3">
                             {urgencyOptions.map((option) => (
                                 <label key={option.value} className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-4 text-gray-700 transition hover:border-indigo-600">
-                                    <input type="radio" name="urgencyLevel" value={option.value} checked={formData.urgencyLevel === option.value} onChange={() => updateField("urgencyLevel", option.value)} />
+                                    <Input unstyled type="radio" name="urgencyLevel" value={option.value} checked={formData.urgencyLevel === option.value} onChange={() => updateField("urgencyLevel", option.value)} />
                                     {option.label}
                                 </label>
                             ))}
@@ -292,13 +296,11 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
             )}
 
             {error && (
-                <div className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
-                    {error}
-                </div>
+                <Alert variant="destructive" className="mt-6"><AlertDescription>{error}</AlertDescription></Alert>
             )}
 
             <div className="mt-10 flex flex-col-reverse gap-4 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                <button
+                <Button unstyled
                     type="button"
                     onClick={() => setStep((current) => Math.max(current - 1, 1))}
                     disabled={step === 1 || isLoading}
@@ -306,9 +308,9 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                 >
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     Back
-                </button>
+                </Button>
 
-                <button
+                <Button unstyled
                     type="button"
                     onClick={step === 4 ? submit : goNext}
                     disabled={isLoading}
@@ -316,7 +318,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                 >
                     {isLoading ? (
                         <>
-                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            <Spinner />
                             Submitting your assessment...
                         </>
                     ) : (
@@ -325,7 +327,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                             <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </>
                     )}
-                </button>
+                </Button>
             </div>
         </div>
     );

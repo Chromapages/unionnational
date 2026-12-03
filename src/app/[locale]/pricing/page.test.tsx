@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PricingPage, { generateMetadata } from "./page";
 import { getPricingContent } from "@/lib/pricing/data";
@@ -38,6 +39,10 @@ describe("pricing page editorial sources", () => {
         const schema = JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!);
         expect(schema.mainEntity).toHaveLength(1);
         expect(schema.mainEntity[0].name).toBe("¿Qué incluye?");
+        const question = screen.getByRole("button", { name: "¿Qué incluye?" });
+        expect(question).toHaveAttribute("aria-expanded", "false");
+        await userEvent.click(question);
+        expect(question).toHaveAttribute("aria-expanded", "true");
         expect(schema.mainEntity[0].acceptedAnswer.text).toBe(screen.getByText("Federal y Utah, según el servicio.").textContent);
         expect(screen.queryByText("Unpublished empty question")).not.toBeInTheDocument();
     });

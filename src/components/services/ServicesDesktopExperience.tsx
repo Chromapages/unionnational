@@ -14,6 +14,10 @@ import type { PricingTier } from "@/types/sanity";
 import { formatOfferPrice, getOfferHref, pricingOffersSchema } from "@/lib/pricing/offers";
 import { TaxResolutionSection } from "./TaxResolutionSection";
 import { IndustryDiscovery } from "@/components/industries/IndustryDiscovery";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/Accordion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 
 type ChallengeKey = "tax" | "numbers" | "notice" | "decisions" | "operations";
 
@@ -79,28 +83,21 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
         <div className="mb-3 flex items-center gap-3"><p className="text-xs font-semibold uppercase tracking-[.14em] text-gold-700 sm:text-sm">{t("challenge.eyebrow")}</p><span className="h-px w-20 bg-gold-600" aria-hidden="true" /></div>
         <h2 id="challenge-heading" className={sectionHeading}>{t("challenge.title")}</h2>
         <p className="mt-3 max-w-[45rem] text-base leading-relaxed text-slate-700 sm:text-lg">{t("challenge.subtitle")}</p>
-        <div role="tablist" aria-labelledby="challenge-heading" className="mt-6 grid grid-cols-6 gap-2 sm:gap-3 lg:grid-cols-5">
-          {challenges.map(({ key, icon: Icon, firstStep }, index) => (
-            <button key={key} id={`services-problem-${key}`} type="button" role="tab" aria-selected={selected === index} aria-controls="challenge-recommendations" tabIndex={selected === index ? 0 : -1} onClick={() => setSelected(index)}
-              onKeyDown={event => {
-                let next: number | undefined;
-                if (event.key === "ArrowRight") next = (index + 1) % challenges.length;
-                else if (event.key === "ArrowLeft") next = (index - 1 + challenges.length) % challenges.length;
-                else if (event.key === "Home") next = 0;
-                else if (event.key === "End") next = challenges.length - 1;
-                if (next === undefined) return;
-                event.preventDefault();
-                setSelected(next);
-                document.getElementById(`services-problem-${challenges[next].key}`)?.focus();
-              }}
-              className={`flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-xl border p-2 text-center text-sm font-semibold leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 sm:px-4 sm:text-base lg:col-span-1 lg:flex-row lg:justify-start lg:gap-3 lg:text-left ${firstStep ? "col-span-2" : "col-span-3"} ${selected === index ? "border-brand-900 bg-brand-900 text-white" : "border-brand-100 bg-white text-brand-950 hover:border-gold-700"}`}>
-              <Icon className={`size-5 shrink-0 sm:size-6 ${selected === index ? "text-gold-200" : "text-gold-800"}`} strokeWidth={1.6} aria-hidden="true" />
-              <span className="min-w-0 break-words">{t(`challenge.options.${key}.title`)}</span>
-            </button>
-          ))}
-        </div>
+        <Tabs value={String(selected)} onValueChange={value => setSelected(Number(value))}>
+          <TabsList aria-labelledby="challenge-heading" className="mt-6 grid grid-cols-6 gap-2 sm:gap-3 lg:grid-cols-5">
+            {challenges.map(({ key, icon: Icon, firstStep }, index) => (
+              <TabsTrigger key={key} value={String(index)} id={`services-problem-${key}`}
+                className={`flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-brand-100 bg-white p-2 text-center text-sm font-semibold leading-snug text-brand-950 hover:border-gold-700 focus-visible:outline-offset-2 focus-visible:outline-gold-700 data-[state=active]:border-brand-900 data-[state=active]:bg-brand-900 data-[state=active]:text-white data-[state=active]:hover:border-brand-900 sm:px-4 sm:text-base lg:col-span-1 lg:flex-row lg:justify-start lg:gap-3 lg:text-left ${firstStep ? "col-span-2" : "col-span-3"}`}>
+                <Icon className="size-5 shrink-0 text-gold-800 group-data-[state=active]:text-gold-200 sm:size-6" strokeWidth={1.6} aria-hidden="true" />
+                <span className="min-w-0 break-words">{t(`challenge.options.${key}.title`)}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
 
-        <div id="challenge-recommendations" role="tabpanel" tabIndex={0} aria-labelledby={`services-problem-${active.key}`} className="@container mt-6 rounded-xl bg-[#f4f8f5] p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 sm:p-6">
+          <div id="challenge-recommendations">
+            {challenges.map(({ key }, index) => (
+              <TabsContent key={key} value={String(index)} aria-labelledby={`services-problem-${key}`} className="@container mt-6 rounded-xl bg-[#f4f8f5] p-4 focus-visible:outline-gold-600 sm:p-6">
+                {selected === index && <>
           {active.firstStep && (
             <div className="grid gap-5 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:items-end">
               <div className="min-w-0">
@@ -108,10 +105,10 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
                 <p className="mt-4 font-semibold text-brand-950">{t("challenge.firstConversation")}</p>
                 <p className="mt-1 max-w-[65ch] text-base leading-relaxed text-slate-700">{t(`challenge.options.${active.key}.firstStep.conversation`)}</p>
               </div>
-              <Link href={active.firstStep} className="inline-flex min-h-12 w-full scroll-mb-20 items-center justify-center gap-3 rounded-lg bg-gold-500 px-5 py-3 text-center font-heading font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 @min-[48rem]:w-auto">
+              <Button asChild unstyled><Link href={active.firstStep} className="inline-flex min-h-12 w-full scroll-mb-20 items-center justify-center gap-3 rounded-lg bg-gold-500 px-5 py-3 text-center font-heading font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 @min-[48rem]:w-auto">
                 <span className="min-w-0">{t(`challenge.options.${active.key}.firstStep.action`)}</span>
                 <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
-              </Link>
+              </Link></Button>
             </div>
           )}
           {active.services.length > 0 && <Recommendations key={active.key} className={active.firstStep ? "group mt-5 border-t border-brand-100 pt-1" : undefined}>
@@ -140,7 +137,7 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
                 const Icon = serviceIcons[slug];
                 const offers = pricingOffersSchema.parse(service?.pricingOffers);
                 return (
-                  <article key={`${active.key}-${slug}`} data-priority-service={rank} className={`flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white ${featured ? "border-gold-500" : "border-slate-200"}`}>
+                  <Card asChild key={`${active.key}-${slug}`} className={`flex min-w-0 flex-col overflow-hidden ${featured ? "border-gold-500" : ""}`}><article data-priority-service={rank}>
                     <div className={`flex min-h-[3.25rem] flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b px-5 py-3 ${featured ? "border-brand-900 bg-[linear-gradient(125deg,#0c3931,#06352f)] text-white" : "border-slate-200 bg-[#f0f5f2] text-[#0b3531]"}`}>
                       <p className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.08em] ${featured ? "text-gold-200" : ""}`}>{featured ? <Star className="size-4 fill-current" aria-hidden="true" /> : null}{t(`challenge.ranks.${rank}.label`)}</p>
                       <p className={`text-xs leading-relaxed ${featured ? "text-white/80" : "text-[#596d77]"}`}>{t(`challenge.ranks.${rank}.detail`)}</p>
@@ -160,11 +157,11 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
                               {offer.priceNote && <p className="mt-2 text-sm leading-relaxed text-[#596d77]">{offer.priceNote}</p>}
                             </div>) : <p data-service-price className="mt-1 font-heading text-xl font-bold leading-tight text-[#071923]">{contactPrice}</p>}
                           </div>
-                          <Link href={href} data-service-href={slug} className={`inline-flex min-h-14 items-center justify-center gap-3 rounded-full px-5 py-3 text-center font-heading text-sm font-bold text-[#071923] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 ${featured && !active.firstStep ? "bg-[linear-gradient(110deg,#f0c54b,#dfb236)] hover:brightness-105" : "border border-gold-500 hover:bg-gold-50"} ${featured ? "" : "mt-4 w-full"}`}><span className="min-w-0">{t(`challenge.actions.${slug}`)}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link>
+                          <Button asChild unstyled><Link href={href} data-service-href={slug} className={`inline-flex min-h-14 items-center justify-center gap-3 rounded-full px-5 py-3 text-center font-heading text-sm font-bold text-[#071923] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 ${featured && !active.firstStep ? "bg-[linear-gradient(110deg,#f0c54b,#dfb236)] hover:brightness-105" : "border border-gold-500 hover:bg-gold-50"} ${featured ? "" : "mt-4 w-full"}`}><span className="min-w-0">{t(`challenge.actions.${slug}`)}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link></Button>
                         </div>
                       </div>
                     </div>
-                  </article>
+                  </article></Card>
                 );
               })}
             </div>
@@ -174,23 +171,27 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
             </div>
             <p className="mt-5 flex items-start gap-3 border-t border-[#d5e0db] pt-4 text-sm leading-relaxed text-[#596d77]"><Info className="size-5 shrink-0 text-[#294641]" aria-hidden="true" />{t("challenge.priceScope")}</p>
           </Recommendations>}
-        </div>
+                </>}
+              </TabsContent>
+            ))}
+          </div>
+        </Tabs>
       </section>
 
       <IndustryDiscovery />
       <TaxResolutionSection />
 
       <section aria-labelledby="services-health-assessment-heading" className={`${container} py-10 lg:py-12`}>
-          <div className="flex flex-col gap-6 rounded-xl border border-slate-200 bg-[#faf9f6] p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:p-8">
+          <Card className="flex flex-col gap-6 bg-[#faf9f6] p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:p-8">
             <div className="min-w-0 max-w-[52rem]">
               <h2 id="services-health-assessment-heading" className={sectionHeading}>{t("healthAssessment.heading")}</h2>
               <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-slate-700 sm:text-lg">{t("healthAssessment.body")}</p>
             </div>
-            <Link href="/health-check" className="inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-3 rounded-full bg-[#0d4640] px-6 py-3 text-center font-heading text-base font-bold text-white hover:bg-brand-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 sm:w-auto">
+            <Button asChild unstyled><Link href="/health-check" className="inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-3 rounded-full bg-[#0d4640] px-6 py-3 text-center font-heading text-base font-bold text-white hover:bg-brand-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 sm:w-auto">
               <span className="min-w-0">{t("healthAssessment.cta")}</span>
               <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
-            </Link>
-          </div>
+            </Link></Button>
+          </Card>
       </section>
 
       <section id="support-plans" aria-labelledby="packages-heading" className={`${container} border-t border-slate-200 py-10 lg:py-12`}>
@@ -198,7 +199,7 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
         <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-slate-700 sm:text-lg">{locale === "es" ? "Revise el alcance de cada oferta. Los servicios adicionales se cotizan por separado." : "Review the scope of each offer. Additional services are quoted separately."}</p>
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {advisoryTiers.map(tier => (
-            <article key={tier._id} data-support-plan={tier._id} className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-5 sm:p-7">
+            <Card asChild key={tier._id} className="flex min-w-0 flex-col p-5 sm:p-7"><article data-support-plan={tier._id}>
               <h3 className="font-heading text-2xl font-bold leading-tight tracking-tight">{tier.name}</h3>
               {tier.tagline && <p className="mt-2 text-base leading-relaxed text-slate-700">{tier.tagline}</p>}
               <p data-plan-price className="mt-5 font-heading text-3xl font-bold leading-tight tracking-tight">{formatOfferPrice(tier, locale)}</p>
@@ -207,7 +208,7 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
               {tier.includes && <p className="mt-4 text-base leading-relaxed text-slate-700">{tier.includes}</p>}
               {!!tier.features?.length && <ul className="mt-5 space-y-3">{tier.features.map(feature => <li key={feature} className="flex items-start gap-3 text-base leading-snug"><Check className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden="true" /><span className="min-w-0">{feature}</span></li>)}</ul>}
               <NextLink href={getOfferHref(tier, locale)} className="mt-6 inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-brand-700 px-5 py-3 text-center font-heading text-base font-bold text-brand-900 hover:bg-brand-50 active:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600"><span>{tier.ctaText || (locale === "es" ? "Consultar servicio" : "Ask about service")}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></NextLink>
-            </article>
+            </article></Card>
           ))}
         </div>
         {!advisoryTiers.length && <p className="mt-6 text-base font-semibold text-brand-900">{contactPrice}</p>}
@@ -237,7 +238,7 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
               </ol>
               <p className="mt-3 flex items-center gap-4 text-[.65rem] font-semibold uppercase tracking-[.2em] text-slate-700 sm:text-xs"><span className="h-px w-9 shrink-0 bg-gold-700" aria-hidden="true" />{t("process.footerCaption")}</p>
             </div>
-            <article aria-labelledby="result-heading" className="grid min-w-0 gap-6 rounded-2xl border border-slate-200 bg-white/80 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,.9fr)] lg:gap-7">
+            <Card asChild className="grid min-w-0 gap-6 rounded-2xl bg-white/80 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,.9fr)] lg:gap-7"><article aria-labelledby="result-heading">
               <div className="flex min-w-0 flex-col lg:py-1">
                 <div className="flex items-center gap-4"><p className="shrink-0 text-xs font-semibold uppercase tracking-[.16em] text-gold-800 sm:text-sm">{t("results.eyebrow")}</p><span className="h-px w-full max-w-48 bg-gold-600" aria-hidden="true" /></div>
                 <h3 id="result-heading" className="mt-4 whitespace-pre-line font-heading text-[clamp(1.6rem,2.2vw,2.25rem)] font-bold leading-[1.18] tracking-[-.02em] text-brand-950">{t("results.title")}</h3>
@@ -250,8 +251,8 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
                   <figcaption className="mt-4 text-sm leading-relaxed"><span className="block font-semibold text-brand-950">{resultT("authorName")}</span><span className="block text-slate-700">{resultT("authorRole")}</span></figcaption>
                 </figure>
                 <div className="mt-auto pt-5">
-                  <Link href="/industries#torres-story" className="hidden min-h-14 items-center justify-center gap-3 rounded-full bg-[#0d4640] px-7 py-3 text-center text-base font-semibold text-white hover:bg-brand-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 xl:inline-flex">{t("results.readStory")}<ArrowRight className="size-5 shrink-0 text-gold-200" aria-hidden="true" /></Link>
-                  <Link href="/industries#torres-story" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#0d4640] px-7 py-3 text-center text-base font-semibold text-white hover:bg-brand-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 xl:hidden">{t("results.readStory")}<ArrowRight className="size-5 shrink-0 text-gold-200" aria-hidden="true" /></Link>
+                  <Button asChild unstyled><Link href="/industries#torres-story" className="hidden min-h-14 items-center justify-center gap-3 rounded-full bg-[#0d4640] px-7 py-3 text-center text-base font-semibold text-white hover:bg-brand-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 xl:inline-flex">{t("results.readStory")}<ArrowRight className="size-5 shrink-0 text-gold-200" aria-hidden="true" /></Link></Button>
+                  <Button asChild unstyled><Link href="/industries#torres-story" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#0d4640] px-7 py-3 text-center text-base font-semibold text-white hover:bg-brand-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 xl:hidden">{t("results.readStory")}<ArrowRight className="size-5 shrink-0 text-gold-200" aria-hidden="true" /></Link></Button>
                 </div>
               </div>
               <div className="relative hidden min-h-[34rem] overflow-hidden rounded-xl lg:block" aria-hidden="true">
@@ -260,7 +261,7 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
                 <div className="absolute left-6 right-6 top-8"><p className="max-w-44 whitespace-pre-line text-lg font-semibold uppercase leading-[1.25] tracking-[.08em] text-brand-950">{t("results.imageHeadline")}</p><span className="mt-5 block h-px w-16 bg-gold-700" /></div>
                 <div className="absolute bottom-6 left-6 right-6 text-right text-[.6rem] font-semibold uppercase leading-relaxed tracking-[.16em] text-white"><p>Union National Tax</p><p>{t("results.imageFooter")}</p><p className="mt-2 text-[.55rem] tracking-[.08em] text-white/85">{t("results.imageNote")}</p></div>
               </div>
-            </article>
+            </article></Card>
           </div>
         </div>
       </section>
@@ -272,16 +273,16 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
               <div className="flex items-center gap-5"><p className="text-sm font-semibold uppercase tracking-[.16em] text-gold-700">{pageT("FAQ.eyebrow")}</p><span className="h-px w-16 bg-gold-600" aria-hidden="true" /></div>
               <h2 id="services-faq-heading" className={`mt-4 ${sectionHeading}`}>{pageT("FAQ.title")}</h2>
               <p className="mt-3 text-base leading-relaxed text-slate-700 sm:text-xl">{pageT("FAQ.subtitle")}</p>
-              <div className="mt-8 space-y-4">
-                {faqItems.slice(0, 4).map((item, index) => <details key={index} name="services-faq" open={index === 0} onToggle={event => { if (event.currentTarget.open) setActiveFaq(index); }} className="group overflow-hidden rounded-xl border border-slate-200 bg-white open:border-brand-300 open:bg-brand-50/25">
-                  <summary aria-controls={`services-faq-answer-${index}`} className="box-border! grid min-h-22 cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 font-heading text-base font-semibold leading-snug text-brand-950 hover:bg-brand-50/15 active:bg-brand-50/35 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-gold-700 sm:min-h-24 sm:gap-4 sm:p-6 sm:text-lg [&::-webkit-details-marker]:hidden">
+              <Accordion type="single" collapsible defaultValue="0" onValueChange={value => { if (value !== "") setActiveFaq(Number(value)); }} className="mt-8 space-y-4">
+                {faqItems.slice(0, 4).map((item, index) => <AccordionItem key={index} value={String(index)} className="overflow-hidden rounded-xl border border-slate-200 bg-white data-[state=open]:border-brand-300 data-[state=open]:bg-brand-50/25">
+                  <AccordionTrigger className="box-border! grid min-h-22 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 font-heading text-base font-semibold leading-snug text-brand-950 hover:bg-brand-50/15 active:bg-brand-50/35 focus-visible:outline-offset-[-3px] focus-visible:outline-gold-700 sm:min-h-24 sm:gap-4 sm:p-6 sm:text-lg">
                     <span className="flex size-10 items-center justify-center rounded-full bg-brand-50/60 font-body text-base font-medium sm:size-12" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                     <span className="min-w-0">{item.question}</span>
-                    <span className="flex size-10 items-center justify-center rounded-full bg-brand-50/40 sm:size-12" aria-hidden="true"><ChevronDown className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none" /></span>
-                  </summary>
-                  <div id={`services-faq-answer-${index}`} className="mx-4 border-t border-brand-100 py-5 sm:mx-6 sm:py-6"><p className="text-base leading-relaxed text-slate-700 sm:pl-16 sm:text-lg">{item.answer}</p></div>
-                </details>)}
-              </div>
+                    <span className="flex size-10 items-center justify-center rounded-full bg-brand-50/40 sm:size-12" aria-hidden="true"><ChevronDown className="size-5 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" /></span>
+                  </AccordionTrigger>
+                  <AccordionContent forceMount className="mx-4 border-t border-brand-100 py-5 sm:mx-6 sm:py-6"><p className="text-base leading-relaxed text-slate-700 sm:pl-16 sm:text-lg">{item.answer}</p></AccordionContent>
+                </AccordionItem>)}
+              </Accordion>
             </div>
             <aside id="services-faq-guide" aria-labelledby="services-faq-guide-heading" aria-describedby="services-faq-guide-context" className="min-w-0 rounded-xl border border-brand-100 bg-white p-5 sm:p-7 @min-[64rem]/questions:mt-11">
               <div className="flex items-center gap-4"><p className="text-xs font-semibold uppercase tracking-[.16em] text-gold-700 sm:text-sm">{pageT("FAQ.guide.eyebrow")}</p><span className="h-px w-16 shrink-0 bg-gold-600" aria-hidden="true" /></div>

@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { CheckCircle2, TrendingUp, Calculator, AlertTriangle } from "lucide-react";
+import { Card } from "@/components/ui/Card";
 
 interface ImpactCardProps {
     title: string;
@@ -32,7 +33,7 @@ export function ImpactCard({ title, items, variant = "default", className }: Imp
     const Icon = iconMap[variant];
 
     return (
-        <div
+        <Card
             className={cn(
                 "rounded-2xl border p-6",
                 variantStyles[variant],
@@ -53,7 +54,7 @@ export function ImpactCard({ title, items, variant = "default", className }: Imp
                     </li>
                 ))}
             </ul>
-        </div>
+        </Card>
     );
 }
 
@@ -66,7 +67,7 @@ export function KeyTakeaways({ takeaways, className }: KeyTakeawayProps) {
     if (!takeaways || takeaways.length === 0) return null;
 
     return (
-        <div className={cn("rounded-2xl border border-gold-500/30 bg-gold-500/5 p-6", className)}>
+        <Card className={cn("rounded-2xl border-gold-500/30 bg-gold-500/5 p-6", className)}>
             <h3 className="flex items-center gap-2 font-heading text-lg font-semibold text-gold-200 mb-4">
                 <TrendingUp className="h-5 w-5" />
                 Key Takeaways
@@ -81,7 +82,7 @@ export function KeyTakeaways({ takeaways, className }: KeyTakeawayProps) {
                     </li>
                 ))}
             </ul>
-        </div>
+        </Card>
     );
 }
 
@@ -94,7 +95,7 @@ export function ToolReferences({ tools, className }: ToolReferenceProps) {
     if (!tools || tools.length === 0) return null;
 
     return (
-        <div className={cn("rounded-2xl border border-white/10 bg-white/5 p-6", className)}>
+        <Card className={cn("rounded-2xl border-white/10 bg-white/5 p-6", className)}>
             <h3 className="flex items-center gap-2 font-heading text-lg font-semibold text-white mb-4">
                 <Calculator className="h-5 w-5 text-white/70" />
                 Related Tools
@@ -109,6 +110,6 @@ export function ToolReferences({ tools, className }: ToolReferenceProps) {
                     </span>
                 ))}
             </div>
-        </div>
+        </Card>
     );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { trackFooterInteraction } from "@/lib/analytics/footerInteractions";
 import { cn } from "@/lib/utils";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/Collapsible";
 
 export interface FooterNavigationLink {
     href: string;
@@ -56,106 +57,39 @@ function FooterLinkList({ links, campaignSearch, categoryId }: { links: FooterNa
 
 function MobileFooterGroup({ group, index, campaignSearch }: { group: FooterNavigationGroup; index: number; campaignSearch: string }) {
     const [expanded, setExpanded] = useState(false);
-    const [rendered, setRendered] = useState(false);
-    const [visuallyOpen, setVisuallyOpen] = useState(false);
-    const animationFrameRef = useRef<number | null>(null);
     const baseId = `footer-navigation-${index}`;
     const triggerId = `${baseId}-trigger`;
     const panelId = `${baseId}-panel`;
     const categoryId = group.id || `footer_group_${index}`;
 
-    const cancelPendingFrame = () => {
-        if (animationFrameRef.current !== null) {
-            window.cancelAnimationFrame(animationFrameRef.current);
-            animationFrameRef.current = null;
-        }
-    };
-
-    useEffect(() => () => {
-        if (animationFrameRef.current !== null) {
-            window.cancelAnimationFrame(animationFrameRef.current);
-        }
-    }, []);
-
-    const openPanel = () => {
-        cancelPendingFrame();
-        setExpanded(true);
-        setRendered(true);
-
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            setVisuallyOpen(true);
-            return;
-        }
-
-        animationFrameRef.current = window.requestAnimationFrame(() => {
-            animationFrameRef.current = null;
-            setVisuallyOpen(true);
-        });
-    };
-
-    const closePanel = () => {
-        cancelPendingFrame();
-        setExpanded(false);
-        setVisuallyOpen(false);
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            setRendered(false);
-        }
-    };
-
-    const panelIsInactive = !expanded;
+    function handleOpenChange(open: boolean) {
+        setExpanded(open);
+        if (open) trackFooterInteraction("footer_navigation_group_expand", categoryId, categoryId);
+    }
 
     return (
-        <section aria-labelledby={triggerId}>
+        <Collapsible open={expanded} onOpenChange={handleOpenChange}>
             <h2>
-                <button
-                    id={triggerId}
-                    type="button"
-                    aria-expanded={expanded}
-                    aria-controls={panelId}
-                    className={`flex min-h-12 w-full items-center justify-between gap-4 rounded-sm px-2 py-3 text-left text-xs font-bold uppercase tracking-[0.14em] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 motion-reduce:transition-none ${
-                        expanded ? "bg-white/[0.08] text-[#e2bb58]" : "text-[#e2bb58] hover:bg-white/[0.04]"
-                    }`}
-                    onClick={() => {
-                        if (expanded) closePanel();
-                        else {
-                            trackFooterInteraction("footer_navigation_group_expand", categoryId, categoryId);
-                            openPanel();
-                        }
-                    }}
+                <CollapsibleTrigger id={triggerId} aria-controls={panelId}
+                    className="group flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-sm px-2 py-3 text-left text-xs font-bold uppercase tracking-[0.14em] text-[#e2bb58] motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 data-[state=open]:bg-white/[0.08] data-[state=closed]:hover:bg-white/[0.04]"
                 >
                     <span className="min-w-0 break-words">{group.title}</span>
-                    <ChevronDown
-                        aria-hidden="true"
-                        className={`h-4 w-4 shrink-0 text-[#e2bb58] transition-transform duration-150 ease-out motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
-                    />
-                </button>
+                    <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 motion-safe:transition-transform group-data-[state=open]:rotate-180" />
+                </CollapsibleTrigger>
             </h2>
-
-            <div
+            <CollapsibleContent
                 id={panelId}
                 role="region"
                 aria-labelledby={triggerId}
-                aria-hidden={panelIsInactive ? true : undefined}
-                inert={panelIsInactive ? true : undefined}
-                hidden={!rendered}
-                onTransitionEnd={(event) => {
-                    if (
-                        event.target === event.currentTarget &&
-                        event.propertyName === "grid-template-rows" &&
-                        !expanded
-                    ) {
-                        setRendered(false);
-                    }
-                }}
-                className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-150 ease-out motion-reduce:transition-none ${
-                    visuallyOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                }`}
+                aria-hidden={!expanded || undefined}
+                inert={!expanded || undefined}
+                className="overflow-hidden motion-safe:data-[state=open]:animate-[footer-links-expand_150ms_ease-out] motion-safe:data-[state=closed]:animate-[footer-links-collapse_150ms_ease-out]"
             >
-                <div className="min-h-0 overflow-hidden px-2 pt-2 pb-4">
+                <div className="px-2 pt-2 pb-4">
                     <FooterLinkList links={group.links} campaignSearch={campaignSearch} categoryId={categoryId} />
                 </div>
-            </div>
-        </section>
+            </CollapsibleContent>
+        </Collapsible>
     );
 }
 

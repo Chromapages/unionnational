@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnalyticsDashboard } from "./AnalyticsDashboard";
 import { createSyntheticDashboardSnapshot } from "@/lib/analytics/fixtures";
 import { reportKeys, type ReportRange, type ReportStatus } from "@/lib/analytics/reporting";
+import { NativeSelect } from "@/components/ui/FormControls";
 
 export function FixtureDashboard() {
     const [snapshot, setSnapshot] = useState(() => createSyntheticDashboardSnapshot());
@@ -20,9 +21,9 @@ export function FixtureDashboard() {
     return <>
         <div className="border-b border-brand-100 bg-white px-4 py-3 text-brand-900 sm:px-6">
             <label className="flex flex-wrap items-center gap-3 text-sm font-semibold">Synthetic fixture availability
-                <select value={status} onChange={event => setStatus(event.target.value as ReportStatus)} className="min-h-11 rounded-md border border-brand-400 bg-white px-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900">
+                <NativeSelect unstyled value={status} onChange={event => setStatus(event.target.value as ReportStatus)} wrapperClassName="w-fit max-w-full" className="rounded-md border border-brand-400 bg-white px-3">
                     {["ready", "empty", "not_configured", "unavailable", "stale"].map(value => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
-                </select>
+                </NativeSelect>
             </label>
         </div>
         <AnalyticsDashboard snapshot={shown} fixture onRangeChange={(range: ReportRange) => setSnapshot(createSyntheticDashboardSnapshot(range))} />

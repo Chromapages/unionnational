@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { FooterDisclaimerModal } from "./FooterDisclaimerModal";
@@ -13,10 +13,14 @@ describe("FooterDisclaimerModal", () => {
 
     expect(screen.getByRole("dialog", { name: "Read Disclaimer" })).toBeInTheDocument();
     expect(screen.getByText("Approved legal copy.")).toBeInTheDocument();
-    expect(screen.getByTestId("footer-disclaimer-close")).toHaveFocus();
+    const close = screen.getByRole("button", { name: "Close disclaimer" });
+    expect(close).toHaveFocus();
+    expect(screen.getByRole("dialog")).toHaveAccessibleDescription("Approved legal copy.");
+    await user.tab();
+    expect(close).toHaveFocus();
 
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 });

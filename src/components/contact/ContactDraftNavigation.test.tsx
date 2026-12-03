@@ -10,7 +10,6 @@ import { useLayoutEffect, useRef } from "react";
 
 vi.mock("@/i18n/navigation", () => ({ Link: ({ href, children, ...props }: React.ComponentProps<"a">) => <a href={href} {...props}>{children}</a> }));
 vi.mock("@/app/[locale]/contact/actions", () => ({ submitContactForm: vi.fn() }));
-vi.mock("@/components/seo/MetaPixel", () => ({ trackMetaEvent: vi.fn() }));
 vi.mock("./ContactCalendar", () => ({ ContactCalendar: () => <p>Isolated calendar boundary</p> }));
 
 const showModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");

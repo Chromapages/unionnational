@@ -61,7 +61,7 @@ export function useSynchronizedLocale() {
 
   const applyLocale = useCallback(
     (nextLocale: SupportedLocale) => {
-      if (getContactProtection && (getContactProtection().kind !== "clear" || document.querySelector("dialog[open]") !== null)) return;
+      if (getContactProtection && (getContactProtection().kind !== "clear" || document.querySelector("dialog[open], [data-privacy-preferences-dialog]"))) return;
       setLocaleCookie(nextLocale);
       setDocumentLanguage(nextLocale);
 

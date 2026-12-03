@@ -5,6 +5,8 @@ import { ScorpEstimatorInput } from "@/lib/scorp/schema";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { KeyboardEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { NativeSelect } from "@/components/ui/FormControls";
 
 type OptionDef = { value: string; label: string };
 
@@ -44,7 +46,7 @@ function OptionGrid({
             <label id={labelId} className="text-sm font-bold text-brand-500 uppercase tracking-wider block">{label}</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {options.map((opt, index) => (
-                    <button
+                    <Button unstyled
                         key={opt.value}
                         type="button"
                         role="radio"
@@ -61,7 +63,7 @@ function OptionGrid({
                         )}
                     >
                         {opt.label}
-                    </button>
+                    </Button>
                 ))}
             </div>
             {error && <p id={`${fieldName}_error`} className="text-red-500 text-xs font-medium">{error.message}</p>}
@@ -152,7 +154,7 @@ export const ScorpEstimatorStepFinancials = () => {
                     <label id="payroll_label" className="text-sm font-bold text-brand-500 uppercase tracking-wider block">Currently Running Payroll?</label>
                     <div className="flex flex-col sm:flex-row gap-3">
                         {PAYROLL_OPTIONS.map((val, index) => (
-                            <button
+                            <Button unstyled
                                 key={val}
                                 type="button"
                                 role="radio"
@@ -169,7 +171,7 @@ export const ScorpEstimatorStepFinancials = () => {
                                 )}
                             >
                                 {val.replace(/_/g, " ")}
-                            </button>
+                            </Button>
                         ))}
                     </div>
                     {errors.current_payroll_status && <p id="current_payroll_status_error" className="text-red-500 text-xs font-medium">{errors.current_payroll_status.message}</p>}
@@ -177,7 +179,7 @@ export const ScorpEstimatorStepFinancials = () => {
 
                 <div className="space-y-4">
                     <label htmlFor="primary_pain_point" className="text-sm font-bold text-brand-500 uppercase tracking-wider block">Primary Pain Point</label>
-                    <select
+                    <NativeSelect unstyled
                         id="primary_pain_point"
                         onChange={(e) => handleSelect("primary_pain_point", e.target.value)}
                         value={currentPain || ""}
@@ -187,7 +189,7 @@ export const ScorpEstimatorStepFinancials = () => {
                         {PAIN_POINTS.map(p => (
                             <option key={p.value} value={p.value}>{p.label}</option>
                         ))}
-                    </select>
+                    </NativeSelect>
                 </div>
             </div>
 
@@ -195,7 +197,7 @@ export const ScorpEstimatorStepFinancials = () => {
                 <label id="readiness_label" className="text-sm font-bold text-brand-500 uppercase tracking-wider block">Implementation Readiness</label>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {READINESS_LEVELS.map((level, index) => (
-                        <button
+                        <Button unstyled
                             key={level.value}
                             type="button"
                             role="radio"
@@ -218,7 +220,7 @@ export const ScorpEstimatorStepFinancials = () => {
                                 {level.label}
                             </span>
                             <span className="text-xs opacity-70 leading-relaxed block">{level.desc}</span>
-                        </button>
+                        </Button>
                     ))}
                 </div>
                 {errors.tax_payroll_readiness && <p id="tax_payroll_readiness_error" className="text-red-500 text-xs font-medium">{errors.tax_payroll_readiness.message}</p>}

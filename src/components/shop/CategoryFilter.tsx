@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { Button } from "@/components/ui/Button";
 
 interface CategoryFilterProps {
     activeCategory: string;
@@ -22,7 +23,7 @@ export function CategoryFilter({ activeCategory, onCategoryChange }: CategoryFil
     return (
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 md:pb-0">
             {categories.map((category) => (
-                <button
+                <Button unstyled type="submit"
                     key={category.id}
                     onClick={() => onCategoryChange(category.id)}
                     className={cn(
@@ -41,7 +42,7 @@ export function CategoryFilter({ activeCategory, onCategoryChange }: CategoryFil
                             style={{ mixBlendMode: "overlay" }}
                         />
                     )}
-                </button>
+                </Button>
             ))}
         </div>
     );

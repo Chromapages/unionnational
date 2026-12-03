@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 export interface BlueprintCtaProps {
     eyebrow?: string;
@@ -68,7 +69,7 @@ export function BlueprintCta({
                         {subtitle}
                     </p>
                 )}
-                <a
+                <Button asChild unstyled><a
                     href={buttonHref}
                     className={cn(
                         "inline-flex items-center gap-2 px-8 py-4 font-black uppercase tracking-wider text-sm sm:text-base rounded-full transition-colors shadow-lg",
@@ -79,7 +80,7 @@ export function BlueprintCta({
                 >
                     {buttonText}
                     <ArrowRight size={18} />
-                </a>
+                </a></Button>
                 {trustLine && (
                     <p
                         className={cn(

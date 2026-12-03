@@ -4,6 +4,7 @@ import { Check, Mail, Phone, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { urlFor } from "@/sanity/lib/image";
 import { getMapEmbedUrl } from "@/lib/security/content-urls";
+import { Badge } from "@/components/ui/Badge";
 
 interface TeamMemberCardProps {
     name: string;
@@ -59,9 +60,9 @@ export function TeamMemberCard({
                         <p className="text-sm font-medium text-brand-900/60 font-sans mb-4 uppercase tracking-wider">{title}</p>
                         <div className="flex flex-wrap gap-2">
                             {credentials.map((cred, i) => (
-                                <span key={i} className="inline-flex items-center px-2 py-1 rounded-md bg-gold-50 text-gold-700 text-xs font-bold border border-gold-200">
+                                <Badge key={i} variant="accent" className="rounded-md px-2 py-1 font-bold">
                                     {cred}
-                                </span>
+                                </Badge>
                             ))}
                         </div>
                     </div>

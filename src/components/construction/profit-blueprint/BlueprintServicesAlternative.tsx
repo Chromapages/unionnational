@@ -1,6 +1,7 @@
 import { ArrowRight, Building2, FileText, Handshake } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { Button } from "@/components/ui/Button";
 
 const services = [
     {
@@ -35,13 +36,13 @@ export function BlueprintServicesAlternative() {
                                 <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
                                     The Blueprint gives you the playbook. If you would rather have an advisor help put it to work, our team applies the same tax structure, profit visibility, and business setup principles directly to your contracting business.
                                 </p>
-                                <Link
+                                <Button asChild unstyled><Link
                                     href="/services"
                                     className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-900 px-5 py-3 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:ring-offset-2"
                                 >
                                     View All Services
                                     <ArrowRight className="h-4 w-4" />
-                                </Link>
+                                </Link></Button>
                             </div>
 
                             <div className="grid gap-3 sm:grid-cols-2">

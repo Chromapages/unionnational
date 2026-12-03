@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { BlogCard } from "./BlogCard";
 import type { SanityBlogPost } from "@/types/sanity";
+import { Button } from "@/components/ui/Button";
 
 interface RelatedNavigatorProps {
     posts: SanityBlogPost[];
@@ -49,12 +50,12 @@ export function RelatedNavigator({ posts }: RelatedNavigatorProps) {
                             Get a custom roadmap for entity structuring, tax efficiency, and wealth defense.
                         </p>
                     </div>
-                    <Link
+                    <Button asChild unstyled><Link
                         href="/contact"
                         className="inline-flex items-center justify-center rounded-full bg-gold-500 px-5 py-3 text-sm font-bold uppercase tracking-[0.2em] text-brand-900 transition-colors hover:bg-gold-400"
                     >
                         Book a Strategy Call
-                    </Link>
+                    </Link></Button>
                 </div>
             </div>
         </section>

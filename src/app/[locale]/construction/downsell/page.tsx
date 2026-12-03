@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, X } from "lucide-react";
 import type { Metadata } from "next";
+import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -16,13 +17,13 @@ export default async function ConstructionDownsellPage() {
                 <span className="font-heading font-bold text-white text-lg tracking-wide opacity-80">
                     Union National Tax <span className="text-cyan-500">Construction</span>
                 </span>
-                <Link
+                <Button asChild unstyled><Link
                     href="/vsl/construction"
                     className="p-2 rounded-full hover:bg-slate-900 text-slate-500 hover:text-white transition-colors"
                     aria-label="Close and return to VSL"
                 >
                     <X className="w-6 h-6" />
-                </Link>
+                </Link></Button>
             </div>
 
             <main id="main-content" tabIndex={-1} className="flex-grow flex flex-col items-center justify-center p-6 relative z-10 text-center">

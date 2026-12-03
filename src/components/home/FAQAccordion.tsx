@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { PortableText } from "@portabletext/react";
 import { normalizeFaqAnswer } from "@/components/faq/faqContent";
 import { safeHref } from "@/lib/security/content-urls";
+import { Button } from "@/components/ui/Button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/Accordion";
 
 interface FAQItem {
     _id: string;
@@ -27,18 +28,13 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
     // Unique categories
     const categories = Array.from(new Set(items.map(item => item.category)));
     const [activeCategory, setActiveCategory] = useState<string>(categories[0] || "General");
-    const [openItemId, setOpenItemId] = useState<string | null>(initialOpenId ?? null);
+    const [openItemId, setOpenItemId] = useState(initialOpenId ?? "");
     const [showAll, setShowAll] = useState(false);
-    const reduceMotion = useReducedMotion();
 
     const selectedCategory = categories.includes(activeCategory) ? activeCategory : categories[0];
     const filteredItems = showCategoryFilters ? items.filter(item => item.category === selectedCategory) : items;
     const visibleItems = (initialLimit && !showAll ? filteredItems.slice(0, initialLimit) : filteredItems)
         .map(item => ({ ...item, answer: normalizeFaqAnswer(item.answer, locale) }));
-
-    const toggleItem = (id: string) => {
-        setOpenItemId(openItemId === id ? null : id);
-    };
 
     const isDark = variant === "dark";
     const isSoft = variant === "soft";
@@ -81,13 +77,13 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
             {showCategoryFilters && categories.length > 1 && (
                 <div className="flex flex-wrap justify-center gap-4 mb-12">
                     {categories.map((cat) => (
-                        <button
+                        <Button unstyled
                             type="button"
                             key={cat}
                             aria-pressed={selectedCategory === cat}
                             onClick={() => {
                                 setActiveCategory(cat);
-                                setOpenItemId(null);
+                                setOpenItemId("");
                                 setShowAll(false);
                             }}
                             className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 ${selectedCategory === cat
@@ -98,16 +94,15 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
                                 }`}
                         >
                             {cat}
-                        </button>
+                        </Button>
                     ))}
                 </div>
             )}
 
             {/* Accordion Items */}
-            <div className="space-y-4">
+            <Accordion type="single" collapsible value={openItemId} onValueChange={setOpenItemId} className="space-y-4">
                 {visibleItems.map((item) => (
-                    <div
-                        key={item._id}
+                    <AccordionItem key={item._id} value={item._id}
                         className={`rounded-lg border transition-all duration-300 overflow-hidden ${isSoft
                             ? (openItemId === item._id ? "bg-brand-50/40 border-brand-200" : "bg-white border-slate-200")
                             : isDark
@@ -115,11 +110,7 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
                             : `bg-white ${openItemId === item._id ? "border-gold-500 shadow-md" : "border-slate-100 hover:border-gold-500/30"}`
                             }`}
                     >
-                        <button
-                            type="button"
-                            onClick={() => toggleItem(item._id)}
-                            aria-expanded={openItemId === item._id}
-                            aria-controls={`faq-answer-${item._id}`}
+                        <AccordionTrigger headingLevel={isSoft ? 4 : 3}
                             className={`w-full flex items-center justify-between text-left group focus-visible:outline-2 focus-visible:outline-offset-[-3px] ${isSoft ? "min-h-[5.5rem] p-5 sm:px-7 sm:py-6" : "min-h-14 p-5 sm:p-6"} ${isDark ? "focus-visible:outline-gold-300" : "focus-visible:outline-gold-700"}`}
                         >
                             <span className={`${isSoft ? "text-xl font-semibold pr-5" : "text-lg font-medium pr-8"} font-heading transition-colors ${isDark
@@ -128,7 +119,7 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
                                 }`}>
                                 {item.question}
                             </span>
-                            <span className={`flex-shrink-0 ${isSoft ? "w-10 h-10" : "w-8 h-8"} rounded-full flex items-center justify-center transition-all duration-300 ${isSoft
+                            <span aria-hidden="true" className={`flex-shrink-0 ${isSoft ? "w-10 h-10" : "w-8 h-8"} rounded-full flex items-center justify-center transition-all duration-300 motion-reduce:transition-none ${isSoft
                                 ? (openItemId === item._id ? "bg-brand-100 text-brand-500 rotate-180" : "bg-slate-100 text-brand-500")
                                 : isDark
                                 ? (openItemId === item._id ? "bg-gold-500 text-brand-900 rotate-180" : "bg-white/10 text-white group-hover:bg-gold-500/20 group-hover:text-gold-400")
@@ -136,37 +127,26 @@ export function FAQAccordion({ items, variant = "light", initialLimit, initialOp
                                 }`}>
                                 <ChevronDown className="w-5 h-5" />
                             </span>
-                        </button>
-
-                        <AnimatePresence>
-                            {openItemId === item._id && (
-                                <motion.div
-                                    id={`faq-answer-${item._id}`}
-                                    initial={{ height: 0, opacity: 0 }}
-                                    animate={{ height: "auto", opacity: 1 }}
-                                    exit={{ height: 0, opacity: 0 }}
-                                    transition={reduceMotion ? { duration: 0 } : { duration: 0.3, ease: "easeInOut" }}
-                                >
-                                    <div className={`${isSoft ? "px-5 pb-7 text-base sm:px-7 sm:text-lg leading-relaxed font-sans text-brand-500" : `px-6 pb-6 leading-relaxed font-sans border-t pt-4 ${isDark
-                                        ? "text-slate-300 border-white/5"
-                                        : "text-slate-600 border-slate-100/50"
-                                        }`}`}>
-                                        {typeof item.answer === "string" ? (
-                                            <p>{item.answer}</p>
-                                        ) : (
-                                            <PortableText value={item.answer} components={components} />
-                                        )}
-                                    </div>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
+                        </AccordionTrigger>
+                        <AccordionContent animated>
+                            <div className={`${isSoft ? "px-5 pb-7 text-base sm:px-7 sm:text-lg leading-relaxed font-sans text-brand-500" : `px-6 pb-6 leading-relaxed font-sans border-t pt-4 ${isDark
+                                ? "text-slate-300 border-white/5"
+                                : "text-slate-600 border-slate-100/50"
+                                }`}`}>
+                                {typeof item.answer === "string" ? (
+                                    <p>{item.answer}</p>
+                                ) : (
+                                    <PortableText value={item.answer} components={components} />
+                                )}
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
                 ))}
-            </div>
+            </Accordion>
             {initialLimit && filteredItems.length > initialLimit && (
-                <button type="button" onClick={() => setShowAll((value) => !value)} className="mx-auto mt-6 flex min-h-11 items-center rounded-lg px-4 text-sm font-bold text-gold-700 hover:bg-gold-50 focus-visible:outline-2 focus-visible:outline-gold-500">
+                <Button unstyled type="button" onClick={() => setShowAll((value) => !value)} className="mx-auto mt-6 flex min-h-11 items-center rounded-lg px-4 text-sm font-bold text-gold-700 hover:bg-gold-50 focus-visible:outline-2 focus-visible:outline-gold-500">
                     {showAll ? "Show fewer questions" : `View all ${filteredItems.length} questions`}
-                </button>
+                </Button>
             )}
         </div>
     );

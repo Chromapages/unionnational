@@ -13,11 +13,13 @@ import { ScorpEstimatorStepStructure } from "./ScorpEstimatorStepStructure";
 import { ScorpEstimatorStepFinancials } from "./ScorpEstimatorStepFinancials";
 import { ScorpEstimatorResult } from "./ScorpEstimatorResult";
 import { AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowLeft, Loader2, AlertCircle } from "lucide-react";
+import { ArrowRight, ArrowLeft, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { sanitizeReferrerUrl } from "@/lib/scorp-advantage/referrer";
 import { canUseOptionalTracking } from "@/lib/analytics/privacy";
+import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 const STEPS = [
     "Contact & Business",
@@ -87,12 +89,6 @@ export const ScorpEstimatorShell = () => {
                 timestamp: new Date().toISOString()
             });
         }
-        
-        // Meta Pixel tracking
-        if (eventName === "estimator_step_completed") {
-            trackMetaEvent("CustomEvent", { step: properties.step as string | number, category: "SCorpEstimator" });
-        }
-        
         console.log(`[Analytics] ${eventName}:`, properties);
     };
 
@@ -164,14 +160,6 @@ export const ScorpEstimatorShell = () => {
                 high_intent: resultData.high_intent_flag
             });
 
-            // Meta Pixel Lead tracking
-            if (resultData.lead_captured === true) trackMetaEvent("Lead", {
-                content_category: "SCorpAdvantage",
-                content_name: "Estimator Submission",
-                value: resultData.scorp_fit_level === "HIGH" ? 500 : 100,
-                currency: "USD"
-            });
-
             setStep(3); // Go to result screen
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : "An unexpected error occurred. Please try again.";
@@ -202,7 +190,7 @@ export const ScorpEstimatorShell = () => {
                         {step === 2 && <ScorpEstimatorStepFinancials key="s2" />}
                         {step === 3 && result && (
                             <div key="s3">
-                                {captureWarning && <p role="status" className="mb-4 text-amber-700">{captureWarning}</p>}
+                                {captureWarning && <Alert variant="warning" role="status" className="mb-4"><AlertDescription>{captureWarning}</AlertDescription></Alert>}
                                 <ScorpEstimatorResult
                                     fitLevel={result.fitLevel}
                                     savingsRange={result.savingsRange}
@@ -214,7 +202,7 @@ export const ScorpEstimatorShell = () => {
 
                 {step < 3 && (
                     <div className="mt-12 pt-8 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-6">
-                        <button
+                        <Button unstyled
                             type="button"
                             onClick={prevStep}
                             disabled={step === 0 || isSubmitting}
@@ -224,17 +212,17 @@ export const ScorpEstimatorShell = () => {
                         >
                             <ArrowLeft size={16} />
                             Back
-                        </button>
+                        </Button>
 
                         <div className="flex flex-col items-end gap-2">
                             {submitError && (
-                                <p className="text-red-500 text-xs font-medium flex items-center gap-2 mb-2">
-                                    <AlertCircle size={14} />
-                                    {submitError}
-                                </p>
+                                <Alert variant="destructive" className="mb-2">
+                                    <AlertCircle aria-hidden="true" />
+                                    <AlertDescription>{submitError}</AlertDescription>
+                                </Alert>
                             )}
                             
-                            <button
+                            <Button unstyled
                                 type="button"
                                 onClick={step === 2 ? handleSubmit(onFormSubmit) : nextStep}
                                 disabled={isSubmitting}
@@ -242,7 +230,7 @@ export const ScorpEstimatorShell = () => {
                             >
                                 {isSubmitting ? (
                                     <>
-                                        <Loader2 size={18} className="animate-spin text-gold-500" />
+                                        <Spinner className="size-[18px] text-gold-500" />
                                         Calculating...
                                     </>
                                 ) : (
@@ -251,7 +239,7 @@ export const ScorpEstimatorShell = () => {
                                         <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                                     </>
                                 )}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}

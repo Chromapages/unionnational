@@ -29,6 +29,8 @@ import { ConstructionBookFeature } from "./ConstructionBookFeature";
 import { HomeTaxResolutionSection } from "./HomeTaxResolutionSection";
 import { IndustryDiscovery } from "@/components/industries/IndustryDiscovery";
 import { ClientLogoStrip, type ClientLogo } from "@/components/contact/ClientLogoStrip";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 const reviewIcons = [Network, ChartNoAxesColumnIncreasing, FileText, Target] as const;
 const evaluateIcons = [Percent, Layers3, CalendarDays, TrendingUp] as const;
@@ -121,7 +123,7 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
                             className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain rounded-xl no-scrollbar motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#806325]"
                         >
                             {mobileProcessGroups.map(({ key, icons }) => (
-                                <div key={key} data-carousel-item className="min-w-0 shrink-0 basis-[calc(100%-1.75rem)] snap-start rounded-xl border border-[#c9ac62] bg-[#fdfbf7] p-3.5">
+                                <Card key={key} data-carousel-item className="min-w-0 shrink-0 basis-[calc(100%-1.75rem)] snap-start border-[#c9ac62] bg-[#fdfbf7] p-3.5">
                                     <h3 className={`${sectionLabel} text-[#806325]`}>{t(`process.mobile.${key}.label`)}</h3>
                                     <ul className="mt-2.5 space-y-2 font-body text-base leading-snug">
                                         {icons.map((Icon, index) => (
@@ -131,7 +133,7 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
                                             </li>
                                         ))}
                                     </ul>
-                                </div>
+                                </Card>
                             ))}
                         </div>
                         <MobileCarouselPagination
@@ -183,7 +185,7 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
                         ))}
                     </ol>
 
-                    <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-[#d7b772] bg-[#fdfbf7] p-4 max-md:border-[#c9ac62] max-md:p-3 md:max-lg:grid md:max-lg:grid-cols-[minmax(0,1fr)_auto] md:max-lg:gap-x-4 lg:mt-10 lg:gap-6 lg:p-6">
+                    <Card className="mt-5 flex flex-wrap items-center gap-3 border-[#d7b772] bg-[#fdfbf7] p-4 max-md:border-[#c9ac62] max-md:p-3 md:max-lg:grid md:max-lg:grid-cols-[minmax(0,1fr)_auto] md:max-lg:gap-x-4 lg:mt-10 lg:gap-6 lg:p-6">
                         <div className="flex min-w-0 flex-[1_1_24rem] items-center gap-4 md:max-lg:col-span-2">
                             <span className="hidden size-14 shrink-0 items-center justify-center rounded-full bg-[#f7f4ed] text-[#8b6b2d] lg:flex xl:size-20" aria-hidden="true"><CalendarDays className="size-7 xl:size-9" strokeWidth={1.6} /></span>
                             <div className="max-md:px-1">
@@ -217,23 +219,25 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
                                 showCalendarIcon={false}
                             />
                         </div>
-                    </div>
+                    </Card>
                 </div>
             </section>
 
             <section aria-labelledby="home-health-assessment-heading" className="py-10 lg:py-12">
                     <div className={homepageContainer}>
-                        <div className="flex flex-col gap-6 rounded-xl border border-[#d7b772] bg-[#fdfbf7] p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:p-8">
+                        <Card className="flex flex-col gap-6 border-[#d7b772] bg-[#fdfbf7] p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:p-8">
                             <div className="min-w-0 max-w-[52rem]">
                                 <p className={`${sectionLabel} text-[#806325]`}>{t("healthAssessment.eyebrow")}</p>
                                 <h2 id="home-health-assessment-heading" className={`${sectionHeading} mt-4 text-[#071923]`}>{t("healthAssessment.heading")}</h2>
                                 <p className={`${sectionIntroduction} max-w-[52rem] text-[#29414f]`}>{t("healthAssessment.body")}</p>
                             </div>
-                            <Link href="/health-check" className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-3 rounded-full bg-brand-800 px-6 py-3 text-center font-heading text-base font-semibold text-white hover:bg-brand-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-600 sm:w-auto">
-                                <span className="min-w-0">{t("healthAssessment.cta")}</span>
-                                <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
-                            </Link>
-                        </div>
+                            <Button asChild className="w-full shrink-0 gap-3 rounded-full border-0 bg-brand-800 px-6 py-3 text-base font-semibold shadow-none hover:bg-brand-950 hover:text-white sm:w-auto">
+                                <Link href="/health-check">
+                                    <span className="min-w-0">{t("healthAssessment.cta")}</span>
+                                    <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+                                </Link>
+                            </Button>
+                        </Card>
                     </div>
             </section>
 
@@ -245,10 +249,12 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
                             <h2 id="outcomes-heading" className={`${sectionHeading} mt-4 text-[#071923]`}>{t("outcomes.title")}</h2>
                             <p className={`${sectionIntroduction} max-w-[52rem] text-[#596d77]`}>{t("outcomes.subtitle")}</p>
                         </div>
-                        <Link href="/services" className="group inline-flex min-h-11 items-center gap-3 self-start font-heading text-sm font-semibold text-[#071923] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600 sm:text-base lg:mt-5">
-                            <span className="border-b-2 border-[#c89d42] pb-1">{t("outcomes.allServices")}</span>
-                            <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                        </Link>
+                        <Button asChild variant="link" className="group gap-3 self-start px-0 py-0 font-semibold text-[#071923] no-underline hover:bg-transparent sm:text-base lg:mt-5">
+                            <Link href="/services">
+                                <span className="border-b-2 border-[#c89d42] pb-1">{t("outcomes.allServices")}</span>
+                                <ArrowRight className="size-5 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true" />
+                            </Link>
+                        </Button>
                     </div>
 
                     <HomeOutcomeTabs />
@@ -267,7 +273,7 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
 
                     <div role="region" aria-labelledby="reviews-heading" tabIndex={0} className="mt-7 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600 md:grid md:snap-none md:overflow-visible md:pb-0 lg:grid-cols-3 lg:gap-6">
                         {([1, 2, 3] as const).map((review) => (
-                            <figure key={review} className="m-0 flex min-h-[16rem] min-w-0 basis-[88%] shrink-0 snap-start flex-col rounded-xl border border-[#e7e4db] bg-white p-6 lg:min-h-[17.5rem] lg:p-8">
+                            <Card asChild key={review} className="m-0 flex min-h-[16rem] min-w-0 basis-[88%] shrink-0 snap-start flex-col border-[#e7e4db] p-6 lg:min-h-[17.5rem] lg:p-8"><figure>
                                 <p className={`${sectionLabel} text-[#806325]`}>{t(`reviews.items.${review}.theme`)}</p>
                                 <blockquote className="mt-5 font-body text-2xl leading-[1.35] tracking-[-.015em] text-[#082421]">“{t(`reviews.items.${review}.quote`)}”</blockquote>
                                 <figcaption className="mt-auto border-t border-[#e7e4db] pt-5">
@@ -279,15 +285,17 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
                                         </a>
                                     </div>
                                 </figcaption>
-                            </figure>
+                            </figure></Card>
                         ))}
                     </div>
 
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#e7e4db] pt-5">
                         <p className="font-body text-base text-[#596d77]">{t("reviews.storySupport")}</p>
-                        <Link href="/industries#torres-story" data-analytics="testimonials_read_more_click" className="hidden min-h-11 items-center gap-3 font-heading text-base font-semibold text-[#082421] underline decoration-gold-600 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-600 xl:inline-flex">
-                            {t("reviews.storyCta")}<ArrowRight className="size-5" aria-hidden="true" />
-                        </Link>
+                        <Button asChild variant="link" className="hidden gap-3 px-0 py-0 text-base font-semibold text-[#082421] decoration-gold-600 hover:bg-transparent xl:inline-flex">
+                            <Link href="/industries#torres-story" data-analytics="testimonials_read_more_click">
+                                {t("reviews.storyCta")}<ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+                            </Link>
+                        </Button>
                     </div>
                 </div>
             </section>

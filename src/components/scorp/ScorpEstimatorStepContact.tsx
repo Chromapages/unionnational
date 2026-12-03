@@ -3,6 +3,7 @@
 import { useFormContext } from "react-hook-form";
 import { ScorpEstimatorInput } from "@/lib/scorp/schema";
 import { motion } from "framer-motion";
+import { Input } from "@/components/ui/FormControls";
 
 export const ScorpEstimatorStepContact = () => {
     const { register, formState: { errors } } = useFormContext<ScorpEstimatorInput>();
@@ -17,7 +18,7 @@ export const ScorpEstimatorStepContact = () => {
             <div className="grid grid-cols-1 gap-6">
                 <div className="space-y-2">
                     <label htmlFor="full_name" className="text-sm font-bold text-brand-500 uppercase tracking-wider">Full Name</label>
-                    <input 
+                    <Input unstyled 
                         id="full_name"
                         {...register("full_name")} 
                         placeholder="John Doe"
@@ -32,7 +33,7 @@ export const ScorpEstimatorStepContact = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                     <label htmlFor="email" className="text-sm font-bold text-brand-500 uppercase tracking-wider">Email Address</label>
-                    <input 
+                    <Input unstyled 
                         id="email"
                         {...register("email")} 
                         type="email"
@@ -45,7 +46,7 @@ export const ScorpEstimatorStepContact = () => {
                 </div>
                 <div className="space-y-2">
                     <label htmlFor="phone" className="text-sm font-bold text-brand-500 uppercase tracking-wider">Phone Number</label>
-                    <input 
+                    <Input unstyled 
                         id="phone"
                         {...register("phone")} 
                         type="tel"
@@ -61,7 +62,7 @@ export const ScorpEstimatorStepContact = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                     <label htmlFor="business_name" className="text-sm font-bold text-brand-500 uppercase tracking-wider">Business Name</label>
-                    <input 
+                    <Input unstyled 
                         id="business_name"
                         {...register("business_name")} 
                         placeholder="Acme Corp"
@@ -73,7 +74,7 @@ export const ScorpEstimatorStepContact = () => {
                 </div>
                 <div className="space-y-2">
                     <label htmlFor="website_url" className="text-sm font-bold text-brand-500 uppercase tracking-wider">Website URL (Optional)</label>
-                    <input 
+                    <Input unstyled 
                         id="website_url"
                         {...register("website_url")} 
                         placeholder="https://example.com"

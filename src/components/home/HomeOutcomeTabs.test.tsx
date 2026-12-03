@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -39,12 +39,14 @@ describe("homepage outcome journeys", () => {
         }
     });
 
-    it("exposes a single reachable selected panel and the matching service destinations", () => {
+    it("exposes a single reachable selected panel and the matching service destinations", async () => {
+        const user = userEvent.setup();
         renderWithLocale(<HomeOutcomeTabs />);
         const tabs = screen.getAllByRole("tab");
         expect(tabs).toHaveLength(3);
         expect(tabs[0]).toHaveAttribute("aria-selected", "true");
-        expect(tabs[0]).toHaveAttribute("tabindex", "0");
+        await user.tab();
+        expect(tabs[0]).toHaveFocus();
         for (const tab of tabs.slice(1)) {
             expect(tab).toHaveAttribute("aria-selected", "false");
             expect(tab).toHaveAttribute("tabindex", "-1");
@@ -86,7 +88,7 @@ describe("homepage outcome journeys", () => {
         expect(tabs[0]).toHaveFocus();
         for (const [key, index] of [["{ArrowLeft}", 2], ["{ArrowRight}", 0], ["{ArrowRight}", 1], ["{End}", 2], ["{Home}", 0]] as const) {
             await user.keyboard(key);
-            expect(tabs[index]).toHaveFocus();
+            await waitFor(() => expect(tabs[index]).toHaveFocus());
             expect(tabs[index]).toHaveAttribute("aria-selected", "true");
             expect(screen.getByRole("tabpanel").id).toBe(tabs[index].getAttribute("aria-controls"));
         }
@@ -136,11 +138,11 @@ describe("homepage CTA and evidence boundaries", () => {
         const view = render(<WhyUsEvidenceModule enabled={false} items={items} />);
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
         view.rerender(<WhyUsEvidenceModule items={items} isLoading />);
-        expect(screen.getByLabelText("Loading evidence details")).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent("Loading evidence details");
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
         view.rerender(<WhyUsEvidenceModule items={items} isLoading hasError errorMessage="Review details are unavailable." />);
         expect(screen.getByRole("alert")).toHaveTextContent("Review details are unavailable.");
-        expect(screen.queryByLabelText("Loading evidence details")).not.toBeInTheDocument();
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
         view.rerender(<WhyUsEvidenceModule items={items} heading="Approved planning process" />);
         const action = screen.getByRole("link", { name: "Read the planning process" });

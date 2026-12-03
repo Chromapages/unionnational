@@ -26,15 +26,15 @@ for (const locale of ["en", "es"] as const) {
             const overview = page.locator("#what-youll-learn");
             const copy = messages.Shop.ProductPage.constructionOverview;
             for (const feature of copy.features.slice(0, 3)) await expect(overview.getByText(feature, { exact: true })).toBeVisible();
-            for (const accordion of await overview.locator("details").all()) {
-                const summary = accordion.locator("summary");
-                if (width === 1920) { await summary.focus(); await page.keyboard.press("Enter"); }
-                else await summary.click();
-                await expect(accordion).toHaveAttribute("open", "");
+            const questions = overview.locator("[data-slot=accordion-trigger]");
+            for (const question of await questions.all()) {
+                if (width === 1920) await question.press("Enter");
+                else await question.click();
             }
+            for (const question of await questions.all()) await expect(question).toHaveAttribute("aria-expanded", "true");
             for (const feature of copy.features.slice(3)) await expect(overview.getByText(feature, { exact: true })).toBeVisible();
             for (const objective of copy.learningObjectives) {
-                const item = overview.locator("details li").filter({ hasText: objective.title });
+                const item = overview.getByRole("region").getByRole("listitem").filter({ hasText: objective.title });
                 await expect(item).toBeVisible();
                 await expect(item).toContainText(objective.description);
             }

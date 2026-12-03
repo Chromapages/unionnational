@@ -11,12 +11,14 @@ import {
     Briefcase,
     Landmark,
     ChevronRight,
-    Loader2,
     CheckCircle2,
     Activity,
     ArrowRight,
     Mail,
 } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
+import { Spinner } from "@/components/ui/Spinner";
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -147,13 +149,13 @@ export const BusinessHealthAssessmentModal = ({
                 <div className="absolute bottom-0 left-0 w-64 h-64 bg-brand-500/10 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
                 {/* Close Button */}
-                <button
+                <Button unstyled type="submit"
                     onClick={handleClose}
                     className="absolute top-4 right-4 p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-colors z-20"
                     aria-label="Close modal"
                 >
                     <X className="w-5 h-5" />
-                </button>
+                </Button>
 
                 {/* Progress Bar */}
                 <div className="relative h-1 bg-brand-800">
@@ -187,12 +189,12 @@ export const BusinessHealthAssessmentModal = ({
                                     business profile and contact you within 24 hours with personalized
                                     recommendations.
                                 </p>
-                                <button
+                                <Button unstyled type="submit"
                                     onClick={handleClose}
                                     className="px-8 py-3 bg-gold-500 text-brand-950 font-bold rounded-xl hover:bg-gold-400 transition-all"
                                 >
                                     Done
-                                </button>
+                                </Button>
                             </motion.div>
                         ) : (
                             <>
@@ -224,7 +226,7 @@ export const BusinessHealthAssessmentModal = ({
 
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {entityTypes.map((entity) => (
-                                                <button
+                                                <Button unstyled type="submit"
                                                     key={entity.id}
                                                     onClick={() => handleEntitySelect(entity.id)}
                                                     className="group p-4 rounded-xl bg-brand-950/50 border border-gold-500/20 hover:border-gold-500/50 hover:bg-gold-500/5 transition-all text-left"
@@ -242,7 +244,7 @@ export const BusinessHealthAssessmentModal = ({
                                                             </p>
                                                         </div>
                                                     </div>
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </motion.div>
@@ -276,7 +278,7 @@ export const BusinessHealthAssessmentModal = ({
 
                                         <div className="space-y-3">
                                             {revenueRanges.map((range) => (
-                                                <button
+                                                <Button unstyled type="submit"
                                                     key={range.id}
                                                     onClick={() => handleRevenueSelect(range.id)}
                                                     className="group w-full p-4 rounded-xl bg-brand-950/50 border border-gold-500/20 hover:border-gold-500/50 hover:bg-gold-500/5 transition-all flex items-center justify-between"
@@ -290,16 +292,16 @@ export const BusinessHealthAssessmentModal = ({
                                                         </p>
                                                     </div>
                                                     <ChevronRight className="w-5 h-5 text-slate-600 group-hover:text-gold-500 transition-colors" />
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
 
-                                        <button
+                                        <Button unstyled type="submit"
                                             onClick={() => setCurrentStep(1)}
                                             className="mt-6 text-sm text-slate-500 hover:text-gold-500 transition-colors flex items-center gap-1"
                                         >
                                             ← Back to Entity Type
-                                        </button>
+                                        </Button>
                                     </motion.div>
                                 )}
 
@@ -339,7 +341,7 @@ export const BusinessHealthAssessmentModal = ({
                                                 Get Your Detailed Assessment
                                             </h3>
                                             <form onSubmit={handleSubmit} className="space-y-4">
-                                                <input
+                                                <Input unstyled
                                                     type="email"
                                                     placeholder="Enter your business email"
                                                     value={formData.email}
@@ -352,31 +354,31 @@ export const BusinessHealthAssessmentModal = ({
                                                     required
                                                     className="w-full bg-brand-900 border border-gold-500/30 rounded-xl px-4 py-3.5 text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/50 transition-all font-sans text-center"
                                                 />
-                                                <button
+                                                <Button unstyled
                                                     type="submit"
                                                     disabled={status === "loading"}
                                                     className="w-full bg-gold-500 text-brand-950 font-bold py-3.5 rounded-xl hover:bg-gold-400 transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-gold-500/20"
                                                 >
                                                     {status === "loading" ? (
-                                                        <Loader2 className="w-5 h-5 animate-spin" />
+                                                        <><Spinner className="size-5" /> Sending...</>
                                                     ) : (
                                                         <>
                                                             Get My Assessment <ArrowRight className="w-4 h-4" />
                                                         </>
                                                     )}
-                                                </button>
+                                                </Button>
                                             </form>
                                             <p className="text-xs text-slate-500 mt-4">
                                                 Free assessment. No obligation. We respect your privacy.
                                             </p>
                                         </div>
 
-                                        <button
+                                        <Button unstyled type="submit"
                                             onClick={() => setCurrentStep(2)}
                                             className="text-sm text-slate-500 hover:text-gold-500 transition-colors"
                                         >
                                             ← Back to Revenue
-                                        </button>
+                                        </Button>
                                     </motion.div>
                                 )}
                             </>
@@ -420,11 +422,8 @@ function AnalyzingStep({ onComplete }: { onComplete: () => void }) {
             exit="exit"
             className="flex flex-col items-center text-center py-12"
         >
-            <div className="relative mb-8">
-                <div className="w-24 h-24 rounded-full bg-brand-800 flex items-center justify-center">
-                    <Loader2 className="w-10 h-10 text-gold-500 animate-spin" />
-                </div>
-                <div className="absolute inset-0 rounded-full border-2 border-gold-500/20 border-t-gold-500 animate-spin" style={{ animationDuration: '1.5s' }} />
+            <div className="mb-8 flex size-24 items-center justify-center rounded-full border-2 border-gold-500/20 bg-brand-800">
+                <Spinner className="size-10 text-gold-500" />
             </div>
 
             <h2 className="text-2xl font-bold text-white mb-3 font-heading">

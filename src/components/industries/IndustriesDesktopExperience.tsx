@@ -24,6 +24,8 @@ import {
 import { Link } from "@/i18n/navigation";
 import { ClientInsightSection } from "./ClientInsightSection";
 import { FinalBookingCTA } from "@/components/home/FinalBookingCTA";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 const industries: {
   id: string;
@@ -458,13 +460,13 @@ export function IndustriesDesktopExperience() {
         <div className="mt-8 grid auto-rows-fr gap-5 @min-[40rem]:grid-cols-2 @min-[72rem]:grid-cols-4">
           {industries.map((industry, index) => {
             const Icon = industry.icon;
-            return <Link key={industry.id} href={industry.href} data-industry-card className="group flex min-h-44 min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-7 shadow-[0_8px_30px_-18px_rgba(13,46,43,.15)] hover:border-gold-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700">
+            return <Card asChild key={industry.id} className="group flex min-h-44 min-w-0 flex-col p-7 shadow-[0_8px_30px_-18px_rgba(13,46,43,.15)] hover:border-gold-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"><Link href={industry.href} data-industry-card>
               <span className={`flex size-16 shrink-0 items-center justify-center rounded-full text-brand-500 ${index === 1 ? "bg-gold-50" : "bg-brand-50/60"}`} aria-hidden="true"><Icon className="size-9" strokeWidth={1.8} /></span>
               <h3 className="mt-4 font-heading text-xl font-bold leading-tight text-brand-950">{t.sectors[index].title}</h3>
               <p className="mt-3 text-base leading-snug text-slate-600 sm:text-lg">{t.cardDescriptions[index]}</p>
               <ul className="mt-5 space-y-4 border-t border-slate-200 pt-5 text-base leading-snug text-slate-600">{t.otherDetails[index].focus.split(" · ").map((area, areaIndex) => { const AreaIcon = industry.areaIcons[areaIndex]; return <li key={area} className="flex min-w-0 items-start gap-3"><AreaIcon className="size-6 shrink-0 text-brand-500" strokeWidth={1.8} aria-hidden="true" /><span className="min-w-0">{area}</span></li>; })}</ul>
               <span className="mt-auto inline-flex min-h-11 items-center gap-3 pt-7 font-heading text-base font-bold text-brand-950"><span className="min-w-0 underline decoration-gold-600 underline-offset-[6px] group-focus-visible:decoration-2">{t.seeIndustry[index]}</span><ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" /></span>
-            </Link>;
+            </Link></Card>;
           })}
         </div>
       </section>
@@ -504,7 +506,7 @@ export function IndustryExpertise({ industryId }: { industryId: "construction" |
           </div>
           <div className="mt-auto pt-4">
             <div className="border-t border-slate-200 pt-4"><h3 className="text-xs font-bold uppercase tracking-[.13em] text-brand-900">{t.servicesEyebrow}</h3><div className="mt-3 flex flex-wrap gap-x-5 gap-y-3">{content.services.map((service, serviceIndex) => <Link key={service} href={active.serviceHrefs[serviceIndex]} className="inline-flex min-h-11 items-center gap-3 text-sm font-semibold leading-snug text-brand-900 hover:text-gold-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700"><span className="underline decoration-gold-700 underline-offset-4">{service}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>)}</div></div>
-            <Link href="/book" className="mt-5 inline-flex min-h-12 max-w-full items-center justify-center gap-3 rounded-2xl bg-[#f3c96d] px-6 py-3 text-sm font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"><span className="min-w-0">{header("bookCall")}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>
+            <Button asChild unstyled><Link href="/book" className="mt-5 inline-flex min-h-12 max-w-full items-center justify-center gap-3 rounded-2xl bg-[#f3c96d] px-6 py-3 text-sm font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"><span className="min-w-0">{header("bookCall")}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link></Button>
           </div>
         </div>
       </section>

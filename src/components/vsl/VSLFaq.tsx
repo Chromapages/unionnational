@@ -1,9 +1,8 @@
 "use client";
 
-import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/Accordion";
 
 interface VSLFaqProps {
   faqs?: { question: string; answer: string }[];
@@ -11,7 +10,6 @@ interface VSLFaqProps {
 
 export function VSLFaq({ faqs }: VSLFaqProps) {
   const t = useTranslations("VSL.faq");
-  const [openIndex, setOpenIndex] = React.useState<number | null>(0);
 
   const defaultFaqs = t.raw("items") as NonNullable<VSLFaqProps["faqs"]>;
 
@@ -33,39 +31,19 @@ export function VSLFaq({ faqs }: VSLFaqProps) {
             </p>
           </div>
 
-          <div className="flex flex-col border-t border-white/10">
+          <Accordion type="single" collapsible defaultValue="0" className="flex flex-col border-t border-white/10">
             {items.map((faq, index) => (
-              <div key={index} className="border-b border-white/10">
-                <button
-                  onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                  className="w-full flex items-center justify-between py-6 text-left group transition-all"
-                  aria-expanded={openIndex === index}
-                >
-                  <span className={`text-lg font-bold transition-colors ${openIndex === index ? "text-emerald-400" : "text-white group-hover:text-emerald-400"}`}>
-                    {faq.question}
-                  </span>
-                  <div className={`shrink-0 transition-transform duration-300 ${openIndex === index ? "rotate-180 text-emerald-400" : "text-slate-500"}`}>
-                    <ChevronDown className="w-5 h-5" />
-                  </div>
-                </button>
-
-                <AnimatePresence>
-                  {openIndex === index && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
-                    >
-                      <div className="pb-8 text-slate-400 leading-relaxed text-[15px]">
-                        {faq.answer}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+              <AccordionItem key={index} value={String(index)} className="border-b border-white/10">
+                <AccordionTrigger className="flex items-center justify-between gap-4 py-6 focus-visible:outline-gold-300">
+                  <span className="text-lg font-bold text-white transition-colors group-hover:text-emerald-400 group-data-[state=open]:text-emerald-400 motion-reduce:transition-none">{faq.question}</span>
+                  <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-slate-500 transition-transform duration-300 group-data-[state=open]:rotate-180 group-data-[state=open]:text-emerald-400 motion-reduce:transition-none" />
+                </AccordionTrigger>
+                <AccordionContent animated>
+                  <p className="pb-8 text-[15px] leading-relaxed text-slate-400">{faq.answer}</p>
+                </AccordionContent>
+              </AccordionItem>
             ))}
-          </div>
+          </Accordion>
         </div>
       </div>
     </section>

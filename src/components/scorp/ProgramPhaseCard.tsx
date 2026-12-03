@@ -1,5 +1,6 @@
 // src/components/SCorp/ProgramPhaseCard.tsx
 import { CheckCircle2, FileText } from "lucide-react";
+import { Card } from "@/components/ui/Card";
 
 interface ProgramPhaseCardProps {
     phase: number;
@@ -10,7 +11,7 @@ interface ProgramPhaseCardProps {
 
 export function ProgramPhaseCard({ phase, title, bullets, deliverable }: ProgramPhaseCardProps) {
     return (
-        <article className="group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-8 shadow-[0_18px_60px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/30 hover:shadow-[0_24px_80px_rgba(212,175,55,0.12)]">
+        <Card asChild className="group relative overflow-hidden rounded-[1.75rem] p-8 shadow-[0_18px_60px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-gold-500/30 hover:shadow-[0_24px_80px_rgba(212,175,55,0.12)]"><article>
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-500 via-gold-400 to-transparent opacity-80" />
             <div className="mb-6 flex items-center gap-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-gold-500/15 bg-gold-500/10 text-lg font-black text-gold-700 transition group-hover:scale-105 group-hover:bg-gold-500 group-hover:text-brand-950">
@@ -36,6 +37,6 @@ export function ProgramPhaseCard({ phase, title, bullets, deliverable }: Program
                     <p className="mt-1 font-semibold">{deliverable}</p>
                 </div>
             </div>
-        </article>
+        </article></Card>
     );
 }

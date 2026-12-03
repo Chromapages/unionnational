@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { SavingsResultCard } from "@/components/scorp/SavingsResultCard";
 import { formatCurrency } from "@/lib/scorp-advantage/calculator";
 import { clearEstimatorResult, readEstimatorResult, type EstimatorResult } from "@/lib/scorp-advantage/result-storage";
+import { Button } from "@/components/ui/Button";
 
 export function EstimatorResultsClient() {
     const [result, setResult] = useState<EstimatorResult | null | undefined>(undefined);
@@ -81,9 +82,9 @@ export function EstimatorResultsClient() {
                     <Link href="/book" onClick={clearEstimatorResult} className="rounded-lg bg-indigo-600 px-6 py-3 text-center font-semibold text-white hover:bg-indigo-700">
                         Book Your S-Corp Evaluation
                     </Link>
-                    <Link href="/scorp-advantage" className="rounded-lg border border-white/20 px-6 py-3 text-center font-semibold text-white hover:bg-white/10">
+                    <Button asChild unstyled><Link href="/scorp-advantage" className="rounded-lg border border-white/20 px-6 py-3 text-center font-semibold text-white hover:bg-white/10">
                         Download The S-Corp Playbook (Free)
-                    </Link>
+                    </Link></Button>
                 </div>
             </section>
         </div>

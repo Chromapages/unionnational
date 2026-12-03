@@ -12,6 +12,8 @@ import { useHealthScore, type HealthCategory } from "./useHealthScore";
 import { ResultVaultPreview } from "./ResultVaultPreview";
 import { SecureLeadCapture } from "./SecureLeadCapture";
 import { getHealthScoreCategory, HEALTH_QUESTIONS, HEALTH_ANSWER_CONTRACT_VERSION } from "@/lib/intake/health-score";
+import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 type ModuleStatus = "idle" | "active" | "complete";
 
@@ -208,13 +210,13 @@ export function HealthCheckSurvey() {
                             </div>
                         ))}
                     </div>
-                    <button
+                    <Button unstyled type="submit"
                         onClick={handleStart}
                         className="mt-8 w-full group inline-flex items-center justify-center rounded-2xl bg-brand-900 px-6 py-4 text-base sm:text-lg font-bold font-heading text-white shadow-xl shadow-brand-900/20 transition hover:-translate-y-0.5 hover:bg-brand-800"
                     >
                         {t("start")}
                         <ArrowRight className="w-5 h-5 ml-3 group-hover:translate-x-1 transition-transform" />
-                    </button>
+                    </Button>
                     <p className="mt-4 text-center text-[10px] uppercase tracking-[0.3em] text-slate-500 font-bold">
                         {t("noCard")}
                     </p>
@@ -309,7 +311,7 @@ export function HealthCheckSurvey() {
                         isSubmitting={isSubmitting}
                         onSubmit={handleFormSubmit}
                     />
-                    {submitError && <p role="alert" className="mt-4 text-rose-700">{submitError}</p>}
+                    {submitError && <Alert variant="destructive" className="mt-4"><AlertDescription>{submitError}</AlertDescription></Alert>}
                 </motion.div>
             )}
 

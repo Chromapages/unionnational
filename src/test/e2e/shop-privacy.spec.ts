@@ -41,15 +41,16 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
         for (const allow of [true, false]) {
             test(`isolates direct and linked shop pages and history with consent ${allow ? "on" : "off"}`, async ({ page }) => {
                 const home = `/${locale}`;
+                const approved = `${home}/about`;
                 const shop = `${home}/shop`;
                 const detail = `${shop}/${book}`;
-                const unexpected = await isolateMeta(page, home, allow);
+                const unexpected = await isolateMeta(page, approved, allow);
                 const encoded = `${home}/%73hop/${book}`;
                 expect((await page.goto(encoded))?.status()).toBe(200);
                 await expect(page).toHaveURL(new RegExp(`${encoded}$`));
                 await expectNoMeta(page, unexpected);
 
-                await page.goto(home);
+                await page.goto(approved);
                 if (allow) {
                     await page.waitForFunction(() => (window as Window & { fbq?: { queue?: unknown[][] } }).fbq?.queue
                         ?.some(([command, event]) => command === "track" && event === "PageView"));
@@ -68,7 +69,7 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
                 await expect(page).toHaveURL(new RegExp(`${shop}$`));
                 await expectNoMeta(page, unexpected);
                 await page.goBack();
-                await expect(page).toHaveURL(new RegExp(`${home}$`));
+                await expect(page).toHaveURL(new RegExp(`${approved}$`));
                 await page.goForward();
                 await expect(page).toHaveURL(new RegExp(`${shop}$`));
                 await expectNoMeta(page, unexpected);

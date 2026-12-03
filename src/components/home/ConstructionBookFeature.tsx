@@ -3,6 +3,7 @@ import { ArrowRight, Calculator, ChartNoAxesCombined, ChartNoAxesColumnIncreasin
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ServicePageContainer } from "@/components/services/ServicePageContainer";
+import { Button } from "@/components/ui/Button";
 
 export async function ConstructionBookFeature() {
     const t = await getTranslations("ConsumerHome.constructionBook");
@@ -46,9 +47,11 @@ export async function ConstructionBookFeature() {
                                 </li>
                             ))}
                         </ul>
-                        <Link href="/shop/the-money-making-blueprint-for-construction-companies" className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-6 rounded-full bg-brand-500 px-6 py-3 text-center font-heading text-base font-semibold text-white transition-colors hover:bg-brand-600 active:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 motion-reduce:transition-none sm:w-auto sm:min-w-72 sm:text-lg">
-                            <span>{t("cta")}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" />
-                        </Link>
+                        <Button asChild className="mt-6 min-h-14 w-full gap-6 rounded-full border-0 bg-brand-500 px-6 py-3 text-base font-semibold shadow-none hover:bg-brand-600 hover:text-white active:bg-brand-700 focus-visible:outline-gold-700 sm:w-auto sm:min-w-72 sm:text-lg">
+                            <Link href="/shop/the-money-making-blueprint-for-construction-companies">
+                                <span>{t("cta")}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+                            </Link>
+                        </Button>
                     </div>
                 </div>
             </ServicePageContainer>

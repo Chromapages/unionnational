@@ -1,5 +1,6 @@
 // src/components/SCorp/AuthorityBadge.tsx
 import { Award, BadgeCheck, BriefcaseBusiness, ShieldCheck } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
 
 const badges = [
     { label: "IRS Enrolled Agent", icon: ShieldCheck },
@@ -15,10 +16,10 @@ export function AuthorityBadge() {
                 const Icon = badge.icon;
 
                 return (
-                    <div key={badge.label} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-brand-950 shadow-[0_12px_40px_rgba(15,23,42,0.06)]">
+                    <Badge key={badge.label} variant="outline" className="gap-2 rounded-xl px-4 py-3 text-sm">
                         <Icon className="h-4 w-4 text-gold-600" aria-hidden="true" />
                         {badge.label}
-                    </div>
+                    </Badge>
                 );
             })}
         </div>

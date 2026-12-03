@@ -4,6 +4,8 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface FAQItemProps {
     q: string;
@@ -14,7 +16,7 @@ const FAQItem = ({ q, a }: FAQItemProps) => {
     const [open, setOpen] = useState(false);
     return (
         <div className="border-b border-slate-100 last:border-b-0">
-            <button
+            <Button unstyled type="submit"
                 onClick={() => setOpen(o => !o)}
                 className="w-full flex justify-between items-center gap-4 py-6 text-left group"
                 aria-expanded={open}
@@ -25,7 +27,7 @@ const FAQItem = ({ q, a }: FAQItemProps) => {
                 <span className="shrink-0 w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 group-hover:border-gold-500 group-hover:text-gold-500 transition-all">
                     {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </span>
-            </button>
+            </Button>
             <AnimatePresence>
                 {open && (
                     <motion.div
@@ -56,7 +58,7 @@ export const ScorpFAQSection = ({ faqs }: ScorpFAQSectionProps) => {
                 <div className="text-center mb-16 lg:mb-20">
                     <RevealOnScroll>
                         <div className="mb-6">
-                            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-500/10 border border-gold-500/20 text-[10px] font-bold uppercase tracking-widest text-gold-600">F.A.Q.</span>
+                            <Badge variant="accent" className="px-4 py-2 font-bold uppercase tracking-wider">F.A.Q.</Badge>
                         </div>
                         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-brand-900 font-heading leading-[1.1] mb-8">
                             Honest <span className="italic text-gold-500">Answers.</span>

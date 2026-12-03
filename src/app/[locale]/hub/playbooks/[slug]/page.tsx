@@ -13,6 +13,7 @@ import { urlFor } from "@/sanity/lib/image";
 import { sanityFetch } from "@/sanity/lib/live";
 import { PLAYBOOK_QUERY } from "@/sanity/lib/queries";
 import type { PlaybookData } from "./playbook-data";
+import { Badge } from "@/components/ui/Badge";
 
 export const revalidate = 60;
 
@@ -52,16 +53,16 @@ export default async function PlaybookPage({ params }: PageProps) {
             <section className="bg-forest-gradient px-6 pb-16 pt-32 text-white">
                 <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
                     <div className="space-y-6">
-                        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-gold-100">
+                        <Badge variant="inverse" className="gap-2 px-3 py-1 font-bold uppercase tracking-wider text-gold-100">
                             <BookOpen className="h-4 w-4" aria-hidden="true" />
                             {locale === "es" ? "Guía" : "Playbook"}
-                        </span>
+                        </Badge>
                         <h1 className="font-heading text-4xl font-bold tracking-tight md:text-6xl">{extractString(playbook.title, locale)}</h1>
                         {playbook.description && <p className="max-w-2xl text-lg text-white/70">{extractString(playbook.description, locale)}</p>}
                         <div className="flex flex-wrap items-center gap-5">
-                            <span className="rounded-full bg-white/10 px-3 py-1 text-sm text-white/70">
+                            <Badge variant="inverse" className="px-3 py-1 text-sm font-normal">
                                 {chapters.length} {locale === "es" ? "capítulos" : "chapters"}
-                            </span>
+                            </Badge>
                             {playbook.gatedPdfUrl && <GatedPdfButton pdfUrl={playbook.gatedPdfUrl} locale={locale} />}
                         </div>
                     </div>

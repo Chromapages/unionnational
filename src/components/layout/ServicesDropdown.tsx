@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { ChartNoAxesCombined, ChevronDown, ChevronRight } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { getServiceHref, getServiceLabelKey, mergeServiceNavigationData, type ServiceSummary } from "./navigationData";
+import { Button } from "@/components/ui/Button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/Collapsible";
 
 type ServicesDropdownProps = {
   services?: ServiceSummary[];
@@ -150,17 +152,14 @@ export const ServicesDropdown = ({
     }, 200);
   };
 
-  const handleTriggerClick = () => {
+  const handleTriggerOpenChange = (nextOpen: boolean) => {
     cancelHoverCloseTimer();
-    // A mouse entering the trigger opens the panel before its click fires. Keep
-    // that first click open; subsequent clicks still toggle as users expect.
+    // The first click after a mouse hover should leave the open panel in place.
     if (openedByHoverRef.current) {
       openedByHoverRef.current = false;
-      updateOpen(true);
       return;
     }
-
-    updateOpen(!isOpen);
+    updateOpen(nextOpen);
   };
 
   const handleButtonKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -223,55 +222,52 @@ export const ServicesDropdown = ({
   };
 
   return (
-    <div
+    <Collapsible
+      open={isOpen}
+      onOpenChange={handleTriggerOpenChange}
       ref={containerRef}
       className="relative"
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onBlurCapture={handleContainerBlur}
     >
-      <button
-        ref={buttonRef}
-        type="button"
-        id={buttonId}
-        className={cn(
-          "strategy-services-trigger group relative flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200",
-          isServicesActive || isOpen
-            ? "text-gold-400"
-            : "text-white/90 hover:text-white",
-          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300",
-        )}
-        onClick={handleTriggerClick}
-        onKeyDown={handleButtonKeyDown}
-        aria-expanded={isOpen}
-        aria-haspopup="true"
-        aria-controls={menuId}
-      >
-        <span className="relative z-10">{t("services")}</span>
-        <ChevronDown
-          size={14}
-          aria-hidden="true"
-          className={cn("relative z-10 transition-transform duration-200", isOpen && "rotate-180")}
-        />
-        {isServicesActive && (
-          <span aria-hidden="true" className="absolute bottom-1 left-3 right-3 h-0.5 rounded-full bg-gold-400" />
-        )}
-      </button>
-
-      {isOpen ? (
-        <div
-          id={menuId}
-          role="region"
-          aria-labelledby={buttonId}
-          onPointerEnter={handlePointerEnter}
-          onPointerLeave={handlePointerLeave}
-          onKeyDown={handlePanelKeyDown}
-          className="fixed left-1/2 z-30 w-[min(59rem,calc(100vw-3rem))] -translate-x-1/2 overflow-y-auto overscroll-contain pt-2 before:absolute before:-top-4 before:left-0 before:right-0 before:h-4 before:content-['']"
-          style={{
-            top: "calc(var(--header-height, 76px) - 0.5rem)",
-            maxHeight: "calc(100dvh - var(--header-height, 76px) - 1rem)",
-          }}
+      <CollapsibleTrigger asChild>
+        <Button variant="ghost" size="sm"
+          ref={buttonRef}
+          id={buttonId}
+          className={cn(
+            "strategy-services-trigger group relative gap-1.5 px-3 font-sans font-medium hover:bg-transparent motion-safe:duration-200",
+            isServicesActive || isOpen ? "text-gold-400" : "text-white/90 hover:text-white",
+            "focus-visible:outline-offset-2 focus-visible:outline-gold-300",
+          )}
+          onKeyDown={handleButtonKeyDown}
+          aria-controls={menuId}
         >
+          <span className="relative z-10">{t("services")}</span>
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            className={cn("relative z-10 transition-transform duration-200", isOpen && "rotate-180")}
+          />
+          {isServicesActive && (
+            <span aria-hidden="true" className="absolute bottom-1 left-3 right-3 h-0.5 rounded-full bg-gold-400" />
+          )}
+        </Button>
+      </CollapsibleTrigger>
+
+      <CollapsibleContent
+        id={menuId}
+        role="region"
+        aria-labelledby={buttonId}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+        onKeyDown={handlePanelKeyDown}
+        className="fixed left-1/2 z-30 w-[min(59rem,calc(100vw-3rem))] -translate-x-1/2 overflow-y-auto overscroll-contain pt-2 before:absolute before:-top-4 before:left-0 before:right-0 before:h-4 before:content-['']"
+        style={{
+          top: "calc(var(--header-height, 76px) - 0.5rem)",
+          maxHeight: "calc(100dvh - var(--header-height, 76px) - 1rem)",
+        }}
+      >
           <div className="overflow-hidden rounded-2xl border border-gold-600/60 bg-[#0D2E2B] shadow-2xl shadow-black/60">
             <div className="grid grid-cols-[1fr_1fr_0.9fr] px-7 py-6">
                 {serviceGroups.slice(0, 2).map((group, index) => (
@@ -292,7 +288,7 @@ export const ServicesDropdown = ({
                   </section>
                 ))}
                 <div className="flex flex-col justify-center gap-3 pl-7">
-                  <Link
+                  <Button asChild unstyled><Link
                     href="/services#services"
                     onClick={handleClose}
                     className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-gold-300 px-4 text-sm font-medium text-gold-200 transition-colors hover:bg-gold-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
@@ -300,8 +296,8 @@ export const ServicesDropdown = ({
                     <ChartNoAxesCombined className="h-4 w-4" aria-hidden="true" />
                     <span className="mr-auto">{t("servicesDropdownCompare")}</span>
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link
+                  </Link></Button>
+                  <Button asChild unstyled><Link
                     href="/services"
                     onClick={handleClose}
                     aria-current={pathname === "/services" ? "page" : undefined}
@@ -309,7 +305,7 @@ export const ServicesDropdown = ({
                   >
                     {t("servicesDropdownViewAll")}
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  </Link></Button>
                 </div>
               </div>
               {serviceGroups.slice(2).map((group) => (
@@ -319,8 +315,7 @@ export const ServicesDropdown = ({
                 </section>
               ))}
           </div>
-        </div>
-      ) : null}
-    </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 };

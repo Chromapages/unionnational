@@ -153,12 +153,14 @@ describe("synchronized language selection", () => {
   });
 
   it.each([
-    [null, false, true], [null, true, true], ["clear", false, true], ["clear", true, false],
-    ["draft", false, false], ["draft", true, false], ["delivery", false, false], ["delivery", true, false],
-  ] as const)("observes Contact scope %s, native dialog open=%s, sync=%s", (kind, open, expected) => {
+    [null, null, true], [null, "native", true], [null, "preferences", true],
+    ["clear", null, true], ["clear", "native", false], ["clear", "preferences", false],
+    ["draft", null, false], ["draft", "native", false], ["delivery", null, false], ["delivery", "native", false],
+  ] as const)("observes Contact scope %s, open modal=%s, sync=%s", (kind, openModal, expected) => {
     contact.kind = kind;
-    const dialog = document.createElement("dialog");
-    if (open) dialog.setAttribute("open", "");
+    const dialog = document.createElement(openModal === "preferences" ? "div" : "dialog");
+    if (openModal === "preferences") dialog.setAttribute("data-privacy-preferences-dialog", "");
+    if (openModal === "native") dialog.setAttribute("open", "");
     document.body.append(dialog);
     try {
       renderHook(() => useSynchronizedLocale());

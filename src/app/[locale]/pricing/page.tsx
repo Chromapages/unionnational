@@ -8,6 +8,9 @@ import { getPricingContent } from "@/lib/pricing/data";
 import { localePricingHref } from "@/lib/pricing/offers";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 import { urlFor } from "@/sanity/lib/image";
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/Accordion";
 
 export const revalidate = 60;
 
@@ -64,16 +67,17 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
                         <h2 className="mb-8 text-3xl font-bold font-heading">
                             {page?.faq?.heading || (locale === "es" ? "Preguntas frecuentes" : "Frequently asked questions")}
                         </h2>
-                        <div className="divide-y divide-brand-100">
+                        <Accordion type="multiple" className="divide-y divide-brand-100">
                             {faqItems.map((item, index) => (
-                                <details key={index} className="py-5">
-                                    <summary className="min-h-11 cursor-pointer text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
-                                        {item.question}
-                                    </summary>
-                                    <p className="mt-3 whitespace-pre-line leading-relaxed text-brand-700">{item.answer}</p>
-                                </details>
+                                <AccordionItem key={index} value={String(index)} className="py-5">
+                                    <AccordionTrigger className="flex items-center justify-between gap-4 text-lg font-semibold focus-visible:outline-offset-4">
+                                        <span>{item.question}</span>
+                                        <ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+                                    </AccordionTrigger>
+                                    <AccordionContent forceMount className="mt-3 whitespace-pre-line leading-relaxed text-brand-700"><p>{item.answer}</p></AccordionContent>
+                                </AccordionItem>
                             ))}
-                        </div>
+                        </Accordion>
                         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
                             "@context": "https://schema.org",
                             "@type": "FAQPage",
@@ -91,9 +95,9 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
                         <div className="border-t border-brand-100 pt-10">
                             <h2 className="max-w-3xl text-3xl font-bold font-heading">{closing.heading}</h2>
                             {closing.description && <p className="mt-4 max-w-2xl text-lg leading-relaxed">{closing.description}</p>}
-                            <Link href={localePricingHref(closing.href, locale)} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-900 px-6 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
+                            <Button asChild unstyled><Link href={localePricingHref(closing.href, locale)} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-900 px-6 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
                                 {closing.label || (locale === "es" ? "Consultar" : "Inquire")}
-                            </Link>
+                            </Link></Button>
                         </div>
                     </section>
                 )}

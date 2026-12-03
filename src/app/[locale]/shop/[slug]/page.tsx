@@ -17,6 +17,7 @@ import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, getDefaultPr
 import { blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
 import { approvedShopOffers, verifiedBookEditions } from "@/lib/shop/verified-offers";
 import type { ProductEdition } from "@/lib/shop/types";
+import { Button } from "@/components/ui/Button";
 
 export const revalidate = 60;
 
@@ -154,7 +155,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                                 </li>)}
                             </ul>
                             <div className="mt-6 border-t border-gold-100 pt-5">
-                                <Link href="/book" className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-brand-500 px-4 py-4 font-heading text-base font-bold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700"><CalendarDays className="size-6 shrink-0" aria-hidden="true" /><span>{header("bookCall")}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link>
+                                <Button asChild unstyled><Link href="/book" className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-brand-500 px-4 py-4 font-heading text-base font-bold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700"><CalendarDays className="size-6 shrink-0" aria-hidden="true" /><span>{header("bookCall")}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link></Button>
                                 <p className="mt-3 text-center text-xs leading-relaxed text-slate-700">{copy("related.duration")}<br />{homepage("final.reassurance")}</p>
                             </div>
                             <ul className="mt-5 grid gap-3 border-t border-gold-100 pt-5 sm:grid-cols-3 xl:gap-2">

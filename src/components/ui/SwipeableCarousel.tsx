@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { Button } from "@/components/ui/Button";
 
 interface SwipeableCarouselProps {
     children: React.ReactNode[];
@@ -141,7 +142,7 @@ export function SwipeableCarousel({
             {/* Navigation Arrows (Desktop) */}
             {showArrows && children.length > 1 && (
                 <>
-                    <motion.button
+                    <Button asChild unstyled><motion.button
                         whileTap={{ scale: 0.9 }}
                         onClick={scrollPrev}
                         disabled={!canScrollPrev && !loop}
@@ -160,9 +161,9 @@ export function SwipeableCarousel({
                         aria-label="Previous slide"
                     >
                         <ChevronLeft className="w-5 h-5" />
-                    </motion.button>
+                    </motion.button></Button>
 
-                    <motion.button
+                    <Button asChild unstyled><motion.button
                         whileTap={{ scale: 0.9 }}
                         onClick={scrollNext}
                         disabled={!canScrollNext && !loop}
@@ -181,7 +182,7 @@ export function SwipeableCarousel({
                         aria-label="Next slide"
                     >
                         <ChevronRight className="w-5 h-5" />
-                    </motion.button>
+                    </motion.button></Button>
                 </>
             )}
 
@@ -194,7 +195,7 @@ export function SwipeableCarousel({
                     )}
                     {/* Dots Navigation */}
                     {showDots && scrollSnaps.map((_, index) => (
-                        <button
+                        <Button unstyled type="submit"
                             key={index}
                             onClick={() => scrollTo(index)}
                             className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2"
@@ -207,7 +208,7 @@ export function SwipeableCarousel({
                                     : "h-2 w-2 bg-slate-300 hover:bg-slate-400"
                                 }`}
                             />
-                        </button>
+                        </Button>
                     ))}
                 </div>
             )}

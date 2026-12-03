@@ -7,6 +7,7 @@ import { urlFor } from "@/sanity/lib/image";
 import { Landmark, ArrowUp, TrendingUp, Shield, BarChart2, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/Badge";
 
 interface BentoGridProps {
     stats?: { value: string; label: string }[];
@@ -30,10 +31,10 @@ const TaxSavingsCard = ({ className, mainStat, t }: { className?: string; mainSt
         </div>
 
         <div className="relative">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-gold-200 text-xs font-bold uppercase tracking-wider mb-6 backdrop-blur">
-                <span className="w-1.5 h-1.5 rounded-full bg-gold-500 animate-pulse"></span>
+            <Badge variant="inverse" className="mb-6 gap-2 px-3 py-1 font-bold uppercase tracking-wider text-gold-200">
+                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold-400 motion-safe:animate-pulse" />
                 {t('taxSavingsCard.badge')}
-            </div>
+            </Badge>
             <h3 className="text-2xl font-medium text-white max-w-xs font-heading">
                 {t('taxSavingsCard.title')}
             </h3>
@@ -63,9 +64,9 @@ const LeadExpertCard = ({ className, backgroundImageUrl, backgroundImageAlt, t }
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-gold-500/5 rounded-full blur-3xl group-hover:bg-gold-500/10 transition-colors z-0"></div>
 
         <div className="relative z-20">
-            <span className="inline-block px-3 py-1 rounded-full bg-white/5 text-white/80 text-[10px] font-bold uppercase tracking-widest mb-6 border border-white/10">
+            <Badge variant="inverse" className="mb-6 px-3 py-1 font-bold uppercase tracking-wider">
                 {t('leadExpertCard.badge')}
-            </span>
+            </Badge>
         </div>
 
         <div className="relative z-20">

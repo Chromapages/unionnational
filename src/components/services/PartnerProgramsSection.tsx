@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowRight, Check, HardHat, UtensilsCrossed } from "lucide-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { PartnerProgramCard } from "@/components/services/PartnerProgramCard";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 const partnerPrograms = [
     {
@@ -68,9 +70,7 @@ function MobilePartnerProgramChooser() {
                 {partnerPrograms.map((program, index) => {
                     const Icon = program.icon;
                     return (
-                        <article
-                            key={program.id}
-                            className={`flex-none w-[88vw] snap-center rounded-2xl border bg-brand-900 p-6 shadow-sm transition-[box-shadow,border-color] duration-200 motion-reduce:transition-none ${activeIndex === index ? "border-gold-400/80 shadow-md shadow-gold-500/10" : "border-brand-700"}`}
+                        <Card asChild key={program.id} className={`flex-none w-[88vw] snap-center rounded-2xl bg-brand-900 p-6 shadow-sm transition-[box-shadow,border-color] duration-200 motion-reduce:transition-none ${activeIndex === index ? "border-gold-400/80 shadow-md shadow-gold-500/10" : "border-brand-700"}`}><article
                             aria-roledescription="slide"
                             aria-label={`${index + 1} of ${partnerPrograms.length}: ${program.title}`}
                         >
@@ -88,15 +88,15 @@ function MobilePartnerProgramChooser() {
                                         </li>
                                     ))}
                                 </ul>
-                                <Link
+                                <Button asChild unstyled><Link
                                     href={program.ctaUrl}
                                     className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gold-500 px-4 py-2.5 text-sm font-bold text-brand-900 transition-colors hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-200 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-900"
                                 >
                                     {program.ctaLabel}
                                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                                </Link>
+                                </Link></Button>
                             </div>
-                        </article>
+                        </article></Card>
                     );
                 })}
             </div>
@@ -106,7 +106,7 @@ function MobilePartnerProgramChooser() {
                     {activeIndex + 1} of {partnerPrograms.length}
                 </p>
                 {partnerPrograms.map((program, index) => (
-                    <button
+                    <Button unstyled
                         key={program.id}
                         type="button"
                         onClick={() => scrollToProgram(index)}
@@ -121,7 +121,7 @@ function MobilePartnerProgramChooser() {
                         className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2"
                     >
                         <span className={`block h-2 rounded-full transition-all duration-200 motion-reduce:transition-none ${activeIndex === index ? "w-6 bg-gold-500" : "w-2 bg-brand-200"}`} />
-                    </button>
+                    </Button>
                 ))}
             </div>
         </div>

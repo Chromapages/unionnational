@@ -1,6 +1,8 @@
 import React from "react";
 import { ArrowRight, Info } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export type EvidenceVariant = "process_strip" | "credentials" | "outcome" | "qualification";
 
@@ -48,29 +50,23 @@ export const WhyUsEvidenceModule = ({
 
     if (hasError) {
         return (
-            <div
-                role="alert"
+            <Alert
+                variant="destructive"
                 data-testid="evidence-error-state"
                 data-tracking-id={trackingId}
-                className="col-span-1 rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-center text-xs text-rose-800 lg:col-span-12"
+                className="col-span-1 text-center lg:col-span-12"
             >
-                <p>{errorMessage}</p>
-            </div>
+                <AlertDescription>{errorMessage}</AlertDescription>
+            </Alert>
         );
     }
 
     if (isLoading) {
         return (
-            <div
-                data-testid="evidence-loading-state"
-                className="col-span-1 grid animate-pulse grid-cols-1 gap-4 md:grid-cols-3 lg:col-span-12 lg:gap-6"
-                aria-label="Loading evidence details"
-            >
+            <div className="col-span-1 grid grid-cols-1 gap-4 md:grid-cols-3 lg:col-span-12 lg:gap-6">
+                <span role="status" className="sr-only">Loading evidence details</span>
                 {[1, 2, 3].map((skeletonIdx) => (
-                    <div
-                        key={skeletonIdx}
-                        className="h-28 rounded-xl border border-slate-200 bg-slate-100/70 p-5"
-                    />
+                    <Skeleton key={skeletonIdx} className="h-28 rounded-xl" />
                 ))}
             </div>
         );

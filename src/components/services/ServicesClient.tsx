@@ -10,6 +10,8 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { getCoreServiceCards } from "@/lib/services/coreServiceCards";
 import { formatOfferPrice, pricingOffersSchema } from "@/lib/pricing/offers";
 import type { PricingTier } from "@/types/sanity";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 // Helper to resolve icon string to component
 const getIcon = (iconName: string) => {
@@ -58,7 +60,7 @@ export function ServicesClient({ services }: ServicesClientProps) {
         const serviceHref = coreCard?.exploreLinkHref || getServiceHref(service);
         const offers = pricingOffersSchema.parse(service.pricingOffers);
         return (
-            <div className={`relative bg-white rounded-2xl p-5 md:p-8 shadow-sm border border-zinc-200 flex flex-col h-full ${className}`}>
+            <Card className={`relative bg-white rounded-2xl p-5 md:p-8 shadow-sm border border-zinc-200 flex flex-col h-full ${className}`}>
                 <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-brand-50 flex items-center justify-center mb-4 md:mb-6">
                     <Icon className="w-6 h-6 md:w-7 md:h-7 text-brand-900" />
                 </div>
@@ -92,14 +94,14 @@ export function ServicesClient({ services }: ServicesClientProps) {
                     ))}
                 </ul>
 
-                <Link
+                <Button asChild unstyled><Link
                     href={serviceHref}
                     className="mt-auto w-full min-h-11 py-2.5 md:py-3 rounded-xl border border-brand-200 text-brand-900 font-semibold flex items-center justify-center gap-2 transition-all hover:bg-brand-900 hover:text-white hover:border-brand-900 font-heading tracking-tight"
                 >
                     {coreCard?.exploreLinkLabel || "View Details"}
                     <ArrowRight className="w-4 h-4" />
-                </Link>
-            </div>
+                </Link></Button>
+            </Card>
         );
     };
 

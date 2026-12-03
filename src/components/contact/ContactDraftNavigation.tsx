@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { usable, type CloseDrawerForLocale, type ReturnOpener } from "@/components/layout/drawer-locale-handoff";
+import { Button } from "@/components/ui/Button";
 
 export type { CloseDrawerForLocale, DrawerLocaleResult, ReturnOpener } from "@/components/layout/drawer-locale-handoff";
 
@@ -88,7 +89,7 @@ export function ContactDraftNavigationProvider({ children }: { children: ReactNo
     }, []);
 
     const requestLocale = useCallback((request: ContactLocaleRequest) => {
-        if (!alive.current || pending.current || document.querySelector("dialog[open]")) return;
+        if (!alive.current || pending.current || document.querySelector("dialog[open], [data-privacy-preferences-dialog]")) return;
         const snapshot = current.current;
         if (snapshot.kind === "clear" || (request.source !== "dock" && !request.closeDrawerForLocale)) return;
         const intent: Intent = {
@@ -117,7 +118,7 @@ export function ContactDraftNavigationProvider({ children }: { children: ReactNo
     useEffect(() => {
         const dialog = dialogRef.current;
         if (!prompt?.ready || !pending.current?.ready || !dialog || dialog.open) return;
-        if (document.querySelector("dialog[open]")) { consume(); return; }
+        if (document.querySelector("dialog[open], [data-privacy-preferences-dialog]")) { consume(); return; }
         dialog.showModal();
         closeRef.current?.focus();
     }, [prompt, consume]);
@@ -197,8 +198,8 @@ export function ContactDraftNavigationProvider({ children }: { children: ReactNo
                 <h2 id="contact-locale-title" className="font-heading text-xl font-bold">{confirming ? t(prompt.nextLocale === "es" ? "switchToSpanish" : "switchToEnglish") : header("language")}</h2>
                 <p id="contact-locale-description" aria-live="polite" aria-atomic="true" className="mt-3 text-sm leading-6 text-slate-700">{description}</p>
                 <div className="mt-5 flex flex-wrap gap-3">
-                    <button ref={closeRef} type="button" onClick={dismiss} className="min-h-11 rounded-lg border border-brand-900 px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900">{t(confirming ? "keepEditing" : "close")}</button>
-                    {confirming && <button type="button" onClick={confirm} className="min-h-11 rounded-lg bg-brand-900 px-4 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900">{t("switchAndClear")}</button>}
+                    <Button unstyled ref={closeRef} type="button" onClick={dismiss} className="min-h-11 rounded-lg border border-brand-900 px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900">{t(confirming ? "keepEditing" : "close")}</Button>
+                    {confirming && <Button unstyled type="button" onClick={confirm} className="min-h-11 rounded-lg bg-brand-900 px-4 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900">{t("switchAndClear")}</Button>}
                 </div>
             </dialog>
         </Context.Provider>

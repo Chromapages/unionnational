@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { HealthOption } from "@/lib/intake/health-score";
+import { Button } from "@/components/ui/Button";
 
 interface QuestionCardProps {
     step: number;
@@ -83,7 +84,7 @@ export function QuestionCard({
                     {options.map((option, idx) => {
                         const isSelected = option.id === selectedOptionId;
                         return (
-                            <button
+                            <Button unstyled
                                 key={option.id}
                                 type="button"
                                 aria-pressed={isSelected}
@@ -107,20 +108,20 @@ export function QuestionCard({
                                 {option.description && (
                                     <span className="mt-2 block text-sm text-slate-500">{option.description}</span>
                                 )}
-                            </button>
+                            </Button>
                         );
                     })}
                 </div>
 
                 <div className="mt-10 flex justify-start">
-                    <button
+                    <Button unstyled type="submit"
                         onClick={onBack}
                         className={`flex items-center text-slate-500 hover:text-brand-900 transition-colors text-xs font-bold uppercase tracking-widest ${step === 1 ? "invisible" : ""
                             }`}
                     >
                         <ArrowLeft className="w-4 h-4 mr-2" />
                         {t("previous")}
-                    </button>
+                    </Button>
                 </div>
             </motion.div>
         </div>

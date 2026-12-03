@@ -87,7 +87,7 @@ export class CartPage {
   readonly page: Page;
   readonly cartItems: Locator;
   readonly checkoutButton: Locator;
-  readonly continueShoppingButton: Locator;
+  readonly continueShoppingLink: Locator;
   readonly emptyCartMessage: Locator;
   readonly subtotalText: Locator;
   readonly totalText: Locator;
@@ -96,15 +96,15 @@ export class CartPage {
     this.page = page;
     this.cartItems = page.locator("[data-testid='cart-item']");
     this.checkoutButton = page.locator("button", { hasText: /checkout|proceed/i }).first();
-    this.continueShoppingButton = page.locator("button", { hasText: /continue shopping/i }).first();
+    this.continueShoppingLink = page.getByRole("main").getByRole("link", { name: /continue shopping/i });
     this.emptyCartMessage = page.locator("text=/your cart is empty/i").first();
     this.subtotalText = page.locator("text=/subtotal/i").last();
     this.totalText = page.locator("[data-testid='cart-total'], text=/total/i").last();
   }
 
   async goto() {
-    await this.page.goto("/shop/cart");
-    await this.page.waitForLoadState("networkidle");
+    await this.page.goto("/shop/cart", { waitUntil: "commit" });
+    await this.page.getByRole("main").getByRole("heading", { level: 1 }).waitFor();
   }
 
   async removeItem(title: string) {

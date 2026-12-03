@@ -6,6 +6,12 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 
+const arg = process.argv[2];
+const mode = arg?.startsWith("--meta-pixel=") ? arg.slice("--meta-pixel=".length) : null;
+if (mode !== null && mode !== "enabled" && mode !== "disabled") throw new Error("Expected --meta-pixel=enabled or --meta-pixel=disabled");
+const appPort = mode === "disabled" ? "3416" : "3417";
+const appOrigin = `http://127.0.0.1:${appPort}`;
+
 const scratch = mkdtempSync(resolve(".next-shop-privacy-"));
 const slug = "the-s-corp-playbook";
 const blueprintSlug = "the-money-making-blueprint-for-construction-companies";
@@ -141,9 +147,12 @@ for (const transport of [http, https]) {
 `);
     const system = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
         /^(path|pathext|systemroot|windir|temp|tmp|localappdata|userprofile|home|comspec)$/i.test(key)));
-    app = spawn(process.execPath, [resolve("node_modules/next/dist/bin/next"), "dev", "--webpack", "--hostname", "localhost", "--port", "0"], {
+    app = spawn(process.execPath, [resolve("node_modules/next/dist/bin/next"), "dev", "--webpack", "--hostname", "127.0.0.1", "--port", appPort], {
         cwd: scratch,
         env: { ...system, NODE_ENV: "development", NODE_OPTIONS: `--require "${preload.replaceAll("\\", "/")}"`, NEXT_TELEMETRY_DISABLED: "1",
+            META_TRACKING_ENABLED: mode === "disabled" ? "false" : "true",
+            META_PRIVACY_APPROVED: "true", META_PROVIDER_SETTINGS_CONFIRMED: "true",
+            META_PIXEL_ID: "100000000000001", META_APPROVED_PAGE_KEYS: "about,team", META_APPROVED_ORIGIN: appOrigin,
             NEXT_PUBLIC_SANITY_PROJECT_ID: "fixture", NEXT_PUBLIC_SANITY_DATASET: "production", NEXT_PUBLIC_BASE_URL: "https://fixture.test",
             STRIPE_SECRET_KEY: "sk_test_local_fixture", STRIPE_WEBHOOK_SECRET: webhookKey, SHOP_RECEIPT_SIGNING_SECRET: receiptKey,
             SHOP_VERIFIED_OFFERS: JSON.stringify(offers), BLUEPRINT_CHECKOUT_PRICE_ID: bundle.stripePriceId,
@@ -158,8 +167,9 @@ for (const transport of [http, https]) {
     const ready = Promise.withResolvers();
     const record = chunk => {
         output = (output + chunk).slice(-8_000);
-        const origin = output.match(/Local:\s+(http:\/\/localhost:\d+)/)?.[1];
-        if (origin && /Ready in/.test(output)) ready.resolve(origin);
+        const origin = output.match(/Local:\s+(http:\/\/127\.0\.0\.1:\d+)/)?.[1];
+        if (origin && origin !== appOrigin) ready.reject(new Error(`Unexpected fixture origin: ${origin}`));
+        else if (origin && /Ready in/.test(output)) ready.resolve(origin);
     };
     app.stdout.on("data", record);
     app.stderr.on("data", record);
@@ -167,10 +177,13 @@ for (const transport of [http, https]) {
     app.once("exit", code => ready.reject(new Error(`Fixture Next exited ${code}: ${output}`)));
     const timeout = setTimeout(() => ready.reject(new Error(`Fixture startup timed out: ${output}`)), 60_000);
     const origin = await ready.promise.finally(() => clearTimeout(timeout));
-    const filter = process.argv[2] ? ["--grep", process.argv[2]] : [];
-    const runner = spawn(process.execPath, [resolve("node_modules/@playwright/test/cli.js"), "test", "shop-privacy.spec.ts", "plan-a-checkout.spec.ts", ...filter, "--project=chromium", "--workers=1", "--reporter=line", `--output=${join(scratch, "results")}`], {
+    const specs = mode === "disabled" ? ["meta-pixel.spec.ts"]
+        : mode === "enabled" ? ["meta-pixel.spec.ts", "shop-privacy.spec.ts"]
+        : ["shop-privacy.spec.ts", "plan-a-checkout.spec.ts"];
+    const filter = mode === null && arg ? ["--grep", arg] : [];
+    const runner = spawn(process.execPath, [resolve("node_modules/@playwright/test/cli.js"), "test", ...specs, ...filter, "--project=chromium", "--workers=1", "--reporter=line", `--output=${join(scratch, "results")}`], {
         cwd: scratch,
-        env: { ...system, PLAYWRIGHT_EXTERNAL_SERVER: "true", PLAYWRIGHT_BASE_URL: origin, PLAYWRIGHT_CHANNEL: "chrome", PLAN_A_RECEIPT_FIXTURE_KEY: receiptKey },
+        env: { ...system, PLAYWRIGHT_EXTERNAL_SERVER: "true", PLAYWRIGHT_BASE_URL: origin, PLAYWRIGHT_CHANNEL: "chrome", PLAN_A_RECEIPT_FIXTURE_KEY: receiptKey, PLAYWRIGHT_META_FIXTURE_MODE: mode ?? "enabled" },
         stdio: "inherit",
     });
     const [code] = await once(runner, "exit");

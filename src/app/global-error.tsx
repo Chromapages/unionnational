@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { inter, outfit } from "@/lib/fonts";
 import "@/styles/globals.css";
+import { Button } from "@/components/ui/Button";
 
 export default function GlobalError({
     error,
@@ -40,7 +41,7 @@ export default function GlobalError({
                         We apologize for the inconvenience. A critical error has occurred in the application.
                     </p>
                     <div className="pt-4">
-                        <button
+                        <Button unstyled type="submit"
                             onClick={() => {
                                 if (typeof reset === 'function') {
                                     reset();
@@ -51,7 +52,7 @@ export default function GlobalError({
                             className="px-8 py-3 bg-gold-500 hover:bg-gold-600 text-brand-900 font-bold rounded-lg transition-all shadow-lg shadow-gold-500/20 active:scale-95"
                         >
                             Try again
-                        </button>
+                        </Button>
                     </div>
                     <p className="text-xs text-brand-400 font-body mt-8 opacity-50">
                         Error ID: {error.digest || "unknown"}
