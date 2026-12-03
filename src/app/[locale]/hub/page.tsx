@@ -3,6 +3,7 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { HubHero } from "@/components/hub/HubHero";
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
+import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 
@@ -28,7 +29,7 @@ export default async function HubPage(props: { params: Promise<{ locale: string 
     const featuredPlaybooks = allPlaybooks?.filter((p: { isFeatured: boolean }) => p.isFeatured).slice(0, 3) || [];
     const displayIndustries = industries || [];
 
-    return (
+    const body = (
         <main id="main-content" className="bg-surface min-h-screen">
             <HeaderWrapper />
             <HubHero
@@ -39,5 +40,12 @@ export default async function HubPage(props: { params: Promise<{ locale: string 
             />
             <Footer />
         </main>
+    );
+
+    if (locale !== "en") return body;
+    return (
+        <MetaReviewedPage pathname="/en/hub" content={{ featuredPlaybooks, industries: displayIndustries }} excluded={!allPlaybooks || !industries}>
+            {body}
+        </MetaReviewedPage>
     );
 }

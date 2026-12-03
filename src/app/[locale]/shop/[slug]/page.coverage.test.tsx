@@ -1,7 +1,7 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ fetch: vi.fn(), live: vi.fn(), hero: vi.fn(), cards: vi.fn(), view: vi.fn(), overview: vi.fn(), image: vi.fn(), copy: "Approved translated description" }));
+const mocks = vi.hoisted(() => ({ fetch: vi.fn(), live: vi.fn(), hero: vi.fn(), cards: vi.fn(), overview: vi.fn(), image: vi.fn(), copy: "Approved translated description" }));
 vi.mock("@/sanity/lib/client", () => ({ client: { fetch: mocks.fetch } }));
 vi.mock("@/sanity/lib/live", () => ({ sanityFetch: mocks.live }));
 vi.mock("@/sanity/lib/image", () => ({ urlFor: (...args: unknown[]) => { mocks.image(...args); const image = { width: () => image, height: () => image, url: () => "https://cdn.example.test/social.png" }; return image; } }));
@@ -12,7 +12,6 @@ vi.mock("@/components/layout/Footer", () => ({ Footer: () => <footer /> }));
 vi.mock("@/components/shop/ProductHero", () => ({ ProductHero: (props: unknown) => { mocks.hero(props); return <h1>Hero</h1>; } }));
 vi.mock("@/components/shop/ProductCard", () => ({ ProductCard: (props: { title: string }) => { mocks.cards(props); return <h3>{props.title}</h3>; } }));
 vi.mock("@/components/shop/BookOverview", () => ({ BookOverview: (props: unknown) => { mocks.overview(props); return <section />; } }));
-vi.mock("@/components/seo/ShopViewContent", () => ({ ShopViewContent: (props: unknown) => { mocks.view(props); return null; } }));
 vi.mock("@/i18n/navigation", () => ({ Link: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a> }));
 import Page, { generateMetadata, generateStaticParams } from "./page";
 const params = (slug = "other-book", locale = "en") => ({ params: Promise.resolve({ slug, locale }) });
@@ -77,7 +76,6 @@ describe("published product route contracts", () => {
         const data = JSON.parse(json!);
         expect(data.offers).toHaveLength(2);
         expect(data.offers[0].url).toBe("https://unionnationaltax.com/es/shop/the-3m-s-to-freedom");
-        expect(mocks.view).toHaveBeenCalledWith(expect.objectContaining({ price: 29 }));
         expect(mocks.overview).toHaveBeenCalledWith(expect.objectContaining({ growthGuide: true, summaryBullets: ["Shop.ProductPage.growthBullets.0", "Shop.ProductPage.growthBullets.1", "Shop.ProductPage.growthBullets.2"] }));
         expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({ editions, author: { name: "Approved author" }, videoUrl: "https://video.example.test/watch" }));
     });

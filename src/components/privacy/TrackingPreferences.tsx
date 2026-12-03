@@ -5,6 +5,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { useContactDraftNavigation } from "@/components/contact/ContactDraftNavigation";
 import { canUseOptionalTracking, getTrackingChoice, getTrackingExpiry, haveOptionalToolsLoaded, isTrackingPageAllowed, markOptionalToolsLoaded, setTrackingChoice, subscribeTrackingChoice } from "@/lib/analytics/privacy";
+import { getMetaConsentExpiry, getMetaConsentStatus, setMetaConsent, subscribeMetaConsent } from "@/lib/analytics/meta-consent";
+import { getMetaLoadedPath, isolateMetaDocument } from "@/components/seo/MetaPixel";
+import { mustIsolateMetaLocation, useMetaConfig } from "@/components/seo/MetaReviewedBoundary";
+import { MetaConsentControls } from "./MetaConsentControls";
 
 export function useOptionalTracking() {
     const pathname = usePathname();
@@ -29,26 +33,40 @@ const RELOAD_NOTE = {
 };
 
 export function TrackingPreferencesGuard() {
+    const meta = useMetaConfig();
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const choice = useSyncExternalStore(subscribeTrackingChoice, getTrackingChoice, () => null);
     useEffect(() => {
         const handleLink = (event: MouseEvent) => {
-            if (!haveOptionalToolsLoaded() || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if ((!haveOptionalToolsLoaded() && !getMetaLoadedPath()) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
             if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
             const target = new URL(anchor.href, window.location.href);
-            if (target.origin === window.location.origin && !isTrackingPageAllowed(target.toString())) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                window.location.assign(target.toString());
-            }
+            if (target.origin !== window.location.origin) return;
+            const isolateMeta = meta && mustIsolateMetaLocation(meta, target.href);
+            const isolateLegacy = haveOptionalToolsLoaded() && !isTrackingPageAllowed(target.href);
+            if (!isolateMeta && !isolateLegacy) return;
+            // The hash guard handles fragment-only navigation after the browser commits it.
+            if (isolateMeta && target.pathname === window.location.pathname && target.search === window.location.search && target.hash !== window.location.hash) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (getMetaLoadedPath()) isolateMetaDocument(target.href, true);
+            else window.location.assign(target.href);
         };
-        const protectHistory = () => { if (haveOptionalToolsLoaded() && !isTrackingPageAllowed(window.location.href)) window.location.reload(); };
+        const protectHistory = () => {
+            if (meta && mustIsolateMetaLocation(meta, window.location.href)) isolateMetaDocument(window.location.href);
+            else if (haveOptionalToolsLoaded() && !isTrackingPageAllowed(window.location.href)) window.location.reload();
+        };
         document.addEventListener("click", handleLink, true);
         window.addEventListener("popstate", protectHistory);
-        return () => { document.removeEventListener("click", handleLink, true); window.removeEventListener("popstate", protectHistory); };
-    }, [pathname, searchParams, choice]);
+        if (meta) window.addEventListener("hashchange", protectHistory);
+        return () => {
+            document.removeEventListener("click", handleLink, true);
+            window.removeEventListener("popstate", protectHistory);
+            window.removeEventListener("hashchange", protectHistory);
+        };
+    }, [pathname, searchParams, choice, meta]);
     useEffect(() => {
         const expiresAt = getTrackingExpiry();
         if (choice !== true || !expiresAt) return;
@@ -61,6 +79,22 @@ export function TrackingPreferencesGuard() {
         scheduleExpiry();
         return () => window.clearTimeout(timer);
     }, [choice]);
+    useEffect(() => {
+        if (!meta) return;
+        let timer: number | undefined;
+        const schedule = () => {
+            window.clearTimeout(timer);
+            const expiry = getMetaConsentExpiry();
+            if (expiry === null) return;
+            timer = window.setTimeout(() => {
+                if (getMetaConsentStatus() === "undecided") setMetaConsent(false);
+                else schedule();
+            }, Math.max(0, Math.min(expiry - Date.now(), 86_400_000)));
+        };
+        const unsubscribe = subscribeMetaConsent(schedule);
+        schedule();
+        return () => { window.clearTimeout(timer); unsubscribe(); };
+    }, [meta]);
     return null;
 }
 
@@ -86,12 +120,13 @@ export function TrackingPreferences({ locale = "en" }: { locale?: string }) {
     return (
         <>
             <Button unstyled ref={openerRef} type="button" onClick={() => dialogRef.current?.showModal()} className="inline-flex min-h-11 items-center rounded-md border border-white/15 px-3 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500">{copy.label}</Button>
-            <dialog ref={dialogRef} aria-labelledby="tracking-preference-title" aria-describedby={showReloadNote ? "tracking-preference-description contact-preferences-reload" : "tracking-preference-description"} className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-6 text-left text-brand-900 shadow-2xl backdrop:bg-black/50">
+            <dialog ref={dialogRef} aria-labelledby="tracking-preference-title" aria-describedby={showReloadNote ? "tracking-preference-description contact-preferences-reload" : "tracking-preference-description"} className="m-auto max-h-[calc(100dvh-2rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-6 text-left text-brand-900 shadow-2xl backdrop:bg-black/50">
                 <h2 id="tracking-preference-title" className="font-heading text-xl font-bold">{copy.title}</h2>
                 <p id="tracking-preference-description" className="mt-3 text-sm leading-relaxed">{copy.description}</p>
                 <p className="mt-3 text-sm font-semibold" role="status">{choice === true ? copy.enabled : copy.disabled}</p>
                 {showReloadNote && <p id="contact-preferences-reload" className="mt-4 text-sm leading-6 text-slate-700">{RELOAD_NOTE[locale === "es" ? "es" : "en"]}</p>}
                 <div className="mt-5 flex flex-wrap gap-3"><Button type="button" onClick={() => choose(false)}>{copy.deny}</Button><Button type="button" variant="outline" onClick={() => choose(true)}>{copy.allow}</Button></div>
+                <MetaConsentControls />
                 <Button type="button" variant="ghost" className="mt-3" onClick={() => dialogRef.current?.close()}>{copy.close}</Button>
             </dialog>
         </>

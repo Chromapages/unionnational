@@ -11,7 +11,6 @@ import { urlFor } from "@/sanity/lib/image";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { ProductHero, type ProductEdition as HeroEdition } from "@/components/shop/ProductHero";
 import { BookOverview } from "@/components/shop/BookOverview";
-import { ShopViewContent } from "@/components/seo/ShopViewContent";
 import { Link } from "@/i18n/navigation";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 import { getDefaultProductEdition, hasPublishedProductDescription, storefrontBookCopyKeys } from "@/lib/shop/commerce";
@@ -86,7 +85,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ).filter((book: RelatedProductCardData, index: number, books: RelatedProductCardData[]) =>
         books.findIndex(other => other._id === book._id) === index,
     ).slice(0, 2);
-    const defaultEdition = enabled ? getDefaultProductEdition<ProductEdition>(product.editions || []) : undefined;
     const offers = enabled
         ? (product.editions || []).filter((edition: ProductEdition) => Number.isFinite(edition.price) && edition.price >= 0)
             .map((edition: ProductEdition) => ({ "@type": "Offer", name: edition.name, priceCurrency: "USD", price: edition.price, url: "https://unionnationaltax.com/" + locale + "/shop/" + slug }))
@@ -101,7 +99,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     return <div className="min-h-dvh bg-white font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-brand-950">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }} />
         <HeaderWrapper bookingCta={!enabled} />
-        <ShopViewContent productName={product.title} productId={product._id} price={enabled ? defaultEdition?.price ?? product.price : undefined} />
         <main id="main-content" className={enabled ? "pb-28 [&_a]:scroll-mb-28 [&_button]:scroll-mb-28" : undefined}>
             <div className="mx-auto w-full max-w-[94rem] px-4 py-4 sm:px-6 lg:px-8">
                 <Link href="/shop" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-heading text-sm font-semibold text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700"><ChevronLeft className="size-5" aria-hidden="true" />{copy("backToShop")}</Link>

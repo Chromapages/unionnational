@@ -3,6 +3,7 @@ import { Footer } from "@/components/layout/Footer";
 import { sanityFetch } from "@/sanity/lib/live";
 import { BLOG_POST_QUERY } from "@/sanity/lib/queries/blog-queries";
 import { BlogContent } from "@/components/blog/BlogContent";
+import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
@@ -42,8 +43,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
     if (!post) notFound();
 
     const contentLocale = locale === "es" && post.hasSpanishTranslation ? "es" : "en";
+    const hasLocalizedContent = locale === "es" ? post.hasSpanishTranslation : post.hasEnglishContent;
 
-    return (
+    const body = (
         <div className="min-h-dvh bg-white flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white">
             <HeaderWrapper />
 
@@ -71,5 +73,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
 
             <Footer />
         </div>
+    );
+
+    return (
+        <MetaReviewedPage pathname={`/${locale}/blog/${slug}`} content={post} excluded={!hasLocalizedContent || post.seo?.noIndex === true}>
+            {body}
+        </MetaReviewedPage>
     );
 }

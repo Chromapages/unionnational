@@ -9,7 +9,6 @@ vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("@/components/ui/VideoEmbed", () => ({ default: () => null }));
 vi.mock("@/components/ui/StickyBuyBar", () => ({ StickyBuyBar: () => null }));
 vi.mock("./ProductOfferSelector", () => ({ ProductOfferSelector: () => null }));
-vi.mock("@/components/seo/MetaPixel", () => ({ trackMetaEvent: vi.fn() }));
 vi.mock("@/i18n/navigation", () => ({ Link: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a> }));
 vi.mock("@/store/useCartStore", () => ({ useCartStore: (select: (state: object) => unknown) => select({ addItem: vi.fn(), setIsOpen: vi.fn() }) }));
 

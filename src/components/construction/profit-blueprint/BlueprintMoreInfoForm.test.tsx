@@ -2,7 +2,6 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BlueprintMoreInfoForm } from "./BlueprintMoreInfoForm";
 
-vi.mock("@/components/seo/MetaPixel", () => ({ trackMetaEvent: vi.fn() }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("blueprint inquiry business details", () => {

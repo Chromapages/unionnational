@@ -1,6 +1,7 @@
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { sanityFetch } from "@/sanity/lib/live";
 import { PRICING_TIERS_QUERY, SERVICES_PAGE_QUERY } from "@/sanity/lib/queries";
 import { PricingSection, type PricingTier } from "@/components/pricing/PricingSection";
@@ -39,7 +40,7 @@ export default async function PricingPage(props: { params: Promise<{ locale: str
     const tiers: PricingTier[] = tierData ?? [];
     const hasAdvisoryTiers = tiers.some(tier => tier.category === "advisory" || !tier.category);
 
-    return (
+    const body = (
         <div className="min-h-screen bg-surface flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden">
             <HeaderWrapper />
 
@@ -70,5 +71,11 @@ export default async function PricingPage(props: { params: Promise<{ locale: str
 
             <Footer />
         </div>
+    );
+
+    return (
+        <MetaReviewedPage pathname={`/${locale}/pricing`} content={{ page: pageData, tiers }} excluded={!pageData || !hasAdvisoryTiers}>
+            {body}
+        </MetaReviewedPage>
     );
 }

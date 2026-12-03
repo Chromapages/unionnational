@@ -9,7 +9,6 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 import { beginCheckout } from "@/lib/shop/checkout-client";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { cn } from "@/lib/utils";
 import { classifyFulfillment, requiresShippingForFulfillment, formatProductPrice, storefrontBookCopyKeys, hasPublishedProductDescription } from "@/lib/shop/commerce";
 import { buildCartItemKey, type CartLineItem } from "@/lib/shop/types";
@@ -141,7 +140,6 @@ export function CartSidebar() {
             setCheckoutMessage(null);
             setIsSubmitting(true);
             try {
-                trackMetaEvent("InitiateCheckout", { value: totalPrice, currency: "USD", num_items: items.length });
                 const result = await beginCheckout(items);
                 if (result.ok && result.redirectUrl) {
                     window.location.assign(result.redirectUrl);
@@ -244,12 +242,6 @@ function OrderBumpCard({ items, addItem, removeItem }: OrderBumpCardProps) {
                 requiresShipping: ORDER_BUMP.requiresShipping,
                 stripePriceId: ORDER_BUMP.stripePriceId,
                 stripeProductId: ORDER_BUMP.stripeProductId,
-            });
-            trackMetaEvent("AddToCart", {
-                content_id: bookSlug,
-                content_type: "service",
-                value: ORDER_BUMP.price,
-                currency: "USD",
             });
         }
     };

@@ -20,7 +20,6 @@ import {
 import { useCartStore } from "@/store/useCartStore";
 import { buildCartItemKey, type FulfillmentType } from "@/lib/shop/types";
 import { normalizeProductEdition, safeLower } from "@/lib/shop/commerce";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { cn } from "@/lib/utils";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 
@@ -240,13 +239,6 @@ export const ConstructionBookSalesSection = ({ product }: ConstructionBookSalesS
             requiresShipping: selectedEdition.requiresShipping,
             stripeProductId: selectedEdition.stripeProductId,
             stripePriceId: selectedEdition.stripePriceId,
-        });
-
-        trackMetaEvent("AddToCart", {
-            content_id: slug,
-            content_type: "product",
-            value: selectedEdition.price,
-            currency: "USD",
         });
 
         toggleCart();

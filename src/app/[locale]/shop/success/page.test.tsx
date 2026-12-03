@@ -20,7 +20,6 @@ vi.mock("@/lib/stripe", () => ({ getStripe: vi.fn(() => ({ checkout: { sessions:
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock("@/i18n/navigation", () => ({ Link: ({ children, href }: React.PropsWithChildren<{ href: string }>) => <a href={href}>{children}</a> }));
 vi.mock("@/components/shop/ClearCartAfterPurchase", () => ({ ClearCartAfterPurchase: (props: unknown) => { completedCart(props); return <span data-cart-cleared />; } }));
-vi.mock("@/components/seo/ShopPurchaseEvent", () => ({ ShopPurchaseEvent: () => <span data-purchase-tracked /> }));
 
 const page = async (sessionId?: string) => {
     const { default: ShopSuccessPage } = await import("./page");
@@ -56,12 +55,11 @@ describe("shop success payment states", () => {
         expect(getStripe).not.toHaveBeenCalled();
     });
 
-    it("keeps the cart and tracking untouched when no session can be verified", async () => {
+    it("keeps the cart untouched when no session can be verified", async () => {
         const html = await page();
         expect(html).toContain("missingTitle");
         expect(html).toContain('id="main-content"');
         expect(html).not.toContain("data-cart-cleared");
-        expect(html).not.toContain("data-purchase-tracked");
     });
 
     it("keeps unpaid and expired sessions out of the purchase state", async () => {
@@ -69,19 +67,17 @@ describe("shop success payment states", () => {
         const unpaid = await page("cs_test_order");
         expect(unpaid).toContain("pendingTitle");
         expect(unpaid).not.toContain("data-cart-cleared");
-        expect(unpaid).not.toContain("data-purchase-tracked");
         retrieve.mockResolvedValueOnce({ id: "cs_test_order", payment_status: "unpaid", status: "expired", metadata: { order_source: "unt_bookstore" } });
         const expired = await page("cs_test_order");
         expect(expired).toContain("expiredTitle");
-        expect(expired).not.toContain("data-purchase-tracked");
+        expect(expired).not.toContain("data-cart-cleared");
     });
 
-    it("confirms, clears, and tracks only a paid session", async () => {
+    it("confirms and clears the cart only for a paid session", async () => {
         const html = await page("cs_test_order");
         expect(html).toContain("paidTitle");
         expect(html).toContain("fulfillmentPending");
         expect(html).toContain("data-cart-cleared");
-        expect(html).toContain("data-purchase-tracked");
         const { metadata } = await import("./page");
         expect(metadata.robots).toEqual({ index: false, follow: false });
     });
@@ -93,7 +89,6 @@ describe("shop success payment states", () => {
         const html = await page("cs_test_other");
         expect(html).toContain("missingTitle");
         expect(html).not.toContain("data-cart-cleared");
-        expect(html).not.toContain("data-purchase-tracked");
     });
 
     it("passes verified purchased quantities to cart completion", async () => {
@@ -107,7 +102,7 @@ describe("shop success payment states", () => {
             sessionId: purchaseReference("cs_test_order_items", secret), purchasedItems: [{ productId: "book", editionId: "digital", quantity: 2 }],
         });
     });
-    it("redirects raw session credentials before rendering any tracking HTML", async () => {
+    it("redirects raw session credentials before retrieving a checkout", async () => {
         const { default: ShopSuccessPage } = await import("./page");
         const id = "cs_test_redirect";
         proof = issueReceiptCookie(id, secret);

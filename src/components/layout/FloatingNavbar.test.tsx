@@ -18,7 +18,6 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, onClick, ...props }: React.ComponentProps<"a">) => <a {...props} href={href} onClick={event => { onClick?.(event); if (!event.defaultPrevented && href) fixture.navigation.push(href); event.preventDefault(); }}>{children}</a>,
 }));
 vi.mock("@/app/[locale]/contact/actions", () => ({ submitContactForm: vi.fn() }));
-vi.mock("@/components/seo/MetaPixel", () => ({ trackMetaEvent: vi.fn() }));
 vi.mock("next/image", () => ({ default: ({ src, alt, onError }: React.ComponentPropsWithoutRef<"img">) => createElement("img", { src, alt, onError }) }));
 vi.mock("framer-motion", async () => {
   const { createElement, forwardRef, useLayoutEffect, useRef, useState } = await import("react");

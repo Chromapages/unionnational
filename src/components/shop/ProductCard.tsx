@@ -9,7 +9,6 @@ import Image from "next/image";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 import { useTranslations } from "next-intl";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { formatProductPrice, hasPublishedProductDescription } from "@/lib/shop/commerce";
 
 export interface ProductCardProps {
@@ -83,7 +82,7 @@ export function ProductCard({
             animate={{ opacity: 1, y: 0 }}
             className={cn("group relative h-full flex flex-col bg-white rounded-2xl border border-slate-200 transition-all duration-300 hover:border-gold-400 hover:shadow-xl hover:-translate-y-1 overflow-hidden", relatedLayout && "shadow-sm")}
         >
-            <Link href={`/shop/${slug}`} aria-label={relatedLayout ? t("viewBook") + ": " + title : undefined} onClick={() => trackMetaEvent("SelectContent", { content_type: "product", content_id: slug, name: title })} className="flex flex-col h-full rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-gold-700">
+            <Link href={`/shop/${slug}`} aria-label={relatedLayout ? t("viewBook") + ": " + title : undefined} className="flex flex-col h-full rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-gold-700">
                 {/* Image Section */}
                 <div className={cn("relative overflow-hidden border-b border-slate-100", relatedLayout ? "aspect-[6/5] bg-gradient-to-b from-white to-slate-50" : "aspect-[4/5] bg-slate-50")}>
                     {/* Badge */}

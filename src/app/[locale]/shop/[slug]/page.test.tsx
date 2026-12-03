@@ -13,7 +13,6 @@ vi.mock("@/components/layout/Footer", () => ({ Footer: () => null }));
 vi.mock("@/components/shop/ProductCard", () => ({ ProductCard: () => null }));
 vi.mock("@/components/shop/ProductHero", () => ({ ProductHero: () => null }));
 vi.mock("@/components/shop/BookOverview", () => ({ BookOverview: () => null }));
-vi.mock("@/components/seo/ShopViewContent", () => ({ ShopViewContent: () => null }));
 vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
 
 describe("product metadata locale eligibility", () => {

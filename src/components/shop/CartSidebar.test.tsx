@@ -10,7 +10,6 @@ vi.mock("next-intl", () => ({ useTranslations: () => (key: string, values: Recor
     return (copy[key] || key).replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ""));
 } }));
 vi.mock("@/lib/shop/checkout-client", () => ({ beginCheckout: vi.fn() }));
-vi.mock("@/components/seo/MetaPixel", () => ({ trackMetaEvent: vi.fn() }));
 vi.mock("@/i18n/navigation", () => ({ Link: ({ onClick, children, ...props }: React.ComponentProps<"a">) => <a {...props} onClick={event => { event.preventDefault(); onClick?.(event); }}>{children}</a> }));
 
 afterEach(() => useCartStore.setState({ items: [], isOpen: false, totalItems: 0, totalPrice: 0 }));

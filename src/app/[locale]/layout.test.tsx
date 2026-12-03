@@ -7,7 +7,6 @@ vi.mock("@/sanity/lib/image", () => ({ urlFor: vi.fn() }));
 vi.mock("@/lib/fonts", () => ({ inter: { variable: "inter" }, outfit: { variable: "outfit" } }));
 vi.mock("@/components/ChatWidget", () => ({ ChatWidget: () => null }));
 vi.mock("@/lib/theme/ThemeProvider", () => ({ ThemeProvider: () => null }));
-vi.mock("@/components/seo/MetaPixel", () => ({ MetaPixel: () => null }));
 vi.mock("@/components/ProgressBar", () => ({ ProgressBar: () => null }));
 vi.mock("@/components/layout/SkipLink", () => ({ SkipLink: () => null }));
 vi.mock("@/sanity/lib/live", () => ({ SanityLive: () => null }));

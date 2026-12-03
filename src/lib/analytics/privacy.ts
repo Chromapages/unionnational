@@ -28,10 +28,8 @@ export function getTrackingChoice(): boolean | null {
 export function setTrackingChoice(allowed: boolean) {
     volatileChoice = allowed;
     if (!allowed) {
-        const browser = window as Window & { fbq?: { queue?: unknown[] }; _fbqevq?: unknown[]; dataLayer?: unknown[] };
-        for (const queue of [browser.fbq?.queue, browser._fbqevq, browser.dataLayer]) {
-            if (Array.isArray(queue)) queue.length = 0;
-        }
+        const browser = window as Window & { dataLayer?: unknown[] };
+        if (Array.isArray(browser.dataLayer)) browser.dataLayer.length = 0;
     }
     try { window.localStorage.setItem(PREFERENCE_KEY, JSON.stringify({ version: 1, allowed, expiresAt: Date.now() + PREFERENCE_TTL_MS })); } catch { /* Choice still applies in this document. */ }
     window.dispatchEvent(new Event(CHOICE_EVENT));

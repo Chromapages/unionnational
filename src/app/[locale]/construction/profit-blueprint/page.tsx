@@ -16,7 +16,6 @@ import HeroVideoEmbed from "@/components/construction/profit-blueprint/HeroVideo
 import { PRODUCT_DETAIL_QUERY } from "@/sanity/lib/queries";
 import { sanityFetch } from "@/sanity/lib/live";
 import { BlueprintAuthorBio } from "@/components/construction/profit-blueprint/BlueprintAuthorBio";
-import { ServiceViewContent } from "@/components/seo/ServiceViewContent";
 import { CHECKOUT_PRODUCTS_QUERY, resolveCheckoutItem, type ProductCheckoutRecord } from "@/lib/shop/checkout";
 import { classifyFulfillment, normalizeEditionId } from "@/lib/shop/commerce";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
@@ -169,11 +168,6 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
     return (
         <div className="min-h-screen bg-surface flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden pb-20 md:pb-0">
             <LocaleSwitcher className="fixed right-6 top-6 z-[1100] hidden min-h-11 items-center border-gold-500/50 bg-brand-900 px-4 shadow-lg shadow-brand-950/30 hover:border-gold-400 hover:bg-brand-800 md:inline-flex" />
-            {/* Meta Pixel: ViewContent — fires once on page load for retargeting & funnel tracking */}
-            <ServiceViewContent
-                serviceName={productData.title}
-                serviceId="construction-profit-blueprint"
-            />
             <main id="main-content" className="flex-1">
             <ExitIntentChecklist />
 

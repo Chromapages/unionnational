@@ -1,0 +1,38 @@
+"use client";
+
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useLocale } from "next-intl";
+import { getMetaConsentStatus } from "@/lib/analytics/meta-consent";
+import type { MetaClientConfig } from "@/lib/analytics/meta-config";
+import { resolveMetaLocation } from "@/lib/analytics/meta-page-policy";
+import { getMetaLoadedPath, isolateMetaDocument, MetaPixel, subscribeMetaDocument } from "./MetaPixel";
+
+const Config = createContext<MetaClientConfig | null>(null);
+
+export function MetaTrackingProvider({ config, children }: { config: MetaClientConfig | null; children: ReactNode }) {
+    return <Config.Provider value={config}>{children}</Config.Provider>;
+}
+
+export function useMetaConfig() {
+    return useContext(Config);
+}
+
+export function mustIsolateMetaLocation(config: MetaClientConfig, href: string) {
+    const loaded = getMetaLoadedPath();
+    if (!loaded) return false;
+    const path = resolveMetaLocation(href, config);
+    // A missing or unpublished article can resolve without rendering its page-owned proof boundary.
+    return path === null || (path !== loaded && /^\/(?:en|es)\/blog\//.test(path) && getMetaConsentStatus() !== "unavailable");
+}
+
+export function MetaReviewedBoundary({ pathname, approved, children }: { pathname: string; approved: boolean; children: ReactNode }) {
+    const config = useMetaConfig();
+    const locale = useLocale();
+    const blocked = useSyncExternalStore(subscribeMetaDocument, () =>
+        Boolean(config && !approved && getMetaLoadedPath()), () => false);
+    useEffect(() => {
+        if (blocked && getMetaConsentStatus() !== "unavailable") isolateMetaDocument(window.location.href);
+    }, [blocked]);
+    if (blocked) return <div role="status" className="min-h-32 p-6 text-center text-brand-900">{locale === "es" ? "Página no disponible en este documento." : "Page unavailable in this document."}</div>;
+    return <>{approved && config && <MetaPixel config={config} reviewedPath={pathname} />}{children}</>;
+}
