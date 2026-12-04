@@ -11,10 +11,10 @@ const consentSchema = z.object({
     grantedAt: z.number().int().nonnegative(), expiresAt: z.number().int().nonnegative(),
 }).strict();
 
-type ConsentStatus = "undecided" | "granted" | "denied" | "unavailable";
+type ConsentStatus = "default" | "undecided" | "granted" | "denied" | "unavailable";
 type SaveResult = "saved" | "protected" | "unsaved";
 type Store = "localStorage" | "sessionStorage";
-let documentPause: "denying" | "paused" | "removed" | "unavailable" | null = null;
+let documentPause: "denying" | "paused" | "unavailable" | null = null;
 
 function readItem(store: Store, key: string): string | null | undefined {
     try { return window[store].getItem(key); } catch { return undefined; }
@@ -36,8 +36,9 @@ function parseConsent(raw: string) {
     const parsed = consentSchema.safeParse(value);
     if (!parsed.success) return null;
     const record = parsed.data, now = Date.now();
-    if (record.grantedAt > now || record.expiresAt <= now ||
-        record.expiresAt - record.grantedAt > META_CONSENT_TTL_MS) return null;
+    if (record.grantedAt > now || record.expiresAt <= record.grantedAt ||
+        record.expiresAt - record.grantedAt > META_CONSENT_TTL_MS ||
+        (record.allowed && record.expiresAt <= now)) return null;
     return record;
 }
 
@@ -49,17 +50,23 @@ function readConsent(freshGrant?: string): Exclude<ConsentStatus, "granted"> | n
     if (fence === DENIAL_FENCE) return "denied";
     const raw = readItem("localStorage", META_CONSENT_KEY);
     if (raw === undefined) return "unavailable";
-    if (raw === null && documentPause === "removed") return "denied";
     const record = raw === null ? null : parseConsent(raw);
     if (record?.allowed === false) return "denied";
     if (fence !== null) return "unavailable";
     if (record) return documentPause === null || raw === freshGrant ? record.expiresAt : "unavailable";
+    // An absent choice is the configured default, never an affirmative consent record.
+    if (raw === null && documentPause === null) return "default";
     return documentPause === "unavailable" ? "unavailable" : "undecided";
 }
 
 export function getMetaConsentStatus(): ConsentStatus {
     const choice = readConsent();
     return typeof choice === "number" ? "granted" : choice;
+}
+
+export function canUseMetaTracking(): boolean {
+    const status = getMetaConsentStatus();
+    return status === "default" || status === "granted";
 }
 
 export function getMetaConsentExpiry(): number | null {
@@ -98,8 +105,9 @@ export function setMetaConsent(allowed: boolean): SaveResult {
         // If a grant reached shared storage but deletion fails, try replacing it with denial.
         const denied = allowed && !removed && writeItem("localStorage", META_CONSENT_KEY, JSON.stringify({ ...record, allowed: false }));
         const fenced = writeItem("sessionStorage", META_CONSENT_DENIAL_KEY, DENIAL_FENCE);
-        documentPause = removed ? "removed" : denied || fenced ? "paused" : "unavailable";
-        if (!allowed && (removed || fenced)) result = "protected";
+        // Deletion alone would resume the default on reload; only a verified denial protects it.
+        documentPause = denied || fenced ? "paused" : "unavailable";
+        if (!allowed && fenced) result = "protected";
     }
 
     window.dispatchEvent(new Event(CHOICE_EVENT));

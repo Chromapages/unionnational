@@ -34,14 +34,16 @@ function trackingPage(children: React.ReactNode) {
 }
 
 describe('optional vendor document isolation', () => {
-    it('blocks sensitive children before commit even while the vendor request is still pending', () => {
+    it.each([true, false])('blocks sensitive children before commit with explicit grant=%s', (grant) => {
         vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); route.path = '/en/about'; route.query = '';
         window.history.replaceState({}, '', route.path);
         setMetaConsent(true);
+        if (!grant) localStorage.clear();
         const privateRender = vi.fn();
         function PrivatePage() { privateRender(); return <input aria-label="Private fixture" defaultValue="synthetic-private-value" />; }
         const view = render(trackingPage(<p>Approved public page</p>));
         expect(pendingScripts.length).toBeGreaterThan(0);
+        expect(screen.getByText('Approved public page')).toBeInTheDocument();
         route.path = '/en/contact';
         window.history.replaceState({}, '', route.path);
         view.rerender(trackingPage(<PrivatePage />));

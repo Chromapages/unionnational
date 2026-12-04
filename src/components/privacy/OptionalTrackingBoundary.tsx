@@ -22,7 +22,7 @@ export function OptionalTrackingBoundary({ children, locale = "en" }: { children
         const consent = getMetaConsentStatus();
         return mustIsolateMetaLocation(meta, meta.origin + destination) ||
             mustIsolateMetaLocation(meta, window.location.href) ||
-            (consent !== "granted" && consent !== "unavailable");
+            (consent !== "default" && consent !== "granted" && consent !== "unavailable");
     }, () => false);
     const blocked = legacyBlocked || metaBlocked;
     useEffect(() => {

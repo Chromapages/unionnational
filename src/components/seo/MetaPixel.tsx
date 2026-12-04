@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { useCspNonce } from "@/components/security/CspNonceProvider";
-import { getMetaConsentStatus, subscribeMetaConsent } from "@/lib/analytics/meta-consent";
+import { canUseMetaTracking, subscribeMetaConsent } from "@/lib/analytics/meta-consent";
 import { isMetaReferrerAllowed, resolveMetaLocation } from "@/lib/analytics/meta-page-policy";
 import { navigateWithoutOptionalTools } from "@/lib/analytics/privacy";
 import type { MetaClientConfig } from "@/lib/analytics/meta-config";
@@ -68,7 +68,7 @@ function installPixel(pixelId: string, pathname: string) {
     const win = window as PixelWindow;
     if (win.fbq || win._fbq) return;
     const pixel = function (...args: unknown[]) {
-        if (getMetaConsentStatus() !== "granted") return;
+        if (!canUseMetaTracking()) return;
         if (pixel.callMethod) pixel.callMethod(...args);
         else if (pixel.queue.length < 50) pixel.queue.push(args);
     } as Pixel;
@@ -82,7 +82,7 @@ function installPixel(pixelId: string, pathname: string) {
     const state: Runtime = { pixel, pixelId, status: "loading", pathname, loadedPath: pathname, navigating: false, pending: false, sent: false };
     runtime = state;
     const unsubscribe = subscribeMetaConsent(() => {
-        if (getMetaConsentStatus() === "granted") return;
+        if (canUseMetaTracking()) return;
         stopPixel(state);
         unsubscribe();
     });
@@ -91,7 +91,7 @@ function installPixel(pixelId: string, pathname: string) {
 }
 
 function isMetaLocationAllowed(config: MetaClientConfig, pathname: string) {
-    return getMetaConsentStatus() === "granted" &&
+    return canUseMetaTracking() &&
         resolveMetaLocation(window.location.href, config) === pathname &&
         isMetaReferrerAllowed(document.referrer, config);
 }
@@ -119,7 +119,7 @@ export function MetaPixel({ config, reviewedPath }: { config: MetaClientConfig; 
         const eligible = pathname === reviewedPath && isMetaLocationAllowed(config, reviewedPath);
         const state = existing ?? (eligible ? installPixel(config.pixelId, reviewedPath) : undefined);
         if (!state || state.status === "stopped") return;
-        if (getMetaConsentStatus() !== "granted") {
+        if (!canUseMetaTracking()) {
             stopPixel(state);
             return;
         }

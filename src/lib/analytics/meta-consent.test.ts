@@ -38,12 +38,36 @@ describe("independent Meta consent", () => {
         expect(consent.setMetaConsent(true)).toBe("unsaved");
     });
 
+    it("enables a fresh browser without writing a consent grant", () => {
+        expect(consent.getMetaConsentStatus()).toBe("default");
+        expect(consent.canUseMetaTracking()).toBe(true);
+        expect(consent.getMetaConsentExpiry()).toBeNull();
+        expect(localStorage.getItem(META_CONSENT_KEY)).toBeNull();
+        expect(sessionStorage.getItem(META_CONSENT_DENIAL_KEY)).toBeNull();
+    });
+
+    it.each(["localStorage", "sessionStorage"] as const)("keeps the default off when %s cannot be read", (store) => {
+        vi.spyOn(window, store, "get").mockImplementation(() => { throw new Error("storage blocked"); });
+        expect(consent.getMetaConsentStatus()).toBe("unavailable");
+        expect(consent.canUseMetaTracking()).toBe(false);
+    });
+
+    it("preserves an old saved opt-out on a new document and only resumes on explicit enable", async () => {
+        localStorage.setItem(META_CONSENT_KEY, JSON.stringify({ ...grantRecord(), allowed: false }));
+        vi.advanceTimersByTime(META_CONSENT_TTL_MS + 1);
+        consent = await reloadConsent();
+        expect(consent.getMetaConsentStatus()).toBe("denied");
+        expect(consent.canUseMetaTracking()).toBe(false);
+        expect(consent.setMetaConsent(true)).toBe("saved");
+        expect(consent.canUseMetaTracking()).toBe(true);
+    });
+
     it("neither migrates nor changes GA4 or legacy chat consent", () => {
         const ga4 = JSON.stringify({ ...grantRecord(), purpose: "ga4_analytics" });
         const chat = JSON.stringify({ version: 1, allowed: true, expiresAt: grantRecord().expiresAt });
         localStorage.setItem("unt-ga4-consent", ga4);
         localStorage.setItem("unt-optional-tracking", chat);
-        expect(consent.getMetaConsentStatus()).toBe("undecided");
+        expect(consent.getMetaConsentStatus()).toBe("default");
         expect(consent.getMetaConsentExpiry()).toBeNull();
         expect(consent.setMetaConsent(true)).toBe("saved");
         expect(JSON.parse(localStorage.getItem("unt-meta-consent")!)).toEqual(grantRecord());
@@ -52,14 +76,14 @@ describe("independent Meta consent", () => {
         expect(localStorage.getItem("unt-optional-tracking")).toBe(chat);
     });
 
-    it.each([true, false])("expires a saved choice at exactly 180 days (allowed=%s)", (allowed) => {
+    it.each([true, false])("expires grants but preserves denials at 180 days (allowed=%s)", (allowed) => {
         const expiry = Date.now() + 180 * 24 * 60 * 60 * 1000;
         expect(consent.setMetaConsent(allowed)).toBe("saved");
         vi.setSystemTime(expiry - 1);
         expect(consent.getMetaConsentStatus()).toBe(allowed ? "granted" : "denied");
         expect(consent.getMetaConsentExpiry()).toBe(allowed ? expiry : null);
         vi.setSystemTime(expiry);
-        expect(consent.getMetaConsentStatus()).toBe("undecided");
+        expect(consent.getMetaConsentStatus()).toBe(allowed ? "undecided" : "denied");
         expect(consent.getMetaConsentExpiry()).toBeNull();
     });
 
@@ -74,6 +98,7 @@ describe("independent Meta consent", () => {
         ].map((record) => JSON.stringify(record))]) {
             localStorage.setItem(META_CONSENT_KEY, raw);
             expect(consent.getMetaConsentStatus()).toBe("undecided");
+            expect(consent.canUseMetaTracking()).toBe(false);
             expect(consent.getMetaConsentExpiry()).toBeNull();
         }
     });
@@ -99,13 +124,14 @@ describe("independent Meta consent", () => {
         expect(consent.getMetaConsentExpiry()).toBeNull();
     });
 
-    it("protects via verified local removal even if both writes fail", async () => {
+    it("reports failed withdrawal when deletion succeeds but neither store can persist denial", async () => {
         expect(consent.setMetaConsent(true)).toBe("saved");
         vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("no writes"); });
-        expect(consent.setMetaConsent(false)).toBe("protected");
-        expect(consent.getMetaConsentStatus()).toBe("denied");
+        expect(consent.setMetaConsent(false)).toBe("unsaved");
+        expect(consent.getMetaConsentStatus()).toBe("unavailable");
+        expect(consent.canUseMetaTracking()).toBe(false);
         expect(localStorage.getItem(META_CONSENT_KEY)).toBeNull();
-        expect((await reloadConsent()).getMetaConsentStatus()).toBe("undecided");
+        expect((await reloadConsent()).getMetaConsentStatus()).toBe("default");
     });
 
     it("requires local write and removal readback, and uses the verified session fence instead", async () => {
@@ -235,7 +261,7 @@ describe("independent Meta consent", () => {
             expect(listener).toHaveLastReturnedWith("denied");
             localStorage.clear();
             window.dispatchEvent(new StorageEvent("storage", { key: null }));
-            expect(listener).toHaveLastReturnedWith("undecided");
+            expect(listener).toHaveLastReturnedWith("default");
             sessionStorage.setItem(META_CONSENT_DENIAL_KEY, "1");
             window.dispatchEvent(new StorageEvent("storage", { key: META_CONSENT_DENIAL_KEY }));
             expect(listener).toHaveLastReturnedWith("denied");

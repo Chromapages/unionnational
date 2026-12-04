@@ -48,18 +48,20 @@
         "title": "Privacy & Cookie Preferences",
         "description": "We use essential cookies to ensure our website functions properly, and optional analytics tools to understand how you interact with our tax strategies. You may adjust your choices anytime.",
         "acceptAll": "Accept All",
-        "allowOtherTools": "Allow other optional tools",
+        "allowMetaAndTools": "Enable Meta measurement and other optional tools",
         "essentialOnly": "Essential Only",
         "preferences": "Preferences",
-        "metaSeparate": "Choose Meta advertising measurement separately in Privacy preferences."
+        "metaDefault": "Meta advertising measurement is on by default on eligible public pages unless you have opted out. Essential Only turns it off along with other optional tools. You can change Meta separately in the footer.",
+        "footerPreferences": "Privacy preferences"
     },
     "MetaConsent": {
         "heading": "Meta advertising measurement",
-        "description": "Meta measurement is off unless you allow it. If you opt in, Meta Pixel can measure visits to eligible public pages using information such as the page address and how you arrived. Your choice lasts up to 180 days in this browser. It is separate from chat and does not affect contact or booking.",
+        "description": "Meta advertising measurement is on by default on eligible public pages unless you have opted out. Meta Pixel can measure visits using information such as the page address and how you arrived. Saved opt-outs remain until you re-enable Meta or clear this browser’s storage. If you explicitly allow Meta, that permission lasts up to 180 days. Meta is separate from chat and does not affect contact or booking.",
         "privacyPolicy": "Privacy policy",
         "allow": "Allow Meta measurement",
         "deny": "Keep Meta measurement off",
         "enabled": "Meta measurement is allowed on eligible pages.",
+        "defaultEnabled": "Meta measurement is on by default on eligible pages. You have not given affirmative consent.",
         "disabled": "Meta measurement is off.",
         "unavailable": "We couldn’t save or verify your choice. This page has paused sending new website events to Meta. Your choice may not carry over to other pages. You can try again here."
     },

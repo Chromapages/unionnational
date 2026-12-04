@@ -46,6 +46,7 @@ const view = (pathname: string) => [pathname, 'track', 'PageView'];
 beforeEach(() => {
     // Each case stands in for a new document; retire the previous SDK subscription first.
     act(() => { setMetaConsent(false); });
+    setMetaConsent(true);
     localStorage.clear();
     sessionStorage.clear();
     location(A);
@@ -56,8 +57,17 @@ beforeEach(() => {
 });
 
 describe('Meta optional loader', () => {
-    it('loads nothing with a legacy-only grant on an approved page', () => {
+    it('starts one PageView by default without manufacturing a saved grant', () => {
+        render(<PixelFixture config={config} />);
+        expect(screen.getByTestId('sdk-fixture')).toBeInTheDocument();
+        expect(localStorage.getItem(META_CONSENT_KEY)).toBeNull();
+        completeSdk();
+        act(() => fixture.ready?.());
+        expect(views()).toEqual([view(A)]);
+    });
+    it('does not override a saved Meta opt-out with a legacy grant', () => {
         setTrackingChoice(true);
+        setMetaConsent(false);
         render(<PixelFixture config={config} />);
         expect(screen.queryByTestId('sdk-fixture')).toBeNull();
         expect(browser.fbq).toBeUndefined();
