@@ -8,11 +8,11 @@ const book = "the-s-corp-playbook";
 test.use({ serviceWorkers: "block" });
 test.describe.configure({ timeout: 150_000 });
 
-async function isolateMeta(page: Page, publicPath: string, allow: boolean) {
+async function isolateMeta(page: Page, publicPath: string, allow: boolean | null) {
     const unexpected: string[] = [];
     await page.addInitScript(({ allow }) => {
         localStorage.setItem("unt-optional-tracking", JSON.stringify({ version: 1, allowed: false, expiresAt: Date.now() + 600_000 }));
-        if (!localStorage.getItem("unt-meta-consent")) {
+        if (allow !== null && !localStorage.getItem("unt-meta-consent")) {
             const grantedAt = Date.now();
             localStorage.setItem("unt-meta-consent", JSON.stringify({ version: 1, purpose: "meta_advertising", allowed: allow, grantedAt, expiresAt: grantedAt + 600_000 }));
         }
@@ -20,7 +20,7 @@ async function isolateMeta(page: Page, publicPath: string, allow: boolean) {
     await page.context().route(url => metaHost.test(url.hostname), route => {
         const request = route.request();
         const source = new URL(request.frame().url()).pathname;
-        if (allow && source === publicPath && request.url() === metaSdk) {
+        if (allow !== false && source === publicPath && request.url() === metaSdk) {
             return route.fulfill({ contentType: "application/javascript", body: metaSdkFixture });
         }
         unexpected.push(source);
@@ -40,8 +40,8 @@ async function expectNoMeta(page: Page, unexpected: string[]) {
 for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages: en }, { locale: "es", width: 390, messages: es }]) {
     test.describe(`${locale} storefront privacy`, () => {
         test.use({ viewport: { width, height: 900 } });
-        for (const allow of [true, false]) {
-            test(`isolates direct and linked shop pages and history with consent ${allow ? "on" : "off"}`, async ({ page }) => {
+        for (const allow of [true, false, null]) {
+            test(`isolates direct and linked shop pages and history with consent ${allow === null ? "default" : allow ? "on" : "off"}`, async ({ page }) => {
                 const home = `/${locale}`;
                 const approved = `${home}/about`;
                 const shop = `${home}/shop`;
@@ -53,17 +53,17 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
                 await expectNoMeta(page, unexpected);
 
                 await page.goto(approved);
-                if (allow) {
+                if (allow !== false) {
                     await expect.poll(() => metaCommands(page)).toContainEqual([approved, "track", "PageView"]);
                 } else {
                     await expectNoMeta(page, unexpected);
                 }
                 const footer = page.locator("#site-footer");
-                if (width < 1024) await footer.getByRole("button", { name: messages.Footer.resourcesTitle, exact: true }).click();
-                await footer.locator(`a[href="${shop}"]:visible`).click();
+                if (width < 1024) await footer.getByRole("button", { name: messages.Footer.resourcesTitle, exact: true }).press("Enter");
+                await footer.locator(`a[href="${shop}"]:visible`).press("Enter");
                 await expect(page).toHaveURL(new RegExp(`${shop}$`), { timeout: 20_000 });
                 await expectNoMeta(page, unexpected);
-                await page.locator(`main a[href="${detail}"]:visible`).first().click();
+                await page.locator(`main a[href="${detail}"]:visible`).first().press("Enter");
                 await expect(page).toHaveURL(new RegExp(`${detail}$`), { timeout: 20_000 });
                 await expectNoMeta(page, unexpected);
                 await page.goBack();
@@ -75,7 +75,7 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
                 await expect(page).toHaveURL(new RegExp(`${shop}$`));
                 await expectNoMeta(page, unexpected);
 
-                if (allow) {
+                if (allow !== false) {
                     for (const path of [`${shop}/cart`, `${shop}/success`, `${home}/construction/profit-blueprint`]) {
                         expect((await page.goto(path))?.status()).toBe(200);
                         await expectNoMeta(page, unexpected);

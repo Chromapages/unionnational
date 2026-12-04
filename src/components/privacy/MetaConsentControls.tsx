@@ -23,7 +23,7 @@ function MetaConsentOptions() {
         const prior = getMetaConsentStatus();
         const result = setMetaConsent(allowed);
         setSaveError(result === "unsaved");
-        if (allowed && prior !== "granted" && result === "saved" && getMetaLoadedPath()) {
+        if (allowed && prior !== "default" && prior !== "granted" && result === "saved" && getMetaLoadedPath()) {
             isolateMetaDocument(window.location.href);
         }
     }
@@ -32,7 +32,7 @@ function MetaConsentOptions() {
         <h3 id={headingId} className="font-heading font-bold">{t("heading")}</h3>
         <p className="mt-2 text-sm leading-relaxed">{t("description")} <Link href="/legal/privacy-policy" className="underline">{t("privacyPolicy")}</Link></p>
         {saveError || status === "unavailable" ? <p role="alert" className="mt-2 text-sm font-semibold">{t("unavailable")}</p>
-            : <p role="status" className="mt-2 text-sm font-semibold">{t(status === "granted" ? "enabled" : "disabled")}</p>}
+            : <p role="status" className="mt-2 text-sm font-semibold">{t(status === "default" ? "defaultEnabled" : status === "granted" ? "enabled" : "disabled")}</p>}
         <div className="mt-3 flex flex-wrap gap-3">
             <Button type="button" onClick={() => choose(false)}>{t("deny")}</Button>
             <Button type="button" variant="outline" onClick={() => choose(true)}>{t("allow")}</Button>

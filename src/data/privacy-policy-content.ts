@@ -142,7 +142,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "We use personal information to provide and administer tax resolution and accounting services. We also use limited website activity for optional Meta advertising measurement when you opt in, as described in section 4.C. Our tax and accounting uses include:"
+                    text: "We use personal information to provide and administer tax resolution and accounting services. We also use limited website activity for Meta advertising measurement, enabled by default only on approved public pages unless you opt out, as described in section 4.C. Our tax and accounting uses include:"
                 }
             ]
         },
@@ -312,7 +312,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "We disclose personal information as described below. This includes limited information about visits to eligible public pages that we share with Meta for optional advertising measurement only if you opt in. Section 4.C explains what Meta may receive and how to change your choice."
+                    text: "We disclose personal information as described below. This includes limited information about visits to approved public pages that we share with Meta for advertising measurement, enabled by default on those pages unless you opt out. Section 4.C explains what Meta may receive, when measurement is paused, and how to change your choice."
                 }
             ]
         },
@@ -425,13 +425,13 @@ export const PRIVACY_POLICY_DATA = {
             _key: "h4c",
             _type: "block",
             style: "h3",
-            children: [{ _type: "span", text: "4.C. Optional Meta advertising measurement" }]
+            children: [{ _type: "span", text: "4.C. Meta advertising measurement" }]
         },
         {
             _key: "metaPurpose",
             _type: "block",
             style: "normal",
-            children: [{ _type: "span", text: "When this feature is available, if you choose Allow Meta measurement in Privacy preferences, Union National Tax uses Meta Pixel, a browser tool provided by Meta, on eligible public pages to measure page visits and understand how people find those pages, including visits through approved campaign links. We do not use this Pixel integration to record leads, bookings, or purchases. We keep it off tax and financial forms, assessments, estimators, booking, cart, checkout, payment, and receipt pages." }]
+            children: [{ _type: "span", text: "When this feature is available, Union National Tax uses Meta Pixel, a browser tool provided by Meta, with measurement enabled by default only on approved public pages unless you opt out. We send only page-visit events (PageView) to measure visits and understand how people find those pages, including visits through approved campaign links. We do not use this Pixel integration to record leads, bookings, or purchases. We keep it off contact pages, tax and financial forms, assessments, estimators, booking, cart, checkout, payment, receipt pages, and private areas." }]
         },
         {
             _key: "metaData",
@@ -450,7 +450,7 @@ export const PRIVACY_POLICY_DATA = {
             _key: "metaWithdrawal",
             _type: "block",
             style: "normal",
-            children: [{ _type: "span", text: "Meta measurement is off unless you opt in. Your choice applies in this browser for up to 180 days and is separate from chat. To withdraw, open Privacy preferences and select Keep Meta measurement off. Contact and booking work without Meta measurement. A saved withdrawal stops future measurement through this integration in this browser; it does not erase information already sent to Meta or necessarily delete existing cookies. If your browser prevents us from saving the change, this page pauses measurement and tells you the choice may not persist." }]
+            children: [{ _type: "span", text: "Meta measurement is enabled by default on approved public pages when there is no saved choice and browser storage is available; this default is not an affirmative choice by you. Meta preferences are separate from chat. To opt out, open Privacy preferences and select Keep Meta measurement off. A saved opt-out stops future measurement through this integration in this browser until you re-enable it or clear the browser storage containing that choice. If you explicitly select Allow Meta measurement, that enabled choice expires after 180 days; measurement then pauses until you renew it. Measurement also pauses if browser storage is unavailable. Contact and booking work without Meta measurement. Opting out does not erase information already sent to Meta or necessarily delete existing cookies. If your browser prevents us from saving the change, this page pauses measurement and tells you the choice may not persist." }]
         },
 
         // SECTION 5: SMS & Mobile Messaging
@@ -834,7 +834,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "Right to opt out of sale or sharing: Where applicable law gives you the right to opt out of the sale of your personal information or its sharing for cross-context behavioral advertising, you can exercise that right by contacting us as described in section 16. To decline or withdraw permission for Meta advertising measurement in this browser, open Privacy preferences and select Keep Meta measurement off when that option is available. We do not send website events through this Pixel integration without a separate opt-in. Section 4.C describes the information we may share with Meta."
+                    text: "Right to opt out of sale or sharing: Where applicable law gives you the right to opt out of the sale of your personal information or its sharing for cross-context behavioral advertising, you can exercise that right by contacting us as described in section 16. To opt out of Meta advertising measurement in this browser, open Privacy preferences and select Keep Meta measurement off when that option is available. Measurement is enabled by default only on approved public pages, subject to the pauses described in section 4.C, and respects saved opt-outs. Section 4.C describes the information we may share with Meta and how long your choice lasts."
                 }
             ]
         },

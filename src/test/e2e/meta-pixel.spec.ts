@@ -47,7 +47,7 @@ async function expectNoMeta(page: Page) {
 }
 
 test("server gate and reviewed editorial content control SDK loading and ready views", async ({ page }) => {
-    const requests = await observeMeta(page);
+    const requests = await observeMeta(page, false);
     if (mode === "enabled") await page.route(metaSdk, route => route.fulfill({ contentType: "application/javascript", body: metaSdkFixture }));
     expect((await page.goto(article))?.status()).toBe(200);
     await expect(page.getByRole("heading", { name: "Local editorial fixture" })).toBeVisible();
@@ -63,8 +63,8 @@ test("server gate and reviewed editorial content control SDK loading and ready v
 });
 
 for (const [locale, title, disclosure, link] of [
-    ["en", "Privacy Policy", "4.C. Optional Meta advertising measurement", "Meta Privacy Policy"],
-    ["es", "Política de privacidad", "4.C. Medición publicitaria opcional de Meta", "Política de privacidad de Meta"],
+    ["en", "Privacy Policy", "4.C. Meta advertising measurement", "Meta Privacy Policy"],
+    ["es", "Política de privacidad", "4.C. Medición publicitaria de Meta", "Política de privacidad de Meta"],
 ] as const) {
     test(`${locale}: the updated privacy policy is readable without exposing the document to Meta`, async ({ page }) => {
         const requests = await observeMeta(page);
@@ -147,20 +147,21 @@ for (const { locale, messages, opener } of [
     { locale: "en", messages: en, opener: "Privacy preferences" },
     { locale: "es", messages: es, opener: "Preferencias de privacidad" },
 ]) {
-    test(`${locale}: legacy permission never authorizes Meta; keyboard opt-in and withdrawal leave chat consent intact`, async ({ page }) => {
+    test(`${locale}: default-on Meta, keyboard opt-out and re-enable leave chat consent intact`, async ({ page }) => {
         test.skip(mode === "disabled", "Requires the enabled local fixture");
         const requests = await observeMeta(page, false);
         const path = `/${locale}/about`;
         if (locale === "es") await page.setViewportSize({ width: 390, height: 900 });
         await page.route(metaSdk, route => route.fulfill({ contentType: "application/javascript", body: metaSdkFixture }));
         expect((await page.goto(path))?.status()).toBe(200);
-        await expectNoMeta(page);
-        expect(requests).toEqual([]);
+        await expect.poll(() => metaCommands(page)).toEqual([...bootstrap(path), view(path)]);
+        expect(requests).toEqual([metaSdk]);
+        expect(await page.evaluate(() => localStorage.getItem("unt-meta-consent"))).toBeNull();
+        await expect(page.locator("#cookie-consent-description")).toContainText(messages.CookieConsent.metaDefault);
         await page.getByRole("button", { name: opener }).first().press("Enter");
         const dialog = page.getByRole("dialog");
         await expect(dialog.getByRole("heading", { name: messages.MetaConsent.heading })).toBeVisible();
-        await dialog.getByRole("button", { name: messages.MetaConsent.allow }).press("Enter");
-        await expect.poll(() => metaCommands(page)).toEqual([...bootstrap(path), view(path)]);
+        await expect(dialog.getByRole("region", { name: messages.MetaConsent.heading }).getByRole("status")).toContainText(messages.MetaConsent.defaultEnabled);
         expect(await page.evaluate(() => JSON.parse(localStorage.getItem("unt-optional-tracking") || "null").allowed)).toBe(true);
         await Promise.all([
             page.waitForEvent("framenavigated", frame => frame === page.mainFrame()),
@@ -170,8 +171,42 @@ for (const { locale, messages, opener } of [
         expect(await page.evaluate(() => JSON.parse(localStorage.getItem("unt-meta-consent") || "null").allowed)).toBe(false);
         expect(await page.evaluate(() => JSON.parse(localStorage.getItem("unt-optional-tracking") || "null").allowed)).toBe(true);
         expect(requests).toEqual([metaSdk]);
+        await page.getByRole("button", { name: opener }).first().press("Enter");
+        await page.getByRole("dialog").getByRole("button", { name: messages.MetaConsent.allow }).press("Enter");
+        await expect.poll(() => metaCommands(page)).toEqual([...bootstrap(path), view(path)]);
+        expect(requests).toEqual([metaSdk, metaSdk]);
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem("unt-optional-tracking") || "null").allowed)).toBe(true);
+    });
+
+    test(`${locale}: Essential Only stops default tracking and preserves the denial on reload`, async ({ page }) => {
+        test.skip(mode === "disabled", "Requires the enabled local fixture");
+        const requests = await observeMeta(page, false);
+        const path = `/${locale}/about`;
+        if (locale === "es") await page.setViewportSize({ width: 390, height: 900 });
+        await page.route(metaSdk, route => route.fulfill({ contentType: "application/javascript", body: metaSdkFixture }));
+        await page.goto(path);
+        await expect.poll(() => metaCommands(page)).toEqual([...bootstrap(path), view(path)]);
+        await Promise.all([
+            page.waitForEvent("framenavigated", frame => frame === page.mainFrame()),
+            page.getByRole("button", { name: messages.CookieConsent.essentialOnly, exact: true }).click(),
+        ]);
+        await expectNoMeta(page);
+        await page.reload();
+        await expectNoMeta(page);
+        expect(requests).toEqual([metaSdk]);
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem("unt-optional-tracking") || "null").allowed)).toBe(false);
     });
 }
+
+test("an opt-out older than 180 days still prevents default Meta loading", async ({ page }) => {
+    const requests = await observeMeta(page, false);
+    await page.addInitScript(() => localStorage.setItem("unt-meta-consent", JSON.stringify({
+        version: 1, purpose: "meta_advertising", allowed: false, grantedAt: 1, expiresAt: 1000,
+    })));
+    await page.goto(article);
+    await expectNoMeta(page);
+    expect(requests).toEqual([]);
+});
 
 for (const timing of ["loaded", "pending"] as const) {
     test(`failed withdrawal stops dispatch with the ${localSdkFile ? "real" : "stub"} SDK ${timing}`, async ({ page }) => {
