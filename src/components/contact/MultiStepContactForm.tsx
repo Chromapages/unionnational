@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { submitContactForm } from "@/app/[locale]/contact/actions";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { ContactCalendar } from "./ContactCalendar";
 import { DEFAULT_GHL_CALENDAR_URL } from "@/lib/booking";
 import { getCalendarUrl } from "@/lib/security/content-urls";
@@ -171,7 +170,6 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                 form.append("industry", industry);
                 const result = await submitContactForm(null, form);
                 if (result.status === "success") {
-                    trackMetaEvent("Lead", { content_name: "Contact Form", content_category: industry });
                     setSubmission({ status: "success" });
                 } else setSubmission({ status: "error" });
                 return;

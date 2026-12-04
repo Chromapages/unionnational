@@ -1,13 +1,12 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ add: vi.fn(), open: vi.fn(), track: vi.fn(), locale: "en" }));
+const mocks = vi.hoisted(() => ({ add: vi.fn(), open: vi.fn(), locale: "en" }));
 vi.mock("next-intl", () => ({ useLocale: () => mocks.locale, useTranslations: () => (key: string, values: Record<string, unknown> = {}) => key === "viewMedia" ? `View ${values.type} ${values.number}` : key }));
 vi.mock("next/image", () => ({ default: ({ src, alt, placeholder }: { src: string; alt: string; placeholder?: string }) => <img src={src} alt={alt} data-placeholder={placeholder} /> }));
 vi.mock("@/components/ui/VideoEmbed", () => ({ default: ({ videoUrl, posterImage }: { videoUrl: string; posterImage?: string }) => <video data-testid="active-video" src={videoUrl} poster={posterImage} /> }));
 vi.mock("@/components/ui/StickyBuyBar", () => ({ StickyBuyBar: ({ disabled, onAddToCart, format }: { disabled: boolean; onAddToCart: () => void; format: string }) => <button disabled={disabled} onClick={onAddToCart}>Sticky purchase {format}</button> }));
 vi.mock("@/i18n/navigation", () => ({ Link: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a> }));
-vi.mock("@/components/seo/MetaPixel", () => ({ trackMetaEvent: mocks.track }));
 vi.mock("@/store/useCartStore", () => ({ useCartStore: (select: (state: object) => unknown) => select({ addItem: mocks.add, setIsOpen: mocks.open }) }));
 import { ProductHero, type ProductEdition } from "./ProductHero";
 const props = { id: "book", slug: "another-published-book", title: "Approved book", subtitle: "Approved contents", image: "/images/cover.png", defaultPrice: 49, format: "physical", paymentsEnabled: true };
@@ -27,7 +26,6 @@ describe("published product purchase interactions", () => {
         fireEvent.click(screen.getByRole("button", { name: "addToCart" }));
         expect(mocks.add).toHaveBeenCalledWith(expect.objectContaining({ id: "book::print", productId: "book", editionId: "print", price: 49, stripePriceId: "price_print", stripeProductId: "prod_print", fulfillmentType: "physical", requiresShipping: true }));
         expect(mocks.open).toHaveBeenCalledWith(true);
-        expect(mocks.track).toHaveBeenCalledWith("AddToCart", expect.objectContaining({ value: 49 }));
         fireEvent.click(screen.getByRole("radio", { name: /^Audiobook/ }));
         expect(container.querySelector("[data-purchase-support]")).toHaveTextContent("Narrated edition.");
         fireEvent.click(screen.getByRole("button", { name: "Sticky purchase Audiobook" }));
@@ -99,6 +97,5 @@ describe("published product purchase interactions", () => {
         expect(container.innerHTML).not.toContain(buyLink);
         expect(mocks.add).not.toHaveBeenCalled();
         expect(mocks.open).not.toHaveBeenCalled();
-        expect(mocks.track).not.toHaveBeenCalled();
     });
 });

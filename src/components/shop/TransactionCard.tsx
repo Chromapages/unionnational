@@ -3,7 +3,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, Lock, ShieldCheck, ShoppingCart, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { useCartStore } from "@/store/useCartStore";
 import { useState } from "react";
 import { buildCartItemKey } from "@/lib/shop/types";
@@ -108,12 +107,6 @@ export function TransactionCard({
                             buyLink,
                         });
                         setIsAdded(true);
-                        trackMetaEvent("AddToCart", { 
-                            content_id: slug, 
-                            content_type: "product",
-                            value: price,
-                            currency: "USD"
-                        });
                         // Automatically open cart after short delay
                         setTimeout(() => toggleCart(), 500);
                     }}

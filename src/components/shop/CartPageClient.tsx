@@ -9,7 +9,6 @@ import { Link, useRouter } from "@/i18n/navigation";
 
 import { beginCheckout } from "@/lib/shop/checkout-client";
 import { useCartStore } from "@/store/useCartStore";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 
 interface CartPageClientProps {
     recoveryCta?: {
@@ -54,12 +53,6 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
         setIsSubmitting(true);
 
         try {
-            trackMetaEvent("InitiateCheckout", {
-                value: subtotal,
-                currency: "USD",
-                num_items: items.length,
-            });
-
             const result = await beginCheckout(items);
             if (result.ok && result.redirectUrl) {
                 window.location.assign(result.redirectUrl);

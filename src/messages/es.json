@@ -48,8 +48,20 @@
         "title": "Preferencias de Privacidad y Cookies",
         "description": "Utilizamos cookies esenciales para el funcionamiento del sitio y herramientas analíticas opcionales para evaluar el rendimiento de nuestras estrategias fiscales. Puede modificar sus preferencias en cualquier momento.",
         "acceptAll": "Aceptar Todas",
+        "allowOtherTools": "Permitir otras herramientas opcionales",
         "essentialOnly": "Solo Esenciales",
-        "preferences": "Preferencias"
+        "preferences": "Preferencias",
+        "metaSeparate": "Elija por separado la medición publicitaria de Meta en Preferencias de privacidad."
+    },
+    "MetaConsent": {
+        "heading": "Medición publicitaria de Meta",
+        "description": "La medición de Meta está desactivada a menos que usted la permita. Si acepta, el píxel de Meta puede medir visitas a páginas públicas elegibles con información como la dirección de la página y cómo llegó a ella. Su elección dura hasta 180 días en este navegador. Es independiente del chat y no afecta los formularios de contacto ni las reservas.",
+        "privacyPolicy": "Política de privacidad",
+        "allow": "Permitir la medición de Meta",
+        "deny": "Mantener desactivada la medición de Meta",
+        "enabled": "La medición de Meta está permitida en las páginas elegibles.",
+        "disabled": "La medición de Meta está desactivada.",
+        "unavailable": "No pudimos guardar ni verificar su elección. Esta página ha dejado de enviar nuevos eventos del sitio a Meta. Es posible que su elección no se conserve al visitar otras páginas. Puede volver a intentarlo aquí."
     },
     "ServiceDetailPresentation": {
         "processLink": "Vea cómo funciona el proceso",

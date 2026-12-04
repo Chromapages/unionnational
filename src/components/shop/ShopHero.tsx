@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { ShieldCheck, Zap, Award, ChevronLeft, ChevronRight } from "lucide-react";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { useCallback, useEffect, useState } from "react";
@@ -115,7 +114,6 @@ export function ShopHero({ title, subtitle, slides = [] }: ShopHeroProps) {
                 <div className="flex flex-col sm:flex-row items-center justify-start gap-4 mb-12">
                     <Button asChild unstyled><a
                         href="#browse"
-                        onClick={() => trackMetaEvent("NavigateToShop", { section: "hero_cta" })}
                         className="group relative flex items-center gap-2 rounded-full bg-gold-500 px-8 py-4 text-sm font-bold uppercase tracking-widest text-brand-950 shadow-xl shadow-gold-500/20 transition-all hover:bg-gold-400 hover:shadow-gold-500/40"
                     >
                         {t("browseResources")}

@@ -48,8 +48,20 @@
         "title": "Privacy & Cookie Preferences",
         "description": "We use essential cookies to ensure our website functions properly, and optional analytics tools to understand how you interact with our tax strategies. You may adjust your choices anytime.",
         "acceptAll": "Accept All",
+        "allowOtherTools": "Allow other optional tools",
         "essentialOnly": "Essential Only",
-        "preferences": "Preferences"
+        "preferences": "Preferences",
+        "metaSeparate": "Choose Meta advertising measurement separately in Privacy preferences."
+    },
+    "MetaConsent": {
+        "heading": "Meta advertising measurement",
+        "description": "Meta measurement is off unless you allow it. If you opt in, Meta Pixel can measure visits to eligible public pages using information such as the page address and how you arrived. Your choice lasts up to 180 days in this browser. It is separate from chat and does not affect contact or booking.",
+        "privacyPolicy": "Privacy policy",
+        "allow": "Allow Meta measurement",
+        "deny": "Keep Meta measurement off",
+        "enabled": "Meta measurement is allowed on eligible pages.",
+        "disabled": "Meta measurement is off.",
+        "unavailable": "We couldn’t save or verify your choice. This page has paused sending new website events to Meta. Your choice may not carry over to other pages. You can try again here."
     },
     "ServiceDetailPresentation": {
         "processLink": "See how the process works",

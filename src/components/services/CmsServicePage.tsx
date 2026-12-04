@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
+import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { ServicePageTemplate, type ServicePageContent, type ServicePagePresentation } from "@/components/services/ServicePageTemplate";
 import { SERVICE_PAGE_QUERY } from "@/sanity/lib/queries";
 import { sanityFetch } from "@/sanity/lib/live";
@@ -133,7 +134,7 @@ export async function CmsServicePage({ cmsSlug, locale, canonicalPath, eligibili
         ],
     };
 
-    return (
+    const body = (
         <div className="flex min-h-screen flex-col overflow-x-clip bg-surface font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
             <HeaderWrapper />
@@ -142,5 +143,11 @@ export async function CmsServicePage({ cmsSlug, locale, canonicalPath, eligibili
             </main>
             <Footer bookingCta bookingLabel={service.hero.primaryCta.label} />
         </div>
+    );
+
+    return (
+        <MetaReviewedPage pathname={`/${locale}${canonicalPath}`} content={renderedService} excluded={Boolean(service.seo?.noIndex)}>
+            {body}
+        </MetaReviewedPage>
     );
 }

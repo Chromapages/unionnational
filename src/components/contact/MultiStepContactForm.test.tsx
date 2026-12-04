@@ -45,7 +45,6 @@ vi.mock("next-intl", async (importOriginal) => {
 });
 vi.mock("@/i18n/navigation", () => ({ Link: ({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) => <a href={href} className={className}>{children}</a> }));
 vi.mock("@/app/[locale]/contact/actions", () => ({ submitContactForm: vi.fn() }));
-vi.mock("@/components/seo/MetaPixel", () => ({ trackMetaEvent: vi.fn() }));
 
 describe("MultiStepContactForm", () => {
     beforeEach(() => vi.mocked(submitContactForm).mockReset());

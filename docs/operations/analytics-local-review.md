@@ -59,6 +59,16 @@ Client activation requires all four flags true: `GA4_TRACKING_ENABLED`, `GA4_PRI
 
 References: [manual views](https://developers.google.com/analytics/devguides/collection/ga4/views), [consent](https://developers.google.com/tag-platform/security/guides/consent), [custom layer](https://developers.google.com/tag-platform/tag-manager/datalayer), [disable control](https://developers.google.com/tag-platform/security/guides/privacy).
 
+## Meta Pixel release and activation
+
+Keep `META_TRACKING_ENABLED` unset or `false` for the initial release. Before activation, verify that both live privacy notices show the Meta disclosure, confirm the existing dataset's automatic events and matching settings, and record the approved origin, routes and published content.
+
+Activation requires `META_TRACKING_ENABLED`, `META_PRIVACY_APPROVED`, and `META_PROVIDER_SETTINGS_CONFIRMED` all set to `true`, plus the decimal `META_PIXEL_ID`, exact HTTPS `META_APPROVED_ORIGIN`, and comma-separated exact localized paths in `META_APPROVED_PAGE_KEYS`. Supply reviewed CMS digests in `META_APPROVED_CONTENT_DIGESTS`, keyed by path. Leave `META_APPROVED_CAMPAIGNS` and `META_APPROVED_REFERRER_ORIGINS` empty unless the exact values are approved. Changes to reviewed CMS content invalidate its previous digest.
+
+Meta has a separate opt-in for up to 180 days. It sends only `PageView` on eligible public pages, not conversion or server events. Contact, booking, assessments, private and payment flows do not qualify. An existing optional-tools choice does not grant Meta consent.
+
+Run `node scripts/test-shop-privacy.mjs --meta-pixel=disabled` and `node scripts/test-shop-privacy.mjs --meta-pixel=enabled` for isolated browser verification. The fixture SDK cannot prove provider receipt. To stop a live rollout, turn `META_TRACKING_ENABLED` off, release that configuration, and confirm fresh documents send no Meta requests. Ask testers to reload any already-open documents.
+
 ## Rollback
 
 Leave live flags off. Remove only the added analytics modules/routes/components and explicit integration imports/calls, using the baseline copies. Do not reset the dirty checkout. Remove only generated analytics TypeScript include paths if Next adds them again; stop only analytics child processes. No provider/credential/deployment rollback is needed.

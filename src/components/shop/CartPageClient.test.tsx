@@ -9,7 +9,6 @@ vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: () => (key
 vi.mock("next/image", () => ({ default: ({ src, alt, sizes }: { src: string; alt: string; sizes?: string }) => <img src={src} alt={alt} sizes={sizes} /> }));
 vi.mock("@/i18n/navigation", () => ({ Link: ({ children, href }: { children: ReactNode; href: string }) => <a href={href}>{children}</a>, useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/shop/checkout-client", () => ({ beginCheckout: checkout }));
-vi.mock("@/components/seo/MetaPixel", () => ({ trackMetaEvent: vi.fn() }));
 
 describe("full cart controls", () => {
     beforeEach(() => {

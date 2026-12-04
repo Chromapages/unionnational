@@ -8,7 +8,7 @@ import { getSiteSettings } from "@/sanity/lib/getSiteSettings";
 import { urlFor } from "@/sanity/lib/image";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
-import { MetaPixel } from "@/components/seo/MetaPixel";
+import { MetaTrackingProvider } from "@/components/seo/MetaReviewedBoundary";
 import { ProgressBar } from "@/components/ProgressBar";
 import { SanityLive } from "@/sanity/lib/live";
 import { SkipLink } from "@/components/layout/SkipLink";
@@ -19,6 +19,7 @@ import { OptionalTrackingBoundary } from "@/components/privacy/OptionalTrackingB
 import { Ga4Boundary } from "@/components/analytics/Ga4Boundary";
 import { Ga4Tracking } from "@/components/analytics/Ga4Tracking";
 import { getGa4ClientConfig } from "@/lib/analytics/ga4-config";
+import { getMetaClientConfig } from "@/lib/analytics/meta-config";
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
 import englishMessages from "@/messages/en.json";
 import spanishMessages from "@/messages/es.json";
@@ -98,6 +99,8 @@ export default async function RootLayout(props: {
   const messages = await getMessages();
   const nonce = (await headers()).get("x-nonce") || undefined;
   const t = await getTranslations({ locale, namespace: "Header" });
+  const configuredMeta = getMetaClientConfig();
+  const metaConfig = configuredMeta && (await getSiteSettings(locale))?.seo?.noIndex !== true ? configuredMeta : null;
 
   return (
     <html lang={locale} className="scroll-smooth" suppressHydrationWarning>
@@ -109,14 +112,15 @@ export default async function RootLayout(props: {
         <NextIntlClientProvider locale={locale} messages={messages}>
           <CspNonceProvider nonce={nonce}>
           <ThemeProvider>
-            <MetaPixel />
-            <Ga4Boundary locale={locale}><OptionalTrackingBoundary locale={locale}>{props.children}</OptionalTrackingBoundary></Ga4Boundary>
-            <Ga4Tracking config={getGa4ClientConfig()} nonce={nonce} locale={locale} />
-            <ChatWidget />
-            <ProgressBar />
-            <SanityLive />
-            <TrackingPreferencesGuard />
-            <CookieConsentBanner />
+            <MetaTrackingProvider config={metaConfig}>
+              <Ga4Boundary locale={locale}><OptionalTrackingBoundary locale={locale}>{props.children}</OptionalTrackingBoundary></Ga4Boundary>
+              <Ga4Tracking config={getGa4ClientConfig()} nonce={nonce} locale={locale} />
+              <ChatWidget />
+              <ProgressBar />
+              <SanityLive />
+              <TrackingPreferencesGuard />
+              <CookieConsentBanner />
+            </MetaTrackingProvider>
           </ThemeProvider>
           </CspNonceProvider>
         </NextIntlClientProvider>

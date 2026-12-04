@@ -20,7 +20,6 @@ vi.mock("@/components/construction/profit-blueprint/MathSection", () => ({ MathS
 vi.mock("@/components/construction/profit-blueprint/BlueprintServicesAlternative", () => ({ BlueprintServicesAlternative: () => null }));
 vi.mock("@/components/construction/profit-blueprint/HeroVideoEmbed", () => ({ default: () => null }));
 vi.mock("@/components/construction/profit-blueprint/BlueprintAuthorBio", () => ({ BlueprintAuthorBio: () => null }));
-vi.mock("@/components/seo/ServiceViewContent", () => ({ ServiceViewContent: () => null }));
 
 const product = {
     _id: "construction", title: "The Money-Making Blueprint for Construction Companies",

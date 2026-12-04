@@ -10,7 +10,6 @@ import { ProductOfferSelector } from "./ProductOfferSelector";
 import { Link } from "@/i18n/navigation";
 import { normalizeProductEdition, getDefaultProductEdition, formatProductPrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
 import { extractString, cn } from "@/lib/utils";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { buildCartItemKey } from "@/lib/shop/types";
 import { useCartStore } from "@/store/useCartStore";
 
@@ -117,7 +116,6 @@ export function ProductHero({
             buyLink, stripeProductId: selectedEdition.stripeProductId || stripeProductId,
             stripePriceId: selectedEdition.stripePriceId || stripePriceId,
         });
-        trackMetaEvent("AddToCart", { content_id: slug, content_type: "product", value: selectedEdition.price, currency: "USD" });
         setCartOpen(true);
     }, [selectedEdition, canAdd, addItem, setCartOpen, id, slug, title, image, buyLink, stripeProductId, stripePriceId]);
 

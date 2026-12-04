@@ -15,7 +15,6 @@ import { ScorpEstimatorResult } from "./ScorpEstimatorResult";
 import { AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowLeft, Loader2, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { trackMetaEvent } from "@/components/seo/MetaPixel";
 import { sanitizeReferrerUrl } from "@/lib/scorp-advantage/referrer";
 import { canUseOptionalTracking } from "@/lib/analytics/privacy";
 import { Button } from "@/components/ui/Button";
@@ -88,12 +87,6 @@ export const ScorpEstimatorShell = () => {
                 timestamp: new Date().toISOString()
             });
         }
-        
-        // Meta Pixel tracking
-        if (eventName === "estimator_step_completed") {
-            trackMetaEvent("CustomEvent", { step: properties.step as string | number, category: "SCorpEstimator" });
-        }
-        
         console.log(`[Analytics] ${eventName}:`, properties);
     };
 
@@ -163,14 +156,6 @@ export const ScorpEstimatorShell = () => {
             trackEvent(resultData.lead_captured === true ? "estimator_submitted" : "estimator_calculated", {
                 fit_level: resultData.scorp_fit_level,
                 high_intent: resultData.high_intent_flag
-            });
-
-            // Meta Pixel Lead tracking
-            if (resultData.lead_captured === true) trackMetaEvent("Lead", {
-                content_category: "SCorpAdvantage",
-                content_name: "Estimator Submission",
-                value: resultData.scorp_fit_level === "HIGH" ? 500 : 100,
-                currency: "USD"
             });
 
             setStep(3); // Go to result screen

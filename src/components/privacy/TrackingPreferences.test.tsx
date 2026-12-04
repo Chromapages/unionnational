@@ -129,7 +129,7 @@ describe('real privacy preference behavior', () => {
         expect(screen.queryByRole("dialog")).toBeNull();
     });
 
-    it('uses localized controls and clears queued events when the visitor declines', () => {
+    it('uses localized controls and clears legacy queued events without modifying Meta when the visitor declines', () => {
         setTrackingChoice(true);
         const browser = window as Window & { fbq?: { queue: unknown[] }; dataLayer?: unknown[] };
         browser.fbq = { queue: [['synthetic queued event']] };
@@ -140,7 +140,7 @@ describe('real privacy preference behavior', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Herramientas opcionales activadas');
         fireEvent.click(screen.getByRole('button', { name: 'Mantener herramientas desactivadas' }));
         expect(getTrackingChoice()).toBe(false);
-        expect(browser.fbq.queue).toHaveLength(0); expect(browser.dataLayer).toHaveLength(0);
+        expect(browser.fbq.queue).toEqual([['synthetic queued event']]); expect(browser.dataLayer).toHaveLength(0);
         expect(reload).toHaveBeenCalledTimes(1);
         delete browser.fbq; delete browser.dataLayer;
     });

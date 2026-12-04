@@ -1,62 +1,146 @@
 "use client";
 
+import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
-import { useEffect } from "react";
-import { useOptionalTracking } from "@/components/privacy/TrackingPreferences";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { useCspNonce } from "@/components/security/CspNonceProvider";
-import { canUseOptionalTracking, markOptionalToolsLoaded } from "@/lib/analytics/privacy";
+import { getMetaConsentStatus, subscribeMetaConsent } from "@/lib/analytics/meta-consent";
+import { isMetaReferrerAllowed, resolveMetaLocation } from "@/lib/analytics/meta-page-policy";
+import { navigateWithoutOptionalTools } from "@/lib/analytics/privacy";
+import type { MetaClientConfig } from "@/lib/analytics/meta-config";
 
-const META_PIXEL_ID = "1320632069943065";
-type EventData = Record<string, string | number | string[] | number[]>;
 type Pixel = ((...args: unknown[]) => void) & { callMethod?: (...args: unknown[]) => void; queue: unknown[][]; loaded: boolean; version: string; push?: Pixel };
 type PixelWindow = Window & { fbq?: Pixel; _fbq?: Pixel };
-const ALLOWED_DATA_KEYS = new Set(["content_name", "content_id", "content_ids", "content_type", "content_category", "value", "currency", "num_items", "name", "category", "source", "step", "percent", "video_name", "progress"]);
+type Runtime = {
+    pixel: Pixel;
+    pixelId: string;
+    status: "loading" | "ready" | "stopped";
+    pathname: string | null;
+    loadedPath: string;
+    navigating: boolean;
+    pending: boolean;
+    sent: boolean;
+};
+let runtime: Runtime | undefined;
+const LOAD_EVENT = "unt-meta-load-start";
 
-function installPixelQueue() {
+export function getMetaLoadedPath() {
+    return typeof window !== "undefined" ? runtime?.loadedPath ?? null : null;
+}
+
+export function subscribeMetaDocument(listener: () => void) {
+    const unsubscribe = subscribeMetaConsent(listener);
+    window.addEventListener(LOAD_EVENT, listener);
+    window.addEventListener("hashchange", listener);
+    window.addEventListener("popstate", listener);
+    return () => {
+        unsubscribe();
+        window.removeEventListener(LOAD_EVENT, listener);
+        window.removeEventListener("hashchange", listener);
+        window.removeEventListener("popstate", listener);
+    };
+}
+
+export function isolateMetaDocument(href: string, assign = false) {
+    if (!runtime || runtime.navigating) return;
+    runtime.navigating = true;
+    if (href === window.location.href && window.location.hash) window.location.reload();
+    else if (assign) window.location.assign(href);
+    else navigateWithoutOptionalTools(href);
+}
+
+function ownedRuntime(pixelId: string) {
+    return runtime?.pixelId === pixelId && runtime.pixel === (window as PixelWindow).fbq ? runtime : undefined;
+}
+
+function stopPixel(state: Runtime) {
+    if (state.status === "stopped") return;
+    state.status = "stopped";
+    state.pending = false;
+    const { pixel } = state;
+    pixel.queue.length = 0;
+    // Bypass the app's closed dispatch gate to revoke inside the vendor SDK.
+    if (pixel.callMethod) pixel.callMethod("consent", "revoke");
+    else pixel.queue.push(["consent", "revoke"]);
+}
+
+function installPixel(pixelId: string, pathname: string) {
     const win = window as PixelWindow;
-    if (win.fbq) return;
+    if (win.fbq || win._fbq) return;
     const pixel = function (...args: unknown[]) {
-        if (!canUseOptionalTracking()) { pixel.queue = []; return; }
+        if (getMetaConsentStatus() !== "granted") return;
         if (pixel.callMethod) pixel.callMethod(...args);
         else if (pixel.queue.length < 50) pixel.queue.push(args);
     } as Pixel;
-    pixel.queue = [];
+    // Only bootstrap commands may wait in the SDK queue; views must use the current URL.
+    pixel.queue = [["set", "autoConfig", false, pixelId], ["init", pixelId]];
     pixel.loaded = true;
     pixel.version = "2.0";
     pixel.push = pixel;
     win.fbq = pixel;
     win._fbq = pixel;
+    const state: Runtime = { pixel, pixelId, status: "loading", pathname, loadedPath: pathname, navigating: false, pending: false, sent: false };
+    runtime = state;
+    const unsubscribe = subscribeMetaConsent(() => {
+        if (getMetaConsentStatus() === "granted") return;
+        stopPixel(state);
+        unsubscribe();
+    });
+    window.dispatchEvent(new Event(LOAD_EVENT));
+    return state;
 }
 
-function sanitizeEventData(data?: EventData): EventData {
-    const clean: EventData = {};
-    for (const [key, value] of Object.entries(data || {})) {
-        if (!ALLOWED_DATA_KEYS.has(key)) continue;
-        const safe = (item: unknown) => typeof item === "number" ? Number.isFinite(item) && Math.abs(item) <= 1e9
-            : typeof item === "string" && item.length <= 160 && !/[\u0000-\u001f<>@]|(?:https?:|token=|session_id=)/i.test(item);
-        if (Array.isArray(value)) {
-            if (value.length <= 20 && value.every(safe)) clean[key] = value;
-        } else if (safe(value)) clean[key] = value;
-    }
-    return clean;
+function isMetaLocationAllowed(config: MetaClientConfig, pathname: string) {
+    return getMetaConsentStatus() === "granted" &&
+        resolveMetaLocation(window.location.href, config) === pathname &&
+        isMetaReferrerAllowed(document.referrer, config);
 }
 
-export function trackMetaEvent(eventName: string, data?: EventData) {
-    if (!canUseOptionalTracking() || !/^[A-Za-z][A-Za-z0-9_]{1,60}$/.test(eventName)) return;
-    installPixelQueue();
-    (window as PixelWindow).fbq?.("track", eventName, sanitizeEventData(data));
+function flushPageView(config: MetaClientConfig, state: Runtime) {
+    if (state.status !== "ready" || !state.pending) return;
+    state.pending = false;
+    if (!state.pathname || !isMetaLocationAllowed(config, state.pathname) ||
+        typeof state.pixel.callMethod !== "function") return;
+    state.sent = true;
+    state.pixel("track", "PageView");
 }
 
-export function MetaPixel({ event, customData }: { event?: string; customData?: EventData }) {
-    const enabled = useOptionalTracking();
+export function MetaPixel({ config, reviewedPath }: { config: MetaClientConfig; reviewedPath: string }) {
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
     const nonce = useCspNonce();
-    useEffect(() => { if (enabled) { markOptionalToolsLoaded(); installPixelQueue(); } }, [enabled]);
-    useEffect(() => { if (enabled && event) trackMetaEvent(event, customData); }, [enabled, event, customData]);
+    const enabled = useSyncExternalStore(subscribeMetaDocument, () =>
+        pathname === reviewedPath && isMetaLocationAllowed(config, reviewedPath),
+    () => false);
+
+    useLayoutEffect(() => {
+        const existing = ownedRuntime(config.pixelId);
+        // Next commits its canonical URL after rendering the new pathname.
+        const eligible = pathname === reviewedPath && isMetaLocationAllowed(config, reviewedPath);
+        const state = existing ?? (eligible ? installPixel(config.pixelId, reviewedPath) : undefined);
+        if (!state || state.status === "stopped") return;
+        if (getMetaConsentStatus() !== "granted") {
+            stopPixel(state);
+            return;
+        }
+        if (state.pathname !== pathname) {
+            state.pathname = pathname;
+            state.sent = false;
+        }
+        if (eligible) state.loadedPath = reviewedPath;
+        state.pending = eligible && !state.sent;
+        flushPageView(config, state);
+        return () => { state.pending = false; };
+    }, [config, enabled, pathname, reviewedPath, searchParams]);
+
     if (!enabled) return null;
-    return <Script id="meta-pixel-library" src="https://connect.facebook.net/en_US/fbevents.js" nonce={nonce} strategy="afterInteractive" onLoad={() => {
-        if (!canUseOptionalTracking()) return;
-        markOptionalToolsLoaded();
-        (window as PixelWindow).fbq?.("init", META_PIXEL_ID);
-        trackMetaEvent("PageView");
+    const win = window as PixelWindow;
+    const state = ownedRuntime(config.pixelId);
+    if (state?.status === "stopped" || (!state && (win.fbq || win._fbq))) return null;
+    return <Script id="meta-pixel-library" src="https://connect.facebook.net/en_US/fbevents.js" nonce={nonce} strategy="afterInteractive" onReady={() => {
+        const current = ownedRuntime(config.pixelId);
+        if (current?.status !== "loading" || typeof current.pixel.callMethod !== "function") return;
+        current.status = "ready";
+        flushPageView(config, current);
     }} />;
 }

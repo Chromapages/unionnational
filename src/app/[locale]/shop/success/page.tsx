@@ -1,7 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { CheckCircle2, ShoppingBag, ArrowRight, Mail, Download, Package } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
-import { ShopPurchaseEvent } from "@/components/seo/ShopPurchaseEvent";
 import { ClearCartAfterPurchase } from "@/components/shop/ClearCartAfterPurchase";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
@@ -63,27 +62,16 @@ export default async function ShopSuccessPage({ searchParams, params }: SuccessP
             const quota = global.success ? await checkRateLimit(`shop-receipt:${identifier}`, 30, 60_000) : global;
             if (!quota.success) throw new Error("Receipt quota exceeded");
             const stripe = getStripe();
-            session = await stripe.checkout.sessions.retrieve(sessionId, {
-                expand: ["line_items.data.price.product"],
-            });
+            session = await stripe.checkout.sessions.retrieve(sessionId);
         } catch {
             console.error("Unable to verify Stripe checkout session");
         }
     }
 
     const amountTotal = session?.amount_total != null ? (session.amount_total / 100).toFixed(2) : null;
-    const currency = session?.currency?.toUpperCase() || "USD";
     const metadataItems = parseMetadataItems(session?.metadata);
     const hasDigital = session?.metadata?.has_digital === "true" || metadataItems.some((item) => item.t === "digital" || item.t === "audio" || item.t === "bundle");
     const hasPhysical = session?.metadata?.has_physical === "true" || metadataItems.some((item) => item.sh === true || item.t === "physical" || item.t === "bundle");
-
-    // Extract items for tracking
-    const trackedItems = session?.line_items?.data.map((item: Stripe.LineItem) => ({
-        name: item.description || "Shop order item",
-        id: typeof item.price?.product === "string" ? item.price.product : item.price?.product?.id || item.price?.id || item.id,
-        price: (item.amount_total / 100) / (item.quantity || 1),
-        quantity: item.quantity || 1,
-    })) || [];
 
     if (session?.payment_status !== "paid" || session.metadata?.order_source !== "unt_bookstore") {
         const state = !session || session.metadata?.order_source !== "unt_bookstore"
@@ -123,14 +111,6 @@ export default async function ShopSuccessPage({ searchParams, params }: SuccessP
                     ? [{ productId: item.p, editionId: item.ce === null ? undefined : typeof item.ce === "string" ? item.ce : typeof item.e === "string" ? item.e : undefined, quantity: item.q }]
                     : [],
             )} />
-            {session && amountTotal && (
-                <ShopPurchaseEvent 
-                    orderId={receipt as string}
-                    total={Number(amountTotal)}
-                    currency={currency}
-                    items={trackedItems}
-                />
-            )}
             <div className="max-w-3xl w-full text-center">
                 {/* Success Icon */}
                 <div className="mb-10 flex justify-center">

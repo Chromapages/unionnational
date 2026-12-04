@@ -2,6 +2,7 @@ import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { BlogList } from "@/components/blog/BlogList";
+import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { sanityFetch } from "@/sanity/lib/live";
 import { BLOG_POSTS_QUERY } from "@/sanity/lib/queries/blog-queries";
 import { Tag } from "lucide-react";
@@ -31,7 +32,7 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: s
     const insightsLead = accentBreak > 0 ? insightsTitle.slice(0, accentBreak) : insightsTitle;
     const insightsAccent = accentBreak > 0 ? insightsTitle.slice(accentBreak + 1) : "";
 
-    return (
+    const body = (
         <div className="min-h-dvh bg-surface flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden">
             <HeaderWrapper />
 
@@ -67,5 +68,12 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: s
 
             <Footer />
         </div>
+    );
+
+    // A populated archive renders a free-text search field and was not reviewed.
+    return (
+        <MetaReviewedPage pathname={`/${locale}/blog`} content={posts} excluded={!posts || posts.length > 0}>
+            {body}
+        </MetaReviewedPage>
     );
 }
