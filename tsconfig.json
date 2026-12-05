@@ -29,16 +29,23 @@
     }
   },
   "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "*.ts",
+    "*.mts",
     ".next/types/**/*.ts",
+    "scripts/**/*.ts",
+    "scripts/**/*.mts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts",
-    ".next-3001/types/**/*.ts",
-    ".next-3001/dev/types/**/*.ts"
+    ".next-security-e2e/types/**/*.ts",
+    ".next-security-e2e/dev/types/**/*.ts",
+    ".next-turbo-verification/types/**/*.ts",
+    ".next-turbo-verification/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "next-env.d.ts",
+    ".next-*/**",
+    ".next/dev/**"
   ]
 }
