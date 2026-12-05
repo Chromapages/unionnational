@@ -14,6 +14,7 @@ import { urlFor } from "@/sanity/lib/image";
 import { getTranslations } from "next-intl/server";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { portalPublicLink } from "@/lib/client-intake/config";
 
 // Owner-approved public details (TASKS.md, WEB-INT-05). CMS values do not override them.
 const contactPhone = "(385) 425-5410";
@@ -55,6 +56,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
 export default async function ContactPage(props: { params: Promise<{ locale: string }> }) {
     const params = await props.params;
     const locale = params.locale;
+    const clientPortal = portalPublicLink();
     const [{ data: settings }, { data: siteSettings }, { data: faqs }, t, metadata, office] = await Promise.all([
         sanityFetch({ query: CONTACT_SETTINGS_QUERY, params: { locale } }),
         sanityFetch({ query: SITE_SETTINGS_QUERY, params: { locale } }),
@@ -70,7 +72,7 @@ export default async function ContactPage(props: { params: Promise<{ locale: str
             <JsonLd siteSettings={siteSettings ?? {}} contactSettings={{ contactPhone: contactPhoneHref.slice(4), contactEmail, officeAddress, seo: { metaDescription: metadata("description") } }} />
             <HeaderWrapper />
 
-            <main id="main-content">
+            <main id="main-content" tabIndex={-1}>
                 <ContactHero
                     calendarUrl={settings?.ghlCalendarUrl}
                     faqQuestions={(faqs || []).slice(0, 2).map((faq: { question?: string }) => faq.question).filter(Boolean) as string[]}
@@ -90,6 +92,9 @@ export default async function ContactPage(props: { params: Promise<{ locale: str
                             <a href={`mailto:${contactEmail}`} className="flex min-h-24 items-center gap-4 rounded-2xl border border-slate-200 p-5 transition hover:border-gold-400 hover:bg-gold-50 focus-visible:outline-2 focus-visible:outline-gold-500"><Mail className="h-5 w-5 shrink-0 text-gold-600" aria-hidden="true" /><span className="min-w-0"><span className="block text-xs font-bold uppercase tracking-wide text-slate-600">{t("email")}</span><span className="mt-1 block break-all font-semibold text-brand-900">{contactEmail}</span></span></a>
                             <div className="flex min-h-24 items-center gap-4 rounded-2xl border border-slate-200 p-5"><MapPin className="h-5 w-5 shrink-0 text-gold-600" aria-hidden="true" /><span><span className="block text-xs font-bold uppercase tracking-wide text-slate-600">{t("office")}</span><span className="mt-1 block font-semibold text-brand-900">{officeAddress.street}, {officeAddress.city}, {officeAddress.state} {officeAddress.zip}</span></span></div>
                         </div>
+                        {clientPortal && <a href={clientPortal} rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center font-semibold text-brand-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold-500">
+                            {locale === "es" ? "Ir al portal de clientes (en inglés)" : "Open client tax intake"}
+                        </a>}
                     </div>
                 </section>
             </main>

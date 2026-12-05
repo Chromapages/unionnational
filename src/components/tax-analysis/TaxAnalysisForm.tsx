@@ -10,6 +10,7 @@ import { normalizeRevenue, normalizeIndustry, type GhlPayload } from "@/lib/ghl/
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
 import { Button } from "@/components/ui/Button";
 import { Input, NativeSelect } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 // Form Schema (Frontend-only validation)
 const formSchema = z.object({
@@ -133,14 +134,14 @@ export function TaxAnalysisForm({ industry, source }: TaxAnalysisFormProps) {
                 <Input {...register("phone")} type="tel" placeholder="Phone Number" className="border-slate-300 py-3.5" />
                 {errors.phone && <p className="text-feedback-error text-xs">{errors.phone.message}</p>}
 
-                <NativeSelect {...register("businessType")} className="border-slate-300 py-3.5">
+                <NativeSelect {...register("businessType")} aria-label={locale === "es" ? "Tipo de negocio" : "Business type"} className="border-slate-300 py-3.5">
                     <option value="construction">Construction / Contractor</option>
                     <option value="real-estate">Real Estate</option>
                     <option value="hospitality">Hospitality</option>
                     <option value="other">Other</option>
                 </NativeSelect>
 
-                <NativeSelect {...register("revenueRange")} className="border-slate-300 py-3.5">
+                <NativeSelect {...register("revenueRange")} aria-label={locale === "es" ? "Rango de ingresos" : "Revenue range"} className="border-slate-300 py-3.5">
                     <option value="under_100k">Under $100,000</option>
                     <option value="100k_500k">$100,000 – $500,000</option>
                     <option value="500k_1m">$500,000 – $1,000,000</option>
@@ -149,7 +150,7 @@ export function TaxAnalysisForm({ industry, source }: TaxAnalysisFormProps) {
                     <option value="5m_plus">$5,000,000+</option>
                 </NativeSelect>
 
-                {submitError && <p role="alert" className="text-feedback-error text-sm">{submitError}</p>}
+                {submitError && <Alert variant="destructive"><AlertDescription>{submitError}</AlertDescription></Alert>}
                 <Button unstyled type="submit" disabled={isSubmitting} className="w-full py-4 rounded-lg bg-gold-500 text-brand-900 font-bold">
                     {isSubmitting ? "Submitting..." : submitError ? "Retry Request" : "Request My Free Analysis"}
                 </Button>

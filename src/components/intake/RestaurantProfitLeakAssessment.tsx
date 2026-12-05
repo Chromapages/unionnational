@@ -16,7 +16,6 @@ import {
     CheckCircle2,
     ArrowRight,
     ArrowLeft,
-    Loader2,
     TrendingUp,
     Briefcase
 } from "lucide-react";
@@ -27,6 +26,8 @@ import { normalizeRevenue, type GhlPayload } from "@/lib/ghl/contract";
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 const formSchema = z.object({
     primeCost: z.enum(["Never", "Occasionally", "Weekly"]),
@@ -620,7 +621,7 @@ export const RestaurantProfitLeakAssessment = () => {
                     </AnimatePresence>
 
                     {/* Controls */}
-                    {submitError && <p role="alert" className="mt-6 text-rose-700">{submitError}</p>}
+                    {submitError && <Alert variant="destructive" className="mt-6"><AlertDescription>{submitError}</AlertDescription></Alert>}
                     <div className="flex justify-between items-center mt-12 pt-8 border-t border-slate-100">
                         {step > 1 ? (
                             <Button unstyled
@@ -648,10 +649,11 @@ export const RestaurantProfitLeakAssessment = () => {
                             <Button unstyled
                                 type="submit"
                                 disabled={isSubmitting}
+                                aria-label={isSubmitting ? (locale === "es" ? "Enviando…" : "Submitting…") : undefined}
                                 className="bg-brand-900 text-white font-black px-10 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-xl shadow-brand-900/20 disabled:opacity-50"
                             >
                                 {isSubmitting ? (
-                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                    <Spinner className="size-5" />
                                 ) : (
                                     submitError ? "Retry Submission" : "Unlock Your Analysis"
                                 )}

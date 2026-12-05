@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface LandingHeroProps {
     badge: string;
@@ -80,12 +81,10 @@ export const LandingHero = ({
             <div className="relative z-50 max-w-6xl mx-auto text-center">
                 <RevealOnScroll>
                     {/* Premium Badge */}
-                    <div className="inline-flex items-center gap-3 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full px-6 py-2.5 mb-10 shadow-2xl transition-all duration-500 hover:border-gold-500/30 group">
-                        <span className="w-2.5 h-2.5 bg-gold-400 rounded-full animate-pulse shadow-[0_0_12px_rgba(212,175,55,1)]"></span>
-                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gold-300 font-sans">
-                            {badge}
-                        </span>
-                    </div>
+                    <Badge variant="inverse" className="mb-10 gap-3 px-6 py-2.5 font-sans font-bold uppercase tracking-wider text-gold-300">
+                        <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-gold-400 motion-safe:animate-pulse" />
+                        {badge}
+                    </Badge>
 
                     <h1 className="text-5xl sm:text-7xl lg:text-8xl font-heading font-bold text-white tracking-[-0.04em] mb-10 leading-[0.9] lg:leading-[0.85]">
                         <span className="block opacity-90">{title}</span>

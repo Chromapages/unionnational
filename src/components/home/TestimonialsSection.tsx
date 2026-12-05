@@ -5,6 +5,8 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { ClientResultSource } from "@/lib/testimonials/clientResults";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
 
 export interface TestimonialsSectionProps {
     testimonials?: ClientResultSource[];
@@ -216,8 +218,8 @@ export const TestimonialsSection = async ({
                         <div className="mt-5 hidden xl:block">
                             <p className="font-body text-[11px] uppercase tracking-[0.24em] text-brand-950">{t("featured.servicesLabel")}</p>
                             <div className="mt-2 flex flex-wrap gap-2">
-                                <span className="rounded-full bg-[#e3ebe6] px-3 py-1 font-body text-[13px] text-brand-950">{t("featured.serviceOne")}</span>
-                                <span className="rounded-full bg-[#e3ebe6] px-3 py-1 font-body text-[13px] text-brand-950">{t("featured.serviceTwo")}</span>
+                                <Badge className="px-3 py-1 font-body text-[13px] font-normal">{t("featured.serviceOne")}</Badge>
+                                <Badge className="px-3 py-1 font-body text-[13px] font-normal">{t("featured.serviceTwo")}</Badge>
                             </div>
                         </div>
                         <span className="pointer-events-none absolute bottom-24 right-6 hidden font-body text-[7rem] leading-none text-stone-200/80 xl:block" aria-hidden="true">”</span>
@@ -261,10 +263,8 @@ export const TestimonialsSection = async ({
 
                     <div data-testid="client-results-grid" className="mt-5 grid gap-6 lg:grid-cols-3 xl:mt-3 xl:gap-4">
                         {proofCards.map((card, idx) => (
-                            <article
-                                key={`proof-card-${idx}`}
+                            <Card asChild key={`proof-card-${idx}`} className="group relative flex min-h-0 items-start gap-4 rounded-2xl border-slate-200/80 p-5 transition-all duration-300 hover:border-slate-300 hover:shadow-md sm:p-6 lg:p-8 xl:h-auto xl:min-h-36 xl:items-stretch xl:gap-0 xl:overflow-hidden xl:rounded-[3px] xl:p-0 2xl:h-[7.375rem] 2xl:min-h-0"><article
                                 aria-label={`${card.service}: ${card.quote}`}
-                                className="group relative flex min-h-0 items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 transition-all duration-300 hover:border-slate-300 hover:shadow-md sm:p-6 lg:p-8 xl:h-auto xl:min-h-36 xl:items-stretch xl:gap-0 xl:overflow-hidden xl:rounded-[3px] xl:p-0 2xl:h-[7.375rem] 2xl:min-h-0"
                             >
                                 <Link href="/client-results" aria-label={`${card.service}: ${card.quote}`} className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-900 focus-visible:ring-inset" />
                                 <div className="relative hidden h-full w-[40%] shrink-0 xl:block">
@@ -288,7 +288,7 @@ export const TestimonialsSection = async ({
                                         />
                                     </div>
                                 </div>
-                            </article>
+                            </article></Card>
                         ))}
                     </div>
                 </div>

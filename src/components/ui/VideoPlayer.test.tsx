@@ -1,6 +1,7 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useRef } from "react";
+import userEvent from "@testing-library/user-event";
+import { useRef, type ComponentProps } from "react";
 import { renderToString } from 'react-dom/server';
 import { VideoPlayer } from "./VideoPlayer";
 import { createTranslator } from "next-intl";
@@ -8,6 +9,17 @@ import en from "@/messages/en.json";
 import es from "@/messages/es.json";
 
 const language = vi.hoisted(() => ({ locale: "en" }));
+const popoverBoundary = vi.hoisted(() => vi.fn());
+vi.mock("@/components/ui/Popover", async importOriginal => {
+    const actual = await importOriginal<typeof import("@/components/ui/Popover")>();
+    return {
+        ...actual,
+        PopoverContent: (props: ComponentProps<typeof actual.PopoverContent>) => {
+            popoverBoundary(props.collisionBoundary);
+            return <actual.PopoverContent {...props} />;
+        },
+    };
+});
 vi.mock("next-intl", async importOriginal => ({
     ...await importOriginal<typeof import("next-intl")>(),
     useTranslations: () => createTranslator({ locale: language.locale, messages: language.locale === "es" ? es : en, namespace: "Video" }),
@@ -34,18 +46,33 @@ describe("VideoPlayer accessible controls", () => {
         expect(screen.getByRole("button", { name: "Velocidad de reproducción" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Activar pantalla completa" })).toBeInTheDocument();
     });
-    it("opens speed choices by keyboard and returns focus on Escape", () => {
+    it("opens speed choices by keyboard and returns focus after selection or Escape", async () => {
+        const user = userEvent.setup();
         render(<VideoPlayer src="/video.mp4" />);
         const trigger = screen.getByRole("button", { name: "Playback Speed" });
-        fireEvent.keyDown(trigger, { key: "ArrowDown" });
+        trigger.focus();
+        await user.keyboard("{ArrowDown}");
         expect(screen.getByRole("button", { name: "1x" })).toHaveFocus();
-        fireEvent.click(screen.getByRole("button", { name: "1.5x" }));
+        await user.click(screen.getByRole("button", { name: "1.5x" }));
         expect(playback.controls.setPlaybackRate).toHaveBeenCalledWith(1.5);
-        expect(trigger).toHaveFocus();
-        fireEvent.click(trigger);
-        fireEvent.keyDown(screen.getByRole("button", { name: "1x" }), { key: "Escape" });
+        await waitFor(() => expect(trigger).toHaveFocus());
+        await user.click(trigger);
+        await user.keyboard("{Escape}");
         expect(trigger).toHaveAttribute("aria-expanded", "false");
-        expect(trigger).toHaveFocus();
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+    it("updates the speed-menu boundary when the player container mounts again", () => {
+        const view = render(<VideoPlayer src="/video.mp4" />);
+        const first = screen.getByRole("region", { name: "Video Player" });
+        expect(popoverBoundary).toHaveBeenLastCalledWith(first);
+        view.rerender(<VideoPlayer src="" />);
+        expect(first.isConnected).toBe(false);
+        view.rerender(<VideoPlayer src="/another.mp4" />);
+        const next = screen.getByRole("region", { name: "Video Player" });
+        expect(next).not.toBe(first);
+        expect(popoverBoundary).toHaveBeenLastCalledWith(next);
+        fireEvent.click(screen.getAllByRole("button", { name: "Play" })[0]);
+        expect(next).toHaveFocus();
     });
     it("provides native seek and volume sliders without intercepting their arrow keys", () => {
         render(<VideoPlayer src="/video.mp4" />);
@@ -147,10 +174,11 @@ describe("VideoPlayer accessible controls", () => {
         expect(remove).toHaveBeenCalledWith('keydown', expect.any(Function));
     });
 
-    it("navigates all speed choices by keyboard and dismisses on outside pointer and focus changes", () => {
-        render(<VideoPlayer src="/video.mp4" />);
+    it("navigates all speed choices by keyboard and dismisses on outside pointer and focus changes", async () => {
+        const user = userEvent.setup();
+        render(<><VideoPlayer src="/video.mp4" /><button>Next action</button></>);
         const trigger = screen.getByRole('button', { name: 'Playback Speed' });
-        fireEvent.click(trigger);
+        await user.click(trigger);
         fireEvent.keyDown(screen.getByRole('button', { name: '1x' }), { key: 'End' });
         expect(screen.getByRole('button', { name: '2x' })).toHaveFocus();
         fireEvent.keyDown(screen.getByRole('button', { name: '2x' }), { key: 'ArrowDown' });
@@ -165,14 +193,14 @@ describe("VideoPlayer accessible controls", () => {
         expect(screen.getByRole('button', { name: '0.5x' })).toHaveFocus();
         fireEvent.keyDown(screen.getByRole('button', { name: '0.5x' }), { key: 'ArrowLeft' });
         expect(screen.getByRole('button', { name: '0.5x' })).toHaveFocus();
-        fireEvent.pointerDown(screen.getByRole('button', { name: '1x' }));
-        expect(trigger).toHaveAttribute('aria-expanded', 'true');
-        fireEvent.pointerDown(document.body);
+        const nextAction = screen.getByRole('button', { name: 'Next action' });
+        await user.click(nextAction);
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
-        fireEvent.click(trigger);
-        fireEvent.blur(trigger, { relatedTarget: screen.getByRole('button', { name: '1.25x' }) });
-        expect(trigger).toHaveAttribute('aria-expanded', 'true');
-        fireEvent.blur(screen.getByRole('button', { name: '1.25x' }), { relatedTarget: document.body });
+        expect(nextAction).toHaveFocus();
+        await user.click(trigger);
+        await user.keyboard('{End}');
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'Rewind 10 seconds' })).toHaveFocus();
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
 
@@ -199,17 +227,22 @@ describe("VideoPlayer accessible controls", () => {
         view.unmount(); expect(vi.getTimerCount()).toBe(0);
     });
 
-    it("shows buffering without a false play overlay and disables seeking while duration is unavailable", () => {
+    it.each([["en", en], ["es", es]] as const)("announces buffering and leaves only the playback bar controls in %s", (locale, messages) => {
+        language.locale = locale;
         playback.state.isBuffering = true; playback.state.duration = Number.POSITIVE_INFINITY; playback.state.currentTime = Number.NaN;
         const view = render(<VideoPlayer src="/video.mp4" />);
-        expect(view.container.querySelector('.animate-spin')).toBeInTheDocument();
-        expect(screen.getAllByRole('button', { name: 'Play' })).toHaveLength(1);
-        expect(screen.getByRole('slider', { name: 'Seek video' })).toBeDisabled();
-        expect(screen.getByRole('slider', { name: 'Seek video' })).toHaveValue('0');
-        expect(screen.getByRole('slider', { name: 'Seek video' })).toHaveAttribute('aria-valuetext', '0:00 of 0:00');
+        const status = screen.getByRole('status');
+        expect(status).toHaveTextContent(messages.Video.buffering);
+        expect(screen.getAllByRole('button', { name: messages.Video.play })).toHaveLength(1);
+        const seek = screen.getByRole('slider', { name: messages.Video.seek });
+        expect(seek).toBeDisabled();
+        expect(seek).toHaveValue('0');
+        expect(seek).toHaveAttribute('aria-valuetext', locale === "en" ? '0:00 of 0:00' : '0:00 de 0:00');
         playback.state.duration = 100; playback.state.currentTime = 150; playback.state.volume = 0;
+        playback.state.isBuffering = false;
         view.rerender(<VideoPlayer src="/video.mp4" />);
-        expect(screen.getByRole('slider', { name: 'Seek video' })).toHaveValue('100');
+        expect(status).toBeEmptyDOMElement();
+        expect(seek).toHaveValue('100');
         expect(view.container.querySelector('.lucide-volume-x')).toBeInTheDocument();
     });
 

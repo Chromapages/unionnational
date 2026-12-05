@@ -37,6 +37,8 @@ export const mobileNavigationSections = (["main", "support", "more"] as const).m
 }));
 
 export const isNavigationPathActive = (pathname: string, href: string) => {
+  // The locale router decodes paths on the server; the browser retains escapes.
+  try { pathname = decodeURI(pathname); } catch { return false; }
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 };
@@ -153,9 +155,7 @@ export const canonicalServicePaths: string[] = [
 ];
 
 export const isServicePath = (pathname: string) =>
-  canonicalServicePaths.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`),
-  );
+  canonicalServicePaths.some((path) => isNavigationPathActive(pathname, path));
 
 export const getServiceHref = (service: ServiceSummary) => {
   if (service.slug?.current) {

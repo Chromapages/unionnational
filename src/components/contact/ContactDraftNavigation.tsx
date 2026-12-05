@@ -89,7 +89,7 @@ export function ContactDraftNavigationProvider({ children }: { children: ReactNo
     }, []);
 
     const requestLocale = useCallback((request: ContactLocaleRequest) => {
-        if (!alive.current || pending.current || document.querySelector("dialog[open]")) return;
+        if (!alive.current || pending.current || document.querySelector("dialog[open], [data-privacy-preferences-dialog]")) return;
         const snapshot = current.current;
         if (snapshot.kind === "clear" || (request.source !== "dock" && !request.closeDrawerForLocale)) return;
         const intent: Intent = {
@@ -118,7 +118,7 @@ export function ContactDraftNavigationProvider({ children }: { children: ReactNo
     useEffect(() => {
         const dialog = dialogRef.current;
         if (!prompt?.ready || !pending.current?.ready || !dialog || dialog.open) return;
-        if (document.querySelector("dialog[open]")) { consume(); return; }
+        if (document.querySelector("dialog[open], [data-privacy-preferences-dialog]")) { consume(); return; }
         dialog.showModal();
         closeRef.current?.focus();
     }, [prompt, consume]);
@@ -159,6 +159,9 @@ export function ContactDraftNavigationProvider({ children }: { children: ReactNo
         let frame = 0;
         function reveal(target: EventTarget | null) {
             if (!(target instanceof HTMLElement) || !target.closest("main, #site-footer") || target.closest("dialog, [role=dialog], [inert]")) return;
+            // Pointer clicks on labels can focus the main landmark before mouseup.
+            // Moving it here cancels the click; the skip link owns landmark scrolling.
+            if (target.id === "main-content") return;
             const headerBottom = root?.querySelector("header.site-header")?.getBoundingClientRect().bottom ?? 0;
             const viewportTop = viewport?.offsetTop ?? 0;
             const top = Math.max(headerBottom, viewportTop) + 8;

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getServiceHref,
   isNavigationPathActive,
+  isServicePath,
   mergeServiceNavigationData,
   mobileNavigationSections,
   siteNavigationItems,
@@ -35,6 +36,14 @@ describe("navigationData", () => {
     expect(isNavigationPathActive("/about/team", "/about")).toBe(true);
     expect(isNavigationPathActive("/about-us", "/about")).toBe(false);
     expect(isNavigationPathActive("/shopify", "/shop")).toBe(false);
+  });
+
+  it("matches encoded browser paths like server paths without decoding route separators", () => {
+    expect(isNavigationPathActive("/%73hop/blueprint", "/shop")).toBe(true);
+    expect(isNavigationPathActive("/%73hopify", "/shop")).toBe(false);
+    expect(isNavigationPathActive("/shop%2Fblueprint", "/shop")).toBe(false);
+    expect(isNavigationPathActive("/shop/%invalid", "/shop")).toBe(false);
+    expect(isServicePath("/%74ax-planning")).toBe(true);
   });
 
   it("fills missing canonical services when CMS navigation data is partial", () => {

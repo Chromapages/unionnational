@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LocaleSwitcher } from "./LocaleSwitcher";
@@ -36,7 +36,7 @@ describe("language switcher controls", () => {
     await user.click(trigger);
     screen.getByRole("button", { name: "Español" }).focus();
     await user.keyboard("{Escape}");
-    expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -45,12 +45,18 @@ describe("language switcher controls", () => {
     render(<><LocaleSwitcher dock /><button>Other action</button></>);
     const trigger = screen.getByRole("button", { name: "Language: EN" });
     await user.click(trigger);
-    fireEvent.mouseDown(screen.getByRole("button", { name: "English" }));
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    fireEvent.touchStart(document.body);
+    const english = screen.getByRole("button", { name: "English" });
+    const spanish = screen.getByRole("button", { name: "Español" });
+    const otherAction = screen.getByRole("button", { name: "Other action" });
+    expect(english).toHaveFocus();
+    await user.tab();
+    expect(spanish).toHaveFocus();
+    await user.tab();
+    expect(otherAction).toHaveFocus();
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     await user.click(trigger);
-    fireEvent.blur(trigger, { relatedTarget: screen.getByRole("button", { name: "Other action" }) });
+    await user.click(otherAction);
+    expect(otherAction).toHaveFocus();
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 

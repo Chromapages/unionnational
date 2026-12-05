@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function SCorpEstimatorPage() {
     return (
-        <main id="main-content" className="min-h-screen bg-gray-50 text-gray-900">
+        <main id="main-content" tabIndex={-1} className="min-h-screen bg-gray-50 text-gray-900">
             <header className="border-b border-gray-100 bg-white">
                 <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
                     <Link href="/scorp-advantage" className="text-sm font-bold tracking-tight text-gray-900">

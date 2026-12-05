@@ -8,6 +8,7 @@ import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { urlFor } from "@/sanity/lib/image";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface Playbook {
     _id: string;
@@ -70,10 +71,10 @@ function PlaybookCard({ playbook, className }: PlaybookCardProps) {
             )}
             <div className="flex flex-1 flex-col p-6">
                 {playbook.isFeatured && (
-                    <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-gold-500/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">
-                        <span className="h-1.5 w-1.5 rounded-full bg-gold-400" />
+                    <Badge variant="inverse" className="mb-3 px-2.5 py-1 font-bold uppercase tracking-wider text-gold-300">
+                        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold-400" />
                         Featured
-                    </span>
+                    </Badge>
                 )}
                 <h3 className="font-heading text-xl font-bold text-white transition-colors duration-300 group-hover:text-gold-200">
                     {playbook.title}
@@ -163,10 +164,10 @@ export function HubHero({ title, subtitle, featuredPlaybooks = [], industryVerti
             <div className="relative z-10 mx-auto max-w-7xl px-6">
                 <RevealOnScroll>
                     <div className="space-y-6">
-                        <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.3em] text-gold-100 font-sans">
-                            <span className="h-1.5 w-1.5 rounded-full bg-gold-400" />
+                        <Badge variant="inverse" className="px-3 py-1 font-sans font-bold uppercase tracking-wider text-gold-100">
+                            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold-400" />
                             {t("badge")}
-                        </div>
+                        </Badge>
                         <h1 className="text-4xl font-bold tracking-tighter text-white md:text-5xl lg:text-6xl font-heading leading-[0.9]">
                             {title}
                         </h1>

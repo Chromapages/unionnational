@@ -6,6 +6,7 @@ import { Star, ShieldCheck, Award, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Book } from "@/types/book";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface BookHeroProps {
     book: Book;
@@ -65,9 +66,9 @@ export function BookHero({ book, className }: BookHeroProps) {
                         className="flex-1 text-center lg:text-left"
                     >
                         {book.badge && (
-                            <span className="inline-block text-[10px] font-black uppercase tracking-[0.3em] text-gold-500 mb-6 bg-gold-500/10 px-4 py-1.5 rounded-full border border-gold-500/20">
+                            <Badge variant="inverse" className="mb-6 border-gold-500/30 px-4 py-1.5 font-bold uppercase tracking-wider text-gold-300">
                                 {book.badge}
-                            </span>
+                            </Badge>
                         )}
 
                         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white font-heading leading-[1.05] tracking-tight mb-6">

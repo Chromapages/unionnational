@@ -1,5 +1,6 @@
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { purchaseReference, shopOrderHash } from "./payment-security";
 
 const mocks = vi.hoisted(() => ({ fetch: vi.fn(), commit: vi.fn(), createClient: vi.fn(), event: vi.fn(), session: vi.fn(), update: vi.fn(), fields: {} as Record<string, unknown>, audit: {} as Record<string, unknown>, revision: "" }));
 vi.mock("@sanity/client", () => ({ createClient: (...args: unknown[]) => { mocks.createClient(...args); return {
@@ -37,10 +38,9 @@ beforeEach(() => {
     mocks.session.mockReset().mockResolvedValue({ id: "cs_test_fixture", payment_status: "paid", metadata: { order_source: "unt_bookstore" } });
     mocks.update.mockReset().mockResolvedValue({});
     mocks.fields = {}; mocks.audit = {}; mocks.revision = "";
-    vi.stubEnv("SHOP_PAYMENTS_ENABLED", "true");
-    vi.stubEnv("SANITY_PAYMENT_PROJECT_ID", "payment-fixture");
-    vi.stubEnv("NEXT_PUBLIC_SANITY_PROJECT_ID", "public-fixture");
     vi.stubEnv("SANITY_PAYMENT_DATASET", "fixture_private");
+    vi.stubEnv("SANITY_PAYMENT_PROJECT_ID", "private-fixture");
+    vi.stubEnv("SHOP_PAYMENTS_ENABLED", "true");
     vi.stubEnv("NEXT_PUBLIC_SANITY_DATASET", "production");
     vi.stubEnv("SANITY_PAYMENT_AUTH_TOKEN", "fixture-only-private-token");
     vi.stubEnv("SANITY_PAYMENT_PRIVATE_CONFIRMED", "true");
@@ -52,12 +52,11 @@ beforeEach(() => {
 afterEach(() => { process.argv = originalArgv; process.exitCode = originalExitCode; vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 describe("private payment recovery command", () => {
-    it("cannot inspect or reconcile payment storage when online payments are disabled", async () => {
+    it("blocks disabled payment recovery before any storage or Stripe access", async () => {
         vi.stubEnv("SHOP_PAYMENTS_ENABLED", undefined);
-        await command(applyArgs(), true);
+        await command([], true);
         expect(mocks.createClient).not.toHaveBeenCalled();
         expect(mocks.event).not.toHaveBeenCalled();
-        expect(mocks.commit).not.toHaveBeenCalled();
     });
     it("shows help before any account configuration or storage access", async () => {
         vi.stubEnv("SANITY_PAYMENT_AUTH_TOKEN", "");
@@ -74,11 +73,39 @@ describe("private payment recovery command", () => {
     it("reports a bounded backlog without personal data or provider calls", async () => {
         mocks.fetch.mockResolvedValue([{ _id: id, status: "pending_review" }]);
         await command([]);
-        expect(mocks.createClient).toHaveBeenCalledWith(expect.objectContaining({ projectId: "payment-fixture", dataset: "fixture_private" }));
+        expect(mocks.createClient).toHaveBeenCalledWith(expect.objectContaining({ projectId: "private-fixture" }));
         expect(mocks.fetch.mock.calls[0][0]).toContain("[0...100]");
         expect(JSON.parse(String(log.mock.calls[0][0]))).toMatchObject({ mode: "read-only", limit: 100 });
         expect(mocks.commit).not.toHaveBeenCalled();
         expect(mocks.event).not.toHaveBeenCalled();
+    });
+    it("resolves the displayed support reference to one private record without mutating or exposing order credentials", async () => {
+        const hash = shopOrderHash("cs_test_fixture");
+        mocks.fetch.mockResolvedValue({ ...record, _id: `stripeWebhookIdempotency.${hash}`, sessionId: "cs_test_fixture", email: "buyer@example.test" });
+        await command(["--reference", `order_${hash}`]);
+        expect(mocks.fetch).toHaveBeenCalledExactlyOnceWith(
+            '*[_id == $id && _type == "stripeWebhookIdempotency"][0]{status,updatedAt,processedAt,stripeEventId}',
+            { id: `stripeWebhookIdempotency.${hash}` },
+        );
+        expect(JSON.parse(String(log.mock.calls[0][0]))).toEqual({
+            mode: "support-lookup", found: true, status: record.status, updatedAt: record.updatedAt, stripeEventId: record.stripeEventId,
+        });
+        expect(mocks.commit).not.toHaveBeenCalled();
+        expect(mocks.event).not.toHaveBeenCalled();
+        expect(mocks.session).not.toHaveBeenCalled();
+    });
+    it("treats an absent private record as not found without calling Stripe", async () => {
+        mocks.fetch.mockResolvedValue(null);
+        await command(["--reference", `order_${shopOrderHash("cs_test_fixture")}`]);
+        expect(JSON.parse(String(log.mock.calls[0][0]))).toEqual({ mode: "support-lookup", found: false });
+        expect(mocks.event).not.toHaveBeenCalled();
+    });
+    it.each([
+        ["--reference", purchaseReference("cs_test_fixture", "fixture-receipt-secret")],
+        ["--reference", `order_${shopOrderHash("cs_test_fixture")}`, "--apply"],
+    ])("rejects receipt URL keys or mutation options before storage access (%j)", async (...args) => {
+        await command(args, true);
+        expect(mocks.createClient).not.toHaveBeenCalled();
     });
     it("previews a state transition without mutating either provider", async () => {
         await command(["--record", id, "--outcome", "delivered"]);

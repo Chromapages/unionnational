@@ -5,8 +5,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { motion } from "framer-motion";
-import { Loader2, CheckCircle2, Lock } from "lucide-react";
+import { CheckCircle2, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 const formSchema = z.object({
     firstName: z.string().min(1, "First name is required"),
@@ -106,7 +110,7 @@ export function ConstructionBookForm({ className, campaign }: ConstructionBookFo
                     <label htmlFor="firstName" className="block text-sm font-medium text-slate-700 mb-1.5">
                         First Name
                     </label>
-                    <input
+                    <Input unstyled
                         id="firstName"
                         type="text"
                         autoComplete="given-name"
@@ -123,7 +127,7 @@ export function ConstructionBookForm({ className, campaign }: ConstructionBookFo
                     <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
                         Email Address
                     </label>
-                    <input
+                    <Input unstyled
                         id="email"
                         type="email"
                         autoComplete="email"
@@ -140,7 +144,7 @@ export function ConstructionBookForm({ className, campaign }: ConstructionBookFo
                     <label htmlFor="phone" className="block text-sm font-medium text-slate-700 mb-1.5">
                         Phone Number
                     </label>
-                    <input
+                    <Input unstyled
                         id="phone"
                         type="tel"
                         autoComplete="tel"
@@ -154,23 +158,23 @@ export function ConstructionBookForm({ className, campaign }: ConstructionBookFo
                 </div>
 
                 {errorMessage && (
-                    <p className="text-sm text-red-600 bg-red-50 rounded-xl p-4">{errorMessage}</p>
+                    <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>
                 )}
 
-                <button
+                <Button unstyled
                     type="submit"
                     disabled={isSubmitting}
                     className="w-full py-4 px-6 bg-gold-500 hover:bg-gold-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-brand-900 font-bold font-heading rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
                 >
                     {isSubmitting ? (
                         <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Spinner />
                             Sending...
                         </>
                     ) : (
                         "Send Me the Profit Leak Checklist"
                     )}
-                </button>
+                </Button>
 
                 <p className="text-xs text-slate-400 text-center flex items-center justify-center gap-1.5">
                         <Lock className="w-3 h-3" />

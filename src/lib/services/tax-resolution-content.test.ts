@@ -12,7 +12,6 @@ describe("tax-resolution detail content", () => {
         expect(page.hero.primaryCta.href).toBe("/book");
         expect(page.closing.href).toBe("/book");
         expect(presentation.faqSupport?.ctaHref).toBe("/book");
-        expect(page.included.pricing).toBeUndefined();
         expect(page.process.steps.every(step => !step.duration && step.description.trim())).toBe(true);
         expect(page.faqSection.items.every(item => item.question.trim() && item.answer.trim())).toBe(true);
         expect(page).not.toHaveProperty("_id");

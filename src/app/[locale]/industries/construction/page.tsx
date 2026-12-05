@@ -26,7 +26,7 @@ export default async function ConstructionIndustryPage(props: { params: Promise<
     return (
         <div className="min-h-dvh bg-white font-body text-brand-900 selection:bg-gold-500 selection:text-brand-950">
             <HeaderWrapper />
-            <main id="main-content">
+            <main id="main-content" tabIndex={-1}>
                 <IndustryServiceExperience industry="construction" locale={locale} />
             </main>
             <Footer />

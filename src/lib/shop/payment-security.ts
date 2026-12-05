@@ -1,4 +1,5 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { validReceiptSigningKey } from "./payment-configuration";
 
 export const RECEIPT_COOKIE = "__Host-unt_shop_receipt";
 export const RECEIPT_TTL_SECONDS = 24 * 60 * 60;
@@ -16,6 +17,10 @@ export function oldReceiptCookieNames(header: string | null, currentName: string
 
 export function isCheckoutSessionId(value: unknown): value is string {
     return typeof value === "string" && /^cs_(?:test|live)_[A-Za-z0-9_]{1,200}$/.test(value);
+}
+
+export function shopOrderHash(sessionId: string): string {
+    return createHash("sha256").update(sessionId).digest("hex");
 }
 
 export function purchaseReference(sessionId: string, secret: string): string {
@@ -50,6 +55,25 @@ export function issueReceiptCookie(sessionId: string, secret: string, now = Math
 export function receiptSession(value: string | undefined, reference: unknown, secret: string, now = Math.floor(Date.now() / 1000)) {
     if (typeof reference !== "string" || !/^order_[a-f0-9]{32}$/.test(reference)) return null;
     return grants(value, secret, now).find(g => purchaseReference(g.s, secret) === reference)?.s ?? null;
+}
+
+export function receiptSigningSecrets() {
+    const { SHOP_RECEIPT_SIGNING_SECRET: current, SHOP_RECEIPT_SIGNING_SECRET_PREV: previous, STRIPE_WEBHOOK_SECRET: webhook } = process.env;
+    if (!validReceiptSigningKey(current, webhook)) return [];
+    if (previous === undefined) return [current];
+    return previous !== current && validReceiptSigningKey(previous, webhook) ? [current, previous] : [];
+}
+
+export function receiptReferenceCandidates(sessionId: string, secrets: readonly string[] = receiptSigningSecrets()) {
+    return isCheckoutSessionId(sessionId) ? secrets.map(secret => purchaseReference(sessionId, secret)) : [];
+}
+
+export function receiptSessionWithSecrets(value: string | undefined, reference: unknown, secrets: readonly string[] = receiptSigningSecrets()) {
+    for (const secret of secrets) {
+        const session = receiptSession(value, reference, secret);
+        if (session) return session;
+    }
+    return null;
 }
 
 export async function readWebhookBody(request: Request, maxBytes = 256 * 1024, timeoutMs = 5000): Promise<Buffer> {

@@ -8,17 +8,12 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { urlFor } from "@/sanity/lib/image";
 import { ShopDesktopExperience, type ShopDesktopProduct } from "@/components/shop/ShopDesktopExperience";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { approvedShopOffers, verifiedBookEditions } from "@/lib/shop/verified-offers";
+import { blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
 
 export const revalidate = 60; // Revalidate every minute
 
-// Generate static params for SSG
-export async function generateStaticParams() {
-    return [
-        { locale: 'en' },
-        { locale: 'es' },
-    ];
-}
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const params = await props.params;
     const locale = params.locale;
@@ -84,14 +79,15 @@ export default async function ShopPage(props: { params: Promise<{ locale: string
         getCachedLegalPages(locale as "en" | "es").catch(() => []),
     ]);
     const termsSlug = legalPages?.find((page) => page.pageType === "terms")?.slug;
-    // Project catalog display data only; the CMS documents can include checkout URLs.
-    const forCatalog = ({ _id, title, slug, imageUrl, shortDescription, format, price, isFeatured, editions }: ShopDesktopProduct): ShopDesktopProduct => ({
-        _id, title, slug, imageUrl, shortDescription, format, price, isFeatured,
-        editions: editions?.map(({ name, price, format, description, stripePriceId }) => ({
-            name, price, format, description, ...(enabled ? { stripePriceId } : {}),
-        })),
-    });
-    const typedProducts: ShopDesktopProduct[] = (products || []).map(forCatalog);
+    const approvals = approvedShopOffers();
+    function project(product: ShopDesktopProduct): ShopDesktopProduct {
+        const { _id, title, slug, imageUrl, imageMetadata, shortDescription, format, price, isFeatured, category, badge, rating } = product;
+        return { _id, title, slug, imageUrl, imageMetadata, shortDescription, format, price, isFeatured, category, badge, rating,
+            editions: verifiedBookEditions(product, locale, approvals), blueprintAvailable: !!blueprintCheckoutOffer(product, locale) };
+    }
+    const typedProducts: ShopDesktopProduct[] = (products || [])
+        .filter((product: ShopDesktopProduct) => product.slug !== "the-retirement-crisis-in-america").map(project);
+    const featured = shopSettings?.featuredProduct as ShopDesktopProduct | undefined;
     const faqCopy = await getTranslations({ locale, namespace: "Shop.Desktop.faq" });
     // Client-approved replacement answers; CMS delivery/refund statements conflict with fulfillment.
     const faqItems = (enabled ? [0, 1, 2, 3, 4] : [0, 1, 2]).map((index) => ({ question: faqCopy(`items.${index}.question`), answer: faqCopy(`items.${index}.answer`) }));
@@ -101,11 +97,10 @@ export default async function ShopPage(props: { params: Promise<{ locale: string
             <JsonLd siteSettings={siteSettings} shopPageData={shopSettings} />
             <HeaderWrapper bookingCta={!enabled} />
 
-            <main id="main-content">
+            <main id="main-content" tabIndex={-1}>
                 <ShopDesktopExperience
-                    paymentsEnabled={enabled}
                     products={typedProducts}
-                    featuredProduct={shopSettings?.featuredProduct ? forCatalog(shopSettings.featuredProduct as ShopDesktopProduct) : undefined}
+                    featuredProduct={featured && featured.slug !== "the-retirement-crisis-in-america" ? project(featured) : undefined}
                     faqItems={faqItems}
                     socialLinks={siteSettings?.socialLinks}
                     termsHref={termsSlug ? `/legal/${termsSlug}` : undefined}

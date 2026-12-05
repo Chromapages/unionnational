@@ -19,21 +19,38 @@ export function planRecovery(record, outcome, now = Date.now(), confirmedNoDeliv
 async function main() {
   const { values } = parseArgs({ options: {
     help: { type: "boolean" }, apply: { type: "boolean" }, record: { type: "string" }, outcome: { type: "string" },
+    reference: { type: "string" },
     revision: { type: "string" }, operator: { type: "string" }, evidence: { type: "string" },
     "receiver-confirmed-no-delivery": { type: "boolean" },
   } });
   if (values.help) {
-    console.log("Default: bounded private-store backlog report (read only).\nPreview: --record ID --outcome delivered|undelivered|stale-review [--receiver-confirmed-no-delivery].\nApply additionally requires --apply --revision REV --operator ID --evidence RECEIVER_LOG_REFERENCE and SHOP_RECOVERY_ALLOW_APPLY=true. Never posts fulfillment or creates a charge.");
+    console.log("Default: bounded private-store backlog report (read only).\nSupport lookup: --reference order_<64 lowercase hex digits> (read only, no Stripe requests).\nPreview: --record ID --outcome delivered|undelivered|stale-review [--receiver-confirmed-no-delivery].\nApply additionally requires --apply --revision REV --operator ID --evidence RECEIVER_LOG_REFERENCE and SHOP_RECOVERY_ALLOW_APPLY=true. Never posts fulfillment or creates a charge.");
     return;
   }
+  const reference = values.reference;
   if (!paymentsEnabled()) throw new Error("Payment recovery is disabled");
-  const projectId = process.env.SANITY_PAYMENT_PROJECT_ID;
+  if (reference !== undefined && (Object.keys(values).length !== 1 || reference.length !== 70 || !/^order_[a-f0-9]{64}$/.test(reference))) {
+    throw new Error("Use --reference with one valid support reference and no recovery options");
+  }
   const dataset = process.env.SANITY_PAYMENT_DATASET;
   if (paymentTargetGaps(process.env).length
     || !process.env.SANITY_PAYMENT_AUTH_TOKEN || process.env.SANITY_PAYMENT_PRIVATE_CONFIRMED !== "true" || process.env.SANITY_PAYMENT_MIGRATION_CONFIRMED !== "true") throw new Error("Verified isolated private payment storage is required");
   const { createClient } = await import("@sanity/client");
-  const store = createClient({ projectId, dataset, token: process.env.SANITY_PAYMENT_AUTH_TOKEN,
+  const store = createClient({ projectId: process.env.SANITY_PAYMENT_PROJECT_ID, dataset, token: process.env.SANITY_PAYMENT_AUTH_TOKEN,
     apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2026-01-09", useCdn: false, timeout: 8000, maxRetries: 0 });
+  if (reference !== undefined) {
+    const order = await store.fetch('*[_id == $id && _type == "stripeWebhookIdempotency"][0]{status,updatedAt,processedAt,stripeEventId}',
+      { id: `stripeWebhookIdempotency.${reference.slice(6)}` });
+    const eventId = order?.stripeEventId;
+    console.log(JSON.stringify({
+      mode: "support-lookup", found: Boolean(order),
+      ...(order && {
+        status: order.status, updatedAt: order.updatedAt, processedAt: order.processedAt,
+        ...(typeof eventId === "string" && /^evt_[A-Za-z0-9_]{1,200}$/.test(eventId) && !/\s/.test(eventId) ? { stripeEventId: eventId } : {}),
+      }),
+    }, null, 2));
+    return;
+  }
   if (!values.record) {
     const records = await store.fetch('*[_type == "stripeWebhookIdempotency" && status in $states] | order(updatedAt asc)[0...100]{_id,_rev,status,updatedAt,lastError}', { states: ["pending_manual", "pending_review", "processing", "failed"] });
     console.log(JSON.stringify({ mode: "read-only", limit: 100, records }, null, 2));

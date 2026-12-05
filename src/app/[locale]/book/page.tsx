@@ -36,7 +36,7 @@ export default async function BookPage(props: { params: Promise<{ locale: string
         <>
             <link rel="preconnect" href="https://link.agent-crm.com" crossOrigin="anonymous" />
             <HeaderWrapper />
-            <main id="main-content" className="min-h-screen bg-white selection:bg-gold-500/30">
+            <main id="main-content" tabIndex={-1} className="min-h-screen bg-white selection:bg-gold-500/30">
                 <InnerPageHeader
                     headingId="booking-heading"
                     className="pt-6 md:pt-8 [&>div]:max-w-[94rem]"

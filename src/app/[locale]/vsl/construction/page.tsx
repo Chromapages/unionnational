@@ -4,14 +4,6 @@ import ConstructionVSLClient from "./ConstructionVSLClient";
 import type { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 
-// Generate static params for SSG
-export async function generateStaticParams() {
-    return [
-        { locale: 'en' },
-        { locale: 'es' },
-    ];
-}
-
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

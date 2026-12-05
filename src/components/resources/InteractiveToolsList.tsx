@@ -13,6 +13,7 @@ import {
 import { HealthCheckSurvey } from "@/components/health-check/HealthCheckSurvey";
 import { JobCostCalculator } from "./calculators/JobCostCalculator";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 const tools = [
     {
@@ -143,9 +144,9 @@ export function InteractiveToolsList({ embedded = false }: InteractiveToolsListP
                                                 <Icon className={`w-7 h-7 ${colors.text}`} />
                                             </div>
                                             {tool.featured && (
-                                                <span className="px-2 py-1 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-700 text-[10px] font-bold uppercase tracking-wider">
+                                                <Badge variant="accent" className="rounded-md py-1 font-bold uppercase tracking-wider">
                                                     Free
-                                                </span>
+                                                </Badge>
                                             )}
                                         </div>
 

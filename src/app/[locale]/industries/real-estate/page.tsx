@@ -23,7 +23,7 @@ export default async function RealEstateIndustryPage(props: { params: Promise<{ 
     const body = (
         <div className="min-h-screen bg-surface flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden">
             <HeaderWrapper />
-            <main id="main-content">
+            <main id="main-content" tabIndex={-1}>
                 <RealEstateIndustryClient />
             </main>
             <Footer />

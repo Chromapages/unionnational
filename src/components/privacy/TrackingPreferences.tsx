@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/Dialog";
 import { useContactDraftNavigation } from "@/components/contact/ContactDraftNavigation";
 import { canUseOptionalTracking, getTrackingChoice, getTrackingExpiry, haveOptionalToolsLoaded, isTrackingPageAllowed, markOptionalToolsLoaded, setTrackingChoice, subscribeTrackingChoice } from "@/lib/analytics/privacy";
 import { getMetaConsentExpiry, getMetaConsentStatus, setMetaConsent, subscribeMetaConsent } from "@/lib/analytics/meta-consent";
@@ -47,7 +48,7 @@ export function TrackingPreferencesGuard() {
             const isolateMeta = meta && mustIsolateMetaLocation(meta, target.href);
             const isolateLegacy = haveOptionalToolsLoaded() && !isTrackingPageAllowed(target.href);
             if (!isolateMeta && !isolateLegacy) return;
-            // The hash guard handles fragment-only navigation after the browser commits it.
+            // Let the browser commit a fragment-only link before the history/hash guard reloads it.
             if (isolateMeta && target.pathname === window.location.pathname && target.search === window.location.search && target.hash !== window.location.hash) return;
             event.preventDefault();
             event.stopImmediatePropagation();
@@ -103,32 +104,46 @@ export function TrackingPreferences({ locale = "en" }: { locale?: string }) {
     const protection = useContactDraftNavigation()?.protection;
     const showReloadNote = Boolean(protection && protection.kind !== "clear");
     const choice = useSyncExternalStore(subscribeTrackingChoice, getTrackingChoice, () => null);
-    const dialogRef = useRef<HTMLDialogElement>(null);
+    const [open, setOpen] = useState(false);
     const openerRef = useRef<HTMLButtonElement>(null);
     // A choice must reload the document to remove previously loaded third-party code.
     function choose(allowed: boolean) {
         setTrackingChoice(allowed);
-        dialogRef.current?.close();
+        setOpen(false);
         window.location.reload();
     }
-    useEffect(() => {
-        const dialog = dialogRef.current;
-        const restoreFocus = () => openerRef.current?.focus();
-        dialog?.addEventListener("close", restoreFocus);
-        return () => dialog?.removeEventListener("close", restoreFocus);
-    }, []);
     return (
-        <>
-            <Button unstyled ref={openerRef} type="button" onClick={() => dialogRef.current?.showModal()} className="inline-flex min-h-11 items-center rounded-md border border-white/15 px-3 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500">{copy.label}</Button>
-            <dialog ref={dialogRef} aria-labelledby="tracking-preference-title" aria-describedby={showReloadNote ? "tracking-preference-description contact-preferences-reload" : "tracking-preference-description"} className="m-auto max-h-[calc(100dvh-2rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-6 text-left text-brand-900 shadow-2xl backdrop:bg-black/50">
-                <h2 id="tracking-preference-title" className="font-heading text-xl font-bold">{copy.title}</h2>
-                <p id="tracking-preference-description" className="mt-3 text-sm leading-relaxed">{copy.description}</p>
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button unstyled ref={openerRef} className="inline-flex min-h-11 items-center rounded-md border border-white/15 px-3 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500">{copy.label}</Button>
+            </DialogTrigger>
+            <DialogContent
+                data-privacy-preferences-dialog
+                staticOverlay
+                overlayClassName="bg-black/50"
+                layerClassName="pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
+                className="max-h-[calc(100dvh-2rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overscroll-contain text-left"
+                onInteractOutside={event => event.preventDefault()}
+                onCloseAutoFocus={event => {
+                    event.preventDefault();
+                    openerRef.current?.focus({ preventScroll: true });
+                }}
+            >
+                <DialogTitle className="font-heading text-xl font-bold">{copy.title}</DialogTitle>
+                <DialogDescription asChild>
+                    <div className="mt-3 text-sm leading-relaxed">
+                        <p>{copy.description}</p>
+                        {showReloadNote && <p className="mt-3 text-slate-700">{RELOAD_NOTE[locale === "es" ? "es" : "en"]}</p>}
+                    </div>
+                </DialogDescription>
                 <p className="mt-3 text-sm font-semibold" role="status">{choice === true ? copy.enabled : copy.disabled}</p>
-                {showReloadNote && <p id="contact-preferences-reload" className="mt-4 text-sm leading-6 text-slate-700">{RELOAD_NOTE[locale === "es" ? "es" : "en"]}</p>}
-                <div className="mt-5 flex flex-wrap gap-3"><Button type="button" onClick={() => choose(false)}>{copy.deny}</Button><Button type="button" variant="outline" onClick={() => choose(true)}>{copy.allow}</Button></div>
+                <div className="mt-5 flex flex-wrap gap-3">
+                    <Button onClick={() => choose(false)}>{copy.deny}</Button>
+                    <Button variant="outline" onClick={() => choose(true)}>{copy.allow}</Button>
+                </div>
                 <MetaConsentControls />
-                <Button type="button" variant="ghost" className="mt-3" onClick={() => dialogRef.current?.close()}>{copy.close}</Button>
-            </dialog>
-        </>
+                <DialogClose asChild><Button variant="ghost" className="mt-3">{copy.close}</Button></DialogClose>
+            </DialogContent>
+        </Dialog>
     );
 }

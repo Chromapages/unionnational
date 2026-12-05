@@ -29,6 +29,7 @@ import { ProgramPhaseCard } from "@/components/scorp/ProgramPhaseCard";
 import { formatCurrency } from "@/lib/scorp-advantage/calculator";
 import { calculateEmploymentTaxComparison, EMPLOYMENT_TAX_ASSUMPTIONS } from "@/lib/scorp-advantage/employment-tax";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 export const metadata: Metadata = {
     title: "S-Corp Advantage Program | Union National Tax",
@@ -157,7 +158,7 @@ const operatingChecks = [
 
 export default function SCorpAdvantagePage() {
     return (
-        <main id="main-content" className="bg-slate-50 text-brand-950">
+        <main id="main-content" tabIndex={-1} className="bg-slate-50 text-brand-950">
             <header className="sticky top-0 z-40 border-b border-white/10 bg-brand-950/95 backdrop-blur-xl">
                 <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
                     <Link href="/scorp-advantage" className="flex items-center gap-3" aria-label="Union National Tax S-Corp Advantage">
@@ -219,9 +220,9 @@ export default function SCorpAdvantagePage() {
                                         <h2 className="font-heading text-xl font-bold tracking-tight">Owner Structure Snapshot</h2>
                                     </div>
                                 </div>
-                                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-emerald-700">
+                                <Badge variant="success" className="ml-2 px-3 py-1 font-bold uppercase tracking-wider">
                                     Review Ready
-                                </span>
+                                </Badge>
                             </div>
 
                             <div className="mt-6 grid gap-3">

@@ -16,6 +16,7 @@ import {
 import { useRouter } from "next/navigation";
 import { BOOKING_ROUTE } from "@/lib/booking";
 import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/Alert";
 
 interface ConstructionResultsProps {
     score: number;
@@ -87,13 +88,11 @@ export const ConstructionResults = ({ score, label, urgency, highIntent }: Const
                     </div>
 
                     {highIntent && (
-                        <div className="mt-8 p-4 bg-rose-50 border border-rose-100 rounded-2xl flex items-center gap-4 text-left max-w-xl mx-auto">
-                            <ShieldAlert className="text-rose-500 shrink-0" size={32} />
-                            <div>
-                                <p className="text-rose-900 font-bold text-sm uppercase tracking-tight">High Priority Vulnerability</p>
-                                <p className="text-rose-700 text-xs italic">Your revenue scale combined with current visibility gaps creates a high risk for tax overpayment and cash flow instability.</p>
-                            </div>
-                        </div>
+                        <Alert variant="warning" role={undefined} className="mx-auto mt-8 max-w-xl text-left">
+                            <ShieldAlert aria-hidden="true" />
+                            <AlertTitle>High Priority Vulnerability</AlertTitle>
+                            <AlertDescription>Your revenue scale combined with current visibility gaps creates a high risk for tax overpayment and cash flow instability.</AlertDescription>
+                        </Alert>
                     )}
                 </div>
 

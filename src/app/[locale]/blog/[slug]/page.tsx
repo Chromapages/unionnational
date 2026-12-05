@@ -49,7 +49,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
         <div className="min-h-dvh bg-white flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white">
             <HeaderWrapper />
 
-            <main id="main-content" className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1">
                 <header className="bg-brand-900 px-4 py-8 text-white sm:px-6 sm:py-12">
                     <div className="mx-auto max-w-prose">
                         <Link

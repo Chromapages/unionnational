@@ -24,7 +24,7 @@ export default async function ThankYouPage() {
     return (
         <>
             <HeaderWrapper />
-            <main id="main-content" className="bg-brand-500 px-4 py-12 text-white sm:px-6 sm:py-16">
+            <main id="main-content" tabIndex={-1} className="bg-brand-500 px-4 py-12 text-white sm:px-6 sm:py-16">
                 <div className="mx-auto max-w-3xl">
                     <CheckCircle2 className="size-16 text-gold-500" aria-hidden="true" />
                     <p className="mt-6 font-heading text-sm font-semibold text-gold-300">{t("badge")}</p>

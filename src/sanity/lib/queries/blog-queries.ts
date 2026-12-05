@@ -48,6 +48,7 @@ export const BLOG_SETTINGS_QUERY = defineQuery(`
   }
 `)
 
+// Fetch the full small catalog so archive search covers every page.
 export const BLOG_POSTS_QUERY = defineQuery(`
   *[${BLOG_PUBLIC_POST_FILTER} && ${BLOG_LOCALE_CONTENT_FILTER}] | order(publishedAt desc) {
     ${blogCardFields}

@@ -2,6 +2,7 @@
 import { BeforeAfterTable } from "@/components/scorp/BeforeAfterTable";
 import { formatCurrency } from "@/lib/scorp-advantage/calculator";
 import { EMPLOYMENT_TAX_ASSUMPTIONS } from "@/lib/scorp-advantage/employment-tax";
+import { Card } from "@/components/ui/Card";
 
 interface SavingsResultCardProps {
     firstName: string;
@@ -18,7 +19,7 @@ export function SavingsResultCard({ firstName, estimatedSavings, netProfit, sala
     }));
 
     return (
-        <section className="rounded-2xl border border-gray-100 bg-white p-8 shadow-md">
+        <Card asChild className="rounded-2xl border-gray-100 p-8 shadow-md"><section>
             <p className="text-sm font-bold uppercase tracking-widest text-indigo-600">Illustrative 2026 Comparison</p>
             <h1 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 md:text-5xl">
                 {firstName ? `${firstName}, proper S-Corp structure` : "Proper S-Corp structure"} could create real cash-flow discipline.
@@ -60,6 +61,6 @@ export function SavingsResultCard({ firstName, estimatedSavings, netProfit, sala
             <div className="mt-10">
                 <BeforeAfterTable netProfit={netProfit} salary={salary} distributions={distributions} savings={estimatedSavings} />
             </div>
-        </section>
+        </section></Card>
     );
 }

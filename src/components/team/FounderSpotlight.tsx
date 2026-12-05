@@ -3,6 +3,7 @@ import { urlFor } from "@/sanity/lib/image";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, ChartNoAxesColumnIncreasing, ShieldCheck, UsersRound } from "lucide-react";
 import type { TeamMember } from "@/types/sanity";
+import { Badge } from "@/components/ui/Badge";
 
 export async function FounderSpotlight({ founder, approvedTitle }: { founder?: TeamMember; approvedTitle?: string }) {
     if (!founder) return null;
@@ -23,7 +24,7 @@ export async function FounderSpotlight({ founder, approvedTitle }: { founder?: T
                     <p className="flex items-center gap-4 font-heading text-sm font-bold uppercase tracking-[.1em] text-gold-700"><span>{t("founderHeading")}</span><span className="h-px w-20 shrink-0 bg-gold-600" aria-hidden="true" /></p>
                     <h2 id="team-founder-heading" className="mt-4 font-heading text-3xl font-bold leading-[1.12] tracking-[-.025em] text-brand-950 sm:text-4xl lg:text-[2.75rem]">{name}{hasEA && ", EA"}</h2>
                     <p className="mt-2 text-lg leading-relaxed text-slate-700">{title}</p>
-                    {badges.length > 0 && <div className="mt-5 flex flex-wrap gap-3">{badges.map(tag => <span key={tag} data-credential className="rounded-xl bg-brand-50 px-4 py-3 font-heading text-base font-bold text-brand-900">{tag}</span>)}</div>}
+                    {badges.length > 0 && <div className="mt-5 flex flex-wrap gap-3">{badges.map(tag => <Badge key={tag} data-credential className="rounded-xl px-4 py-3 font-heading text-base font-bold">{tag}</Badge>)}</div>}
                     <p className="mt-6 max-w-[65ch] text-base leading-relaxed text-slate-700 sm:text-lg">{founder.bioShort || t("mission")}</p>
                     {founder.description ? <details className="group mt-6 max-w-[65ch]">
                         <summary style={{ boxSizing: "border-box" }} className={storyClass}><span>{directory("founderStory")}</span><ArrowRight className="size-6 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden="true" /></summary>

@@ -14,10 +14,56 @@
     "Video": {
         "playVideo": "Play video", "embedTitle": "Video player", "thumbnail": "Video Thumbnail",
         "unsupported": "This video file format is not supported in the browser. Upload an `mp4` or `webm` file to display it here.",
+        "buffering": "Loading video…",
         "player": "Video Player", "play": "Play", "pause": "Pause", "seek": "Seek video", "position": "{current} of {duration}",
         "mute": "Mute", "unmute": "Unmute", "volume": "Volume", "speed": "Playback Speed", "speeds": "Playback speeds",
         "exitPip": "Exit Picture-in-Picture", "enterPip": "Enter Picture-in-Picture", "rewind": "Rewind 10 seconds", "forward": "Forward 10 seconds",
         "exitFullscreen": "Exit Fullscreen", "enterFullscreen": "Enter Fullscreen"
+    },
+    "VSL": {
+        "metaTitle": "Tax Resolution Program | Union National Tax", "metaDescription": "Get help with IRS tax problems. We negotiate settlements, reduce penalties, and resolve tax debt.",
+        "month": "This Month", "getStarted": "Get Started",
+        "hero": { "headline": "Achieve Massive Growth with our Proven System", "description": "Specialized financial resolution and strategic planning for elite business owners.", "book": "Book Strategy Call", "call": "Or Call Now", "callLabel": "Call now", "availability": "Limited Strategy Call Spots Available", "videoUnavailable": "Video unavailable" },
+        "metrics": [ { "value": "$847M+", "label": "Tax Debt Resolved" }, { "value": "12,400+", "label": "Clients Helped" }, { "value": "97%", "label": "Success Rate" }, { "value": "4.9★", "label": "Average Rating" } ],
+        "problem": {
+            "badge": "The Real Problem", "headline": "The IRS Isn't On Your Side.",
+            "points": [
+                { "title": "Wage Garnishments & Levies", "description": "The IRS can seize up to 90% of your paycheck with zero warning." },
+                { "title": "Compounding Penalties", "description": "Interest and fees grow by the day — making your balance harder to escape." },
+                { "title": "Intimidating Collection Calls", "description": "Designed to pressure you into bad decisions without professional guidance." },
+                { "title": "Tax Liens on Property", "description": "Outstanding debts can attach to your home, business, and assets." }
+            ],
+            "caseStudy": "Client Case Study Breakdown", "before": "IRS Debt Before Resolution", "penalties": "+$2,300/mo in compounding penalties", "after": "Settled Debt After Negotiation", "reduction": "87% Reduction · All Liens Removed"
+        },
+        "process": {
+            "badge": "The Process", "title": "Three Steps to IRS Freedom",
+            "steps": [
+                { "title": "Free Consultation & Analysis", "description": "We review your full IRS account transcripts, calculate your true liability, and identify every legal resolution option available.", "icon": "Search" },
+                { "title": "Negotiate Directly with IRS", "description": "Our enrolled agents handle all communication. We file the right programs (OIC, CNC, IA) to minimize what you legally owe.", "icon": "Shield" },
+                { "title": "Resolution & Clean Slate", "description": "You receive written confirmation from the IRS. Collections stop. You start fresh — with a clear path forward.", "icon": "CheckCircle2" }
+            ]
+        },
+        "results": {
+            "badge": "Proven Performance", "headline": "Real Clients. Real Reductions.", "description": "Every case is unique — but our track record speaks for itself. We've helped thousands of individuals and business owners achieve life-changing IRS resolutions.",
+            "stats": [ { "value": "$847", "suffix": "M+", "label": "Total Debt Resolved" }, { "value": "78", "suffix": "%", "label": "Avg. Debt Reduction" }, { "value": "21", "suffix": "days", "label": "Avg. Protection Time" }, { "value": "12", "suffix": "K+", "label": "Satisfied Clients" } ],
+            "industries": ["CONSTRUCTION GROUP", "RESTAURANT ASSOC.", "REAL ESTATE HUB", "MEDICAL PARTNERS", "TECH SOLUTIONS"]
+        },
+        "testimonial": {
+            "quote": "I owed $210,000 to the IRS from my restaurant. Union National settled it for $18,400. I thought I'd lose everything — instead, I kept my business and my home. They're the real deal.",
+            "company": "Restaurant Owner", "client": "Client", "before": "Before:", "after": "After:"
+        },
+        "faq": {
+            "badge": "Common Questions", "title": "Have questions?", "description": "We've helped thousands navigate the IRS resolution process. Here are the most common questions we receive.",
+            "items": [
+                { "question": "How much can you actually reduce my tax debt?", "answer": "Results vary based on your financial situation, but our clients see an average 78% reduction in total liability. Many qualify for federal programs like Offer in Compromise that allow for settling for cents on the dollar." },
+                { "question": "How long does the resolution process take?", "answer": "We typically stop immediate IRS collections (levies/garnishments) within 21 days. The full negotiation and settlement process usually takes between 4 to 12 months depending on the complexity." },
+                { "question": "Is this legitimate? Can the IRS really settle for less?", "answer": "Absolutely. The Offer in Compromise and Currently Not Collectible programs are federally authorized. As IRS-authorized Enrolled Agents, we have a 97% acceptance rate on filed settlements." },
+                { "question": "What if I haven't filed in multiple years?", "answer": "This is very common. We file all your back returns, negotiate the associated penalties, and get you back into full compliance without maximizing what you owe." },
+                { "question": "What does the strategy call cost?", "answer": "The initial strategy call is 100% free with no obligation. We analyze your situation and tell you exactly what we can achieve for you before you commit to anything." }
+            ]
+        },
+        "final": { "badge": "Final Step", "headline": "Ready to Resolve Your {industry} Once and For All?", "description": "The first step is a 30-minute strategy call. We analyze your situation and tell you exactly what we can achieve. No pressure — just a plan.", "book": "Book Your Free Strategy Call", "obligation": "NO OBLIGATION", "duration": "30-MINUTE CALL", "availability": "SPOTS LIMITED", "industries": { "construction": "Construction Profitability", "restaurants": "Restaurant Operations", "real-estate": "Real Estate Deal Flow", "tax-resolution": "Tax Debt Struggle", "default": "IRS Tax Debt" } },
+        "incentiveDisclosure": "Travel incentive disclosure", "incentiveTerms": "Travel incentives are provided by a third-party provider and are not owned or operated by Union National Tax, LLC. Subject to activation, availability, and separate provider terms. Taxes, fees, and incidental expenses may apply."
     },
     "FAQPage": {
         "metaTitle": "Frequently Asked Questions | Union National Tax",
@@ -127,6 +173,8 @@
     },
     "Header": {
         "home": "Home",
+        "breadcrumbNavigationAria": "Breadcrumb",
+        "breadcrumbEcommerce": "E-commerce",
         "services": "Services",
         "industries": "Who We Help",
         "about": "About",
@@ -270,6 +318,7 @@
         "metaAdvisor": "Work with an Enrolled Agent"
     },
     "Common": {
+        "loading": "Loading…",
         "featuredResult": "Featured result",
         "before": "Before",
         "after": "After",
@@ -666,14 +715,6 @@
             "comparisonTitle": "Complete Transparency",
             "comparisonSubtitle": "Compare plans to find the right level of support for your business needs."
         },
-        "PricingAvailability": {
-            "heading": "Service pricing",
-            "categories": "Pricing categories",
-            "advisory": "Advisory Plans",
-            "taxprep": "Tax Preparation",
-            "description": "Contact us to review scope and request a quote.",
-            "contact": "Contact us for pricing."
-        },
         "ComparisonTable": {
             "tierNames": {
                 "foundation": "Foundation",
@@ -700,9 +741,9 @@
                 "highNetWorth": "High-Net-Worth"
             },
             "investmentTiers": {
-                "foundation": "$3,500+",
-                "growth": "$6,500+",
-                "executive": "$10,000+"
+                "foundation": "Contact us for pricing",
+                "growth": "Contact us for pricing",
+                "executive": "Contact us for pricing"
             },
             "hotelNights": "2-5 Nights"
         },
@@ -1904,6 +1945,8 @@
             "title": "Built on three pillars."
         },
         "profileClose": "Close profile",
+        "profileLinkedIn": "LinkedIn profile",
+        "profileContact": "Contact",
         "directory": {
             "eyebrow": "Our team",
             "heroTitle": "The People Behind Your Financial Strategy.",
@@ -1955,9 +1998,18 @@
             "Use cash flow forecasts to prepare for payroll",
             "Set prices with your target margins in mind"
         ],
-        "heroCta": "Get the Blueprint",
-        "heroCtaWithPrice": "Get the Blueprint — ${price}",
-        "digitalFormat": "Digital PDF format",
+        "offerLine": "The Blueprint · ${price} — Full Bundle: Physical, Digital & Audio",
+        "offerFormat": "Full bundle: physical book, digital PDF and audio",
+        "offerDetails": "View bundle details",
+        "offerInquiry": "Ask about the bundle",
+        "offerUnavailable": "Online ordering is not available for this bundle. Contact us for availability, shipping and delivery details.",
+        "offerShippingIncluded": "Standard shipping to the U.S. and Canada is included. Enter your mailing address in secure checkout before you pay.",
+        "offerFulfillment": "Standard shipping to the U.S. and Canada is included. After payment, Union National Tax ships the printed book. We send digital and audio access by email.",
+        "offerBuy": "Buy the bundle — ${price} USD",
+        "offerCheckoutStarting": "Opening secure checkout…",
+        "offerCheckoutError": "Unable to open checkout. Try again or contact us about the bundle.",
+        "offerShippingQuestion": "How will I receive the bundle?",
+        "offerShippingAnswer": "The bundle includes a physical book, digital PDF and audio. Contact us to confirm shipping costs, destinations and how the digital and audio editions will be delivered.",
         "byline": "By Jason Astwood, EA · FSCP · LUTCF",
         "credentials": "IRS Enrolled Agent · Licensed in all 50 states"
     },
@@ -2219,7 +2271,7 @@
                 },
                 "construction": {
                     "category": "Construction",
-                    "description": "A contractor-focused guide to job costing, subcontractor compliance, equipment depreciation, cash flow management, and business tax planning."
+                    "description": "A practical guide to job costing, estimating, cash flow, project systems, and leadership for construction-company owners."
                 },
                 "restaurant": {
                     "category": "Restaurants",
@@ -2243,6 +2295,10 @@
             "recoveryBody": "Talk with our team if you need help choosing the right resource.",
             "recoveryCta": "Contact Support",
             "removeItem": "Remove {title} from cart",
+            "removedToastTitle": "Removed from cart",
+            "toastAnnouncement": "Cart update",
+            "toastRegion": "Cart notifications ({shortcut})",
+            "dismissToast": "Dismiss notification",
             "decreaseQuantity": "Decrease quantity for {title}",
             "increaseQuantity": "Increase quantity for {title}",
             "lineTotal": "Line total",
@@ -2252,6 +2308,25 @@
             "poweredByStripe": "Powered by Stripe",
             "startingCheckout": "Starting checkout...",
             "checkoutError": "Unable to start checkout right now. Please try again.",
+            "checkoutUnavailable": "Online checkout is unavailable right now. Your cart is saved.",
+            "checkoutRateLimited": "Too many checkout requests. Wait a moment and try again.",
+            "checkoutInvalidCart": "Review your cart before trying again.",
+            "checkoutTooLarge": "Reduce the number of items before continuing.",
+            "checkoutOfferUnavailable": "An edition is no longer available. Review your cart before continuing.",
+            "checkoutLineUnavailable": "{title} is no longer available. Remove this item to continue.",
+            "checkoutAttemptConflict": "This checkout attempt could not be resumed. Check whether payment went through before trying again.",
+            "quoteReview": "Prices have changed. Review them before continuing.",
+            "quoteLine": "{title}: {before} → {after} per item",
+            "quotedSubtotal": "New subtotal: {amount}",
+            "confirmQuote": "Accept New Prices and Continue",
+            "estimatedTotal": "Estimated total",
+            "tax": "Tax",
+            "taxCalculated": "Calculated at checkout",
+            "taxAtCheckout": "Any applicable tax and shipping are confirmed at checkout.",
+            "shippingAtCheckout": "Confirmed at checkout",
+            "editionEnglish": "Edition language: English",
+            "editionSpanish": "Edition language: Spanish",
+            "editionLanguageUnknown": "Edition language not specified",
             "continueShopping": "Continue Shopping",
             "subtotal": "Subtotal",
             "shipping": "Shipping",
@@ -2283,8 +2358,19 @@
             "selectedEditions": "Selected editions"
         },
         "Success": {
-            "missingTitle": "We could not verify this order yet.",
-            "missingBody": "If you completed payment, check your Stripe receipt or contact order support.",
+            "missingTitle": "We could not find this receipt.",
+            "missingBody": "Open the receipt in the browser used to pay, check your Stripe receipt, or contact order support.",
+            "temporaryErrorTitle": "We could not check your receipt right now.",
+            "temporaryErrorBody": "Check the receipt again without paying again. If the problem continues, contact order support.",
+            "tryAgain": "Check receipt again",
+            "receiptItem": "{title} × {quantity}",
+            "receiptItemFallback": "Order item",
+            "receiptUnitPrice": "{amount} per item",
+            "receiptSubtotal": "Subtotal",
+            "receiptDiscount": "Discount",
+            "receiptTax": "Tax",
+            "receiptShipping": "Shipping",
+            "receiptReference": "Order ID: {reference}",
             "pendingTitle": "Payment not confirmed yet.",
             "pendingBody": "Your cart is saved. Check payment status before trying checkout again.",
             "expiredTitle": "Checkout expired.",
@@ -2370,6 +2456,33 @@
                     "body": "Time and financial freedom."
                 }
             ],
+            "constructionOverview": {
+                "features": [
+                    "Job costing and estimating to understand project costs and margins",
+                    "Project systems for scheduling, subcontractor coordination, and quality control",
+                    "Cash flow, change orders, and leadership for a growing construction business",
+                    "Compare estimates with actual job costs, review cost-to-complete, and manage changes before billing.",
+                    "Use clear scopes, lookahead schedules, quality checks, and team responsibilities to coordinate work."
+                ],
+                "learningObjectives": [
+                    {
+                        "title": "Know your job costs",
+                        "description": "Track labor, materials, subcontractors, equipment, and overhead. Compare actual costs with the estimate and the work still to complete."
+                    },
+                    {
+                        "title": "Plan your cash needs",
+                        "description": "Connect billing and collections with payroll, materials, subcontractor payments, and retainage. Use a rolling forecast to identify potential cash gaps."
+                    },
+                    {
+                        "title": "Review project margins",
+                        "description": "Build estimates around clear scope, production rates, and overhead. Use documented change orders and regular cost reviews to track work that affects the margin."
+                    },
+                    {
+                        "title": "Build repeatable operations",
+                        "description": "Create a consistent approach to kickoffs, lookahead schedules, subcontractor coordination, and quality checks. Define roles and review team performance."
+                    }
+                ]
+            },
             "bookHighlights": {
                 "scorp": [
                     { "title": "Entity structure", "body": "Explore S-Corp suitability." },
@@ -2387,9 +2500,9 @@
                     { "title": "Risk management", "body": "Understand retirement financial risks." }
                 ],
                 "construction": [
-                    { "title": "Job costing", "body": "Project costs and cash flow." },
-                    { "title": "Equipment", "body": "Equipment depreciation considerations." },
-                    { "title": "Tax planning", "body": "Business tax topics for contractors." }
+                    { "title": "Job costing", "body": "Track project costs and margins." },
+                    { "title": "Project systems", "body": "Plan work and clarify responsibilities." },
+                    { "title": "Cash flow", "body": "Connect billing with upcoming cash needs." }
                 ],
                 "restaurant": [
                     { "title": "Business systems", "body": "Consistent restaurant processes." },
@@ -3193,7 +3306,14 @@
         "emptyTitle": "No articles yet",
         "emptyDescription": "Check back for articles on taxes and running your business.",
         "readArticle": "Read article",
-        "backToBlog": "Back to articles"
+        "backToBlog": "Back to articles",
+        "pagination": {
+            "label": "Article pages",
+            "previous": "Previous page",
+            "next": "Next page",
+            "page": "Page {page}",
+            "status": "Page {page} of {total}"
+        }
     },
     "Hub": {
         "industryTeasers": {

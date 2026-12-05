@@ -10,14 +10,6 @@ type DesktopResource = Parameters<typeof ResourcesDesktopExperience>[0]["blogPos
 
 export const revalidate = 60;
 
-// Generate static params for SSG
-export async function generateStaticParams() {
-    return [
-        { locale: 'en' },
-        { locale: 'es' },
-    ];
-}
-
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await props.params;
     const { data: page } = await sanityFetch({ query: RESOURCES_PAGE_QUERY, params: { locale } }).catch(() => ({ data: null }));
@@ -44,7 +36,7 @@ export default async function ResourcesPage(props: { params: Promise<{ locale: s
     ]);
 
     return (
-        <main id="main-content" className="bg-surface xl:bg-[#06342f] min-h-screen">
+        <main id="main-content" tabIndex={-1} className="bg-surface xl:bg-[#06342f] min-h-screen">
             <HeaderWrapper />
                 <ResourcesDesktopExperience
                     blogPosts={(blogPosts || []).map((post: Omit<DesktopResource, "_type">) => ({ ...post, _type: "blogPost" as const }))}

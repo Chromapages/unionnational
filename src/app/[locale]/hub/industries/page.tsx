@@ -29,7 +29,7 @@ export default async function IndustriesPage(props: { params: Promise<{ locale: 
     const featuredPlaybooks: any[] = [];
 
     const body = (
-        <main id="main-content" className="bg-surface min-h-screen">
+        <main id="main-content" tabIndex={-1} className="bg-surface min-h-screen">
             <HeaderWrapper />
             <HubHero
                 title="Industry Guides"

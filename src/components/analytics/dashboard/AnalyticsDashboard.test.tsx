@@ -52,9 +52,13 @@ describe("AnalyticsDashboard", () => {
         render(<AnalyticsDashboard snapshot={snapshot} fixture={false} />);
         expect(screen.queryByText("SYNTHETIC DEVELOPMENT DATA")).not.toBeInTheDocument();
         expect(screen.getByText("0.0%")).toBeInTheDocument();
-        const table = screen.getByRole("table", { name: "Eligible pages" });
-        expect(within(table).getByRole("cell", { name: "0" })).toBeInTheDocument();
-        expect(within(table).getByRole("cell", { name: "Not available" })).toBeInTheDocument();
+        const scrollRegion = screen.getByRole("region", { name: "Eligible pages table, scrollable" });
+        const table = within(scrollRegion).getByRole("table", { name: "Eligible pages" });
+        const zeroRow = within(table).getByRole("row", { name: /About UNT/ });
+        const missingRow = within(table).getByRole("row", { name: /Our team/ });
+        expect(within(zeroRow).getByRole("rowheader", { name: "About UNT" })).toBeInTheDocument();
+        expect(within(zeroRow).getByRole("cell", { name: "0" })).toBeInTheDocument();
+        expect(within(missingRow).getByRole("cell", { name: "Not available" })).toBeInTheDocument();
     });
 
     it("does not invent an overview when a successful response omitted it", () => {

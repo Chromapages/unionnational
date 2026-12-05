@@ -2,6 +2,7 @@
 
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { ArrowRight, FileText, Briefcase, Check, ShieldCheck } from "lucide-react";
+import { Card } from "@/components/ui/Card";
 
 export function PricingPreview() {
     return (
@@ -25,8 +26,7 @@ export function PricingPreview() {
                 <div className="flex overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pb-8 space-x-4 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-x-0 lg:mx-0 lg:px-0 lg:pb-0 no-scrollbar">
                     {/* Compliance Plan */}
                     <div className="shrink-0 snap-center w-[85vw] sm:w-[400px] lg:w-auto">
-                        <RevealOnScroll
-                            className="h-full rounded-2xl p-8 sm:p-10 lg:p-12 flex flex-col relative group transition-all duration-300 hover:shadow-xl overflow-hidden bg-white border border-slate-200"
+                        <Card asChild className="h-full rounded-2xl p-8 sm:p-10 lg:p-12 flex flex-col relative group transition-all duration-300 hover:shadow-xl overflow-hidden  "><RevealOnScroll
                         >
                             <div className="relative z-10 flex flex-col h-full">
                                 <div className="flex justify-between items-start mb-8">
@@ -60,14 +60,13 @@ export function PricingPreview() {
                                     </div>
                                 </div>
                             </div>
-                        </RevealOnScroll>
+                        </RevealOnScroll></Card>
                     </div>
 
                     {/* Fractional CFO Plan */}
                     <div className="shrink-0 snap-center w-[85vw] sm:w-[400px] lg:w-auto">
-                        <RevealOnScroll
+                        <Card asChild unstyled className="h-full rounded-2xl p-8 sm:p-10 lg:p-12 flex flex-col relative group transition-all duration-300 hover:shadow-xl overflow-hidden bg-brand-900"><RevealOnScroll
                             delay={100}
-                            className="h-full rounded-2xl p-8 sm:p-10 lg:p-12 flex flex-col relative group transition-all duration-300 hover:shadow-xl overflow-hidden bg-brand-900"
                         >
                             {/* Visual Flourish */}
                             <div className="absolute top-0 right-0 w-64 h-64 bg-gold-500 rounded-full blur-[120px] opacity-20 -translate-y-1/2 translate-x-1/2" />
@@ -108,7 +107,7 @@ export function PricingPreview() {
                                     </div>
                                 </div>
                             </div>
-                        </RevealOnScroll>
+                        </RevealOnScroll></Card>
                     </div>
                 </div>
             </div>

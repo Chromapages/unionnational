@@ -10,7 +10,6 @@ import {
     CheckCircle2, 
     ArrowRight, 
     ArrowLeft, 
-    Loader2, 
     ShieldCheck,
     BarChart3,
     Calendar,
@@ -25,6 +24,8 @@ import { normalizeRevenue, type GhlPayload } from "@/lib/ghl/contract";
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 const formSchema = z.object({
     revenueRange: z.enum(['Under $100K', '$100K-$500K', '$500K-$1M', '$1M-$3M', '$3M-$5M', '$5M+']),
@@ -398,7 +399,7 @@ export const ConstructionAssessmentForm = () => {
                         </motion.div>
                     </AnimatePresence>
 
-                    {submitError && <p role="alert" className="mt-8 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-900">{submitError}</p>}
+                    {submitError && <Alert variant="destructive" className="mt-8"><AlertDescription>{submitError}</AlertDescription></Alert>}
 
                     {/* Controls */}
                     <div className="flex justify-between items-center mt-12 pt-8 border-t border-slate-100">
@@ -428,9 +429,10 @@ export const ConstructionAssessmentForm = () => {
                             <Button unstyled
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="bg-brand-900 text-white font-black px-10 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-xl shadow-brand-900/20 disabled:opacity-50 animate-pulse"
+                                aria-label={isSubmitting ? (locale === "es" ? "Enviando…" : "Submitting…") : undefined}
+                                className="bg-brand-900 text-white font-black px-10 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-xl shadow-brand-900/20 disabled:opacity-50 motion-safe:enabled:animate-pulse"
                             >
-                                {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : submitError ? "Retry Submission" : "Unlock Blueprint"}
+                                {isSubmitting ? <Spinner className="size-5" /> : submitError ? "Retry Submission" : "Unlock Blueprint"}
                             </Button>
                         )}
                     </div>

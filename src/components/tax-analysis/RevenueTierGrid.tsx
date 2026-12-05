@@ -3,6 +3,7 @@
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { cn } from "@/lib/utils";
 import React from "react";
+import { Badge } from "@/components/ui/Badge";
 
 interface RevenueTier {
     range: string;
@@ -54,9 +55,9 @@ export const RevenueTierGrid = ({
                             )}>
                                 <div className="relative z-10 transition-transform duration-700 group-hover:rotate-x-[4deg]">
                                     <div className="flex items-center justify-between mb-12">
-                                        <span className="inline-block text-[11px] font-black uppercase tracking-[0.3em] text-gold-400 bg-white/5 px-4 py-2 rounded-full border border-white/10 group-hover:border-gold-500/20 transition-colors">
+                                        <Badge variant="inverse" className="mr-2 px-4 py-2 font-bold uppercase tracking-wider text-gold-300">
                                             {tier.range}
-                                        </span>
+                                        </Badge>
                                         {/* Dynamic Tier Indicator */}
                                         <div className="flex gap-1">
                                             {[...Array(3)].map((_, idx) => (

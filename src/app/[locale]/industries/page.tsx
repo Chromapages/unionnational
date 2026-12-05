@@ -20,7 +20,7 @@ export default async function IndustriesHubPage() {
         <div className="min-h-dvh bg-surface xl:bg-[#05352f] flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden">
             <HeaderWrapper />
 
-            <main id="main-content" className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1">
                 <IndustriesDesktopExperience />
             </main>
 

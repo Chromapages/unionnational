@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Children, cloneElement, isValidElement } from "react";
+import { evaluate, parse } from "groq-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import english from "@/messages/en.json";
 import spanish from "@/messages/es.json";
@@ -11,6 +12,7 @@ import { ServiceIncludedSection } from "./ServiceIncludedSection";
 import { ServiceHero } from "./ServiceHero";
 import { CmsServicePage, fetchCmsService, getCmsServiceMetadata } from "./CmsServicePage";
 import type { ServicePage } from "@/types/sanity";
+import RoutedServicePage, { generateMetadata as generateServiceRouteMetadata } from "@/app/[locale]/services/[slug]/page";
 
 type Observer = { targets: Set<Element>; callback: IntersectionObserverCallback; disconnect: ReturnType<typeof vi.fn> };
 const fixture = vi.hoisted(() => ({ locale: "en", fetch: vi.fn(), missing: vi.fn(() => { throw new Error("NEXT_NOT_FOUND"); }), observers: [] as Observer[], navigations: [] as string[] }));
@@ -23,7 +25,9 @@ vi.mock("next-intl", () => ({ useLocale: () => fixture.locale, useTranslations: 
 vi.mock("next-intl/server", () => ({ getTranslations: async ({ namespace, locale }: { namespace: string; locale?: string }) => translated(namespace, locale) }));
 vi.mock("@/i18n/navigation", () => ({ usePathname: () => "/services/custom-advisory", Link: ({ href, children, onClick, ...props }: React.ComponentPropsWithoutRef<"a">) => <a {...props} href={href} onClick={event => { onClick?.(event); if (!event.defaultPrevented && href) fixture.navigations.push(href); event.preventDefault(); }}>{children}</a> }));
 vi.mock("@/sanity/lib/live", () => ({ sanityFetch: fixture.fetch }));
-vi.mock("@/sanity/lib/queries", () => ({ SERVICE_PAGE_QUERY: "service-fixture" }));
+vi.mock("next-sanity", () => ({ defineQuery: (query: string) => query }));
+vi.mock("@/sanity/lib/queries", () => import("@/sanity/lib/queries/service-queries"));
+vi.mock("@/sanity/lib/client", () => ({ client: { fetch: vi.fn() } }));
 vi.mock("@/sanity/lib/image", () => ({ urlFor: () => ({ width: () => ({ height: () => ({ url: () => "https://cdn.example.test/service.png" }) }) }) }));
 vi.mock("next/navigation", () => ({ notFound: fixture.missing }));
 vi.mock("@/components/layout/HeaderWrapper", () => ({ HeaderWrapper: () => null }));
@@ -206,12 +210,13 @@ describe("process, included and hero contracts", () => {
     expect(screen.getByText("Final output")).toBeInTheDocument();
   });
 
-  it.each([{ headline: "Approved offer" }, { detail: "An approved scope-based price" }, { headline: "Approved offer", detail: "Confirmed before work" }, undefined])("preserves only the supplied included-scope offer fields", pricing => {
-    render(<ServiceIncludedSection id="scope" included={{ heading: "Included", items: ["Approved item"], pricing }} scopeLabel="Included support" />);
-    expect(screen.getByRole("heading", { name: "Approved item" })).toBeInTheDocument();
-    if (pricing?.headline) expect(screen.getByText(pricing.headline)).toBeInTheDocument();
-    if (pricing?.detail) expect(screen.getByText(pricing.detail)).toBeInTheDocument();
-    if (!pricing) expect(screen.queryByText("Approved offer")).toBeNull();
+  it.each([["payroll-services", true], ["custom-advisory", false]] as const)("shows a neutral pricing inquiry only for applicable services without a shared offer (%s)", async (slug, showInquiry) => {
+    fixture.fetch.mockResolvedValue({ data: service({ slug: { current: slug } }) });
+    render(await serverTree(await CmsServicePage({ cmsSlug: slug, locale: "en", canonicalPath: `/${slug}` })));
+    const scope = screen.getByRole("region", { name: "Included scope" });
+    expect(within(scope).getByRole("heading", { name: "Approved scope item" })).toBeInTheDocument();
+    if (showInquiry) expect(within(scope).getByText("Contact us for pricing")).toBeInTheDocument();
+    else expect(within(scope).queryByText("Contact us for pricing")).toBeNull();
   });
 
   it("uses an approved grouped presentation and note without duplicating legacy included items", () => {
@@ -239,7 +244,39 @@ describe("process, included and hero contracts", () => {
 });
 
 describe("CMS read boundaries, metadata and recovery", () => {
-  it.each([null, {}, { title: "Missing hero" }, { ...service(), title: 7 }, { ...service(), title: "   " }, { ...service(), hero: null }, { ...service(), hero: { headline: "Unapproved incomplete hero" } }])("rejects malformed required CMS content safely", async data => {
+  const catalogSlug = "catalog-only-service";
+  const landingSlug = "custom-advisory";
+  const publishedDataset = [
+    { _id: "catalog", _type: "service", slug: { current: catalogSlug }, title: { en: "Catalog listing", es: "Entrada del catálogo" } },
+    { _id: "landing", _type: "servicePage", slug: { current: landingSlug }, service: { _type: "reference", _ref: "catalog" },
+      title: { en: "Custom Advisory", es: "Asesoría personalizada" },
+      hero: { headline: { en: "Plan with confidence", es: "Planifique con confianza" }, subheadline: { en: "Review your options", es: "Revise sus opciones" },
+        primaryCta: { label: { en: "Book a review", es: "Reserve una revisión" }, href: "/book" } } },
+  ];
+
+  function mockPublishedServiceFetch() {
+    fixture.fetch.mockImplementation(async ({ query, params }: { query: string; params: Record<string, string> }) =>
+      ({ data: await (await evaluate(parse(query, { params }), { dataset: publishedDataset, params })).get() }));
+  }
+
+  it.each([["en", "Plan with confidence"], ["es", "Planifique con confianza"]])("renders a published landing through the nested route and its actual GROQ in %s", async (locale, headline) => {
+    mockPublishedServiceFetch();
+    fixture.locale = locale;
+    const props = { params: Promise.resolve({ locale, slug: landingSlug }) };
+    render(await serverTree(await RoutedServicePage(props)));
+    expect(screen.getByRole("heading", { level: 1, name: headline })).toBeInTheDocument();
+    const metadata = await generateServiceRouteMetadata(props);
+    expect(metadata.alternates?.canonical).toBe(`https://unionnationaltax.com/${locale}/services/${landingSlug}`);
+  });
+
+  it.each([catalogSlug, "missing-landing"])("does not expose a landing for %s without an exact published servicePage slug", async slug => {
+    mockPublishedServiceFetch();
+    const props = { params: Promise.resolve({ locale: "es", slug }) };
+    await expect(serverTree(await RoutedServicePage(props))).rejects.toThrow("NEXT_NOT_FOUND");
+    expect((await generateServiceRouteMetadata(props)).alternates?.canonical).toBeUndefined();
+  });
+
+  it.each([null, {}, { title: "Missing hero" }, { ...service(), title: 7 }, { ...service(), title: "   " }, { ...service(), hero: null }, { ...service(), hero: { headline: "Unapproved incomplete hero" } }, { ...service(), hero: { ...service().hero, subheadline: null } }])("rejects malformed required CMS content safely", async data => {
     fixture.fetch.mockResolvedValue({ data });
     expect(await fetchCmsService("custom-advisory", "en")).toBeNull();
     await expect(CmsServicePage({ cmsSlug: "custom-advisory", locale: "en", canonicalPath: "/services/custom-advisory" })).rejects.toThrow("NEXT_NOT_FOUND");
@@ -254,6 +291,47 @@ describe("CMS read boundaries, metadata and recovery", () => {
     expect(document.querySelector("[data-service-included]")).toBeNull();
     const graph = JSON.parse(document.querySelector('script[type="application/ld+json"]')!.textContent!)["@graph"];
     expect(graph.map((item: { "@type": string }) => item["@type"])).toEqual(["Service"]);
+  });
+
+  it("renders a localized overview with safe media, accessible controls and English captions through the CMS route", async () => {
+    fixture.locale = "es";
+    const url = "https://content.apisystem.tech/overview.webm?version=1#t=0";
+    const posterUrl = "https://cdn.sanity.io/images/example/production/overview.jpg";
+    const captionsUrl = "https://content.apisystem.tech/overview.en.vtt";
+    fixture.fetch.mockResolvedValue({ data: service({ video: {
+      heading: " ", description: "Conozca el proceso.", url, posterUrl, captionsUrl,
+      caption: "Información sobre el servicio.",
+    } }) });
+    render(await serverTree(await CmsServicePage({ cmsSlug: "custom-advisory", locale: "es", canonicalPath: "/services/custom-advisory" })));
+    const section = screen.getByRole("region", { name: "Descripción general del servicio" });
+    const video = section.querySelector("video")!;
+    expect(video).toHaveAccessibleName("Descripción general del servicio");
+    expect(video).toHaveAccessibleDescription("Conozca el proceso. Información sobre el servicio.");
+    expect(video.controls && video.playsInline && !video.autoplay).toBe(true);
+    expect(video).toHaveAttribute("preload", "none");
+    expect(video).toHaveAttribute("poster", posterUrl);
+    expect(video).toHaveAttribute("crossorigin", "anonymous");
+    expect(video.querySelector("source")).toMatchObject({ src: url, type: "video/webm" });
+    expect(video.querySelector("track")).toMatchObject({ src: captionsUrl, kind: "captions", srclang: "en", label: "English", default: true });
+  });
+
+  it.each([undefined, "", 123, "/overview.mp4", "http://content.apisystem.tech/overview.mp4", "https://unapproved.test/overview.mp4", "https://content.apisystem.tech:444/overview.mp4", "https://content.apisystem.tech/overview.html", "javascript:alert(1)"])("omits the entire overview for unsupported URL %s", async url => {
+    fixture.fetch.mockResolvedValue({ data: { ...service(), video: { heading: "Do not render", url } } });
+    render(await serverTree(await CmsServicePage({ cmsSlug: "custom-advisory", locale: "en", canonicalPath: "/services/custom-advisory" })));
+    expect(screen.queryByRole("region", { name: "Do not render" })).toBeNull();
+    expect(document.querySelector("video")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(service().hero.headline);
+  });
+
+  it("keeps a valid video playable when optional poster and captions are unsupported", async () => {
+    const url = "https://content.apisystem.tech/overview.MP4";
+    const page = service({ video: { url, posterUrl: "https://unapproved.test/poster.jpg", captionsUrl: "https://content.apisystem.tech/not-a-caption.txt" } });
+    render(await ServicePageTemplate({ page, locale: "en" }));
+    const video = screen.getByRole("region", { name: "Service overview" }).querySelector("video")!;
+    expect(video.querySelector("source")).toMatchObject({ src: url, type: "video/mp4" });
+    expect(video).not.toHaveAttribute("poster");
+    expect(video).not.toHaveAttribute("crossorigin");
+    expect(video.querySelector("track")).toBeNull();
   });
 
   it("retains approved rows while rejecting malformed optional rows and suppresses invalid durations", async () => {
@@ -292,7 +370,10 @@ describe("CMS read boundaries, metadata and recovery", () => {
 
   it("uses content fallbacks when SEO is absent and successfully reads content after a temporary provider outage", async () => {
     fixture.fetch.mockRejectedValueOnce(new Error("CMS temporarily unavailable"));
-    await expect(fetchCmsService("custom-advisory", "en")).rejects.toThrow("CMS temporarily unavailable");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(fetchCmsService("custom-advisory", "en")).resolves.toBeNull();
+    expect(log).toHaveBeenCalledWith("Service content unavailable; no legacy pricing fallback was used.");
+    log.mockRestore();
     fixture.fetch.mockResolvedValue({ data: service() });
     const metadata = await getCmsServiceMetadata({ cmsSlug: "custom-advisory", locale: "en", canonicalPath: "/services/custom-advisory" });
     expect(metadata.title).toBe("Approved Advisory | Union National Tax");

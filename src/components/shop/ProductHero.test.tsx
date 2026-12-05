@@ -2,14 +2,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { expect, it, vi } from "vitest";
 import messages from "@/messages/en.json";
-import esMessages from "@/messages/es.json";
+import spanishMessages from "@/messages/es.json";
 import { ProductHero } from "./ProductHero";
 
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("@/components/ui/VideoEmbed", () => ({ default: () => null }));
 vi.mock("@/components/ui/StickyBuyBar", () => ({ StickyBuyBar: () => null }));
 vi.mock("./ProductOfferSelector", () => ({ ProductOfferSelector: () => null }));
-vi.mock("@/i18n/navigation", () => ({ Link: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a> }));
+vi.mock("@/i18n/navigation", () => ({ Link: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("@/store/useCartStore", () => ({ useCartStore: (select: (state: object) => unknown) => select({ addItem: vi.fn(), setIsOpen: vi.fn() }) }));
 
 it("shows three relevant highlights on every book, with a safe fallback", () => {
@@ -25,7 +25,7 @@ it("shows three relevant highlights on every book, with a safe fallback", () => 
     };
     for (const [slug, expected] of Object.entries(cases)) {
         const html = renderToStaticMarkup(<NextIntlClientProvider locale="en" timeZone="America/Denver" messages={messages}>
-            <ProductHero id="book" slug={slug} title="Existing book" subtitle="Existing description" image="" defaultPrice={29} format="digital" editions={null} samplePages={null} paymentsEnabled={false} />
+            <ProductHero id="book" slug={slug} title="Existing book" subtitle="Existing description" image="" editions={null} samplePages={null} />
         </NextIntlClientProvider>);
         const strip = html.match(/<ul data-book-highlights[\s\S]*?<\/ul>/)?.[0] || "";
         expect((strip.match(/<li\b/g) || []).length).toBe(3);
@@ -34,9 +34,20 @@ it("shows three relevant highlights on every book, with a safe fallback", () => 
     }
 });
 
-it.each([["en", messages], ["es", esMessages]] as const)("uses the approved %s CTA copy on the contact route", (locale, localizedMessages) => {
-    const html = renderToStaticMarkup(<NextIntlClientProvider locale={locale} timeZone="America/Denver" messages={localizedMessages}>
-        <ProductHero id="book" slug="fixture-book" title="Book" subtitle="Description" image="" defaultPrice={29} format="digital" paymentsEnabled={false} />
+it.each(["en", "es"] as const)("uses manuscript topic callouts for construction in %s", locale => {
+    const translated = locale === "es" ? spanishMessages : messages;
+    const html = renderToStaticMarkup(<NextIntlClientProvider locale={locale} timeZone="America/Denver" messages={translated}>
+        <ProductHero id="book" slug="the-money-making-blueprint-for-construction-companies" title="Existing book" subtitle={translated.Shop.Desktop.books.construction.description} image="" />
     </NextIntlClientProvider>);
-    expect(html).toContain(`<a href="/contact">${localizedMessages.Shop.Desktop.footer.contact}<svg`);
+    const strip = html.match(/<ul data-book-highlights[\s\S]*?<\/ul>/)?.[0] || "";
+    expect((strip.match(/<li\b/g) || []).length).toBe(3);
+    for (const highlight of translated.Shop.ProductPage.bookHighlights.construction) {
+        expect(strip).toContain(highlight.title);
+        expect(strip).toContain(highlight.body);
+    }
+    expect(strip).not.toMatch(/depreciation|depreciación|Tax planning|Planificación fiscal/);
+    expect(html).toContain(translated.ConstructionBlueprint.offerLine.replace("{price}", "29").replace("&", "&amp;"));
+    expect(html).toContain(translated.ConstructionBlueprint.offerUnavailable);
+    expect(html).not.toContain("$27");
+    expect(html).not.toContain("product-add-to-cart");
 });

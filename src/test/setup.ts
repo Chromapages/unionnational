@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
 
 // Next replaces this marker during server compilation; unit tests run server modules directly.
 vi.mock('server-only', () => ({}))
@@ -28,6 +28,8 @@ class IntersectionObserverMock {
 }
 
 vi.stubGlobal('IntersectionObserver', IntersectionObserverMock)
+// Tests that restore their globals must not remove the next test's browser shim.
+beforeEach(() => vi.stubGlobal('IntersectionObserver', IntersectionObserverMock))
 
 // Global mocks for Sanity or other external services can go here
 vi.mock('next/navigation', () => ({

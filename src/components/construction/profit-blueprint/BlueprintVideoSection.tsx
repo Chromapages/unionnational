@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX, RotateCcw, ArrowRight } from "lucide-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface BlueprintVideoSectionProps {
     videoSrc: string;
@@ -110,31 +112,31 @@ export function BlueprintVideoSection({ videoSrc, posterSrc }: BlueprintVideoSec
 
                             {hasEnded && (
                                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                                    <button
+                                    <Button unstyled
                                         type="button"
                                         onClick={handleReplay}
                                         className="w-16 h-16 rounded-full bg-gold-500 hover:bg-gold-600 text-white flex items-center justify-center transition-colors shadow-xl"
                                         aria-label="Replay video"
                                     >
                                         <RotateCcw size={24} />
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
 
                             <div className="absolute bottom-4 right-4 flex items-center gap-2">
                                 {isMuted && (
-                                    <span className="px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-sm text-white text-xs font-semibold">
+                                    <Badge variant="inverse" className="px-3 py-1.5">
                                         Click to unmute
-                                    </span>
+                                    </Badge>
                                 )}
-                                <button
+                                <Button unstyled
                                     type="button"
                                     onClick={handleMuteToggle}
                                     className="w-11 h-11 rounded-full bg-black/70 backdrop-blur-sm hover:bg-black/90 border border-white/20 flex items-center justify-center text-white transition-colors"
                                     aria-label={isMuted ? "Unmute video" : "Mute video"}
                                 >
                                     {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     </div>
@@ -142,14 +144,14 @@ export function BlueprintVideoSection({ videoSrc, posterSrc }: BlueprintVideoSec
 
                 <RevealOnScroll delay={400}>
                     <div className="mt-10 text-center">
-                        <a
+                        <Button asChild unstyled><a
                             href="#book-sales"
                             onClick={handleScrollToBook}
                             className="inline-flex items-center gap-2 px-8 py-4 bg-gold-500 hover:bg-gold-600 text-white font-bold uppercase tracking-wider text-sm rounded-full transition-colors shadow-lg shadow-gold-500/20"
                         >
                             Get the Blueprint
                             <ArrowRight size={18} />
-                        </a>
+                        </a></Button>
                     </div>
                 </RevealOnScroll>
             </div>

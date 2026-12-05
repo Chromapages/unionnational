@@ -14,10 +14,56 @@
     "Video": {
         "playVideo": "Reproducir video", "embedTitle": "Reproductor de video", "thumbnail": "Miniatura del video",
         "unsupported": "Este formato de archivo de video no es compatible con el navegador. Suba un archivo `mp4` o `webm` para mostrarlo aquí.",
+        "buffering": "Cargando video…",
         "player": "Reproductor de video", "play": "Reproducir", "pause": "Pausar", "seek": "Buscar en el video", "position": "{current} de {duration}",
         "mute": "Silenciar", "unmute": "Activar sonido", "volume": "Volumen", "speed": "Velocidad de reproducción", "speeds": "Velocidades de reproducción",
         "exitPip": "Salir de imagen en imagen", "enterPip": "Activar imagen en imagen", "rewind": "Retroceder 10 segundos", "forward": "Avanzar 10 segundos",
         "exitFullscreen": "Salir de pantalla completa", "enterFullscreen": "Activar pantalla completa"
+    },
+    "VSL": {
+        "metaTitle": "Programa de resolución fiscal | Union National Tax", "metaDescription": "Obtenga ayuda con problemas fiscales del IRS. Negociamos acuerdos, reducimos multas y resolvemos deudas fiscales.",
+        "month": "Este mes", "getStarted": "Comience ahora",
+        "hero": { "headline": "Logre un gran crecimiento con nuestro sistema probado", "description": "Resolución financiera especializada y planificación estratégica para propietarios de negocios de alto nivel.", "book": "Reserve una llamada estratégica", "call": "O llame ahora", "callLabel": "Llame ahora", "availability": "Cupos limitados para llamadas estratégicas", "videoUnavailable": "Video no disponible" },
+        "metrics": [ { "value": "$847M+", "label": "Deuda fiscal resuelta" }, { "value": "12,400+", "label": "Clientes atendidos" }, { "value": "97%", "label": "Tasa de éxito" }, { "value": "4.9★", "label": "Calificación promedio" } ],
+        "problem": {
+            "badge": "El verdadero problema", "headline": "El IRS no está de su lado.",
+            "points": [
+                { "title": "Embargos de sueldo y bienes", "description": "El IRS puede embargar hasta el 90% de su sueldo sin previo aviso." },
+                { "title": "Multas acumulativas", "description": "Los intereses y cargos aumentan cada día, lo que hace más difícil saldar su deuda." },
+                { "title": "Llamadas de cobro intimidantes", "description": "Diseñadas para presionarle a tomar malas decisiones sin orientación profesional." },
+                { "title": "Gravámenes fiscales sobre la propiedad", "description": "Las deudas pendientes pueden afectar a su vivienda, negocio y activos." }
+            ],
+            "caseStudy": "Desglose de un caso de cliente", "before": "Deuda con el IRS antes de la resolución", "penalties": "+$2,300/mes en multas acumulativas", "after": "Deuda acordada tras la negociación", "reduction": "Reducción del 87% · Todos los gravámenes eliminados"
+        },
+        "process": {
+            "badge": "El proceso", "title": "Tres pasos para liberarse del IRS",
+            "steps": [
+                { "title": "Consulta y análisis gratuitos", "description": "Revisamos las transcripciones completas de su cuenta del IRS, calculamos su deuda real e identificamos todas las opciones legales de resolución disponibles.", "icon": "Search" },
+                { "title": "Negociación directa con el IRS", "description": "Nuestros agentes inscritos se encargan de toda la comunicación. Presentamos las solicitudes a los programas adecuados (OIC, CNC, IA) para minimizar lo que legalmente debe.", "icon": "Shield" },
+                { "title": "Resolución y nuevo comienzo", "description": "Recibe una confirmación por escrito del IRS. Los cobros se detienen. Comienza de nuevo, con un camino claro por delante.", "icon": "CheckCircle2" }
+            ]
+        },
+        "results": {
+            "badge": "Resultados comprobados", "headline": "Clientes reales. Reducciones reales.", "description": "Cada caso es único, pero nuestra trayectoria habla por sí sola. Hemos ayudado a miles de personas y propietarios de negocios a lograr resoluciones con el IRS que cambian sus vidas.",
+            "stats": [ { "value": "$847", "suffix": "M+", "label": "Deuda total resuelta" }, { "value": "78", "suffix": "%", "label": "Reducción promedio de deuda" }, { "value": "21", "suffix": "días", "label": "Tiempo promedio de protección" }, { "value": "12", "suffix": "mil+", "label": "Clientes satisfechos" } ],
+            "industries": ["GRUPO DE CONSTRUCCIÓN", "ASOC. DE RESTAURANTES", "CENTRO INMOBILIARIO", "SOCIOS MÉDICOS", "SOLUCIONES TECNOLÓGICAS"]
+        },
+        "testimonial": {
+            "quote": "Debía $210,000 al IRS por mi restaurante. Union National logró un acuerdo por $18,400. Pensé que lo perdería todo; en cambio, conservé mi negocio y mi casa. Son de verdad.",
+            "company": "Propietario de restaurante", "client": "Cliente", "before": "Antes:", "after": "Después:"
+        },
+        "faq": {
+            "badge": "Preguntas frecuentes", "title": "¿Tiene preguntas?", "description": "Hemos ayudado a miles de personas a recorrer el proceso de resolución con el IRS. Estas son las preguntas que recibimos con más frecuencia.",
+            "items": [
+                { "question": "¿Cuánto pueden reducir realmente mi deuda fiscal?", "answer": "Los resultados varían según su situación financiera, pero nuestros clientes obtienen una reducción promedio del 78% de su deuda total. Muchos reúnen los requisitos de programas federales, como el ofrecimiento de transacción (OIC), que permiten llegar a un acuerdo por centavos por cada dólar adeudado." },
+                { "question": "¿Cuánto tarda el proceso de resolución?", "answer": "Normalmente detenemos los cobros inmediatos del IRS (embargos de bienes o sueldo) en un plazo de 21 días. El proceso completo de negociación y acuerdo suele durar entre 4 y 12 meses, según la complejidad." },
+                { "question": "¿Es legítimo? ¿Puede el IRS aceptar realmente una cantidad menor?", "answer": "Por supuesto. Los programas de ofrecimiento de transacción (OIC) y de deuda actualmente no cobrable (CNC) están autorizados por el gobierno federal. Como agentes inscritos autorizados por el IRS, tenemos una tasa de aceptación del 97% en los acuerdos presentados." },
+                { "question": "¿Qué pasa si no he presentado declaraciones durante varios años?", "answer": "Es muy común. Presentamos todas sus declaraciones atrasadas, negociamos las multas correspondientes y le ayudamos a volver al pleno cumplimiento sin maximizar lo que debe." },
+                { "question": "¿Cuánto cuesta la llamada estratégica?", "answer": "La llamada estratégica inicial es 100% gratuita y sin compromiso. Analizamos su situación y le decimos exactamente qué podemos lograr para usted antes de que se comprometa a nada." }
+            ]
+        },
+        "final": { "badge": "Último paso", "headline": "¿Listo para resolver de una vez por todas su {industry}?", "description": "El primer paso es una llamada estratégica de 30 minutos. Analizamos su situación y le decimos exactamente qué podemos lograr. Sin presión, solo un plan.", "book": "Reserve su llamada estratégica gratuita", "obligation": "SIN COMPROMISO", "duration": "LLAMADA DE 30 MINUTOS", "availability": "CUPOS LIMITADOS", "industries": { "construction": "rentabilidad en construcción", "restaurants": "operación de restaurantes", "real-estate": "flujo de operaciones inmobiliarias", "tax-resolution": "problema de deuda fiscal", "default": "deuda fiscal con el IRS" } },
+        "incentiveDisclosure": "Divulgación sobre el incentivo de viaje", "incentiveTerms": "Los incentivos de viaje son proporcionados por un proveedor externo y no son propiedad de Union National Tax, LLC ni son operados por ella. Sujetos a activación, disponibilidad y condiciones independientes del proveedor. Pueden aplicarse impuestos, cargos y gastos incidentales."
     },
     "FAQPage": {
         "metaTitle": "Preguntas frecuentes | Union National Tax",
@@ -127,6 +173,8 @@
     },
     "Header": {
         "home": "Inicio",
+        "breadcrumbNavigationAria": "Ruta de navegación",
+        "breadcrumbEcommerce": "Comercio electrónico",
         "services": "Servicios",
         "industries": "A quién ayudamos",
         "about": "Nosotros",
@@ -272,6 +320,7 @@
         "closeDisclaimer": "Cerrar aviso legal"
     },
     "Common": {
+        "loading": "Cargando…",
         "featuredResult": "Resultado destacado",
         "before": "Antes",
         "after": "Después",
@@ -670,14 +719,6 @@
             "comparisonTitle": "Transparencia Total",
             "comparisonSubtitle": "Compare planes para encontrar el nivel de soporte adecuado para las necesidades de su negocio."
         },
-        "PricingAvailability": {
-            "heading": "Precios de servicios",
-            "categories": "Categorías de precios",
-            "advisory": "Planes de asesoría",
-            "taxprep": "Preparación de impuestos",
-            "description": "Contáctanos para revisar el alcance y solicitar una cotización.",
-            "contact": "Contáctanos para conocer los precios."
-        },
         "ComparisonTable": {
             "tierNames": {
                 "foundation": "Fundación",
@@ -704,9 +745,9 @@
                 "highNetWorth": "Patrimonio Alto"
             },
             "investmentTiers": {
-                "foundation": "$3,500+",
-                "growth": "$6,500+",
-                "executive": "$10,000+"
+                "foundation": "Consulte los precios",
+                "growth": "Consulte los precios",
+                "executive": "Consulte los precios"
             },
             "hotelNights": "2-5 Noches"
         },
@@ -1912,6 +1953,8 @@
             "title": "Construido sobre tres pilares."
         },
         "profileClose": "Cerrar perfil",
+        "profileLinkedIn": "Perfil de LinkedIn",
+        "profileContact": "Contacto",
         "directory": {
             "eyebrow": "Nuestro equipo",
             "heroTitle": "Las personas detrás de su estrategia financiera.",
@@ -1963,9 +2006,18 @@
             "Use proyecciones de flujo de caja para prepararse para la nómina",
             "Fije precios teniendo en cuenta sus márgenes previstos"
         ],
-        "heroCta": "Obtener el plan",
-        "heroCtaWithPrice": "Obtener el plan — ${price}",
-        "digitalFormat": "Formato PDF digital",
+        "offerLine": "El Plan · ${price} — Paquete completo: edición impresa, digital y audio",
+        "offerFormat": "Paquete completo: libro impreso, PDF digital y audio",
+        "offerDetails": "Ver detalles del paquete",
+        "offerInquiry": "Consultar sobre el paquete",
+        "offerUnavailable": "Este paquete no está disponible para compra en línea. Contáctenos para consultar la disponibilidad, el envío y la entrega.",
+        "offerShippingIncluded": "El envío estándar a Estados Unidos y Canadá está incluido. Ingrese su dirección de envío en el pago seguro antes de pagar.",
+        "offerFulfillment": "El envío estándar a Estados Unidos y Canadá está incluido. Después del pago, Union National Tax envía el libro impreso. Le enviamos por correo electrónico el acceso al PDF y al audio.",
+        "offerBuy": "Comprar el paquete — ${price} USD",
+        "offerCheckoutStarting": "Abriendo el pago seguro…",
+        "offerCheckoutError": "No se pudo abrir el pago. Inténtelo de nuevo o contáctenos para consultar sobre el paquete.",
+        "offerShippingQuestion": "¿Cómo recibiré el paquete?",
+        "offerShippingAnswer": "El paquete incluye un libro impreso, un PDF digital y audio. Contáctenos para confirmar los costos y destinos de envío y cómo se entregarán las ediciones digital y en audio.",
         "byline": "Por Jason Astwood, EA · FSCP · LUTCF",
         "credentials": "Agente Inscrito ante el IRS · Con licencia en los 50 estados"
     },
@@ -2227,7 +2279,7 @@
                 },
                 "construction": {
                     "category": "Construcción",
-                    "description": "Una guía para contratistas sobre costos por proyecto, cumplimiento de subcontratistas, depreciación de equipos, flujo de caja y planificación fiscal."
+                    "description": "Una guía práctica sobre costos por proyecto, estimación, flujo de caja, sistemas de trabajo y liderazgo para propietarios de empresas de construcción."
                 },
                 "restaurant": {
                     "category": "Restaurantes",
@@ -2251,6 +2303,10 @@
             "recoveryBody": "Hable con nuestro equipo si necesita ayuda para elegir el recurso adecuado.",
             "recoveryCta": "Contactar al equipo de ayuda",
             "removeItem": "Quitar {title} del carrito",
+            "removedToastTitle": "Artículo retirado del carrito",
+            "toastAnnouncement": "Actualización del carrito",
+            "toastRegion": "Notificaciones del carrito ({shortcut})",
+            "dismissToast": "Cerrar notificación",
             "decreaseQuantity": "Reducir la cantidad de {title}",
             "increaseQuantity": "Aumentar la cantidad de {title}",
             "lineTotal": "Total del artículo",
@@ -2260,6 +2316,25 @@
             "poweredByStripe": "Procesado por Stripe",
             "startingCheckout": "Iniciando el pago...",
             "checkoutError": "No se pudo iniciar el pago. Vuelva a intentarlo.",
+            "checkoutUnavailable": "El pago en línea no está disponible en este momento. Su carrito está guardado.",
+            "checkoutRateLimited": "Ha realizado demasiadas solicitudes de pago. Espere un momento y vuelva a intentarlo.",
+            "checkoutInvalidCart": "Revise su carrito antes de volver a intentarlo.",
+            "checkoutTooLarge": "Reduzca la cantidad de artículos antes de continuar.",
+            "checkoutOfferUnavailable": "Una edición ya no está disponible. Revise su carrito antes de continuar.",
+            "checkoutLineUnavailable": "{title} ya no está disponible. Quite este artículo para continuar.",
+            "checkoutAttemptConflict": "No se pudo reanudar este intento. Verifique si se realizó el pago antes de volver a intentarlo.",
+            "quoteReview": "Los precios cambiaron. Revíselos antes de continuar.",
+            "quoteLine": "{title}: {before} → {after} por unidad",
+            "quotedSubtotal": "Nuevo subtotal: {amount}",
+            "confirmQuote": "Aceptar los precios nuevos y continuar",
+            "estimatedTotal": "Total estimado",
+            "tax": "Impuestos",
+            "taxCalculated": "Se calcula al pagar",
+            "taxAtCheckout": "Los impuestos y gastos de envío aplicables se confirman al pagar.",
+            "shippingAtCheckout": "Se confirma al pagar",
+            "editionEnglish": "Idioma de la edición: inglés",
+            "editionSpanish": "Idioma de la edición: español",
+            "editionLanguageUnknown": "Idioma de la edición no indicado",
             "continueShopping": "Continuar Comprando",
             "subtotal": "Subtotal",
             "shipping": "Envío",
@@ -2291,8 +2366,19 @@
             "selectedEditions": "Ediciones seleccionadas"
         },
         "Success": {
-            "missingTitle": "Aún no pudimos verificar este pedido.",
-            "missingBody": "Si completó el pago, consulte su recibo de Stripe o comuníquese con el equipo de pedidos.",
+            "missingTitle": "No encontramos este recibo.",
+            "missingBody": "Abra el recibo en el navegador que usó para pagar, consulte su recibo de Stripe o comuníquese con el equipo de pedidos.",
+            "temporaryErrorTitle": "No pudimos consultar su recibo en este momento.",
+            "temporaryErrorBody": "Vuelva a consultar el recibo sin hacer otro pago. Si el problema continúa, comuníquese con el equipo de pedidos.",
+            "tryAgain": "Volver a consultar el recibo",
+            "receiptItem": "{title} × {quantity}",
+            "receiptItemFallback": "Artículo del pedido",
+            "receiptUnitPrice": "{amount} por unidad",
+            "receiptSubtotal": "Subtotal",
+            "receiptDiscount": "Descuento",
+            "receiptTax": "Impuestos",
+            "receiptShipping": "Envío",
+            "receiptReference": "Número de pedido: {reference}",
             "pendingTitle": "El pago aún no está confirmado.",
             "pendingBody": "Su carrito está guardado. Verifique el estado del pago antes de volver a intentarlo.",
             "expiredTitle": "La sesión de pago venció.",
@@ -2378,6 +2464,33 @@
                     "body": "Libertad de tiempo y financiera."
                 }
             ],
+            "constructionOverview": {
+                "features": [
+                    "Costos por proyecto y estimación para comprender los costos y márgenes de cada obra",
+                    "Sistemas de trabajo para la programación, la coordinación de subcontratistas y el control de calidad",
+                    "Flujo de caja, órdenes de cambio y liderazgo para una empresa de construcción en crecimiento",
+                    "Compare las estimaciones con los costos reales de cada obra, revise el costo de completar el trabajo y gestione los cambios antes de facturar.",
+                    "Utilice alcances de trabajo claros, cronogramas de las próximas actividades, controles de calidad y responsabilidades del equipo para coordinar el trabajo."
+                ],
+                "learningObjectives": [
+                    {
+                        "title": "Conozca los costos de cada obra",
+                        "description": "Controle la mano de obra, los materiales, los subcontratistas, los equipos y los gastos generales. Compare los costos reales con la estimación y el trabajo pendiente."
+                    },
+                    {
+                        "title": "Planifique sus necesidades de efectivo",
+                        "description": "Relacione la facturación y los cobros con la nómina, los materiales, los pagos a subcontratistas y las retenciones de pago. Utilice una proyección continua para identificar posibles faltantes de efectivo."
+                    },
+                    {
+                        "title": "Revise los márgenes de cada proyecto",
+                        "description": "Prepare las estimaciones con un alcance claro, tasas de producción y gastos generales. Utilice órdenes de cambio documentadas y revisiones periódicas de costos para controlar el trabajo que afecta al margen."
+                    },
+                    {
+                        "title": "Establezca operaciones repetibles",
+                        "description": "Cree un enfoque consistente para el inicio de los proyectos, los cronogramas de las próximas actividades, la coordinación de subcontratistas y los controles de calidad. Defina las funciones y revise el desempeño del equipo."
+                    }
+                ]
+            },
             "bookHighlights": {
                 "scorp": [
                     { "title": "Estructura empresarial", "body": "Explore la idoneidad de una S-Corp." },
@@ -2395,9 +2508,9 @@
                     { "title": "Gestión de riesgos", "body": "Comprenda los riesgos financieros de la jubilación." }
                 ],
                 "construction": [
-                    { "title": "Costos por proyecto", "body": "Costos de proyectos y flujo de caja." },
-                    { "title": "Equipos", "body": "Consideraciones sobre depreciación de equipos." },
-                    { "title": "Planificación fiscal", "body": "Temas fiscales empresariales para contratistas." }
+                    { "title": "Costos por proyecto", "body": "Controle los costos y márgenes de cada proyecto." },
+                    { "title": "Sistemas de trabajo", "body": "Planifique el trabajo y aclare las responsabilidades." },
+                    { "title": "Flujo de caja", "body": "Relacione la facturación con las próximas necesidades de efectivo." }
                 ],
                 "restaurant": [
                     { "title": "Sistemas empresariales", "body": "Procesos consistentes para restaurantes." },
@@ -3169,7 +3282,14 @@
         "emptyTitle": "Aún no hay artículos",
         "emptyDescription": "Vuelva más adelante para leer artículos sobre impuestos y gestión de su negocio.",
         "readArticle": "Leer artículo",
-        "backToBlog": "Volver a los artículos"
+        "backToBlog": "Volver a los artículos",
+        "pagination": {
+            "label": "Páginas de artículos",
+            "previous": "Página anterior",
+            "next": "Página siguiente",
+            "page": "Página {page}",
+            "status": "Página {page} de {total}"
+        }
     },
     "Hub": {
         "industryTeasers": {

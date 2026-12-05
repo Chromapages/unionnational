@@ -6,12 +6,15 @@ import type { SanityBlogPost } from "@/types/sanity";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { BlogCard } from "./BlogCard";
+import { BlogPagination } from "./BlogPagination";
 
 interface BlogListProps {
     initialPosts: SanityBlogPost[];
+    currentPage: number;
+    pageSize: number;
 }
 
-export function BlogList({ initialPosts }: BlogListProps) {
+export function BlogList({ initialPosts, currentPage, pageSize }: BlogListProps) {
     const t = useTranslations("Blog");
     const empty = useTranslations("BlogPage.empty");
     const searchId = useId();
@@ -19,9 +22,10 @@ export function BlogList({ initialPosts }: BlogListProps) {
     const search = useRef<HTMLInputElement>(null);
     const [query, setQuery] = useState("");
     const term = query.trim().toLowerCase();
+    const offset = (currentPage - 1) * pageSize;
     const posts = term
         ? initialPosts.filter(post => post.title.toLowerCase().includes(term) || post.excerpt?.toLowerCase().includes(term))
-        : initialPosts;
+        : initialPosts.slice(offset, offset + pageSize);
 
     if (!initialPosts.length) {
         return (
@@ -40,7 +44,7 @@ export function BlogList({ initialPosts }: BlogListProps) {
     }
 
     return (
-        <section aria-labelledby={headingId} className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 md:pb-24 md:pt-12">
+        <section id="blog-articles" aria-labelledby={headingId} className="mx-auto max-w-7xl scroll-mt-[calc(var(--header-height)+1rem)] px-4 pb-16 pt-8 sm:px-6 md:pb-24 md:pt-12">
             <h2 id={headingId} className="sr-only">{t("articlesTitle")}</h2>
             <div role="search" className="mb-6 max-w-xl">
                 <label htmlFor={searchId} className="mb-2 block text-sm font-semibold">{t("searchLabel")}</label>
@@ -72,6 +76,7 @@ export function BlogList({ initialPosts }: BlogListProps) {
                     <p className="mt-2 text-slate-700">{t("noMatchesDescription")}</p>
                 </div>
             )}
+            {!term && <BlogPagination currentPage={currentPage} totalPages={Math.ceil(initialPosts.length / pageSize)} />}
         </section>
     );
 }

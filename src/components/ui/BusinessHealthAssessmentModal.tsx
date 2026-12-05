@@ -11,7 +11,6 @@ import {
     Briefcase,
     Landmark,
     ChevronRight,
-    Loader2,
     CheckCircle2,
     Activity,
     ArrowRight,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
+import { Spinner } from "@/components/ui/Spinner";
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -360,7 +360,7 @@ export const BusinessHealthAssessmentModal = ({
                                                     className="w-full bg-gold-500 text-brand-950 font-bold py-3.5 rounded-xl hover:bg-gold-400 transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-gold-500/20"
                                                 >
                                                     {status === "loading" ? (
-                                                        <Loader2 className="w-5 h-5 animate-spin" />
+                                                        <><Spinner className="size-5" /> Sending...</>
                                                     ) : (
                                                         <>
                                                             Get My Assessment <ArrowRight className="w-4 h-4" />
@@ -422,11 +422,8 @@ function AnalyzingStep({ onComplete }: { onComplete: () => void }) {
             exit="exit"
             className="flex flex-col items-center text-center py-12"
         >
-            <div className="relative mb-8">
-                <div className="w-24 h-24 rounded-full bg-brand-800 flex items-center justify-center">
-                    <Loader2 className="w-10 h-10 text-gold-500 animate-spin" />
-                </div>
-                <div className="absolute inset-0 rounded-full border-2 border-gold-500/20 border-t-gold-500 animate-spin" style={{ animationDuration: '1.5s' }} />
+            <div className="mb-8 flex size-24 items-center justify-center rounded-full border-2 border-gold-500/20 bg-brand-800">
+                <Spinner className="size-10 text-gold-500" />
             </div>
 
             <h2 className="text-2xl font-bold text-white mb-3 font-heading">

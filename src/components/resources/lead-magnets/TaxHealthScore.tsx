@@ -7,6 +7,7 @@ import { Activity, Check, Mail, ArrowRight, ArrowLeft, Send, Download, TrendingU
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 interface Answer {
     questionId: number;
@@ -311,7 +312,7 @@ export function TaxHealthScore() {
                                         placeholder="john@business.com"
                                     />
                                 </div>
-                                {submitError && <p role="alert" className="text-rose-700 text-sm">{submitError}</p>}
+                                {submitError && <Alert variant="destructive"><AlertDescription>{submitError}</AlertDescription></Alert>}
                                 <Button unstyled
                                     type="submit"
                                     disabled={isSubmitting}

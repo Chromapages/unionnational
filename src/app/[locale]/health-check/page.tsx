@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default function HealthCheckPage() {
     return (
-        <main id="main-content" className="min-h-screen bg-slate-50 relative overflow-hidden">
+        <main id="main-content" tabIndex={-1} className="min-h-screen bg-slate-50 relative overflow-hidden">
             <HeaderWrapper />
 
             {/* Background Decorative Elements */}

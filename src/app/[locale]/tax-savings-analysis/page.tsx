@@ -69,7 +69,7 @@ const features = [
         <div className="min-h-screen bg-brand-950 flex flex-col font-sans text-white antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden">
             <HeaderWrapper />
 
-            <main id="main-content" className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1">
                 {/* Hero Section */}
                 <section className="px-6 py-20 lg:py-32 relative overflow-hidden">
                     <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-10" />

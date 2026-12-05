@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface LuxuryTravelIncentiveProps {
     className?: string;
@@ -20,6 +22,7 @@ export const LuxuryTravelIncentive = ({
     description
 }: LuxuryTravelIncentiveProps) => {
     const t = useTranslations("ServicesPage.ExecutiveIncentive");
+    const disclosure = useTranslations("VSL");
     const currentYear = new Date().getFullYear();
     const [showDisclosure, setShowDisclosure] = useState(false);
 
@@ -41,16 +44,12 @@ export const LuxuryTravelIncentive = ({
 
                 {/* Left Column - Compact content (3/5) */}
                 <div className="lg:col-span-3 flex flex-col justify-center px-6 py-10 lg:py-12 relative z-20">
-                    <motion.div
-                        initial={{ opacity: 0, y: 8 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 bg-gold-500/10 border border-gold-500/30 rounded-md w-fit mb-5"
-                    >
-                        <Sparkles className="w-3 h-3 text-gold-500" />
-                        <span className="text-[10px] font-bold text-gold-500 uppercase tracking-widest">
+                    <Badge asChild variant="inverse" className="mb-5 gap-2 rounded-md border-gold-500/30 px-3 py-1.5 font-bold uppercase tracking-wider text-gold-300">
+                        <motion.span initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }}>
+                            <Sparkles aria-hidden="true" />
                             {displayBadge}
-                        </span>
-                    </motion.div>
+                        </motion.span>
+                    </Badge>
 
                     {/* Headline — benefit + exclusivity */}
                     <motion.h2
@@ -80,13 +79,10 @@ export const LuxuryTravelIncentive = ({
                         className="flex flex-wrap gap-2 mb-7"
                     >
                         {features.map((label, i) => (
-                            <span
-                                key={i}
-                                className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-white/10 rounded-full text-[11px] font-semibold text-white/70 tracking-wide"
-                            >
-                                <span className="w-1 h-1 rounded-full bg-gold-500/60 shrink-0" />
+                            <Badge key={i} variant="inverse" className="px-3 py-1 tracking-wide">
+                                <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-gold-400" />
                                 {label}
-                            </span>
+                            </Badge>
                         ))}
                     </motion.div>
 
@@ -97,13 +93,13 @@ export const LuxuryTravelIncentive = ({
                         transition={{ delay: 0.12 }}
                         className="flex flex-col sm:flex-row sm:items-center gap-4 mb-3"
                     >
-                        <Link
+                        <Button asChild unstyled><Link
                             href="/contact?type=high-revenue"
                             className="group inline-flex items-center gap-2 px-7 py-3.5 bg-gold-500 text-brand-900 font-bold text-base rounded-md shadow-lg shadow-gold-500/20 hover:bg-gold-600 active:scale-95 transition-all font-heading"
                         >
                             {t("cta")}
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                        </Link>
+                        </Link></Button>
 
                         <p className="text-slate-500 text-xs font-sans">
                             {qualificationNote}
@@ -121,17 +117,18 @@ export const LuxuryTravelIncentive = ({
                     </motion.p>
 
                     {/* Minimal disclosure toggle */}
-                    <button
+                    <Button unstyled
+                        type="button"
+                        aria-expanded={showDisclosure}
                         onClick={() => setShowDisclosure(!showDisclosure)}
                         className="text-[10px] text-slate-700 hover:text-slate-500 transition-colors underline underline-offset-2 decoration-slate-800 w-fit text-left"
                     >
-                        Travel incentive disclosure
-                    </button>
+                        {disclosure("incentiveDisclosure")}
+                    </Button>
 
                     {showDisclosure && (
                         <p className="mt-1.5 text-[10px] text-slate-700 leading-relaxed max-w-xs">
-                            Travel incentives are provided by a third-party provider and are not owned or operated by Union National Tax, LLC.
-                            Subject to activation, availability, and separate provider terms. Taxes, fees, and incidental expenses may apply.
+                            {disclosure("incentiveTerms")}
                         </p>
                     )}
                 </div>

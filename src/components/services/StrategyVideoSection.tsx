@@ -1,5 +1,7 @@
+import { getMediaUrl } from "@/lib/security/content-urls";
+
 type StrategyVideoSectionProps = {
-    videoUrl: string;
+    url?: string;
     posterUrl?: string;
     posterAlt?: string;
     eyebrow?: string;
@@ -7,14 +9,18 @@ type StrategyVideoSectionProps = {
     description?: string;
     captionsUrl?: string;
     caption?: string;
+    unavailableMessage: string;
 };
 
-/**
- * Renders only a media-pipeline URL. Direct Sanity uploads are intentionally
- * excluded so an oversized source file can never become page weight by mistake.
- */
+function approvedHttpsMedia(value: string | undefined): URL | undefined {
+    const safe = getMediaUrl(value);
+    if (!safe?.startsWith("https://")) return;
+    const url = new URL(safe);
+    if (!url.port) return url;
+}
+
 export function StrategyVideoSection({
-    videoUrl,
+    url,
     posterUrl,
     posterAlt,
     eyebrow,
@@ -22,8 +28,14 @@ export function StrategyVideoSection({
     description,
     captionsUrl,
     caption,
+    unavailableMessage,
 }: StrategyVideoSectionProps) {
-    const videoType = /\.webm(?:$|\?)/i.test(videoUrl) ? "video/webm" : "video/mp4";
+    const video = approvedHttpsMedia(url);
+    const format = video && /\.(mp4|webm)$/i.exec(video.pathname)?.[1].toLowerCase();
+    if (!video || !format) return null;
+
+    const captions = approvedHttpsMedia(captionsUrl);
+    const track = captions && /\.vtt$/i.test(captions.pathname) ? captions.href : undefined;
     const descriptionId = description ? "strategy-video-description" : undefined;
     const captionId = caption ? "strategy-video-caption" : undefined;
     const describedBy = [descriptionId, captionId].filter(Boolean).join(" ") || undefined;
@@ -36,18 +48,20 @@ export function StrategyVideoSection({
                     <h2 id="strategy-video-heading" className="mt-3 font-heading text-3xl font-bold leading-[1.12] tracking-tight text-brand-900 sm:text-4xl lg:text-[2.75rem]">{heading}</h2>
                     {description && <p id={descriptionId} className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 md:text-lg">{description}</p>}
                 </div>
-                <figure className="mt-8">
+                <figure className="mx-auto mt-8 max-w-5xl">
                     <video
                         controls
-                        preload="metadata"
-                        poster={posterUrl}
+                        playsInline
+                        preload="none"
+                        poster={approvedHttpsMedia(posterUrl)?.href}
+                        crossOrigin={track ? "anonymous" : undefined}
                         aria-label={posterAlt || heading}
                         aria-describedby={describedBy}
                         className="aspect-video w-full rounded-2xl border border-zinc-200 bg-brand-950 shadow-lg"
                     >
-                        <source src={videoUrl} type={videoType} />
-                        {captionsUrl && <track kind="captions" src={captionsUrl} srcLang="en" label="English" default />}
-                        Your browser does not support embedded video.
+                        <source src={video.href} type={`video/${format}`} />
+                        {track ? <track kind="captions" src={track} srcLang="en" label="English" default /> : null}
+                        {unavailableMessage}
                     </video>
                     {caption && <figcaption id={captionId} className="mx-auto mt-3 max-w-3xl text-center text-sm leading-relaxed text-zinc-500">{caption}</figcaption>}
                 </figure>

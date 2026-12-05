@@ -21,6 +21,7 @@ import { Ga4Tracking } from "@/components/analytics/Ga4Tracking";
 import { getGa4ClientConfig } from "@/lib/analytics/ga4-config";
 import { getMetaClientConfig } from "@/lib/analytics/meta-config";
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
+import { TooltipProvider } from "@/components/ui/Tooltip";
 import englishMessages from "@/messages/en.json";
 import spanishMessages from "@/messages/es.json";
 
@@ -97,13 +98,15 @@ export default async function RootLayout(props: {
   const locale = params.locale;
 
   const messages = await getMessages();
+  // Per-request nonces require dynamic rendering; child routes must not enumerate
+  // static params (which also races Next's development prerender-manifest writes).
   const nonce = (await headers()).get("x-nonce") || undefined;
   const t = await getTranslations({ locale, namespace: "Header" });
   const configuredMeta = getMetaClientConfig();
   const metaConfig = configuredMeta && (await getSiteSettings(locale))?.seo?.noIndex !== true ? configuredMeta : null;
 
   return (
-    <html lang={locale} className="scroll-smooth" suppressHydrationWarning>
+    <html lang={locale} className="scroll-smooth" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body
         className={`${inter.variable} ${outfit.variable} font-body antialiased selection:bg-gold-500 selection:text-white overflow-x-clip`}
         suppressHydrationWarning
@@ -112,15 +115,17 @@ export default async function RootLayout(props: {
         <NextIntlClientProvider locale={locale} messages={messages}>
           <CspNonceProvider nonce={nonce}>
           <ThemeProvider>
-            <MetaTrackingProvider config={metaConfig}>
+          <MetaTrackingProvider config={metaConfig}>
+            <TooltipProvider>
               <Ga4Boundary locale={locale}><OptionalTrackingBoundary locale={locale}>{props.children}</OptionalTrackingBoundary></Ga4Boundary>
-              <Ga4Tracking config={getGa4ClientConfig()} nonce={nonce} locale={locale} />
-              <ChatWidget />
-              <ProgressBar />
-              <SanityLive />
-              <TrackingPreferencesGuard />
-              <CookieConsentBanner />
-            </MetaTrackingProvider>
+            </TooltipProvider>
+            <Ga4Tracking config={getGa4ClientConfig()} nonce={nonce} locale={locale} />
+            <ChatWidget />
+            <ProgressBar />
+            <SanityLive />
+            <TrackingPreferencesGuard />
+            <CookieConsentBanner />
+          </MetaTrackingProvider>
           </ThemeProvider>
           </CspNonceProvider>
         </NextIntlClientProvider>

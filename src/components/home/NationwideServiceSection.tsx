@@ -7,6 +7,7 @@ import {
     CheckCircle2, LucideIcon
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { Badge } from "@/components/ui/Badge";
 
 const ICON_MAP: Record<string, LucideIcon> = {
     Globe,
@@ -56,10 +57,10 @@ export function NationwideServiceSection({ data }: NationwideServiceSectionProps
                 <div className="mx-auto max-w-4xl">
                     <RevealOnScroll>
                         <div className="mb-10">
-                            <div className="inline-flex items-center gap-2 rounded-full border border-gold-500/15 bg-gold-500/5 px-3 py-1 text-xs font-bold uppercase tracking-widest text-gold-700">
-                                <span className="h-1.5 w-1.5 rounded-full bg-gold-500 animate-pulse" />
+                            <Badge variant="accent" className="gap-2 px-3 py-1 font-bold uppercase tracking-widest">
+                                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold-600 motion-safe:animate-pulse" />
                                 {badge}
-                            </div>
+                            </Badge>
 
                             <h2 className="mt-6 text-3xl font-bold tracking-tight text-brand-950 md:text-5xl lg:text-6xl font-heading leading-[1.05]">
                                 {title}

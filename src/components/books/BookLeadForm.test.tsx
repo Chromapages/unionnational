@@ -30,11 +30,14 @@ describe("book lead identity", () => {
     expect(await screen.findByText("Request Received")).toBeInTheDocument();
   });
 
-  it("keeps the form retryable after failed delivery", async () => {
-    submit.mockResolvedValue({ success: false, message: "Please retry" });
+  it("keeps the pending action named and disabled, then allows retry after failed delivery", async () => {
+    const pending = Promise.withResolvers<{ success: false; message: string }>();
+    submit.mockReturnValueOnce(pending.promise);
     render(<BookLeadForm bookSlug="tax-playbook" />);
     fill();
     fireEvent.click(screen.getByRole("button", { name: "Request a Copy" }));
+    expect(await screen.findByRole("button", { name: "Sending..." })).toBeDisabled();
+    pending.resolve({ success: false, message: "Please retry" });
     expect(await screen.findByRole("alert")).toHaveTextContent("Please retry");
     expect(screen.getByRole("button", { name: "Retry Request" })).toBeEnabled();
   });

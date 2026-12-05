@@ -2,6 +2,7 @@ import { ArrowRight, HardHat, Utensils } from "lucide-react";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ServicePageContainer } from "@/components/services/ServicePageContainer";
+import { Card } from "@/components/ui/Card";
 
 const copy = {
     en: {
@@ -49,12 +50,12 @@ export function IndustryDiscovery() {
                 <h2 id="industry-discovery-heading" className="mt-4 max-w-[30ch] font-heading text-3xl font-bold leading-[1.12] tracking-[-.025em] text-brand-950 sm:text-4xl lg:text-[2.75rem]">{content.title}</h2>
                 <div className="mt-8 grid auto-rows-fr gap-5 md:grid-cols-2 lg:gap-6">
                     {([{ key: "restaurants", icon: Utensils }, { key: "construction", icon: HardHat }] as const).map(({ key, icon: Icon }) => (
-                        <Link key={key} href={`/industries/${key}`} className="group flex min-w-0 flex-col rounded-xl border border-brand-100 bg-slate-50 p-6 transition-colors hover:border-gold-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 motion-reduce:transition-none sm:p-8">
+                        <Card asChild key={key} className="group flex min-w-0 flex-col border-brand-100 bg-slate-50 p-6 transition-colors hover:border-gold-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700 motion-reduce:transition-none sm:p-8"><Link href={`/industries/${key}`}>
                             <div className="flex items-center gap-3 font-body text-sm font-semibold text-brand-900"><Icon className="size-6 shrink-0 text-gold-700" strokeWidth={1.6} aria-hidden="true" />{content[key].label}</div>
                             <h3 className="mt-5 max-w-[26ch] font-heading text-2xl font-semibold leading-tight text-brand-950">{content[key].title}</h3>
                             <p className="mt-3 max-w-[55ch] font-body text-base leading-relaxed text-slate-700 sm:text-lg">{content[key].description}</p>
                             <span className="mt-auto inline-flex min-h-11 items-center gap-3 pt-6 font-heading text-base font-semibold text-brand-900"><span className="underline decoration-gold-700 underline-offset-4">{content[key].action}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></span>
-                        </Link>
+                        </Link></Card>
                     ))}
                 </div>
             </ServicePageContainer>

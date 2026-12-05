@@ -8,6 +8,7 @@ describe("env config", () => {
     vi.stubEnv("SHOP_PAYMENTS_ENABLED", "true");
     vi.stubEnv("STRIPE_SECRET_KEY", "configured");
     vi.stubEnv("STRIPE_WEBHOOK_SECRET", "configured");
+    vi.stubEnv("SHOP_RECEIPT_SIGNING_SECRET", "fixture-only-independent-receipt-signing-secret");
     vi.stubEnv("SANITY_PAYMENT_PROJECT_ID", "private-project");
     vi.stubEnv("SANITY_PAYMENT_AUTH_TOKEN", "configured");
     vi.stubEnv("SANITY_PAYMENT_DATASET", "private_fixture");

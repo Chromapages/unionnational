@@ -13,11 +13,13 @@ import { ScorpEstimatorStepStructure } from "./ScorpEstimatorStepStructure";
 import { ScorpEstimatorStepFinancials } from "./ScorpEstimatorStepFinancials";
 import { ScorpEstimatorResult } from "./ScorpEstimatorResult";
 import { AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowLeft, Loader2, AlertCircle } from "lucide-react";
+import { ArrowRight, ArrowLeft, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { sanitizeReferrerUrl } from "@/lib/scorp-advantage/referrer";
 import { canUseOptionalTracking } from "@/lib/analytics/privacy";
 import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 const STEPS = [
     "Contact & Business",
@@ -188,7 +190,7 @@ export const ScorpEstimatorShell = () => {
                         {step === 2 && <ScorpEstimatorStepFinancials key="s2" />}
                         {step === 3 && result && (
                             <div key="s3">
-                                {captureWarning && <p role="status" className="mb-4 text-amber-700">{captureWarning}</p>}
+                                {captureWarning && <Alert variant="warning" role="status" className="mb-4"><AlertDescription>{captureWarning}</AlertDescription></Alert>}
                                 <ScorpEstimatorResult
                                     fitLevel={result.fitLevel}
                                     savingsRange={result.savingsRange}
@@ -214,10 +216,10 @@ export const ScorpEstimatorShell = () => {
 
                         <div className="flex flex-col items-end gap-2">
                             {submitError && (
-                                <p className="text-red-500 text-xs font-medium flex items-center gap-2 mb-2">
-                                    <AlertCircle size={14} />
-                                    {submitError}
-                                </p>
+                                <Alert variant="destructive" className="mb-2">
+                                    <AlertCircle aria-hidden="true" />
+                                    <AlertDescription>{submitError}</AlertDescription>
+                                </Alert>
                             )}
                             
                             <Button unstyled
@@ -228,7 +230,7 @@ export const ScorpEstimatorShell = () => {
                             >
                                 {isSubmitting ? (
                                     <>
-                                        <Loader2 size={18} className="animate-spin text-gold-500" />
+                                        <Spinner className="size-[18px] text-gold-500" />
                                         Calculating...
                                     </>
                                 ) : (

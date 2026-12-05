@@ -4,6 +4,7 @@ import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { AlertTriangle, XCircle, Clock, EyeOff, ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/Badge";
 
 export default function ProblemSection() {
     const t = useTranslations("HomePage.ProblemSection");
@@ -34,10 +35,10 @@ export default function ProblemSection() {
                 <div className="grid grid-cols-1 items-center gap-20 lg:grid-cols-2">
                     <RevealOnScroll>
                         <div className="space-y-8">
-                            <div className="inline-flex items-center gap-2 rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-xs font-black uppercase tracking-widest text-red-600">
+                            <Badge variant="destructive" className="gap-2 px-3 py-1 font-black uppercase tracking-widest">
                                 <XCircle size={14} aria-hidden="true" />
                                 {t("badge")}
-                            </div>
+                            </Badge>
                             <h2 className="font-heading text-4xl font-bold leading-[1.1] tracking-tighter text-brand-950 md:text-6xl">
                                 {t("title")}
                                 <br />

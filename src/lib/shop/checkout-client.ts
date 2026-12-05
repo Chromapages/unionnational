@@ -1,44 +1,85 @@
 import type { CartLineItem, CheckoutCartItemPayload } from "@/lib/shop/types";
 
+type CartOffer = Pick<CheckoutCartItemPayload, "productId" | "editionId" | "slug">;
+export type CheckoutQuote = { currency: "USD"; items: (CartOffer & { quantity: number; unitAmount: number })[] };
+
 export interface CheckoutResult {
     ok: boolean;
     redirectUrl?: string;
-    message?: string;
+    quote?: CheckoutQuote;
+    item?: CartOffer;
     code?: string;
 }
 
-export async function beginCheckout(items: CartLineItem[]): Promise<CheckoutResult> {
-    if (items.length === 0) {
-        return {
-            ok: false,
-            code: "EMPTY_CART",
-            message: "Your cart is empty.",
-        };
+const attemptStorageKey = "unt-shop-checkout-attempt:v1";
+let attempt: { cart: string; id: string; expiresAt: number } | undefined;
+
+function checkoutAttempt(cart: string) {
+    if (!attempt) {
+        try {
+            const stored = JSON.parse(sessionStorage.getItem(attemptStorageKey) ?? "null");
+            if (stored?.cart === cart && typeof stored.id === "string"
+                && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(stored.id)
+                && Number.isSafeInteger(stored.expiresAt)) attempt = stored;
+        } catch { /* Storage can be unavailable; retry still works in the current document. */ }
     }
+    if (attempt?.cart !== cart) {
+        // Stripe retains idempotency keys for at least 24 hours. Never silently rotate an ambiguous attempt.
+        attempt = { cart, id: crypto.randomUUID(), expiresAt: Date.now() + 23 * 60 * 60_000 };
+        try { sessionStorage.setItem(attemptStorageKey, JSON.stringify(attempt)); } catch { /* Optional persistence. */ }
+    }
+    return attempt;
+}
 
-    const payload: CheckoutCartItemPayload[] = items.map((item) => ({
-        productId: item.productId,
-        editionId: item.editionId,
-        editionName: item.editionName,
-        slug: item.slug,
-        quantity: item.quantity,
-        stripePriceId: item.stripePriceId,
-        format: item.format,
-        fulfillmentType: item.fulfillmentType,
-        requiresShipping: item.requiresShipping,
-    }));
+export function beginCheckout(items: CartLineItem[], locale?: string): Promise<CheckoutResult> {
+    if (!items.length) return Promise.resolve({ ok: false, code: "EMPTY_CART" });
+    return submitCheckout(items.map(({ productId, editionId, slug, quantity, price }) => ({
+        productId, editionId, slug, quantity, expectedUnitAmount: Math.round(price * 100),
+    })), locale);
+}
 
+export async function submitCheckout(items: CheckoutCartItemPayload[], locale = document.documentElement.lang): Promise<CheckoutResult> {
+    const payload = { items, locale: locale === "es" ? "es" : "en" };
+    const cart = JSON.stringify(payload);
+    const request = checkoutAttempt(cart);
+    if (request.expiresAt <= Date.now()) return { ok: false, code: "CHECKOUT_ATTEMPT_CONFLICT" };
     const response = await fetch("/api/shop/checkout", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-            items: payload,
-            locale: document.documentElement.lang === "es" ? "es" : "en",
-        }),
+        signal: AbortSignal.timeout(30_000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, requestId: request.id }),
     });
+    const result = await response.json() as CheckoutResult;
+    if (attempt === request && response.status >= 400 && response.status < 500 && response.status !== 429 && result.code !== "CHECKOUT_ATTEMPT_CONFLICT") {
+        attempt = undefined;
+        try { sessionStorage.removeItem(attemptStorageKey); } catch { /* Optional persistence. */ }
+    }
+    if (result.ok) {
+        try {
+            const url = new URL(result.redirectUrl ?? "");
+            if (response.ok && url.origin === "https://checkout.stripe.com" && !url.username && !url.password) {
+                if (attempt === request) {
+                    attempt = undefined;
+                    try { sessionStorage.removeItem(attemptStorageKey); } catch { /* Optional persistence. */ }
+                }
+                return { ...result, redirectUrl: url.href };
+            }
+        } catch { /* A missing or malformed redirect is not a successful checkout. */ }
+        return { ok: false, code: "CHECKOUT_ERROR" };
+    }
+    return result;
+}
 
-    const data = (await response.json()) as CheckoutResult;
-    return data;
+export function quotePrices(quote: CheckoutQuote | undefined, items: CartLineItem[]): ReadonlyMap<string, number> | null {
+    if (quote?.currency !== "USD" || !Array.isArray(quote.items) || quote.items.length !== items.length) return null;
+    const prices = new Map<string, number>();
+    let subtotal = 0;
+    for (const [index, item] of items.entries()) {
+        const next = quote.items[index];
+        if (!next || next.productId !== item.productId || next.editionId !== item.editionId || next.slug !== item.slug
+            || next.quantity !== item.quantity || !Number.isSafeInteger(next.unitAmount) || next.unitAmount <= 0
+            || !Number.isSafeInteger(subtotal += next.unitAmount * item.quantity) || prices.has(item.id)) return null;
+        prices.set(item.id, next.unitAmount);
+    }
+    return prices;
 }

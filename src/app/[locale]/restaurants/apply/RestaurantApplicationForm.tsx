@@ -6,9 +6,11 @@ import * as z from "zod";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, NativeSelect } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 // Form Schema
 const formSchema = z.object({
@@ -181,37 +183,30 @@ export default function RestaurantApplicationForm() {
                 <label htmlFor="revenue" className="block text-sm font-bold text-white font-sans">
                     What is your current annual revenue? <span className="text-orange-500">*</span>
                 </label>
-                <div className="relative">
-                    <NativeSelect unstyled
-                        {...register("revenue")}
-                        defaultValue=""
-                        id="revenue"
-                        aria-invalid={!!errors.revenue}
-                        aria-describedby={errors.revenue ? "revenue-error" : undefined}
-                        className="w-full px-4 py-4 rounded-xl bg-brand-800 border border-brand-700 text-white outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all appearance-none font-sans cursor-pointer hover:border-brand-600"
-                    >
-                        <option value="" disabled>Select Revenue Range...</option>
-                        <option value="UNDER_100K">Under $100k</option>
-                        <option value="100K_500K">$100k - $500k</option>
-                        <option value="500K_1M">$500k - $1M</option>
-                        <option value="1M_3M">$1M - $3M</option>
-                        <option value="3M_5M">$3M - $5M</option>
-                        <option value="5M_PLUS">$5M+</option>
-                    </NativeSelect>
-                    {/* Custom Arrow */}
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-brand-400">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </div>
-                </div>
+                <NativeSelect unstyled
+                    {...register("revenue")}
+                    defaultValue=""
+                    id="revenue"
+                    aria-invalid={!!errors.revenue}
+                    aria-describedby={errors.revenue ? "revenue-error" : undefined}
+                    iconClassName="text-white/70"
+                    className="w-full px-4 py-4 rounded-xl bg-brand-800 border border-brand-700 text-white outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 focus-visible:outline-gold-300 transition-all font-sans cursor-pointer hover:border-brand-600"
+                >
+                    <option value="" disabled>Select Revenue Range...</option>
+                    <option value="UNDER_100K">Under $100k</option>
+                    <option value="100K_500K">$100k - $500k</option>
+                    <option value="500K_1M">$500k - $1M</option>
+                    <option value="1M_3M">$1M - $3M</option>
+                    <option value="3M_5M">$3M - $5M</option>
+                    <option value="5M_PLUS">$5M+</option>
+                </NativeSelect>
                 {errors.revenue && (
                     <p id="revenue-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{errors.revenue.message}</p>
                 )}
             </div>
 
             {/* Submit Button */}
-            {submitError && <p role="alert" className="text-red-400 text-sm">{submitError}</p>}
+            {submitError && <Alert variant="destructive"><AlertDescription>{submitError}</AlertDescription></Alert>}
             <Button unstyled
                 type="submit"
                 disabled={isSubmitting}
@@ -219,7 +214,7 @@ export default function RestaurantApplicationForm() {
             >
                 {isSubmitting ? (
                     <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <Spinner className="size-5" />
                         Processing...
                     </>
                 ) : (

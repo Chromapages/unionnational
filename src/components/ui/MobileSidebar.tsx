@@ -27,6 +27,7 @@ import {
     type NavigationIconName,
 } from "@/components/layout/navigationData";
 import { Button } from "@/components/ui/Button";
+import { NavigationSheetPanel, Sheet, SheetClose, SheetTitle } from "@/components/ui/Sheet";
 
 interface MobileSidebarProps {
     isOpen: boolean;
@@ -127,7 +128,11 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, brandLogo, loca
 
     useEffect(() => {
         const aside = asideRef.current;
+        const backdrop = backdropRef.current;
         if (!isOpen || !portalTarget || !aside) return;
+        aside.inert = false;
+        aside.removeAttribute("aria-hidden");
+        if (backdrop) backdrop.style.pointerEvents = "";
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
 
@@ -144,6 +149,9 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, brandLogo, loca
 
         return () => {
             cancelAnimationFrame(focusFrame);
+            aside.inert = true;
+            aside.setAttribute("aria-hidden", "true");
+            if (backdrop) backdrop.style.pointerEvents = "none";
             previousInertState.forEach(({ element, wasInert }) => {
                 if (!wasInert) element.removeAttribute("inert");
             });
@@ -161,40 +169,10 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, brandLogo, loca
         [pathname]
     );
 
-    const handleDialogKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-        if (event.key === "Escape") {
-            event.preventDefault();
-            onClose();
-            return;
-        }
-
-        if (event.key !== "Tab") return;
-
-        const focusableElements = Array.from(
-            asideRef.current?.querySelectorAll<HTMLElement>(
-                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-            ) || [],
-        ).filter((element) => !element.hasAttribute("disabled"));
-
-        if (focusableElements.length === 0) {
-            event.preventDefault();
-            return;
-        }
-
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-        if (event.shiftKey && document.activeElement === firstElement) {
-            event.preventDefault();
-            lastElement.focus();
-        } else if (!event.shiftKey && document.activeElement === lastElement) {
-            event.preventDefault();
-            firstElement.focus();
-        }
-    };
-
     if (!portalTarget) return null;
 
     return createPortal(
+        <Sheet open={isOpen} onOpenChange={open => { if (!open && isOpen) onClose(); }} modal={false}>
         <AnimatePresence>
             {isOpen && (
                 <>
@@ -208,9 +186,11 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, brandLogo, loca
                         transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                         onClick={onClose}
                         className="fixed inset-0 z-[1300] bg-black/60 backdrop-blur-sm"
+                        data-slot="sheet-overlay"
                         aria-hidden="true"
                     />
 
+                    <NavigationSheetPanel asChild aria-modal="true" className="top-0 right-0 bottom-0 z-[1310] w-[88vw] max-w-[380px]">
                     <motion.aside
                         ref={asideRef}
                         key="sidebar"
@@ -219,12 +199,8 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, brandLogo, loca
                         animate="visible"
                         exit="exit"
                         id="mobile-navigation"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label={t("mobileNavigationAria")}
-                        onKeyDown={handleDialogKeyDown}
-                        className="fixed top-0 right-0 bottom-0 z-[1310] w-[88vw] max-w-[380px] flex flex-col"
                     >
+                        <SheetTitle className="sr-only">{t("mobileNavigationAria")}</SheetTitle>
                         <div className="flex h-full w-full flex-col bg-[#0D2E2B] border-l border-white/10 shadow-[-4px_0_40px_rgba(0,0,0,0.5)]">
 
                             {/* Header bar */}
@@ -232,15 +208,15 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, brandLogo, loca
                                 <div className="relative flex h-11 w-36 min-w-0 items-center min-[360px]:w-[172px]">
                                     {brandLogo ?? t("defaultCompanyName")}
                                 </div>
+                                <SheetClose asChild>
                                 <Button unstyled
                                     ref={closeButtonRef}
-                                    type="button"
-                                    onClick={onClose}
                                     className="flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-slate-400 hover:text-white hover:bg-white/5 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
                                     aria-label={t("closeMenu")}
                                 >
                                     <X className="h-5 w-5" aria-hidden="true" />
                                 </Button>
+                                </SheetClose>
                             </div>
 
                             {/* Nav — scrollable */}
@@ -321,10 +297,12 @@ export function MobileSidebar({ isOpen, onClose, returnFocusRef, brandLogo, loca
                             </div>
                         </div>
                     </motion.aside>
+                    </NavigationSheetPanel>
                     {localeReturnOpener && <DrawerExitCommit panel={asideRef} backdrop={backdropRef} onDetached={detached} />}
                 </>
             )}
-        </AnimatePresence>,
+        </AnimatePresence>
+        </Sheet>,
         portalTarget,
     );
 }

@@ -96,7 +96,7 @@ export default async function IndustryPage(props: PageProps) {
     const relatedPlaybooks = (typedIndustry.relatedPlaybooks || []).filter(playbook => playbook.slug);
 
     return (
-        <main id="main-content" className="bg-surface min-h-screen">
+        <main id="main-content" tabIndex={-1} className="bg-surface min-h-screen">
             <HeaderWrapper />
             
             <VerticalHero

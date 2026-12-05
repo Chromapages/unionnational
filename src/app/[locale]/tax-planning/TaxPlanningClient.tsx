@@ -20,9 +20,11 @@ import {
 } from "lucide-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import Link from "next/link";
+import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 interface TaxPlanningClientProps {
     locale: string;
@@ -244,7 +246,7 @@ export default function TaxPlanningClient() {
                                     <div className="w-16 h-16 bg-brand-950 rounded-2xl flex items-center justify-center mb-10 group-hover:scale-110 transition-transform mx-auto">
                                         <pillar.icon size={28} className="text-gold-500" />
                                     </div>
-                                    <span className="inline-block text-[10px] font-black uppercase tracking-[0.2em] text-gold-600 mb-4 bg-gold-500/5 px-3 py-1 rounded-full">{pillar.category}</span>
+                                    <Badge variant="accent" className="mb-4 px-3 py-1 font-bold uppercase tracking-wider">{pillar.category}</Badge>
                                     <h3 className="text-2xl font-bold text-brand-950 mb-6 font-heading tracking-tighter not-italic">{pillar.title}</h3>
                                     <p className="text-slate-500 leading-relaxed text-lg font-light not-italic">{pillar.description}</p>
                                 </div>
@@ -383,19 +385,19 @@ export default function TaxPlanningClient() {
             <section className="py-32 px-6 bg-white">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-20">
-                    <h2 className="text-4xl lg:text-6xl font-bold text-brand-950 font-heading mb-6 tracking-tighter leading-none">Strategy vs. <span className="italic text-slate-300">Reaction.</span></h2>
+                        <h2 id="tax-strategy-comparison-heading" className="text-4xl lg:text-6xl font-bold text-brand-950 font-heading mb-6 tracking-tighter leading-none">Strategy vs. <span className="italic text-slate-300">Reaction.</span></h2>
                     </div>
                     
                     <div className="border border-slate-100 rounded-[2.5rem] overflow-hidden shadow-2xl max-w-5xl mx-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-brand-950 text-white">
-                                    <th className="p-8 lg:p-12 text-lg font-heading tracking-tight">Focus Area</th>
-                                    <th className="p-8 lg:p-12 text-lg font-heading tracking-tight text-slate-400">Traditional Prep</th>
-                                    <th className="p-8 lg:p-12 text-lg font-heading tracking-tight text-gold-500 font-black">Our Planning</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
+                        <Table aria-labelledby="tax-strategy-comparison-heading" className="min-w-[30rem] text-base" containerProps={{ tabIndex: 0, role: "region", "aria-labelledby": "tax-strategy-comparison-heading" }}>
+                            <TableHeader>
+                                <TableRow className="border-0 bg-brand-950 text-white">
+                                    <TableHead scope="col" className="text-lg font-heading tracking-tight md:p-8 lg:p-12">Focus Area</TableHead>
+                                    <TableHead scope="col" className="text-lg font-heading tracking-tight text-slate-300 md:p-8 lg:p-12">Traditional Prep</TableHead>
+                                    <TableHead scope="col" className="text-lg font-black font-heading tracking-tight text-gold-500 md:p-8 lg:p-12">Our Planning</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
                                 {[
                                     { f: "Tax Window", g: "Once a year (April)", u: "Year-Round (365 Days)" },
                                     { f: "Goal", g: "Compliance only", u: "Minimized Liability" },
@@ -403,14 +405,14 @@ export default function TaxPlanningClient() {
                                     { f: "Communication", g: "Reactive email", u: "Proactive Strategy Calls" },
                                     { f: "Outcome", g: "Historical Reporting", u: "Wealth Preservation" }
                                 ].map((row, i) => (
-                                    <tr key={i} className="hover:bg-slate-50 transition-colors">
-                                        <td className="p-8 lg:px-12 font-bold text-brand-950 italic">{row.f}</td>
-                                        <td className="p-8 lg:px-12 text-slate-500 font-light">{row.g}</td>
-                                        <td className="p-8 lg:px-12 font-bold text-brand-900 bg-gold-500/5">{row.u}</td>
-                                    </tr>
+                                    <TableRow key={i} className="border-slate-100 transition-colors hover:bg-slate-50">
+                                        <TableHead scope="row" className="font-bold italic text-brand-950 md:p-8 lg:px-12">{row.f}</TableHead>
+                                        <TableCell className="text-slate-600 md:p-8 lg:px-12">{row.g}</TableCell>
+                                        <TableCell className="bg-gold-500/5 font-bold text-brand-900 md:p-8 lg:px-12">{row.u}</TableCell>
+                                    </TableRow>
                                 ))}
-                            </tbody>
-                        </table>
+                            </TableBody>
+                        </Table>
                     </div>
                 </div>
             </section>

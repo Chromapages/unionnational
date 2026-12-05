@@ -15,7 +15,6 @@ import {
     ArrowLeft,
     Zap,
     Scale,
-    Loader2,
     Search,
     PiggyBank,
     BarChart3,
@@ -28,6 +27,8 @@ import { normalizeEntityType, normalizeIndustry, normalizePreferredNextStep, nor
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
 import { Button } from "@/components/ui/Button";
 import { Input, NativeSelect, Textarea } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 // --- Form Schema (Funnel Map 07 & CRM Pipeline 08 Optimized) ---
 const intakeSchema = z.object({
@@ -289,8 +290,8 @@ export const StrategyIntakeForm = () => {
                                     
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                         <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Primary Industry</label>
-                                            <NativeSelect unstyled {...register("industry")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all appearance-none cursor-pointer font-bold italic">
+                                            <label htmlFor="intake-industry" className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Primary Industry</label>
+                                            <NativeSelect unstyled id="intake-industry" {...register("industry")} className="bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-2xl px-6 py-4 transition-all cursor-pointer font-bold italic">
                                                 <option value="">Select Industry...</option>
                                                 <option value="Construction">Construction</option>
                                                 <option value="Restaurant">Restaurant / Hospitality</option>
@@ -544,7 +545,7 @@ export const StrategyIntakeForm = () => {
                         </motion.div>
                     </AnimatePresence>
 
-                    {submitError && <p role="alert" className="mt-8 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-900">{submitError}</p>}
+                    {submitError && <Alert variant="destructive" className="mt-8"><AlertDescription>{submitError}</AlertDescription></Alert>}
 
                     {/* Footer Controls (Institutional Style) */}
                     <div className="flex justify-between items-center mt-20 pt-10 border-t border-slate-100 italic">
@@ -574,9 +575,10 @@ export const StrategyIntakeForm = () => {
                             <Button unstyled
                                 type="submit"
                                 disabled={isSubmitting || !watch('preferredNextStep')}
-                                className="bg-brand-900 text-white font-black px-12 py-5 rounded-2xl flex items-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all shadow-[0_20px_50px_rgba(0,0,0,0.15)] enabled:animate-pulse disabled:opacity-50 text-sm uppercase tracking-widest"
+                                aria-label={isSubmitting ? (locale === "es" ? "Enviando…" : "Submitting…") : undefined}
+                                className="bg-brand-900 text-white font-black px-12 py-5 rounded-2xl flex items-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all shadow-[0_20px_50px_rgba(0,0,0,0.15)] motion-safe:enabled:animate-pulse disabled:opacity-50 text-sm uppercase tracking-widest"
                             >
-                                {isSubmitting ? <Loader2 className="w-6 h-6 animate-spin" /> : submitError ? "Retry Submission" : "Submit Assessment"}
+                                {isSubmitting ? <Spinner className="size-6" /> : submitError ? "Retry Submission" : "Submit Assessment"}
                             </Button>
                         )}
                     </div>

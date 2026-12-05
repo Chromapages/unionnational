@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { IndustryExpertise } from "@/components/industries/IndustriesDesktopExperience";
 import { 
     CheckCircle2,
@@ -102,22 +103,15 @@ const REAL_ESTATE_COMPARISON = [
 ];
 
 export default function RealEstateIndustryClient() {
+    const t = useTranslations("Header");
     return (
         <div className="bg-white overflow-x-hidden">
-            {/* 1. Breadcrumbs Overlay */}
-            <div className="absolute top-24 left-0 right-0 z-50 pointer-events-none">
-                <div className="max-w-7xl mx-auto px-6 lg:px-8">
-                    <Breadcrumbs 
-                        items={[
-                            { label: "Industries", href: "/industries" },
-                            { label: "Real Estate", href: "/industries/real-estate" }
-                        ]} 
-                    />
-                </div>
-            </div>
-
-            {/* 2. Industry Hero */}
+            {/* Industry hero */}
             <IndustryHero 
+                breadcrumb={<Breadcrumbs variant="dark" items={[
+                    { label: t("industries"), href: "/industries" },
+                    { label: t("servicesDropdownQuickRealEstateTitle"), href: "/industries/real-estate" },
+                ]} />}
                 eyebrow="Wealth Architect"
                 eyebrowIcon={Building}
                 title="Real Estate is a"

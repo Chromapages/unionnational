@@ -20,7 +20,7 @@ export default async function ShopCartPage(props: { params: Promise<{ locale: st
     return (
         <div className="min-h-screen bg-slate-50 text-brand-900">
             <HeaderWrapper />
-            <main id="main-content">
+            <main id="main-content" tabIndex={-1}>
                 <CartPageClient recoveryCta={shopSettings?.recoveryCTA} />
             </main>
             <Footer />

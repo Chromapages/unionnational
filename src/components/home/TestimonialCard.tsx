@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Star, Quote, ChevronRight } from 'lucide-react';
 import { TestimonialModal } from '@/components/ui/TestimonialModal';
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 interface TestimonialCardProps {
     testimonial: {
@@ -54,7 +55,7 @@ export const TestimonialCard = ({ testimonial, index, className = "" }: Testimon
 
     return (
         <>
-            <div className={`h-full bg-brand-800/30 border border-brand-700/50 p-8 rounded-xl backdrop-blur-sm hover:border-gold-500/30 transition-all duration-300 group flex flex-col ${className}`}>
+            <Card className={`h-full bg-brand-800/30 border border-brand-700/50 p-8 rounded-xl backdrop-blur-sm hover:border-gold-500/30 transition-all duration-300 group flex flex-col ${className}`}>
                 {/* Stars */}
                 <div className="flex gap-1 mb-6">
                     {[...Array(5)].map((_, i) => (
@@ -113,7 +114,7 @@ export const TestimonialCard = ({ testimonial, index, className = "" }: Testimon
                         </div>
                     </div>
                 </div>
-            </div>
+            </Card>
 
             {/* Modal */}
             <TestimonialModal

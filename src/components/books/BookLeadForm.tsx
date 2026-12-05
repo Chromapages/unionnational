@@ -5,13 +5,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { motion } from "framer-motion";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocale } from "next-intl";
 import { PrimaryServiceEnum, type GhlPayload } from "@/lib/ghl/contract";
 import { submitGhlLead } from "@/lib/ghl/submit-lead";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 const formSchema = z.object({
     firstName: z.string().min(1, "First name is required"),
@@ -215,7 +217,7 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                 </div>
 
                 {errorMessage && (
-                    <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-xl p-4">{errorMessage}</p>
+                    <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>
                 )}
 
                 <Button unstyled
@@ -225,7 +227,7 @@ export function BookLeadForm({ bookSlug, leadMagnetTag, serviceLane, className }
                 >
                     {isSubmitting ? (
                         <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Spinner />
                             Sending...
                         </>
                     ) : (

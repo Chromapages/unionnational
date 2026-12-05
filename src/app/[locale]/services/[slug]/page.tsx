@@ -1,8 +1,5 @@
 import { permanentRedirect } from "next/navigation";
 import { CmsServicePage, getCmsServiceMetadata } from "@/components/services/CmsServicePage";
-import { SERVICE_PAGE_SLUGS_QUERY } from "@/sanity/lib/queries";
-import { client } from "@/sanity/lib/client";
-import type { ServicePage } from "@/types/sanity";
 
 export const revalidate = 60;
 
@@ -24,11 +21,6 @@ const canonicalRedirects: Record<string, string> = {
     "tax-preparation-and-filing": "/tax-preparation-and-filing",
     "tax-preparation-and-filing-services": "/tax-preparation-and-filing",
 };
-
-export async function generateStaticParams() {
-    const services = await client.fetch<Pick<ServicePage, "slug">[]>(SERVICE_PAGE_SLUGS_QUERY);
-    return services.flatMap((service) => ["en", "es"].map((locale) => ({ locale, slug: service.slug.current })));
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
     const { locale, slug } = await params;

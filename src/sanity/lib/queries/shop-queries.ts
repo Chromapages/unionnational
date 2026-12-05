@@ -23,7 +23,9 @@ export const SHOP_PAGE_QUERY = defineQuery(`
         name,
         price,
         format,
+        language,
         stripePriceId,
+        stripeProductId,
         description
       },
       features,
@@ -75,7 +77,9 @@ export const ALL_PRODUCTS_QUERY = defineQuery(`
       name,
       price,
       format,
+      language,
       stripePriceId,
+      stripeProductId,
       description
     },
     isFeatured,
@@ -196,7 +200,7 @@ export const PRODUCT_DETAIL_QUERY = defineQuery(`
         "shortDescription": coalesce(shortDescription[$locale], shortDescription.en, shortDescription),
         format,
         buyLink,
-        editions[] { _key, name, price, format, description, stripePriceId, stripeProductId },
+        editions[] { _key, name, price, format, description, language, stripePriceId, stripeProductId },
         "badge": coalesce(badge[$locale], badge.en, badge),
         category,
         rating
@@ -212,7 +216,7 @@ export const PRODUCT_DETAIL_QUERY = defineQuery(`
         "shortDescription": coalesce(shortDescription[$locale], shortDescription.en, shortDescription),
         format,
         buyLink,
-        editions[] { _key, name, price, format, description, stripePriceId, stripeProductId },
+        editions[] { _key, name, price, format, description, language, stripePriceId, stripeProductId },
         "badge": coalesce(badge[$locale], badge.en, badge),
         category,
         rating

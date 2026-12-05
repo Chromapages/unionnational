@@ -22,6 +22,14 @@ export function fulfillmentConfigurationGaps(url: string | undefined, env: Confi
     return gaps;
 }
 
+export function validReceiptSigningKey(key: string | undefined, webhook: string | undefined): key is string {
+    return typeof key === "string" && key.length >= 32 && key.length <= 512 && !/\s/.test(key) && key !== webhook;
+}
+
 export function paymentConfigurationGaps(env: Configuration = process.env) {
-    return [...paymentStorageGaps(env), ...fulfillmentConfigurationGaps(env.GHL_SHOP_PURCHASE_WEBHOOK_URL, env)];
+    const gaps = [...paymentStorageGaps(env), ...fulfillmentConfigurationGaps(env.GHL_SHOP_PURCHASE_WEBHOOK_URL, env)];
+    if (!validReceiptSigningKey(env.SHOP_RECEIPT_SIGNING_SECRET, env.STRIPE_WEBHOOK_SECRET)) gaps.push("SHOP_RECEIPT_SIGNING_SECRET");
+    const previous = env.SHOP_RECEIPT_SIGNING_SECRET_PREV;
+    if (previous !== undefined && (!validReceiptSigningKey(previous, env.STRIPE_WEBHOOK_SECRET) || previous === env.SHOP_RECEIPT_SIGNING_SECRET)) gaps.push("SHOP_RECEIPT_SIGNING_SECRET_PREV");
+    return gaps;
 }

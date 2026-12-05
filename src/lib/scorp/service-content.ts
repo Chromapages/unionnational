@@ -23,8 +23,6 @@ export function reviewedScorpService(page: ServicePage, locale: string): Service
                 : "The answer depends on more than revenue. We review the numbers and obligations that determine whether an S-Corp election makes sense for your business.",
             primaryCta: { label, href: "/book" },
             secondaryCta: { label: es ? "Ver los detalles de la evaluación" : "See the evaluation details", href: "#included" },
-            trustItems: [],
-            microcopy: undefined,
         },
         eligibility: page.eligibility ? {
             ...page.eligibility,
@@ -58,14 +56,11 @@ export function reviewedScorpService(page: ServicePage, locale: string): Service
                 "Set up payroll and owner benefits",
                 "Prepare quarterly tax and distribution projections",
             ],
-            pricing: undefined,
         },
-        proof: undefined,
         // The numeric savings/timing answers and new cost/risk answers await approval.
         // Retain existing CMS answers only when they contain no financial claim.
         faqSection: {
             ...page.faqSection,
-            eyebrow: undefined,
             heading: es ? "Preguntas sobre S-Corp" : "S-Corp FAQs",
             items: page.faqSection.items.filter(item => item.question?.trim() && item.answer?.trim()
                 && !/\$|\d[\d,.]*\s*%|bypass/i.test(item.answer)),
