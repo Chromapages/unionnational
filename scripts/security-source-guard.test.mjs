@@ -26,3 +26,23 @@ test("history fixture dispositions cannot suppress current source or webhook fin
   assert.equal(historyDisposition({ fingerprint: "fingerprint", path: "fixture.cjs", type: "ghl-capability" }, "fixture-object", baseline).resolved, false);
   assert.equal(historyDisposition({ fingerprint: "fingerprint", path: "other.cjs", type: "secret-assignment" }, "fixture-object", baseline).resolved, false);
 });
+
+test("reviewed examples are restricted to their exact path, detector and value", () => {
+  for (const [filename, text] of [
+    [".agents/skills/sanity-best-practices/references/functions.md", "robotToken: '$.resources.my-robot.token'"],
+    [".omx/remaining-website-final-2026-10-11/unit-results.json", "https://user:pass@unt.example/en/about"],
+    [".omx/tmp/unt-pricing-preview/unt-pricing-local.patch", "https://user:password@example.com"],
+    ["scripts/test-shop-privacy.mjs", 'STRIPE_SECRET_KEY: "sk_test_local_fixture"'],
+    ["scripts/test-shop-privacy.mjs", 'GHL_SHOP_FULFILLMENT_SECRET: "synthetic-fixture-not-a-provider-credential"'],
+  ]) {
+    for (const scope of ["source", "history"]) {
+      assert.deepEqual(scanText(text, filename, scope), []);
+      assert.ok(scanText(text, "src/unreviewed.ts", scope).length > 0);
+      const newValue = "ghp_" + "b".repeat(36);
+      assert.ok(scanText(`${text}\nconst authorization = "${newValue}";`, filename, scope)
+        .some(finding => finding.type === "github-token"));
+    }
+  }
+  const file = "scripts/test-shop-privacy.mjs";
+  assert.equal(scanText('const secret = "unreviewed-credential-value";', file).length, 1);
+});
