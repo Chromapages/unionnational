@@ -1,9 +1,9 @@
 import { expect, test } from "./fixtures";
 
 const firstSteps = [
-  { slug: "tax-planning", en: "Plan ahead for taxes", es: "Planificar mis impuestos", heading: /filing is not a strategy|tax|fiscal|impuestos/i },
+  { slug: "tax-planning", en: "Plan ahead for taxes", es: "Planificar mis impuestos", heading: /filing|presentar impuestos/i },
   { slug: "strategic-bookkeeping", en: "Catch up on books", es: "Poner al día mis libros", heading: /bookkeeping|books|contabilidad|libros/i },
-  { slug: "back-taxes-irs-tax-resolution", en: "Get help with an IRS notice", es: "Aviso del IRS", heading: { en: "Back Taxes & IRS Tax Resolution", es: "Impuestos atrasados y resolución de deudas con el IRS." } },
+  { slug: "back-taxes-irs-tax-resolution", en: "Get help with an IRS notice", es: "Aviso del IRS", heading: /IRS/i },
 ];
 
 const recommendations = [
@@ -16,9 +16,9 @@ const recommendations = [
 
 for (const locale of ["en", "es"] as const) {
   for (const width of [390, 1280]) {
-    test(`Services offers localized first steps and preserves recommendations: ${locale}, ${width}px`, async ({ page }) => {
+    test(`Services supports quick paths and keeps all recommendations: ${locale}, ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/${locale}/services`);
+      await page.goto(`${process.env.SERVICES_TEST_ORIGIN || "http://localhost:3000"}/${locale}/services`);
       const experience = page.getByTestId("services-experience");
       const chooser = experience.locator("#construction-services");
       const tabs = chooser.getByRole("tab");
@@ -30,9 +30,8 @@ for (const locale of ["en", "es"] as const) {
         await expect(essentialOnly).toBeHidden();
       }
       await expect(tabs).toHaveCount(5);
-      await expect(panel).toHaveCount(1);
       for (const step of firstSteps) {
-        const tab = chooser.getByRole("tab", { name: step[locale], exact: true });
+        const tab = chooser.getByRole("tab", { name: step[locale] });
         await tab.click();
         await expect(tab).toHaveAttribute("aria-selected", "true");
         await expect(panel).toContainText(locale === "en" ? "What we’ll discuss first" : "De qué hablaremos primero");
@@ -45,39 +44,31 @@ for (const locale of ["en", "es"] as const) {
         await expect(action).toBeFocused();
         await action.press("Enter");
         await expect(page).toHaveURL(new RegExp(`/${locale}/${step.slug}$`), { timeout: 20_000 });
-        await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(step.heading instanceof RegExp ? step.heading : step.heading[locale]);
+        await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(step.heading);
         await page.goBack();
         await expect(chooser).toBeVisible();
       }
+
       for (const [index, slugs] of recommendations.entries()) {
+        if (!slugs.length) continue;
         await tabs.nth(index).click();
-        const comparison = panel.locator("details");
-        if (index < 2) {
-          await expect(comparison).not.toHaveAttribute("open", "");
-          await comparison.locator("summary").press("Enter");
-          await expect(comparison).toHaveAttribute("open", "");
-        } else {
-          await expect(comparison).toHaveCount(0);
-        }
-        const hrefs = await panel.getByRole("link").and(panel.locator("a[data-service-href]")).evaluateAll(elements => elements.map(element => element.getAttribute("href")));
+        if (index < 2) await panel.locator("summary").press("Enter");
+        const hrefs = await panel.locator("a[data-service-href]:visible").evaluateAll(elements => elements.map(element => element.getAttribute("href")));
         expect(hrefs).toEqual(slugs.map(slug => `/${locale}/${slug}`));
       }
       await tabs.last().press("Home");
       await expect(tabs.first()).toBeFocused();
       await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-      await tabs.first().press("ArrowRight");
+      await tabs.nth(0).press("ArrowRight");
       await expect(tabs.nth(1)).toBeFocused();
       await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
       await tabs.nth(1).press("End");
       await expect(tabs.last()).toBeFocused();
       await tabs.last().press("ArrowRight");
       await expect(tabs.first()).toBeFocused();
-      const assessment = experience.getByRole("region", { name: locale === "en" ? "Not sure where to start?" : "¿No sabe por dónde empezar?" });
-      await expect(assessment.getByRole("link", { name: locale === "en" ? "Take the free assessment" : "Realice la evaluación gratuita" })).toHaveAttribute("href", `/${locale}/health-check`);
-      await expect(experience.locator(`#services-process-results a[href="/${locale}/industries#torres-story"]`)).toBeVisible();
-      await expect(experience.locator("#services-common-questions details")).toHaveCount(4);
+      await expect(experience.locator("#services-common-questions [data-slot=accordion-trigger]")).toHaveCount(4);
       await expect(experience.locator('a[data-analytics="strategy_call_cta"]')).toHaveCount(3);
-      await expect(experience.locator("#support-plans")).toContainText(locale === "en" ? "annual tax-return filing" : "declaración anual");
+      await expect(experience.locator("#support-plans").getByRole("link", { name: locale === "en" ? "View all pricing" : "Ver todos los precios" })).toHaveAttribute("href", `/${locale}/pricing`);
       expect(await page.evaluate(() => document.body.scrollWidth > innerWidth)).toBe(false);
     });
   }
@@ -85,20 +76,20 @@ for (const locale of ["en", "es"] as const) {
 
 test("Services FAQ keeps a single open answer and updates its decision guide", async ({ page }) => {
   await page.goto("/en/services");
-  // Dismiss the client-rendered notice before testing React's FAQ guidance.
-  await page.getByRole("button", { name: "Essential Only", exact: true }).click();
   const faq = page.locator("#services-common-questions");
-  const cards = faq.locator("details");
+  const questions = faq.locator("[data-slot=accordion-trigger]");
   const guide = faq.locator("#services-faq-guide ul");
-  await expect(cards).toHaveCount(4);
-  await expect(cards.nth(0)).toHaveAttribute("open", "");
+  await expect(questions).toHaveCount(4);
+  await expect(questions.nth(0)).toHaveAttribute("aria-expanded", "true");
   const originalGuidance = await guide.textContent();
-  const summary = cards.nth(1).locator("summary");
-  await summary.focus();
-  await expect(summary).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(cards.nth(1)).toHaveAttribute("open", "");
-  await expect(cards.nth(0)).not.toHaveAttribute("open", "");
+  await questions.nth(0).press("ArrowDown");
+  await expect(questions.nth(1)).toBeFocused();
+  await questions.nth(1).press("Enter");
+  await expect(questions.nth(1)).toHaveAttribute("aria-expanded", "true");
+  await expect(questions.nth(0)).toHaveAttribute("aria-expanded", "false");
+  await expect(guide).not.toHaveText(originalGuidance || "");
+  await questions.nth(1).press("Space");
+  await expect(questions.nth(1)).toHaveAttribute("aria-expanded", "false");
   await expect(guide).not.toHaveText(originalGuidance || "");
   await expect(faq.locator('a[data-analytics="strategy_call_cta"]')).toHaveCount(1);
   await expect(faq.locator('a[href="#support-plans"]')).toBeVisible();

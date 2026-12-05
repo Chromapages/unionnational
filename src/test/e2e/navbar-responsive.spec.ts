@@ -126,9 +126,10 @@ for (const locale of ["en", "es"] as const) {
         const language = page.locator(".strategy-locale-button");
         await language.focus();
         await page.keyboard.press("Space");
-        await expect(page.locator("#header-language-options")).toBeVisible();
+        const spanish = page.locator("header.site-header").getByRole("button", { name: "Español", exact: true });
+        await expect(spanish).toBeVisible();
         await page.keyboard.press("Escape");
-        await expect(page.locator("#header-language-options")).toBeHidden();
+        await expect(spanish).toBeHidden();
         await expect(language).toBeFocused();
     });
 
@@ -233,11 +234,14 @@ for (const locale of ["en", "es"] as const) {
             await expect(drawer.getByRole("link", { name: t.industries, exact: true })).toBeFocused();
 
             await language.click();
-            const lastOption = drawer.locator("#header-language-options button").last();
+            const lastOption = drawer.getByRole("button", { name: "Español", exact: true });
             await lastOption.focus();
             await page.keyboard.press("Tab");
             await expect(logo).toBeFocused();
             await language.click();
+            await page.keyboard.press("Escape");
+            await expect(lastOption).toBeHidden();
+            await expect(language).toBeFocused();
             await page.keyboard.press("Escape");
             await expect(modal).toHaveCount(0);
             await expect(opener).toBeFocused();

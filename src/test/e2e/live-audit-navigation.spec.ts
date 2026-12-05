@@ -116,12 +116,10 @@ for (const width of [390, 1920]) {
         await expect(page).toHaveURL(/\/en\/shop\/the-money-making-blueprint-for-construction-companies$/);
         await page.waitForLoadState("load");
         await expect(page.getByRole("heading", { level: 1 })).toContainText("Blueprint for Construction Companies");
-        const accordions = page.locator("#what-youll-learn details");
-        await expect(accordions).toHaveCount(2);
-        for (const accordion of await accordions.all()) {
-            await accordion.locator("summary").click();
-            await expect(accordion).toHaveAttribute("open", "");
-        }
+        const questions = page.locator("#what-youll-learn [data-slot=accordion-trigger]");
+        await expect(questions).toHaveCount(2);
+        for (const question of await questions.all()) await question.click();
+        for (const question of await questions.all()) await expect(question).toHaveAttribute("aria-expanded", "true");
         await expect.poll(() => page.locator('link[rel="canonical"]').evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))), { timeout: 15000 })
             .toEqual(["https://unionnationaltax.com/en/shop/the-money-making-blueprint-for-construction-companies"]);
         await expect(page.getByRole("button", { name: "Add to cart", exact: true }).first()).toBeVisible();

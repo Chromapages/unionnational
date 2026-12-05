@@ -14,7 +14,10 @@ for (const locale of ["en", "es"]) {
                 expect(response?.status()).toBe(200);
                 expect(response?.headers()["content-security-policy"]).toMatch(/'nonce-/);
                 await expect(page.locator("html")).toHaveAttribute("lang", locale);
-                await expect(page.locator("#main-content")).toBeVisible();
+                // Streaming can briefly retain a hidden Suspense copy before replacement.
+                await expect(page.locator("#main-content:visible")).toHaveCount(1);
+                await expect(page.locator("#main-content")).toHaveCount(1);
+                await expect(page.locator("#main-content")).toHaveAttribute("tabindex", "-1");
                 expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
                 await page.keyboard.press("Tab");
                 expect(await page.evaluate(() => document.activeElement?.getAttribute("href"))).toBe("#main-content");
@@ -43,10 +46,11 @@ test("privacy dialog restores focus and private navigation uses a new document",
     ]);
     await expect(opener).toBeVisible();
     await page.evaluate(() => { Object.assign(window, { __privacyDocument: true }); });
-    const booking = page.locator('a[href="/en/book"]:visible').first();
-    await booking.click();
-    await expect(page).toHaveURL(/\/en\/book/);
-    await expect(page.locator("#main-content")).toBeVisible();
+    const contact = page.locator('a[href="/en/contact"]:visible').first();
+    await contact.click();
+    await expect(page).toHaveURL(/\/en\/contact/);
+    await expect(page.locator("#main-content:visible")).toHaveCount(1);
+    await expect(page.locator("#main-content")).toHaveCount(1);
     expect(await page.evaluate(() => "__privacyDocument" in window)).toBe(false);
 });
 
@@ -58,24 +62,31 @@ test("client locale navigation retains script and style execution", async ({ pag
         document.addEventListener("securitypolicyviolation", event => {
             if (event.effectiveDirective.startsWith("script") || event.effectiveDirective === "style-src-elem") {
                 const target = window as Window & { __policyViolations?: string[] };
-                (target.__policyViolations ||= []).push(event.effectiveDirective);
+                (target.__policyViolations ||= []).push(`${event.effectiveDirective}: ${event.blockedURI} at ${event.sourceFile}:${event.lineNumber}`);
             }
         });
     });
     await page.goto("/en");
     await page.getByRole("button", { name: /language: en/i }).click();
-    await page.getByRole("button", { name: "Español", exact: true }).click();
+    await Promise.all([
+        page.waitForURL(/\/es(?:\?|$)/, { waitUntil: "load" }),
+        page.getByRole("button", { name: "Español", exact: true }).click(),
+    ]);
     await expect(page).toHaveURL(/\/es(?:\?|$)/);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     violations.push(...await page.evaluate(() => (window as Window & { __policyViolations?: string[] }).__policyViolations || []));
     await page.getByRole("button", { name: /idioma: es/i }).click();
-    await page.getByRole("button", { name: "English", exact: true }).click();
+    await Promise.all([
+        page.waitForURL(/\/en(?:\?|$)/, { waitUntil: "load" }),
+        page.getByRole("button", { name: "English", exact: true }).click(),
+    ]);
     await expect(page).toHaveURL(/\/en(?:\?|$)/);
     await page.getByRole("button", { name: "Services", exact: true }).click();
     const servicesLink = page.locator('a[href="/en/services"]:visible').first();
     await servicesLink.click();
     await expect(page).toHaveURL(/\/en\/services/);
-    await expect(page.locator("#main-content")).toBeVisible();
+    await expect(page.locator("#main-content:visible")).toHaveCount(1);
+    await expect(page.locator("#main-content")).toHaveCount(1);
     violations.push(...await page.evaluate(() => (window as Window & { __policyViolations?: string[] }).__policyViolations || []));
     expect(violations).toEqual([]);
 });
@@ -84,5 +95,8 @@ test("dotted documents receive CSP and Spanish estimator keeps the approved jour
     const response = await page.goto("/en/blog/unknown.document");
     expect(response?.headers()["content-security-policy"]).toMatch(/'nonce-/);
     await page.goto("/es/scorp-estimator");
+    await page.waitForURL(/\/es\/s-corp-tax-advantage/, { waitUntil: "load" });
     await expect(page).toHaveURL(/\/es\/s-corp-tax-advantage/);
+    await expect(page.locator("#main-content:visible")).toHaveCount(1);
+    await expect(page.locator("#main-content")).toHaveCount(1);
 });
