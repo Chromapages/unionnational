@@ -19,7 +19,9 @@ begin
             'public.client_intake_mac_claim(uuid)'::regprocedure,
             'public.client_intake_mac_renew(uuid,uuid,uuid)'::regprocedure,
             'public.client_intake_mac_file(uuid,uuid,uuid,uuid)'::regprocedure,
-            'public.client_intake_mac_complete(uuid,uuid,uuid)'::regprocedure
+            'public.client_intake_mac_complete(uuid,uuid,uuid)'::regprocedure,
+            'public.client_intake_mac_filed(uuid,uuid,uuid,uuid,text,text)'::regprocedure,
+            'public.client_intake_upload_for_mac(uuid,uuid,text,text,text,text,uuid)'::regprocedure
         ] loop
             assert has_function_privilege(v_role, v_rpc, 'execute') = (v_role = 'service_role'),
                 format('wrong execute permission for %s on %s', v_role, v_rpc);
@@ -50,6 +52,10 @@ declare
     v_lease uuid;
     v_fresh_lease uuid;
     v_short_expiry timestamptz;
+    v_first_hash constant text := '1a94e9f7990c86a5792910c5f21f9ddfb40a0e130f1ae098b59b782d9b8ab983';
+    v_second_hash constant text := 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+    v_first_path constant text := 'docs/2025/documents/' || v_first_doc || '.pdf';
+    v_second_path constant text := 'docs/2025/documents/' || v_second_doc || '.pdf';
 begin
     insert into auth.users (id) values (v_client), (v_preparer);
     insert into client_intake.cases (id, client_id, preparer_id, tax_year, details, mac_worker_id) values
@@ -111,12 +117,48 @@ begin
     assert not public.client_intake_mac_renew(v_worker, v_job, v_lease), 'expired lease renewed';
     assert public.client_intake_mac_file(v_worker, v_job, v_lease, v_first_doc) is null, 'expired lease downloaded';
     assert not public.client_intake_mac_complete(v_worker, v_job, v_lease), 'expired lease completed';
+    assert public.client_intake_mac_filed(v_worker, v_job, v_lease, v_first_doc, v_first_hash, v_first_path)
+        = 'unavailable', 'expired lease purged a file';
     v_manifest := public.client_intake_mac_claim(v_worker);
     v_fresh_lease := (v_manifest->>'leaseId')::uuid;
     assert (v_manifest->>'jobId')::uuid = v_job and v_fresh_lease <> v_lease, 'reclaim reused the old lease';
     assert not public.client_intake_mac_renew(v_worker, v_job, v_lease), 'superseded lease renewed';
     assert public.client_intake_mac_file(v_worker, v_job, v_lease, v_first_doc) is null, 'superseded lease downloaded';
     assert not public.client_intake_mac_complete(v_worker, v_job, v_lease), 'superseded lease completed';
+    set local role service_role;
+    assert not public.client_intake_mac_complete(v_worker, v_job, v_fresh_lease), 'unfiled job completed';
+    assert public.client_intake_mac_filed(v_other_worker, v_job, v_fresh_lease, v_first_doc, v_first_hash, v_first_path)
+        = 'unavailable', 'foreign worker filed a document';
+    assert public.client_intake_mac_filed(v_worker, v_job, v_fresh_lease, v_legacy_doc, v_first_hash, v_first_path)
+        = 'unavailable', 'lease filed another case document';
+    assert public.client_intake_mac_filed(v_worker, v_job, v_fresh_lease, v_first_doc, v_first_hash, '/wrong/path.pdf')
+        = 'invalid', 'unexpected destination accepted';
+    assert public.client_intake_mac_filed(v_worker, v_job, v_fresh_lease, v_first_doc, v_second_hash, v_first_path)
+        = 'mismatch', 'incorrect hash accepted';
+    assert public.client_intake_mac_file(v_worker, v_job, v_fresh_lease, v_first_doc) is not null,
+        'failed checks removed the original';
+    assert public.client_intake_mac_filed(v_worker, v_job, v_fresh_lease, v_first_doc, v_first_hash, v_first_path)
+        = 'filed';
+    assert public.client_intake_mac_file(v_worker, v_job, v_fresh_lease, v_first_doc) is null;
+    assert public.client_intake_download(v_preparer, v_assigned, v_first_doc) is null;
+    assert public.client_intake_download(v_client, v_assigned, v_first_doc) is null;
+    assert not (public.client_intake_case(v_client, v_assigned)->'documents'->0->>'stored')::boolean;
+    assert public.client_intake_mac_filed(v_worker, v_job, v_fresh_lease, v_first_doc, v_first_hash, 'different.pdf')
+        = 'conflict';
+    assert not public.client_intake_mac_complete(v_worker, v_job, v_fresh_lease), 'partially filed job completed';
+    reset role;
+    v_lease := v_fresh_lease;
+    update client_intake.mac_jobs set lease_expires_at = clock_timestamp() - interval '1 second' where id = v_job;
+    v_manifest := public.client_intake_mac_claim(v_worker);
+    v_fresh_lease := (v_manifest->>'leaseId')::uuid;
+    assert v_manifest->'documents'->0->>'sha256' = v_first_hash, 'filed document vanished from retry manifest';
+    assert public.client_intake_mac_filed(v_worker, v_job, v_fresh_lease, v_first_doc, v_first_hash, v_first_path)
+        = 'duplicate';
+    assert public.client_intake_mac_filed(v_worker, v_job, v_fresh_lease, v_second_doc, v_second_hash, v_second_path)
+        = 'filed';
+    assert (select count(*) from client_intake.documents where case_id = v_assigned and data is null) = 2;
+    assert (select count(*) from client_intake.audit_events where case_id = v_assigned and event = 'document_filed') = 2;
+    assert (select count(*) from client_intake.audit_events where case_id = v_assigned and event = 'staff_download') = 0;
     assert public.client_intake_mac_complete(v_worker, v_job, v_fresh_lease), 'fresh lease did not complete';
     assert public.client_intake_mac_complete(v_worker, v_job, v_fresh_lease), 'completion retry was not idempotent';
     update client_intake.mac_jobs set lease_expires_at = clock_timestamp() - interval '1 second' where id = v_job;
@@ -142,6 +184,59 @@ begin
     assert public.client_intake_mac_claim(v_worker) is null, 'unassigned expired job was reclaimed';
     update client_intake.cases set mac_worker_id = v_other_worker where id = v_revoked;
     assert public.client_intake_mac_claim(v_other_worker) is null, 'reassignment bypassed the original snapshot';
+end;
+$$;
+
+do $$
+declare
+    v_client uuid := gen_random_uuid();
+    v_preparer uuid := gen_random_uuid();
+    v_case uuid := gen_random_uuid();
+    v_worker uuid := gen_random_uuid();
+    v_doc uuid;
+    v_job jsonb;
+    v_job_id uuid;
+    v_lease uuid;
+begin
+    insert into auth.users (id) values (v_client), (v_preparer);
+    insert into client_intake.cases (id, client_id, preparer_id, tax_year)
+    values (v_case, v_client, v_preparer, 2026);
+    set local role service_role;
+    assert not public.client_intake_upload_for_mac(v_client, v_case, 'held.pdf', 'w2', 'application/pdf', 'YWJj', v_worker);
+    reset role;
+    update client_intake.cases set mac_worker_id = v_worker where id = v_case;
+    set local role service_role;
+    assert not public.client_intake_upload_for_mac(v_client, v_case, 'held.pdf', 'w2', 'application/pdf', 'YWJj', null);
+    assert not public.client_intake_upload_for_mac(v_client, v_case, 'held.pdf', 'w2', 'application/pdf', 'YWJj', gen_random_uuid());
+    assert not public.client_intake_upload_for_mac(v_preparer, v_case, 'held.pdf', 'w2', 'application/pdf', 'YWJj', v_worker);
+    assert public.client_intake_upload_for_mac(v_client, v_case, 'held.pdf', 'w2', 'application/pdf', 'YWJj', v_worker);
+    assert public.client_intake_upload_for_mac(v_client, v_case, 'held.pdf', 'w2', 'application/pdf', 'YWJj', v_worker);
+    assert jsonb_array_length(public.client_intake_case(v_client, v_case)->'documents') = 1;
+    v_doc := (public.client_intake_case(v_client, v_case)->'documents'->0->>'id')::uuid;
+    assert not (public.client_intake_case(v_client, v_case)->'documents'->0->>'stored')::boolean;
+    assert public.client_intake_download(v_client, v_case, v_doc) is null, 'client could download held draft file';
+    assert public.client_intake_mac_claim(v_worker) is null, 'Mac could pull before submission';
+    assert public.client_intake_save(v_client, v_case, 'Fixture', '5551234567', 'fixture@example.invalid',
+        'Street', 'City', 'UT', '00000', 'Single', '');
+    reset role;
+
+    update client_intake.cases set mac_worker_id = null where id = v_case;
+    assert not public.client_intake_submit(v_client, v_case), 'holding filed without a worker';
+    update client_intake.cases set mac_worker_id = v_worker where id = v_case;
+    set local role service_role;
+    assert public.client_intake_submit(v_client, v_case);
+    assert public.client_intake_download(v_client, v_case, v_doc) is null;
+    assert public.client_intake_download(v_preparer, v_case, v_doc) is null, 'preparer could download held file';
+    v_job := public.client_intake_mac_claim(v_worker);
+    v_job_id := (v_job->>'jobId')::uuid;
+    v_lease := (v_job->>'leaseId')::uuid;
+    assert public.client_intake_mac_file(gen_random_uuid(), v_job_id, v_lease, v_doc) is null;
+    assert public.client_intake_mac_file(v_worker, v_job_id, v_lease, v_doc)->>'base64' = 'YWJj';
+    assert public.client_intake_mac_filed(v_worker, v_job_id, v_lease, v_doc,
+        v_job->'documents'->0->>'sha256', 'docs/2026/documents/' || v_doc || '.pdf') = 'filed';
+    assert public.client_intake_download(v_preparer, v_case, v_doc) is null;
+    reset role;
+    assert (select data is null from client_intake.documents where id = v_doc), 'original was not purged';
 end;
 $$;
 

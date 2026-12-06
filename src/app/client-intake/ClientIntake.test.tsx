@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ClientIntake } from "./ClientIntake";
 import { Cases } from "./Cases";
+import { SelfService } from "./SelfService";
 import type { PortalCase } from "@/lib/client-intake/store";
 
 const details = {
@@ -10,7 +11,7 @@ const details = {
     street: "1 Fixture Street", city: "Test City", region: "UT", postalCode: "84000",
     filingStatus: "Single", notes: "Synthetic note",
 };
-const doc = { id: "file-1", name: "fixture.pdf", category: "w2", size: 1025 };
+const doc = { id: "file-1", name: "fixture.pdf", category: "w2", size: 1025, stored: true };
 const fetchMock = vi.fn();
 let intake: PortalCase;
 beforeEach(() => {
@@ -34,6 +35,34 @@ async function openIntake() {
 }
 
 describe("portal authentication UI", () => {
+    it("requests a self-service link and verifies it only after the client confirms", async () => {
+        fetchMock.mockResolvedValueOnce(Response.json({ aal: null }));
+        const first = render(<ClientIntake available selfServiceTaxYear={2026} />);
+        await userEvent.type(await screen.findByRole("textbox", { name: "Email address" }), details.email);
+        await userEvent.click(screen.getByRole("button", { name: "Email me a sign-in link" }));
+        await screen.findByText(/open it in this browser/);
+        expect(requested("/auth/send-link")).toHaveLength(1);
+        first.unmount();
+
+        const href = window.location.href;
+        const tokenHash = "a".repeat(56);
+        try {
+            window.history.replaceState(null, "", `#intake-token=${tokenHash}`);
+            fetchMock.mockResolvedValueOnce(Response.json({ aal: null }));
+            render(<ClientIntake available selfServiceTaxYear={2026} />);
+            await screen.findByRole("heading", { name: "Confirm sign-in" });
+            expect(requested("/auth/verify-link")).toHaveLength(0);
+            fetchMock.mockResolvedValueOnce(Response.json({ factor: "existing-factor" }));
+            await userEvent.click(screen.getByRole("button", { name: "Continue sign-in" }));
+            await screen.findByRole("button", { name: "Start or resume intake" });
+            expect(JSON.parse(requested("/auth/verify-link")[0][1].body)).toEqual({ tokenHash });
+            expect(window.location.hash).toBe("");
+            expect(requested("/cases")).toHaveLength(0);
+        } finally {
+            window.history.replaceState(null, "", href);
+        }
+    });
+
     it("makes no requests on the wrong host or when configuration is unavailable", () => {
         render(<ClientIntake available={false} />);
         expect(screen.getByRole("heading", { name: "Client intake is unavailable" })).toBeVisible();
@@ -111,6 +140,19 @@ describe("portal authentication UI", () => {
     });
 });
 
+it("starts a private draft without an authenticator prompt and keeps it locked until passkey verification", async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+        if (url.endsWith("/cases/start")) return Response.json({ caseId: "case-1" });
+        return Response.json({ error: "Locked" }, { status: 403 });
+    });
+    render(<SelfService onExpired={vi.fn()} taxYear={2026} />);
+    await userEvent.click(screen.getByRole("button", { name: "Start or resume intake" }));
+    expect(await screen.findByRole("button", { name: "Continue with passkey" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: /Submit intake|Upload document/ })).not.toBeInTheDocument();
+    expect(requested("/passkey/options")).toHaveLength(0);
+    expect(requested("/cases/start")).toHaveLength(1);
+});
+
 describe("private case journeys", () => {
     it("retries a failed list request and explains an empty assignment", async () => {
         fetchMock.mockRejectedValueOnce(new Error("offline"));
@@ -137,18 +179,74 @@ describe("private case journeys", () => {
         await userEvent.click(screen.getByRole("button", { name: "Submit intake" }));
         await screen.findByText("Intake submitted. Your preparer can now review it.");
         expect(requested("/submit")).toHaveLength(1);
+        expect(requested("/details")).toHaveLength(1);
+        expect(JSON.parse(requested("/submit")[0][1].body)).toMatchObject({ fullName: "Changed Fixture" });
         expect(screen.queryByRole("textbox", { name: "Full name" })).not.toBeInTheDocument();
         await userEvent.click(screen.getByRole("button", { name: "All intakes" }));
         expect(screen.getByText("Submitted · Your intake")).toBeVisible();
     });
-    it("keeps unsaved details when saving is rejected and never submits them", async () => {
+    it("keeps unsaved details when final validation is rejected", async () => {
         render(<Cases onExpired={vi.fn()} />);
         await openIntake();
         fetchMock.mockResolvedValueOnce(Response.json({ error: "Please correct the phone" }, { status: 400 }));
         await userEvent.click(screen.getByRole("button", { name: "Submit intake" }));
         expect(await screen.findByRole("alert")).toHaveTextContent("Please correct the phone");
         expect(screen.getByRole("textbox", { name: "Full name" })).toHaveValue(details.fullName);
-        expect(requested("/submit")).toHaveLength(0);
+        expect(requested("/submit")).toHaveLength(1);
+        expect(requested("/details")).toHaveLength(0);
+    });
+    it("recovers a lost submit response by retrying the same final details without a separate save", async () => {
+        render(<Cases onExpired={vi.fn()} />);
+        await openIntake();
+        fireEvent.change(screen.getByRole("textbox", { name: /^Notes for your preparer/ }), { target: { value: "Final synthetic note" } });
+        const original = fetchMock.getMockImplementation()!;
+        let lost = true;
+        fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+            if (url.endsWith("/submit")) {
+                intake = { ...intake, status: "submitted", details: JSON.parse(String(init.body)) };
+                if (lost) { lost = false; throw new Error("lost response after commit"); }
+            }
+            return original(url, init);
+        });
+        await userEvent.click(screen.getByRole("button", { name: "Submit intake" }));
+        expect(await screen.findByRole("alert")).toHaveTextContent("Check your connection");
+        expect(screen.getByRole("textbox", { name: /^Notes for your preparer/ })).toHaveValue("Final synthetic note");
+        await userEvent.click(screen.getByRole("button", { name: "Submit intake" }));
+        await screen.findByText("Intake submitted. Your preparer can now review it.");
+        expect(requested("/details")).toHaveLength(0);
+        const attempts = requested("/submit");
+        expect(attempts).toHaveLength(2);
+        expect(attempts[0][1].body).toBe(attempts[1][1].body);
+        expect(screen.queryByRole("button", { name: "Submit intake" })).not.toBeInTheDocument();
+    });
+    it.each(["upload", "refresh"])("preserves the selected file after a lost %s response for a safe retry", async failure => {
+        render(<Cases onExpired={vi.fn()} />);
+        await openIntake();
+        await userEvent.selectOptions(screen.getByLabelText("Document type"), "w2");
+        const file = new File(["%PDF-1.7 fixture"], "fixture.pdf", { type: "application/pdf" });
+        const input = screen.getByLabelText("File") as HTMLInputElement;
+        await userEvent.upload(input, file);
+        expect(input.files?.[0]).toBe(file);
+        const original = fetchMock.getMockImplementation()!;
+        let lost = true;
+        fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+            if (url.endsWith("/documents")) {
+                intake = { ...intake, documents: [doc] } as unknown as PortalCase;
+                if (failure === "upload" && lost) { lost = false; throw new Error("lost upload response"); }
+            }
+            if (url.endsWith("/cases/case-1") && failure === "refresh" && lost) {
+                lost = false; throw new Error("lost refresh response");
+            }
+            return original(url, init);
+        });
+        fireEvent.submit(screen.getByRole("button", { name: "Upload document" }).closest("form")!);
+        expect(await screen.findByRole("alert")).toHaveTextContent("Check your connection");
+        expect(input.files?.[0]).toBe(file);
+        expect(screen.getByLabelText("Document type")).toHaveValue("w2");
+        fireEvent.submit(screen.getByRole("button", { name: "Upload document" }).closest("form")!);
+        await screen.findByText("Document uploaded.");
+        expect(requested("/documents")).toHaveLength(2);
+        expect(screen.getAllByRole("link", { name: "fixture.pdf" })).toHaveLength(1);
     });
     it.each(["client", "preparer"] as const)("renders submitted %s cases as read-only with same-origin downloads", async role => {
         intake = { ...intake, status: "submitted", role, documents: [doc] } as unknown as PortalCase;
@@ -159,6 +257,14 @@ describe("private case journeys", () => {
         expect(screen.getByRole("link", { name: "fixture.pdf" })).toHaveAttribute("href", "/client-intake/api/cases/case-1/documents/file-1");
         expect(screen.getByRole("link", { name: "fixture.pdf" })).toHaveAttribute("download");
         expect(screen.queryByRole("button", { name: /Remove|Submit intake|Save details/ })).not.toBeInTheDocument();
+    });
+    it.each(["client", "preparer"] as const)("keeps a filed document listed without a download or status message for the %s", async role => {
+        intake = { ...intake, status: "submitted", role, documents: [{ ...doc, stored: false }] } as unknown as PortalCase;
+        render(<Cases onExpired={vi.fn()} />);
+        await openIntake();
+        expect(screen.getByText("fixture.pdf")).toBeVisible();
+        expect(screen.queryByRole("link", { name: "fixture.pdf" })).not.toBeInTheDocument();
+        expect(screen.queryByText(/filed|archived|transferred/i)).not.toBeInTheDocument();
     });
     it("removes a document, refreshes server state and preserves the intake selection", async () => {
         intake = { ...intake, documents: [doc] } as unknown as PortalCase;

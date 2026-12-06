@@ -53,7 +53,7 @@ export function Cases({ onExpired }: { onExpired: () => void }) {
     }
 
     const path = intake ? 'cases/' + intake.id : '';
-    const editable = intake?.role === 'client' && intake.status === 'draft';
+    const editable = intake?.role === 'client' && intake.status === 'draft' && !intake.selfService;
 
     function save(event: FormEvent<HTMLFormElement>) {
         if (!intake) return;
@@ -61,8 +61,7 @@ export function Cases({ onExpired }: { onExpired: () => void }) {
         const values = Object.fromEntries(new FormData(event.currentTarget));
         const final = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'final';
         void run(async () => {
-            await portalRequest(path + '/details', post(values));
-            if (final) await portalRequest(path + '/submit', post());
+            await portalRequest(path + (final ? '/submit' : '/details'), post(values));
             await load(intake.id);
             setNotice(final ? 'Intake submitted. Your preparer can now review it.' : 'Contact and filing details saved.');
         });
@@ -73,7 +72,7 @@ export function Cases({ onExpired }: { onExpired: () => void }) {
         event.preventDefault();
         const form = event.currentTarget;
         const values = new FormData(form);
-        const file = values.get('file');
+        const file = (form.elements.namedItem('file') as HTMLInputElement).files?.[0];
         if (!(file instanceof File) || file.size === 0 || file.size > maxDocumentSize) {
             setError('Choose a non-empty file no larger than 5 MB.');
             return;
@@ -83,8 +82,8 @@ export function Cases({ onExpired }: { onExpired: () => void }) {
                 method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream',
                     'X-Filename': encodeURIComponent(file.name), 'X-Document-Category': String(values.get('category')) },
             });
-            form.reset();
             await load(intake.id);
+            form.reset();
             setNotice('Document uploaded.');
         });
     }
@@ -108,6 +107,7 @@ export function Cases({ onExpired }: { onExpired: () => void }) {
             <section className={panel} aria-labelledby="details-heading">
                 <h3 id="details-heading" className="font-heading text-xl font-semibold">Contact and filing details</h3>
                 {editable ? <form id="intake-details" key={intake.id} className="mt-4" onSubmit={save}>
+                    <fieldset disabled={busy}>
                     <p className="mb-4 text-slate-700">All fields except notes are required. Save your progress if you’re still gathering documents.</p>
                     <div className="grid gap-4 sm:grid-cols-2">
                         {fields.map(([name, label, type, autoComplete, maxLength]) => <label key={name} className="block space-y-1.5"><span className="font-medium">{label}</span>
@@ -119,6 +119,7 @@ export function Cases({ onExpired }: { onExpired: () => void }) {
                             <textarea className={control} name="notes" rows={3} maxLength={1500} aria-describedby="intake-notes-help" defaultValue={intake.details?.notes} /></label>
                     </div>
                     <button type="submit" className={secondary + ' mt-4'} disabled={busy}>Save details</button>
+                    </fieldset>
                 </form> : intake.details && <dl className="mt-4 grid gap-3 break-words sm:grid-cols-2">
                     {fields.map(([name, label]) => <div key={name}><dt className="font-medium">{label}</dt><dd className="text-slate-700">{intake.details?.[name]}</dd></div>)}
                     <div><dt className="font-medium">Filing status</dt><dd className="text-slate-700">{intake.details.filingStatus}</dd></div>
@@ -128,19 +129,23 @@ export function Cases({ onExpired }: { onExpired: () => void }) {
             <section className={panel} aria-labelledby="document-heading">
                 <h3 id="document-heading" className="font-heading text-xl font-semibold">Tax documents</h3>
                 {intake.documents.length > 0 ? <ul className="mt-3 divide-y divide-slate-200">{intake.documents.map((file) => <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <div className="min-w-0 flex-1 basis-52 break-words"><a className="font-medium text-brand-800 underline underline-offset-4" href={`/client-intake/api/${path}/documents/${file.id}`} download>{file.name}</a><p className="text-sm text-slate-700">{documentCategories[file.category]} · {Math.ceil(file.size / 1024)} KB</p></div>
+                    <div className="min-w-0 flex-1 basis-52 break-words">{file.stored !== false
+                        ? <a className="font-medium text-brand-800 underline underline-offset-4" href={`/client-intake/api/${path}/documents/${file.id}`} download>{file.name}</a>
+                        : <span className="font-medium">{file.name}</span>}<p className="text-sm text-slate-700">{documentCategories[file.category]} · {Math.ceil(file.size / 1024)} KB</p></div>
                     {editable && <button type="button" className={secondary} disabled={busy} aria-label={'Remove ' + file.name} onClick={() => { void run(async () => {
                         await portalRequest(path + '/documents/' + file.id, { method: 'DELETE' }); await load(intake.id); setNotice('Document removed.');
                     }); }}>Remove</button>}
                 </li>)}</ul> : <p className="mt-2 text-slate-700">No documents {editable ? 'uploaded yet' : 'were included'}.</p>}
                 {editable && (intake.documents.length >= maxDocuments ? <p className="mt-4">This intake has reached its 12-document limit. Remove a file before adding another.</p> :
                     <form className="mt-4 space-y-4 border-t border-slate-200 pt-4" onSubmit={upload}>
+                        <fieldset disabled={busy} className="space-y-4">
                         <p id="intake-file-help" className="text-slate-700">Upload W-2s, 1099s, prior returns, or supporting records. PDF, JPG, or PNG; up to 5 MB each and 12 documents total.</p>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <label className="block space-y-1.5"><span className="font-medium">Document type</span><select className={control} name="category" required defaultValue=""><option value="" disabled>Choose a type</option>{Object.entries(documentCategories).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}</select></label>
                             <label className="block space-y-1.5"><span className="font-medium">File</span><input className={control + ' file:mr-2 file:border-0 file:bg-brand-50 file:text-brand-900'} type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" aria-describedby="intake-file-help" required /></label>
                         </div>
                         <button className={secondary} disabled={busy}>Upload document</button>
+                        </fieldset>
                     </form>)}
             </section>
             {editable && <section className={panel} aria-labelledby="submit-heading">

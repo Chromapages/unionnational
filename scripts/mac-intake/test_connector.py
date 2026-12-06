@@ -20,6 +20,8 @@ import connector
 RAW = b"%PDF-1.4\nsynthetic fixture\n"
 TOKEN = "ab" * 32
 KEY = "synthetic-hermes-key"
+OPENBOT_TOKEN = "cd" * 32
+CHIEF = "agent-aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa"
 JOB_ID = "aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa"
 CLIENT_ID = "bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb"
 CASE_ID = "cccccccc-1111-4111-8111-cccccccccccc"
@@ -56,6 +58,18 @@ class LoopbackHandler(http.server.BaseHTTPRequestHandler):
 
     def handle_request(self):
         fixture = self.server.fixture
+        if self.path == f"/v1/agents/{CHIEF}/messages" and self.command == "POST":
+            if self.headers.get("Authorization") != f"Bearer {OPENBOT_TOKEN}":
+                return self.respond(401, {})
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            fixture.handoff_requests.append(body)
+            fixture.handoffs.setdefault(body["clientMessageId"], body)
+            if fixture.drop_notice_ack:
+                self.close_connection = True
+                return
+            return self.respond(202, {"messageId": "message-1", "deliveries": [{
+                "id": "delivery-1", "recipientAgentId": CHIEF, "status": "queued", "position": 1,
+            }]})
         fixture.requests.append((self.command, self.path, self.headers.get("Authorization"),
                                  self.headers.get("X-Intake-Lease")))
         path = connector.API
@@ -76,6 +90,12 @@ class LoopbackHandler(http.server.BaseHTTPRequestHandler):
             return self.respond(200, {"choices": [{"finish_reason": "stop", "message": message}]})
         if self.headers.get("Authorization") != f"Bearer {TOKEN}":
             return self.respond(401, {})
+        if self.path == path + "/access-notices" and self.command == "GET":
+            notices = [] if fixture.access_notice_ack else [{"id": CASE_ID, "kind": "recovery"}]
+            return self.respond(200, {"requests": notices})
+        if self.path == path + f"/access-notices/{CASE_ID}" and self.command == "POST":
+            fixture.access_notice_ack = True
+            return self.respond(200, {"ok": True})
         if self.path == path + "/claim" and self.command == "POST":
             if self.headers.get("X-Intake-Lease") is not None:
                 return self.respond(400, {})
@@ -87,9 +107,23 @@ class LoopbackHandler(http.server.BaseHTTPRequestHandler):
         if self.path == lease_path + "/renew" and self.command == "POST":
             return self.respond(200, {"ok": True})
         if self.path == lease_path + f"/documents/{DOCUMENT_ID}" and self.command == "GET":
+            if fixture.filing:
+                return self.respond(404, {})
             return self.respond(200, fixture.original, "application/octet-stream")
+        if self.path == lease_path + f"/documents/{DOCUMENT_ID}" and self.command == "POST":
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            original = fixture.final / "documents" / f"{DOCUMENT_ID}.pdf"
+            if not original.is_file() or hashlib.sha256(original.read_bytes()).hexdigest() != body["sha256"]:
+                return self.respond(409, {})
+            if body["path"] != f"docs/2025/documents/{DOCUMENT_ID}.pdf":
+                return self.respond(409, {})
+            fixture.filing = body
+            if fixture.drop_filing_ack:
+                self.close_connection = True
+                return
+            return self.respond(200, {"ok": True})
         if self.path == lease_path + "/complete" and self.command == "POST":
-            if not fixture.final.is_dir() or not (fixture.final / "report.txt").is_file():
+            if not fixture.filing or not (fixture.notice.is_file() or fixture.sent.is_file()):
                 return self.respond(409, {})
             if fixture.drop_ack:
                 self.close_connection = True
@@ -107,13 +141,24 @@ class ConnectorTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name).resolve()
         self.root.chmod(0o700)
-        self.final = self.root / CLIENT_ID / "2025"
-        self.stage = self.root / CLIENT_ID / f".case-{CASE_ID}.staging"
+        client = self.root / "Approved Synthetic Client"
+        client.mkdir(mode=0o700)
+        (self.root / "clients.json").write_text(json.dumps({CLIENT_ID: client.name}), encoding="utf-8")
+        (self.root / "clients.json").chmod(0o600)
+        self.final = client / "docs" / "2025"
+        self.stage = self.final.parent / f".case-{CASE_ID}.staging"
+        self.notice = self.root / ".intake-handoffs" / f"{CASE_ID}.json"
+        self.sent = self.notice.with_suffix(".sent")
         self.job = job_fixture()
         self.original = RAW
         self.requests = []
         self.chats = []
-        self.drop_ack = self.hermes_error = self.unsafe_model = self.tool_call = self.redirect = False
+        self.handoff_requests = []
+        self.handoffs = {}
+        self.filing = None
+        self.drop_notice_ack = False
+        self.access_notice_ack = False
+        self.drop_ack = self.drop_filing_ack = self.hermes_error = self.unsafe_model = self.tool_call = self.redirect = False
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), LoopbackHandler)
         server.fixture = self
         worker = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
@@ -122,17 +167,25 @@ class ConnectorTests(unittest.TestCase):
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         endpoint = f"http://127.0.0.1:{server.server_port}"
+        automation = self.root / "automation"
+        automation.mkdir(mode=0o700)
+        for name, value in (("url", endpoint), ("token", OPENBOT_TOKEN)):
+            path = automation / name
+            path.write_text(value, encoding="ascii")
+            path.chmod(0o600)
         self.env = {"UNT_INTAKE_LOCAL_TEST": "true", "UNT_INTAKE_VAULT": str(self.root),
-                    "UNT_INTAKE_PORTAL_ORIGIN": endpoint, "UNT_INTAKE_HERMES_ORIGIN": endpoint,
-                    "UNT_INTAKE_MAC_TOKEN": TOKEN, "UNT_INTAKE_HERMES_KEY": KEY}
+                     "UNT_INTAKE_PORTAL_ORIGIN": endpoint, "UNT_INTAKE_HERMES_ORIGIN": endpoint,
+                     "UNT_INTAKE_MAC_TOKEN": TOKEN, "UNT_INTAKE_HERMES_KEY": KEY,
+                     "UNT_INTAKE_OPENBOT_AGENT_ID": CHIEF, "OPENBOT_AUTOMATION_DIR": str(automation)}
 
-    def once(self):
+    def once(self, *, scan_error=None):
         stderr = io.StringIO()
         with (patch.dict(os.environ, self.env, clear=True), patch.object(sys, "argv", ["connector", "--once"]),
               patch.object(connector, "run_tool", return_value=(None, "required local tool is not installed")),
+              patch.object(connector, "scan_originals", side_effect=scan_error),
               redirect_stderr(stderr)):
             status = connector.main()
-        for secret in (TOKEN, KEY, self.job["details"]["fullName"], self.job["details"]["email"], "Example W-2.PDF"):
+        for secret in (TOKEN, KEY, OPENBOT_TOKEN, "Synthetic Name", "example@example.invalid", "Example W-2.PDF"):
             self.assertNotIn(secret, stderr.getvalue())
         return status
 
@@ -159,9 +212,69 @@ class ConnectorTests(unittest.TestCase):
         self.job["leaseId"] = OTHER_LEASE_ID
         self.requests.clear()
         self.assertEqual(self.once(), 0)
-        self.assertEqual(self.paths(), ["claim", "renew", "complete"])
+        self.assertEqual(self.paths(), ["claim", "renew", DOCUMENT_ID, "complete"])
         self.assertEqual(self.requests[-1][-1], OTHER_LEASE_ID)
         self.assertEqual(len(self.chats), 1)
+
+    def test_lost_filing_response_retries_without_downloading_purged_bytes(self):
+        self.drop_filing_ack = True
+        self.assertEqual(self.once(), 1)
+        self.assertIsNotNone(self.filing)
+        self.assertFalse(self.notice.exists())
+        self.drop_filing_ack = False
+        self.job["leaseId"] = OTHER_LEASE_ID
+        self.requests.clear()
+        self.assertEqual(self.once(), 0)
+        self.assertFalse(any(method == "GET" for method, *_ in self.requests))
+        self.assertEqual(json.loads(self.sent.read_bytes()), {
+            "event": "intake_documents_filed", "caseId": CASE_ID,
+        })
+        self.assertEqual(len(self.handoffs), 1)
+
+    def test_lost_notification_response_retries_same_message_after_job_completion(self):
+        self.drop_notice_ack = True
+        self.assertEqual(self.once(), 1)
+        self.assertTrue(self.notice.is_file())
+        self.assertEqual(len(self.handoffs), 1)
+        self.drop_notice_ack = False
+        self.job = None
+        self.assertEqual(self.once(), 0)
+        self.assertTrue(self.sent.is_file())
+        self.assertEqual(self.handoff_requests[0], self.handoff_requests[1])
+        self.assertEqual(len(self.handoffs), 1)
+        message = self.handoff_requests[1]["text"]
+        self.assertIn(CASE_ID, message)
+        for private in ("Synthetic Name", "example@example.invalid", "Example W-2.PDF", str(self.root)):
+            self.assertNotIn(private, message)
+
+    def test_access_notice_is_acknowledged_only_after_openbot_accepts_it(self):
+        self.env["UNT_INTAKE_ACCESS_NOTICES"] = "true"
+        self.job = None
+        self.drop_notice_ack = True
+        self.assertEqual(self.once(), 1)
+        self.assertFalse(self.access_notice_ack)
+        self.drop_notice_ack = False
+        self.assertEqual(self.once(), 0)
+        self.assertTrue(self.access_notice_ack)
+        self.assertEqual(self.once(), 0)
+        self.assertEqual(len(self.handoffs), 1)
+        self.assertEqual(len(self.handoff_requests), 2)
+        self.assertEqual(self.handoff_requests[0], self.handoff_requests[1])
+        self.assertEqual(self.handoff_requests[0]["clientMessageId"], f"intake-access-{CASE_ID}")
+        self.assertNotIn("example@example.invalid", self.handoff_requests[0]["text"])
+
+    def test_scan_failure_leaves_supabase_bytes_unacknowledged(self):
+        self.assertEqual(self.once(scan_error=connector.IntakeError("Synthetic scan failure.")), 1)
+        self.assertIsNone(self.filing)
+        self.assertFalse(self.notice.exists())
+        self.assertFalse(self.final.exists())
+        self.assertEqual(self.chats, [])
+
+    def test_missing_folder_mapping_stops_before_downloading(self):
+        (self.root / "clients.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(self.once(), 1)
+        self.assertEqual(self.paths(), ["claim", "renew"])
+        self.assertIsNone(self.filing)
 
     def test_failed_report_leaves_only_verified_originals_and_resumes(self):
         self.hermes_error = True
@@ -173,7 +286,7 @@ class ConnectorTests(unittest.TestCase):
         self.hermes_error = False
         self.requests.clear()
         self.assertEqual(self.once(), 0)
-        self.assertNotIn(DOCUMENT_ID, self.paths())
+        self.assertFalse(any(method == "GET" for method, *_ in self.requests))
         self.assertEqual((self.final / "documents" / staged_raw.name).read_bytes(), RAW)
         self.assertNotEqual(self.chats[0][0], self.chats[1][0])
         session, request = self.chats[1]
@@ -235,13 +348,14 @@ class ConnectorTests(unittest.TestCase):
         self.drop_ack = True
         self.assertEqual(self.once(), 1)
         self.final.rename(self.stage)
+        self.filing = None
         (self.stage / "report.txt").rename(self.stage / ".report-ready")
         self.drop_ack = False
         self.requests.clear()
         self.assertEqual(self.once(), 0)
         self.assertTrue((self.final / "report.txt").is_file())
         self.assertFalse((self.final / ".report-ready").exists())
-        self.assertEqual(self.paths(), ["claim", "renew", "complete"])
+        self.assertEqual(self.paths(), ["claim", "renew", "renew", DOCUMENT_ID, "complete"])
 
     def test_portal_redirect_is_not_followed(self):
         self.redirect = True
