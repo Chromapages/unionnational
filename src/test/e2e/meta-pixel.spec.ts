@@ -16,17 +16,17 @@ type SdkWindow = Window & { fbq?: BrowserPixel; __metaFixtureCommands?: unknown[
 test.use({ serviceWorkers: "block" });
 test.describe.configure({ timeout: 120_000 });
 
-async function observeMeta(page: Page, grant = true) {
+async function observeMeta(page: Page, grant = true, { seedOptionalChoice = true } = {}) {
     if (mode !== "enabled" && mode !== "disabled") throw new Error("Run through scripts/test-shop-privacy.mjs --meta-pixel=<mode>");
-    await page.addInitScript(({ grant }) => {
+    await page.addInitScript(({ grant, seedOptionalChoice }) => {
         const grantedAt = Date.now(), expiresAt = grantedAt + 600_000;
-        if (!localStorage.getItem("unt-optional-tracking")) {
+        if (seedOptionalChoice && !localStorage.getItem("unt-optional-tracking")) {
             localStorage.setItem("unt-optional-tracking", JSON.stringify({ version: 1, allowed: !grant, expiresAt }));
         }
         if (grant && !localStorage.getItem("unt-meta-consent")) {
             localStorage.setItem("unt-meta-consent", JSON.stringify({ version: 1, purpose: "meta_advertising", allowed: true, grantedAt, expiresAt }));
         }
-    }, { grant });
+    }, { grant, seedOptionalChoice });
     const requests: string[] = [];
     page.on("request", request => {
         if (metaHost.test(new URL(request.url()).hostname)) requests.push(request.url());
@@ -135,6 +135,7 @@ test("only reviewed tags and an origin-only referral qualify", async ({ page, ba
     await expect(page).toHaveURL(landing);
     expect(await page.evaluate(() => document.referrer)).toBe(`${referrer}/`);
     await expect.poll(() => metaCommands(page)).toEqual([...bootstrap("/en/about"), view("/en/about")]);
+    await expect(page.locator("main a[data-analytics='strategy_call_cta']").first()).toHaveAttribute("href", /[?&]utm_campaign=public-site(?:&|$)/);
     await page.goto(`${referrer}/full`);
     await page.getByRole("link", { name: "About fixture" }).click();
     await expect(page).toHaveURL(landing);
@@ -157,11 +158,12 @@ for (const { locale, messages, opener } of [
         await expect.poll(() => metaCommands(page)).toEqual([...bootstrap(path), view(path)]);
         expect(requests).toEqual([metaSdk]);
         expect(await page.evaluate(() => localStorage.getItem("unt-meta-consent"))).toBeNull();
-        await expect(page.locator("#cookie-consent-description")).toContainText(messages.CookieConsent.metaDefault);
+        await expect(page.locator("#cookie-consent-description")).toHaveCount(0);
         await page.getByRole("button", { name: opener }).first().press("Enter");
         const dialog = page.getByRole("dialog");
         await expect(dialog.getByRole("heading", { name: messages.MetaConsent.heading })).toBeVisible();
         await expect(dialog.getByRole("region", { name: messages.MetaConsent.heading }).getByRole("status")).toContainText(messages.MetaConsent.defaultEnabled);
+        await expect(dialog.getByRole("button", { name: messages.MetaConsent.allow })).toHaveCount(0);
         expect(await page.evaluate(() => JSON.parse(localStorage.getItem("unt-optional-tracking") || "null").allowed)).toBe(true);
         await Promise.all([
             page.waitForEvent("framenavigated", frame => frame === page.mainFrame()),
@@ -180,12 +182,13 @@ for (const { locale, messages, opener } of [
 
     test(`${locale}: Essential Only stops default tracking and preserves the denial on reload`, async ({ page }) => {
         test.skip(mode === "disabled", "Requires the enabled local fixture");
-        const requests = await observeMeta(page, false);
+        const requests = await observeMeta(page, false, { seedOptionalChoice: false });
         const path = `/${locale}/about`;
         if (locale === "es") await page.setViewportSize({ width: 390, height: 900 });
         await page.route(metaSdk, route => route.fulfill({ contentType: "application/javascript", body: metaSdkFixture }));
         await page.goto(path);
         await expect.poll(() => metaCommands(page)).toEqual([...bootstrap(path), view(path)]);
+        await expect(page.locator("#cookie-consent-description")).toHaveText(messages.CookieConsent.description);
         await Promise.all([
             page.waitForEvent("framenavigated", frame => frame === page.mainFrame()),
             page.getByRole("button", { name: messages.CookieConsent.essentialOnly, exact: true }).click(),

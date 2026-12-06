@@ -92,13 +92,10 @@
     },
     "CookieConsent": {
         "title": "Preferencias de Privacidad y Cookies",
-        "description": "Utilizamos cookies esenciales para el funcionamiento del sitio y herramientas analíticas opcionales para evaluar el rendimiento de nuestras estrategias fiscales. Puede modificar sus preferencias en cualquier momento.",
-        "acceptAll": "Aceptar Todas",
-        "allowMetaAndTools": "Activar la medición de Meta y otras herramientas opcionales",
+        "description": "Las cookies esenciales permiten que el sitio funcione. La analítica y el chat opcionales nos ayudan a entender cómo se usa el sitio y a responder preguntas. Puede cambiar sus opciones en las Preferencias de privacidad del pie de página.",
+        "acceptAll": "Activar la analítica y el chat opcionales",
         "essentialOnly": "Solo Esenciales",
-        "preferences": "Preferencias",
-        "metaDefault": "La medición publicitaria de Meta está activada de forma predeterminada en las páginas públicas elegibles, salvo que usted la haya desactivado. Solo Esenciales la desactiva junto con las demás herramientas opcionales. Puede cambiar Meta por separado en el pie de página.",
-        "footerPreferences": "Preferencias de privacidad"
+        "preferences": "Preferencias"
     },
     "MetaConsent": {
         "heading": "Medición publicitaria de Meta",

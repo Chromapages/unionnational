@@ -3,8 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { getTrackingChoice, setTrackingChoice, subscribeTrackingChoice } from "@/lib/analytics/privacy";
-import { getMetaConsentStatus, setMetaConsent, subscribeMetaConsent } from "@/lib/analytics/meta-consent";
-import { getMetaLoadedPath, isolateMetaDocument } from "@/components/seo/MetaPixel";
+import { setMetaConsent } from "@/lib/analytics/meta-consent";
 import { usePathname } from "@/i18n/navigation";
 import { useContactDraftNavigation } from "@/components/contact/ContactDraftNavigation";
 import { Button } from "@/components/ui/Button";
@@ -37,28 +36,19 @@ export function CookieConsentBanner({ placement = "floating" }: { placement?: "f
     const pathname = usePathname();
     const navigation = useContactDraftNavigation();
     const choice = useSyncExternalStore<boolean | null | undefined>(subscribeTrackingChoice, getTrackingChoice, () => undefined);
-    const metaStatus = useSyncExternalStore(subscribeMetaConsent, getMetaConsentStatus, () => "undecided");
     const [saveError, setSaveError] = useState(false);
 
     const inline = placement === "contact-inline";
-    const needsChoice = choice === null || (meta && metaStatus === "default");
-    if ((!needsChoice && !saveError) || (!inline && pathname === "/contact")) return null;
+    if ((choice !== null && !saveError) || (!inline && pathname === "/contact")) return null;
 
     function choose(allowed: boolean) {
-        let reloadMeta = false;
-        if (meta) {
-            const prior = getMetaConsentStatus();
-            const result = setMetaConsent(allowed);
-            setSaveError(result === "unsaved");
-            // Do not trigger a legacy-tool reload that would discard an unsaved Meta opt-out.
-            if (result === "unsaved") return;
-            reloadMeta = allowed && prior !== "default" && prior !== "granted" && result === "saved" && Boolean(getMetaLoadedPath());
+        if (!allowed && meta) {
+            const unsaved = setMetaConsent(false) === "unsaved";
+            setSaveError(unsaved);
+            // Keep the notice open so a visitor can retry a failed opt-out.
+            if (unsaved) return;
         }
         setTrackingChoice(allowed);
-        if (reloadMeta) {
-            isolateMetaDocument(window.location.href);
-            return;
-        }
         if (inline) {
             const target = navigation?.getProtection().kind === "draft" ? "[data-contact-stage]" : "[data-contact-intro]";
             document.querySelector<HTMLElement>(`[data-contact-scope] ${target}`)?.focus();
@@ -72,7 +62,7 @@ export function CookieConsentBanner({ placement = "floating" }: { placement?: "f
             <div className={inline ? "mx-auto max-w-7xl" : undefined}>
             <h2 id="cookie-consent-title" className="font-heading text-lg font-semibold">{t("title")}</h2>
             <p ref={measureFloatingNotice} id="cookie-consent-description" className="mt-2 text-sm leading-relaxed text-brand-50">
-                {t("description")}{meta && <> {t("metaDefault")} <a href="#site-footer" className="underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300">{t("footerPreferences")}</a></>}
+                {t("description")}
             </p>
             {saveError && <p role="alert" className="mt-2 text-sm font-semibold">{metaText("unavailable")}</p>}
             <div className={inline ? "mt-4 grid max-w-md grid-cols-2 gap-3" : "mt-4 grid grid-cols-2 gap-3"}>
@@ -80,7 +70,7 @@ export function CookieConsentBanner({ placement = "floating" }: { placement?: "f
                     {t("essentialOnly")}
                 </Button>
                 <Button unstyled type="button" onClick={() => choose(true)} className="min-h-11 min-w-0 rounded-md border border-gold-500 px-2 py-2 text-sm font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300">
-                    {t(meta ? "allowMetaAndTools" : "acceptAll")}
+                    {t("acceptAll")}
                 </Button>
             </div>
             </div>

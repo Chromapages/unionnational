@@ -21,15 +21,15 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 describe("tracking choices", () => {
-    it("discloses default-on Meta and records both banner choices", () => {
+    it("opts out of Meta only for Essential Only, never opts in from the banner", () => {
         render(<CookieConsentBanner />);
-        expect(screen.getByText(/metaDefault/)).toBeVisible();
+        expect(screen.queryByText(/metaDefault/)).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "acceptAll" }));
+        expect(mocks.tracking).toHaveBeenLastCalledWith(true);
+        expect(mocks.metaSave).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole("button", { name: "essentialOnly" }));
         expect(mocks.tracking).toHaveBeenLastCalledWith(false);
         expect(mocks.metaSave).toHaveBeenLastCalledWith(false);
-        fireEvent.click(screen.getByRole("button", { name: "allowMetaAndTools" }));
-        expect(mocks.tracking).toHaveBeenLastCalledWith(true);
-        expect(mocks.metaSave).toHaveBeenLastCalledWith(true);
     });
     it("uses the non-Meta label and suppresses decided or floating Contact notices", () => {
         mocks.config = false;
@@ -82,9 +82,14 @@ describe("separate Meta preference controls", () => {
         expect(mocks.metaSave).toHaveBeenCalledWith(false);
         expect(mocks.isolate).not.toHaveBeenCalled();
     });
+    it.each(["default", "granted"])("does not prompt to enable active Meta measurement: %s", status => {
+        mocks.metaStatus = status;
+        render(<MetaConsentControls />);
+        expect(screen.queryByRole("button", { name: "allow" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "deny" })).toBeEnabled();
+    });
     it.each([
-        ["default", "saved", true, false], ["denied", "saved", true, true], ["granted", "saved", true, false],
-        ["denied", "unsaved", true, false], ["denied", "saved", false, false],
+        ["denied", "saved", true, true], ["denied", "unsaved", true, false], ["denied", "saved", false, false],
     ] as const)("isolates a loaded document only for a newly saved grant: %s/%s/%s", (prior, saved, loaded, isolate) => {
         mocks.metaStatus = prior; mocks.metaSave.mockReturnValue(saved); mocks.loaded = loaded;
         render(<MetaConsentControls />);

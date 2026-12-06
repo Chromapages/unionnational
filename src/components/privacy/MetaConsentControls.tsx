@@ -18,6 +18,7 @@ function MetaConsentOptions() {
     const headingId = useId();
     const status = useSyncExternalStore(subscribeMetaConsent, getMetaConsentStatus, () => "undecided");
     const [saveError, setSaveError] = useState(false);
+    const active = status === "default" || status === "granted";
 
     function choose(allowed: boolean) {
         const prior = getMetaConsentStatus();
@@ -35,7 +36,7 @@ function MetaConsentOptions() {
             : <p role="status" className="mt-2 text-sm font-semibold">{t(status === "default" ? "defaultEnabled" : status === "granted" ? "enabled" : "disabled")}</p>}
         <div className="mt-3 flex flex-wrap gap-3">
             <Button type="button" onClick={() => choose(false)}>{t("deny")}</Button>
-            <Button type="button" variant="outline" onClick={() => choose(true)}>{t("allow")}</Button>
+            {!active && <Button type="button" variant="outline" onClick={() => choose(true)}>{t("allow")}</Button>}
         </div>
     </section>;
 }

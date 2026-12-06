@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,9 +9,9 @@ import { getMetaConsentStatus, META_CONSENT_KEY, setMetaConsent } from '@/lib/an
 import en from '@/messages/en.json';
 import es from '@/messages/es.json';
 
-const meta = vi.hoisted(() => ({ configured: true, loaded: null as string | null, isolate: vi.fn() }));
+const meta = vi.hoisted(() => ({ configured: true }));
 vi.mock('@/components/seo/MetaReviewedBoundary', () => ({ useMetaConfig: () => meta.configured ? {} : null }));
-vi.mock('@/components/seo/MetaPixel', () => ({ getMetaLoadedPath: () => meta.loaded, isolateMetaDocument: meta.isolate }));
+vi.mock('@/components/seo/MetaPixel', () => ({ getMetaLoadedPath: () => null, isolateMetaDocument: vi.fn() }));
 vi.mock('@/components/contact/ContactDraftNavigation', () => ({ useContactDraftNavigation: () => null }));
 
 function banner(locale: 'en' | 'es' = 'en') {
@@ -26,8 +26,6 @@ function preferences() {
 
 beforeEach(() => {
     meta.configured = true;
-    meta.loaded = null;
-    meta.isolate.mockClear();
     localStorage.clear();
     sessionStorage.clear();
     // Clear document-level pause state before returning to fresh readable storage.
@@ -37,19 +35,16 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-describe('Meta default-on notice', () => {
-    it.each([false, true])('discloses the Meta default despite legacy optional-tool choice %s', (legacy) => {
+describe('optional tools notice', () => {
+    it.each([false, true])('does not prompt for default-on Meta after optional-tool choice %s', (legacy) => {
         setTrackingChoice(legacy);
         render(banner());
-        expect(screen.getByRole('region', { name: en.CookieConsent.title })).toBeInTheDocument();
-        expect(screen.getByText(/Meta advertising measurement is on by default/)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: en.CookieConsent.footerPreferences })).toHaveAttribute('href', '#site-footer');
+        expect(screen.queryByRole('region', { name: en.CookieConsent.title })).not.toBeInTheDocument();
         expect(getMetaConsentStatus()).toBe('default');
         expect(getTrackingChoice()).toBe(legacy);
     });
 
     it('opts Meta out before publishing Essential Only to the other tools', () => {
-        setTrackingChoice(true);
         render(banner());
         const observed: string[] = [];
         const observe = () => { observed.push(getMetaConsentStatus()); };
@@ -65,25 +60,16 @@ describe('Meta default-on notice', () => {
         expect(screen.queryByRole('region', { name: en.CookieConsent.title })).not.toBeInTheDocument();
     });
 
-    it('explicitly enables both Meta and other optional tools through the labeled combined action', () => {
-        setMetaConsent(false);
-        meta.loaded = '/en/about';
+    it.each(['default', 'denied'] as const)('leaves %s Meta alone when enabling optional tools', (prior) => {
+        if (prior === 'denied') setMetaConsent(false);
+        const record = localStorage.getItem(META_CONSENT_KEY);
         render(banner());
-        expect(getMetaConsentStatus()).toBe('denied');
-        fireEvent.click(screen.getByRole('button', { name: en.CookieConsent.allowMetaAndTools }));
-        expect(getMetaConsentStatus()).toBe('granted');
+        expect(screen.queryByText(/Meta advertising measurement/)).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: en.CookieConsent.acceptAll }));
+        expect(getMetaConsentStatus()).toBe(prior);
+        expect(localStorage.getItem(META_CONSENT_KEY)).toBe(record);
         expect(getTrackingChoice()).toBe(true);
-        expect(meta.isolate).toHaveBeenCalledWith(window.location.href);
         expect(screen.queryByRole('region', { name: en.CookieConsent.title })).not.toBeInTheDocument();
-    });
-
-    it('does not reload an already active default when explicitly allowing it', () => {
-        meta.loaded = '/en/about';
-        render(banner());
-        fireEvent.click(screen.getByRole('button', { name: en.CookieConsent.allowMetaAndTools }));
-        expect(getMetaConsentStatus()).toBe('granted');
-        expect(getTrackingChoice()).toBe(true);
-        expect(meta.isolate).not.toHaveBeenCalled();
     });
 
     it.each([false, true])('leaves Meta untouched when config is absent and optional choice is %s', (allowed) => {
@@ -94,35 +80,23 @@ describe('Meta default-on notice', () => {
         expect(getTrackingChoice()).toBe(allowed);
         expect(localStorage.getItem(META_CONSENT_KEY)).toBeNull();
         expect(getMetaConsentStatus()).toBe('default');
-        expect(meta.isolate).not.toHaveBeenCalled();
     });
 
-    it.each([false, true])('keeps an actionable error and the legacy choice on failed Meta save %s', (allowed) => {
-        setTrackingChoice(!allowed);
-        meta.loaded = '/en/about';
+    it('keeps an actionable error when the Meta opt-out cannot be saved', () => {
         render(banner());
         const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Storage blocked'); });
-        const name = allowed ? en.CookieConsent.allowMetaAndTools : en.CookieConsent.essentialOnly;
+        const name = en.CookieConsent.essentialOnly;
         fireEvent.click(screen.getByRole('button', { name }));
         expect(screen.getByRole('alert')).toHaveTextContent(en.MetaConsent.unavailable);
         expect(screen.getByRole('button', { name })).toBeEnabled();
         expect(getMetaConsentStatus()).toBe('unavailable');
-        expect(getTrackingChoice()).toBe(!allowed);
-        expect(meta.isolate).not.toHaveBeenCalled();
+        expect(getTrackingChoice()).toBeNull();
 
         write.mockRestore();
         fireEvent.click(screen.getByRole('button', { name }));
-        expect(getMetaConsentStatus()).toBe(allowed ? 'granted' : 'denied');
-        expect(getTrackingChoice()).toBe(allowed);
+        expect(getMetaConsentStatus()).toBe('denied');
+        expect(getTrackingChoice()).toBe(false);
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-        expect(screen.queryByRole('region', { name: en.CookieConsent.title })).not.toBeInTheDocument();
-    });
-
-    it('updates the legacy-choice disclosure when Meta preferences change elsewhere', () => {
-        setTrackingChoice(false);
-        render(banner());
-        expect(screen.getByRole('region', { name: en.CookieConsent.title })).toBeInTheDocument();
-        act(() => { setMetaConsent(false); });
         expect(screen.queryByRole('region', { name: en.CookieConsent.title })).not.toBeInTheDocument();
     });
 
@@ -131,12 +105,11 @@ describe('Meta default-on notice', () => {
         expect(renderToString(preferences())).not.toContain(en.MetaConsent.defaultEnabled);
     });
 
-    it('provides the default disclosure and combined choice in Spanish', () => {
-        setTrackingChoice(false);
+    it('offers optional tools in Spanish without asking to enable Meta', () => {
         render(banner('es'));
-        expect(screen.getByText(/La medición publicitaria de Meta está activada de forma predeterminada/)).toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: es.CookieConsent.allowMetaAndTools }));
-        expect(getMetaConsentStatus()).toBe('granted');
+        expect(screen.queryByText(/La medición publicitaria de Meta/)).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: es.CookieConsent.acceptAll }));
+        expect(getMetaConsentStatus()).toBe('default');
         expect(getTrackingChoice()).toBe(true);
     });
 });

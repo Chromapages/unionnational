@@ -1,13 +1,14 @@
 "use client";
 
 import { ArrowRight, Calendar } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { BOOKING_ROUTE, getBookingHref, isExternalBookingHref, normalizeBookingReturnTo } from "@/lib/booking";
 import { trackBookingFunnelEvent } from "@/lib/analytics/bookingFunnel";
 import { Button } from "@/components/ui/Button";
 
 const NAVIGATION_RECOVERY_MS = 10000;
+const noopSubscribe = () => () => {};
 
 interface BookingCtaLinkProps {
     href: string;
@@ -29,6 +30,7 @@ export function BookingCtaLink({ href, label, mobileLabel, openingLabel, externa
     const safeDestination = getBookingHref(href);
     const isExternal = isExternalBookingHref(safeDestination);
     const pathname = usePathname();
+    const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
     const stateClass = isNavigating
         ? "bg-gold-400 ring-2 ring-gold-200 pointer-events-none cursor-progress"
         : prominent
@@ -39,7 +41,7 @@ export function BookingCtaLink({ href, label, mobileLabel, openingLabel, externa
         const baseDestination = safeDestination === BOOKING_ROUTE
             ? `${BOOKING_ROUTE}?returnTo=${encodeURIComponent(sourcePath === "/" ? "/#how-it-works" : sourcePath)}`
             : safeDestination;
-        if (typeof window === "undefined") return baseDestination;
+        if (!hydrated) return baseDestination;
 
         const currentUrl = new URL(window.location.href);
         const bookingUrl = new URL(baseDestination, window.location.origin);
@@ -50,7 +52,7 @@ export function BookingCtaLink({ href, label, mobileLabel, openingLabel, externa
         }
 
         return isExternal ? bookingUrl.toString() : `${bookingUrl.pathname}${bookingUrl.search}${bookingUrl.hash}`;
-    }, [safeDestination, isExternal, pathname]);
+    }, [safeDestination, isExternal, pathname, hydrated]);
 
     useEffect(() => {
         const section = document.getElementById(viewTargetId);

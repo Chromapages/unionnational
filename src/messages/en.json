@@ -92,13 +92,10 @@
     },
     "CookieConsent": {
         "title": "Privacy & Cookie Preferences",
-        "description": "We use essential cookies to ensure our website functions properly, and optional analytics tools to understand how you interact with our tax strategies. You may adjust your choices anytime.",
-        "acceptAll": "Accept All",
-        "allowMetaAndTools": "Enable Meta measurement and other optional tools",
+        "description": "Essential cookies keep the site working. Optional analytics and chat help us understand how visitors use the site and answer questions. You can change your choices under Privacy preferences in the footer.",
+        "acceptAll": "Enable optional analytics and chat",
         "essentialOnly": "Essential Only",
-        "preferences": "Preferences",
-        "metaDefault": "Meta advertising measurement is on by default on eligible public pages unless you have opted out. Essential Only turns it off along with other optional tools. You can change Meta separately in the footer.",
-        "footerPreferences": "Privacy preferences"
+        "preferences": "Preferences"
     },
     "MetaConsent": {
         "heading": "Meta advertising measurement",
