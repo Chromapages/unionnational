@@ -22,7 +22,8 @@ begin
             'public.client_intake_submit_details(uuid,uuid,text,text,text,text,text,text,text,text,text)'::regprocedure,
             'public.client_intake_upload(uuid,uuid,text,text,text,text)'::regprocedure,
             'public.client_intake_remove(uuid,uuid,uuid)'::regprocedure,
-            'public.client_intake_download(uuid,uuid,uuid)'::regprocedure
+            'public.client_intake_download(uuid,uuid,uuid)'::regprocedure,
+            'public.client_intake_start(uuid,smallint)'::regprocedure
         ] loop
             assert has_function_privilege(v_role, v_rpc, 'execute') = (v_role = 'service_role');
         end loop;
@@ -87,6 +88,69 @@ begin
     assert (select count(*) from client_intake.audit_events where case_id = intake and event = 'submit') = 1;
     assert (select count(*) from client_intake.audit_events where case_id = intake and event = 'staff_download') = 1;
     assert (select count(*) from client_intake.mac_jobs where case_id = intake) = 1;
+end;
+$$;
+
+do $$
+declare
+    v_client uuid := gen_random_uuid();
+    v_stranger uuid := gen_random_uuid();
+    v_preparer uuid := gen_random_uuid();
+    v_assigned uuid := gen_random_uuid();
+    v_self uuid;
+begin
+    insert into auth.users(id) values (v_client), (v_stranger), (v_preparer);
+    insert into client_intake.cases(id, client_id, preparer_id, tax_year)
+    values (v_assigned, v_client, v_preparer, 2025);
+
+    set local role service_role;
+    assert public.client_intake_start(v_client, 2025::smallint) is null, 'link flow admitted an existing assigned case';
+    assert not (public.client_intake_case(v_client, v_assigned)->>'selfService')::boolean;
+    v_self := public.client_intake_start(v_client, 2026::smallint);
+    assert v_self is not null;
+    assert public.client_intake_start(v_client, 2026::smallint) = v_self, 'retry returned a second draft';
+    assert (public.client_intake_case(v_client, v_self)->>'selfService')::boolean;
+    assert public.client_intake_case(v_stranger, v_self) is null;
+    assert public.client_intake_case(v_preparer, v_self) is null;
+    assert public.client_intake_start(v_stranger, 2026::smallint) <> v_self;
+    assert not public.client_intake_upload(v_client, v_self, 'fixture.pdf', 'w2', 'application/pdf', 'YWJj');
+    assert not public.client_intake_submit_details(v_client, v_self, 'Fixture', '5551234567',
+        'fixture@example.invalid', 'Street', 'City', 'UT', '00000', 'Single', '');
+    reset role;
+    assert (select count(*) from client_intake.cases where client_id = v_client and tax_year = 2026) = 1;
+    assert (select preparer_id is null and status = 'draft' from client_intake.cases where id = v_self);
+    assert not exists (select from client_intake.mac_jobs where case_id = v_self);
+end;
+$$;
+
+do $$
+declare
+    v_user uuid := gen_random_uuid();
+    v_other uuid := gen_random_uuid();
+    v_session uuid := gen_random_uuid();
+    v_other_session uuid := gen_random_uuid();
+    v_origin text := 'https://intake.example.invalid';
+begin
+    insert into auth.users(id) values (v_user), (v_other);
+    assert not has_function_privilege('authenticated', 'public.client_intake_passkey_state(uuid,uuid,text)', 'execute');
+    assert not has_function_privilege('anon', 'public.client_intake_passkey_finish(uuid,uuid,text,text,text,text,bigint,bigint)', 'execute');
+    set local role service_role;
+    assert public.client_intake_passkey_begin(v_user, v_session, v_origin, 'register');
+    assert not public.client_intake_passkey_finish(v_other, v_session, v_origin, 'register', 'key', 'public', 0, 0);
+    assert not public.client_intake_passkey_finish(v_user, v_session, 'https://other.invalid', 'register', 'key', 'public', 0, 0);
+    assert public.client_intake_passkey_finish(v_user, v_session, v_origin, 'register', 'key', 'public', 0, 0);
+    assert not (public.client_intake_passkey_state(v_user, v_session, v_origin)->>'unlocked')::boolean;
+    assert not public.client_intake_passkey_finish(v_user, v_session, v_origin, 'register', 'key', 'public', 0, 0);
+    assert public.client_intake_passkey_begin(v_user, v_other_session, v_origin, 'other-session');
+    assert not public.client_intake_passkey_finish(v_user, v_other_session, v_origin, 'other-session', 'replacement', 'new-key', 0, 0);
+    assert public.client_intake_passkey_begin(v_user, v_session, v_origin, 'assertion');
+    assert public.client_intake_passkey_finish(v_user, v_session, v_origin, 'assertion', 'key', '', 0, 1);
+    assert not public.client_intake_passkey_finish(v_user, v_session, v_origin, 'assertion', 'key', '', 1, 2);
+    assert (public.client_intake_passkey_state(v_user, v_session, v_origin)->>'unlocked')::boolean;
+    assert not (public.client_intake_passkey_state(v_user, v_other_session, v_origin)->>'unlocked')::boolean;
+    reset role;
+    update client_intake.passkey_sessions set expires_at = clock_timestamp() - interval '1 second' where session_id = v_session;
+    assert not (public.client_intake_passkey_state(v_user, v_session, v_origin)->>'unlocked')::boolean;
 end;
 $$;
 

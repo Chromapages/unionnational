@@ -37,6 +37,8 @@
     "@radix-ui/react-tooltip": "1.4.1",
     "@sanity/image-url": "1.2.0",
     "@sanity/vision": "5.29.0",
+    "@simplewebauthn/browser": "14.0.0",
+    "@simplewebauthn/server": "14.1.0",
     "@types/react-scroll": "^1.8.10",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.38.0",

@@ -203,7 +203,7 @@ def portal_tls_context():
 
 
 def request(endpoint, path, token, *, label, timeout, limit, mime="application/json", method="POST",
-            body=None, headers=None):
+            body=None, headers=None, status=200):
     parts = urlsplit(endpoint)
     encrypted = parts.scheme == "https"
     if encrypted:
@@ -236,7 +236,7 @@ def request(endpoint, path, token, *, label, timeout, limit, mime="application/j
             request_headers.update(headers)
         connection.request(method, path, body=body, headers=request_headers)
         with connection.getresponse() as response:
-            require(response.status == 200, f"{label} rejected the request or is unavailable.")
+            require(response.status == status, f"{label} rejected the request or is unavailable.")
             require(len(response.headers.get_all("Content-Type", [])) == 1 and
                     response.headers.get_content_type() == mime and
                     [value.lower() for value in response.headers.get_all("Content-Encoding", ["identity"])] == ["identity"],
@@ -270,14 +270,27 @@ class Portal:
         return api_job(parse_json(request(self.endpoint, API + "/claim", self.token, label="Portal",
                                           timeout=30, limit=MAX_JSON), "Invalid portal JSON."))
 
-    def leased(self, job, action, *, limit=1024, document=False):
+    def access_notices(self):
+        result = parse_json(request(self.endpoint, API + "/access-notices", self.token, label="Portal",
+                                    timeout=15, limit=8192, method="GET"), "Invalid access notice queue.")
+        require(exact_keys(result, ("requests",)) and isinstance(result["requests"], list)
+                and len(result["requests"]) <= 25, "Invalid access notice queue.")
+        return result["requests"]
+
+    def notified(self, request_id):
+        result = parse_json(request(self.endpoint, API + f"/access-notices/{request_id}", self.token, label="Portal",
+                                    timeout=15, limit=1024), "Invalid portal acknowledgement.")
+        require(exact_keys(result, ("ok",)) and result["ok"] is True, "Invalid portal acknowledgement.")
+
+    def leased(self, job, action, *, limit=1024, document=False, body=None):
         return request(self.endpoint, f"{API}/{job['jobId']}/{action}", self.token,
                        label="Portal", timeout=30, limit=limit, method="GET" if document else "POST",
                        mime="application/octet-stream" if document else "application/json",
-                       headers={"X-Intake-Lease": job["leaseId"]})
+                       headers={"X-Intake-Lease": job["leaseId"]}, body=body)
 
-    def confirm(self, job, action):
-        result = parse_json(self.leased(job, action), "Invalid portal acknowledgement.")
+    def confirm(self, job, action, *, evidence=None):
+        body = None if evidence is None else json_bytes(evidence)
+        result = parse_json(self.leased(job, action, body=body), "Invalid portal acknowledgement.")
         require(exact_keys(result, ("ok",)) and result["ok"] is True, "Invalid portal acknowledgement.")
 
 
@@ -685,6 +698,74 @@ class Hermes:
         return render_report(job, extracted, parse_json(raw_content, error))
 
 
+def client_folder(root, client_id):
+    # Match the assigned account to an operator-approved folder, never to details entered on the form.
+    mappings = parse_json(read_local(root / "clients.json", MAX_JSON), "Invalid private client folder map.")
+    invalid = "The client has no unique approved private folder."
+    folder = mappings.get(client_id) if isinstance(mappings, dict) else None
+    require(isinstance(folder, str) and folder == folder.strip() and folder not in ("", ".", "..") and
+            not any(char in "/\\:" or unicodedata.category(char).startswith("C") for char in folder), invalid)
+    normalized = unicodedata.normalize("NFD", folder).casefold()
+    require(sum(isinstance(value, str) and unicodedata.normalize("NFD", value).casefold() == normalized
+                for value in mappings.values()) == 1, invalid)
+    client = root / folder
+    private_path(client, True)
+    return client
+
+
+def scan_originals(directory, documents):
+    if not documents:
+        return
+    command = ["clamscan", "--no-summary", "--alert-encrypted=yes", "--alert-exceeds-max=yes",
+               "--fail-if-cvd-older-than=3", "--follow-file-symlinks=0", "--tempdir=" + str(directory),
+               *(str(directory / document_name(doc)) for doc in documents)]
+    scan = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL, env=tool_environment(), timeout=120)
+    require(scan.returncode == 0, "Local malware scan rejected a file or could not finish.")
+
+
+def send_chief_notice(automation, agent_id, message_id, text):
+    # OpenBot rotates its loopback address and token when it restarts.
+    private_path(automation, True)
+    endpoint = origin(read_local(automation / "url", 256).decode("ascii").strip(),
+                      "OpenBot automation URL", loopback=True)
+    token = read_local(automation / "token", 1024).decode("ascii").strip()
+    require(re.fullmatch(r"[!-~]{1,1024}", token), "Invalid OpenBot automation token.")
+    body = json_bytes({"text": text, "clientMessageId": message_id})
+    receipt = parse_json(request(endpoint, f"/v1/agents/{agent_id}/messages", token, label="OpenBot",
+                                 timeout=10, limit=8192, body=body, status=202), "Invalid OpenBot receipt.")
+    deliveries = receipt.get("deliveries") if isinstance(receipt, dict) else None
+    require(isinstance(deliveries, list) and len(deliveries) == 1 and isinstance(deliveries[0], dict) and
+            deliveries[0].get("recipientAgentId") == agent_id and bool(deliveries[0].get("id")),
+            "OpenBot did not confirm the handoff recipient.")
+
+
+def notify_access_requests(portal, automation, agent_id):
+    for item in portal.access_notices():
+        require(exact_keys(item, ("id", "kind")) and matches(UUID, item["id"]) and
+                item["kind"] in ("setup", "recovery"), "Invalid access notice.")
+        request_id = item["id"]
+        send_chief_notice(automation, agent_id, f"intake-access-{request_id}",
+                          f"UNT has a pending passkey {item['kind']} request. Reference: {request_id}. "
+                          "Ask Jason to review the request in the private portal and verify the person independently. "
+                          "Do not approve it or ask anyone for codes or keys.")
+        portal.notified(request_id)
+
+
+def notify_chief_of_staff(root, automation, agent_id):
+    outbox = root / ".intake-handoffs"
+    if not private_path(outbox, True, missing_ok=True):
+        return
+    for pending in sorted(outbox.glob("*.json")):
+        case_id = pending.stem
+        require(matches(UUID, case_id) and parse_json(read_local(pending, 1024), "Invalid internal handoff.") ==
+                {"event": "intake_documents_filed", "caseId": case_id}, "Invalid internal handoff.")
+        send_chief_notice(automation, agent_id, f"intake-filed-{case_id}",
+                          f"Verified intake filed and live portal copies removed. Case reference: {case_id}. "
+                          "Use this reference once to coordinate the next step in UNT's intake process.")
+        rename_new(pending, pending.with_suffix(".sent"))
+
+
 def transfer(root, portal, hermes, job):
     last_renewed = 0.0
 
@@ -696,14 +777,16 @@ def transfer(root, portal, hermes, job):
             last_renewed = started
 
     renew(force=True)
-    client = root / job["clientId"]
-    make_private_dir(client)
-    final = client / str(job["taxYear"])
+    client = client_folder(root, job["clientId"])
+    docs = client / "docs"
+    make_private_dir(docs)
+    final = docs / str(job["taxYear"])
     metadata = archive_metadata(job)
     if os.path.lexists(final):
         verify_archive(final, metadata)
+        scan_originals(final / "documents", job["documents"])
     else:
-        stage = client / f".case-{job['caseId']}.staging"
+        stage = docs / f".case-{job['caseId']}.staging"
         make_private_dir(stage)
         directory = stage / "documents"
         make_private_dir(directory)
@@ -719,6 +802,8 @@ def transfer(root, portal, hermes, job):
                 del raw
         require({entry.name for entry in directory.iterdir()} == {document_name(doc) for doc in job["documents"]},
                 "Unexpected entries in the staged documents.")
+        renew(force=True)
+        scan_originals(directory, job["documents"])
         manifest, ready, report = stage / "case.json", stage / ".report-ready", stage / "report.txt"
         if os.path.lexists(manifest):
             if os.path.lexists(ready):
@@ -738,6 +823,28 @@ def transfer(root, portal, hermes, job):
         verify_archive(stage, metadata)
         renew()
         rename_new(stage, final)
+    verify_archive(final, metadata)
+    sync_directory(client)
+    for doc in job["documents"]:
+        renew()
+        path = final / "documents" / document_name(doc)
+        portal.confirm(job, f"documents/{doc['id']}", evidence={
+            "sha256": doc["sha256"], "path": path.relative_to(client).as_posix(),
+        })
+
+    # Persist the internal handoff before retiring the job, so a crash cannot lose it.
+    outbox = root / ".intake-handoffs"
+    make_private_dir(outbox)
+    notice = outbox / f"{job['caseId']}.json"
+    sent = notice.with_suffix(".sent")
+    payload = json_bytes({"event": "intake_documents_filed", "caseId": job["caseId"]})
+    if os.path.lexists(sent) or os.path.lexists(notice):
+        existing = sent if os.path.lexists(sent) else notice
+        require(read_local(existing, 1024) == payload, "The internal handoff conflicts with this intake.")
+    else:
+        write_new(notice, payload)
+    sync_directory(outbox)
+    sync_directory(root)
     renew()
     portal.confirm(job, "complete")
 
@@ -755,7 +862,11 @@ def configuration(env):
     model = env.get("UNT_INTAKE_HERMES_MODEL", "hermes-agent")
     require(re.fullmatch(r"[!-~]{1,1024}", key), "UNT_INTAKE_HERMES_KEY is missing or invalid.")
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}", model), "UNT_INTAKE_HERMES_MODEL is invalid.")
-    return vault_root(env.get("UNT_INTAKE_VAULT", "")), Portal(endpoint, token), Hermes(hermes_origin, key, model)
+    chief = env.get("UNT_INTAKE_OPENBOT_AGENT_ID", "")
+    require(chief.startswith("agent-") and matches(UUID, chief[6:]), "Set the approved Chief of Staff OpenBot agent ID.")
+    automation = Path(env.get("OPENBOT_AUTOMATION_DIR") or Path.home() / "Library/Application Support/OpenBot/automation")
+    require(automation.is_absolute(), "OpenBot automation requires an absolute directory.")
+    return vault_root(env.get("UNT_INTAKE_VAULT", "")), Portal(endpoint, token), Hermes(hermes_origin, key, model), automation, chief
 
 
 def main():
@@ -763,9 +874,11 @@ def main():
     parser.add_argument("--once", action="store_true", help="Claim and process at most one intake.")
     args = parser.parse_args()
     try:
-        root, portal, hermes = configuration(os.environ)
+        root, portal, hermes, automation, chief = configuration(os.environ)
         with vault_lock(root):
             while True:
+                job = None
+                failed = False
                 try:
                     job = portal.claim()
                     if job is not None:
@@ -773,13 +886,20 @@ def main():
                 except (IntakeError, OSError, subprocess.TimeoutExpired) as error:
                     message = str(error) if isinstance(error, IntakeError) else "Private vault operation failed."
                     print(message, file=sys.stderr)
-                    if args.once:
-                        return 1
-                    time.sleep(30)
-                    continue
+                    failed = True
+                try:
+                    notify_chief_of_staff(root, automation, chief)
+                    if os.environ.get("UNT_INTAKE_ACCESS_NOTICES") == "true":
+                        notify_access_requests(portal, automation, chief)
+                except (IntakeError, OSError, UnicodeError) as error:
+                    message = str(error) if isinstance(error, IntakeError) else "The private OpenBot handoff is pending."
+                    print(message, file=sys.stderr)
+                    failed = True
                 if args.once:
-                    return 0
-                if job is None:
+                    return int(failed)
+                if failed:
+                    time.sleep(30)
+                elif job is None:
                     time.sleep(15)
     except KeyboardInterrupt:
         return 130

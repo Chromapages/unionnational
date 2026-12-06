@@ -1,12 +1,19 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
+import { checkRateLimit, contactRateLimitKey } from '@/lib/security/rate-limiter';
 
 export type IdentityConfig = { supabaseUrl: string; publishableKey: string };
-export type PortalSession = { userId: string; aal: 'aal1' | 'aal2'; factor: string | null };
+export type PortalSession = {
+    userId: string; aal: 'aal1' | 'aal2'; factor: string | null; sessionId: string; selfService: boolean;
+    authenticatedAt: number; factorCreatedAt: string | null; factorVerifiedAt: number | null;
+};
 
-type Operation = 'send-code' | 'verify-code' | 'enroll' | 'verify-factor' | 'sign-out';
+type Operation = 'send-code' | 'verify-code' | 'send-link' | 'verify-link' | 'enroll' | 'verify-factor' | 'sign-out';
 type AuthResult = { status: number; body: Record<string, unknown>; cookie?: string };
 
 const cookieName = '__Host-tax-portal';
+const linkCookieName = '__Host-tax-link-request';
+const linkSessionPrefix = 'link-';
 const factorName = 'client-intake-totp';
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -24,20 +31,26 @@ function isToken(value: unknown): value is string {
     return typeof value === 'string' && value.length <= 4096 && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(value);
 }
 
-function requestToken(request: Request): string | null {
-    let token = null;
+function requestIdentity(request: Request): { token: string; selfService: boolean } | null {
+    let identity = null;
     for (const part of request.headers.get('cookie')?.split(';') ?? []) {
         const entry = part.trim();
         if (!entry.startsWith(`${cookieName}=`)) continue;
         const value = entry.slice(cookieName.length + 1);
-        if (token !== null || !isToken(value)) return null;
-        token = value;
+        const selfService = value.startsWith(linkSessionPrefix);
+        const token = selfService ? value.slice(linkSessionPrefix.length) : value;
+        if (identity !== null || !isToken(token)) return null;
+        identity = { token, selfService };
     }
-    return token;
+    return identity;
 }
 
-function sessionCookie(value: string, maxAge: number): string {
-    return `${cookieName}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Strict`;
+function sessionCookie(value: string, maxAge: number, name = cookieName): string {
+    return `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Strict`;
+}
+
+function emailFingerprint(email: string) {
+    return createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
 }
 
 async function provider(
@@ -78,11 +91,13 @@ async function verifiedSession(config: IdentityConfig, token: string) {
         !isId(claims.session_id) || claims.session_id === '00000000-0000-0000-0000-000000000000' ||
         (claims.aal !== 'aal1' && claims.aal !== 'aal2') || typeof claims.exp !== 'number' ||
         !Number.isSafeInteger(claims.exp) || !Array.isArray(claims.amr)) return null;
-    if (!claims.amr.some((entry: unknown) => object(entry)?.method === 'otp')) return null;
+    const otp = claims.amr.map(object).find(entry => entry?.method === 'otp');
+    if (typeof otp?.timestamp !== 'number' || !Number.isSafeInteger(otp.timestamp)) return null;
     const maxAge = claims.exp - Math.ceil(Date.now() / 1000);
     if (maxAge <= 0) return null;
 
     let factor: string | null = null;
+    let factorCreatedAt: string | null = null;
     let pendingFactor: string | null = null;
     let hasVerified = false;
     let unexpectedPending = false;
@@ -93,7 +108,15 @@ async function verifiedSession(config: IdentityConfig, token: string) {
         if (!entry || !isId(entry.id) || typeof entry.factor_type !== 'string') return null;
         if (entry.status === 'verified') {
             hasVerified = true;
-            if (entry.factor_type === 'totp') factor ??= entry.id;
+            if (entry.factor_type === 'totp') {
+                if (factor === null) {
+                    factor = entry.id;
+                    factorCreatedAt = typeof entry.created_at === 'string' ? entry.created_at : null;
+                } else {
+                    // GoTrue's TOTP AMR claim does not identify which factor verified.
+                    factorCreatedAt = null;
+                }
+            }
         } else if (entry.status === 'unverified') {
             if (entry.factor_type === 'totp' && entry.friendly_name === factorName && pendingFactor === null) {
                 pendingFactor = entry.id;
@@ -104,24 +127,35 @@ async function verifiedSession(config: IdentityConfig, token: string) {
             return null;
         }
     }
-    if (claims.aal === 'aal2' && (!factor || !claims.amr.some((entry: unknown) => object(entry)?.method === 'totp'))) {
+    const totp = claims.amr.map(object).find(entry => entry?.method === 'totp');
+    const factorVerifiedAt = typeof totp?.timestamp === 'number' && Number.isSafeInteger(totp.timestamp) ? totp.timestamp : null;
+    if (claims.aal === 'aal2' && (!factor || factorVerifiedAt === null)) {
         return null;
     }
-    const session: PortalSession = { userId: user.id, aal: claims.aal, factor };
+    const session = { userId: user.id, aal: claims.aal, factor } as const;
     return {
         session,
         maxAge,
         sessionId: claims.session_id,
+        authenticatedAt: otp.timestamp,
+        factorCreatedAt,
+        factorVerifiedAt,
+        confirmedEmail: typeof user.email_confirmed_at === 'string' && typeof user.email === 'string' ? user.email : null,
         pendingFactor,
         canEnroll: session.aal === 'aal1' && !hasVerified && !unexpectedPending,
     };
 }
 
 export async function readSession(config: IdentityConfig, request: Request): Promise<PortalSession | null> {
-    const token = requestToken(request);
-    if (!token) return null;
+    const identity = requestIdentity(request);
+    if (!identity) return null;
     try {
-        return (await verifiedSession(config, token))?.session ?? null;
+        const verified = await verifiedSession(config, identity.token);
+        return verified ? {
+            ...verified.session, sessionId: verified.sessionId, selfService: identity.selfService,
+            authenticatedAt: verified.authenticatedAt, factorCreatedAt: verified.factorCreatedAt,
+            factorVerifiedAt: verified.factorVerifiedAt,
+        } : null;
     } catch {
         return null;
     }
@@ -138,6 +172,22 @@ function success(body: Record<string, unknown> = { ok: true }): AuthResult {
 function providerFailure(response: Response, denied: number): AuthResult {
     if (response.status === 429) return failure(429);
     return failure(response.status >= 400 && response.status < 500 ? denied : 503);
+}
+
+async function verifyEmail(config: IdentityConfig, body: Record<string, unknown>, requestedEmail?: string): Promise<AuthResult> {
+    const response = await provider(config, '/verify', { method: 'POST', body });
+    const accessToken = (await responseObject(response))?.access_token;
+    if (!response.ok) return providerFailure(response, 401);
+    if (!isToken(accessToken)) return failure(503);
+    const verified = await verifiedSession(config, accessToken);
+    if (!verified || verified.session.aal !== 'aal1') return failure(503);
+    if (requestedEmail && (!verified.confirmedEmail || emailFingerprint(verified.confirmedEmail) !== requestedEmail)) {
+        await signOut(config, accessToken);
+        return failure(401);
+    }
+    const cookie = sessionCookie(requestedEmail ? linkSessionPrefix + accessToken : accessToken, verified.maxAge);
+    if (cookie.length > 4096) return failure(503);
+    return { status: 200, body: { ok: true, aal: 'aal1', factor: verified.session.factor }, cookie };
 }
 
 async function signOut(config: IdentityConfig, token: string | null): Promise<AuthResult> {
@@ -164,9 +214,18 @@ export async function authStep(
     const fields = object(input);
     const code = typeof fields?.code === 'string' ? fields.code.trim() : '';
     try {
-        if (operation === 'send-code' || operation === 'verify-code') {
+        if (operation === 'send-code' || operation === 'verify-code' || operation === 'send-link') {
             const email = typeof fields?.email === 'string' ? fields.email.trim().toLowerCase() : '';
             if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return failure(400);
+            if (operation === 'send-link') {
+                const accepted = { ...success(), cookie: sessionCookie(emailFingerprint(email), 600, linkCookieName) };
+                if (!(await checkRateLimit('intake:send-link:total', 60, 60_000)).success ||
+                    !(await checkRateLimit(`intake:send-link:${contactRateLimitKey(email)}`, 3, 900_000)).success) return accepted;
+                const response = await provider(config, '/otp', { method: 'POST', body: { email, create_user: true } });
+                await response.body?.cancel();
+                // Account-specific provider errors must not disclose whether an email was already registered.
+                return accepted;
+            }
             if (operation === 'send-code') {
                 const response = await provider(config, '/otp', { method: 'POST', body: { email, create_user: false } });
                 if (response.status === 422) {
@@ -179,19 +238,27 @@ export async function authStep(
                 return response.ok || response.status === 429 ? success() : failure(503);
             }
             if (!/^\d{6}$/.test(code)) return failure(400);
-            const response = await provider(config, '/verify', { method: 'POST', body: { email, token: code, type: 'email' } });
-            const accessToken = (await responseObject(response))?.access_token;
-            if (!response.ok) return providerFailure(response, 401);
-            if (!isToken(accessToken)) return failure(503);
-            const verified = await verifiedSession(config, accessToken);
-            if (!verified || verified.session.aal !== 'aal1') return failure(503);
-            const cookie = sessionCookie(accessToken, verified.maxAge);
-            if (cookie.length > 4096) return failure(503);
-            return { status: 200, body: { ok: true, aal: 'aal1', factor: verified.session.factor }, cookie };
+            return await verifyEmail(config, { email, token: code, type: 'email' });
         }
 
-        const token = requestToken(request);
+        if (operation === 'verify-link') {
+            const tokenHash = typeof fields?.tokenHash === 'string' ? fields.tokenHash : '';
+            // GoTrue email token hashes are SHA-224, independent of the request cookie digest.
+            if (!/^[0-9a-f]{56}$/.test(tokenHash)) return failure(400);
+            // Only the browser that asked for this email may finish sign-in.
+            const name = `${linkCookieName}=`;
+            const pending = (request.headers.get('cookie') ?? '').split(';').map((part) => part.trim())
+                .filter((part) => part.startsWith(name));
+            const requestedEmail = pending[0]?.slice(name.length);
+            if (pending.length !== 1 || !/^[0-9a-f]{64}$/.test(requestedEmail)) return failure(401);
+            if (!(await checkRateLimit('intake:verify-link:total', 120, 60_000)).success) return failure(429);
+            return await verifyEmail(config, { token_hash: tokenHash, type: 'email' }, requestedEmail);
+        }
+
+        const identity = requestIdentity(request);
+        const token = identity?.token ?? null;
         if (operation === 'sign-out') return signOut(config, token);
+        if (identity?.selfService) return failure(403);
         if (operation === 'verify-factor' && !/^\d{6}$/.test(code)) return failure(400);
         if (!token) return failure(401);
         const current = await verifiedSession(config, token);

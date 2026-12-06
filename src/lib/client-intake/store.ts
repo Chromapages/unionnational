@@ -30,9 +30,11 @@ export type PortalDocument = {
     category: DocumentCategory;
     mime: string;
     size: number;
+    /** Whether the bytes are available for portal download. */
+    stored: boolean;
 };
 
-export type PortalCase = CaseSummary & { details: CaseDetails | null; documents: PortalDocument[] };
+export type PortalCase = CaseSummary & { selfService?: boolean; details: CaseDetails | null; documents: PortalDocument[] };
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
@@ -60,6 +62,9 @@ export function portalStore(config: { supabaseUrl: string; serviceKey: string },
     }
 
     return {
+        start(taxYear: number): Promise<string | null> {
+            return rpc("start", { p_tax_year: String(taxYear) });
+        },
         list(): Promise<CaseSummary[]> {
             return rpc("list");
         },
@@ -73,15 +78,16 @@ export function portalStore(config: { supabaseUrl: string; serviceKey: string },
         async submit(caseId: string, details: CaseDetails): Promise<boolean> {
             return writeDetails("submit_details", caseId, details);
         },
-        async upload(caseId: string, file: UploadedFile): Promise<boolean> {
+        async upload(caseId: string, file: UploadedFile, macWorkerId?: string): Promise<boolean> {
             if (!uuid.test(caseId) || file.bytes.byteLength === 0 || file.bytes.byteLength > maxDocumentSize) return false;
             const { buffer, byteOffset, byteLength } = file.bytes;
-            return rpc("upload", {
+            return rpc(macWorkerId ? "upload_for_mac" : "upload", {
                 p_case_id: caseId,
                 p_name: file.name,
                 p_category: file.category,
                 p_mime: file.mime,
                 p_base64: Buffer.from(buffer, byteOffset, byteLength).toString("base64"),
+                ...(macWorkerId ? { p_worker_id: macWorkerId } : {}),
             });
         },
         async remove(caseId: string, documentId: string): Promise<boolean> {

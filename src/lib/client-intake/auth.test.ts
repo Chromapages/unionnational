@@ -11,6 +11,11 @@ const email = 'client@example.test';
 const code = '012345';
 const now = 1_900_000_000;
 const fetchMock = vi.fn<typeof fetch>();
+const quota = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/security/rate-limiter', async (importOriginal) => ({
+    ...await importOriginal<typeof import('@/lib/security/rate-limiter')>(),
+    checkRateLimit: quota,
+}));
 const pendingFactor = { id: factorId, factor_type: 'totp', status: 'unverified', friendly_name: 'client-intake-totp' };
 const verifiedFactor = { ...pendingFactor, status: 'verified' };
 
@@ -55,7 +60,49 @@ beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(now * 1000);
     fetchMock.mockReset().mockRejectedValue(new Error('Unexpected identity request'));
+    quota.mockReset().mockResolvedValue({ success: true });
     vi.stubGlobal('fetch', fetchMock);
+});
+
+describe('self-service email links', () => {
+    const tokenHash = 'a'.repeat(56);
+
+    it('applies shared quotas and returns the same response for accepted, denied and limited addresses', async () => {
+        fetchMock.mockResolvedValueOnce(Response.json({})).mockResolvedValueOnce(Response.json({}, { status: 422 }));
+        const accepted = await authStep(config, request(), 'send-link', { email });
+        expect(accepted).toMatchObject({ status: 200, body: { ok: true } });
+        expect(accepted.cookie).toMatch(/^__Host-tax-link-request=[0-9a-f]{64}; .*HttpOnly; Secure; SameSite=Strict$/);
+        expect(accepted.cookie).not.toContain(email);
+        assertCall(0, 'POST', '/otp', null, { email, create_user: true });
+        await expect(authStep(config, request(), 'send-link', { email })).resolves.toEqual(accepted);
+        quota.mockResolvedValueOnce({ success: false });
+        await expect(authStep(config, request(), 'send-link', { email })).resolves.toEqual(accepted);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('checks the requesting browser and confirmed address and denies provider-rejected replays', async () => {
+        const input = { tokenHash };
+        await expect(authStep(config, request(), 'verify-link', input)).resolves.toMatchObject({ status: 401 });
+        expect(fetchMock).not.toHaveBeenCalled();
+        fetchMock.mockResolvedValueOnce(Response.json({}));
+        const { cookie } = await authStep(config, request(), 'send-link', { email });
+        const browser = new Request('https://portal.example.test/client-intake', { headers: { cookie: cookie!.split(';')[0] } });
+        fetchMock.mockResolvedValueOnce(Response.json({ access_token: emailToken }));
+        fetchMock.mockResolvedValueOnce(Response.json({ id: userId, email, email_confirmed_at: 'fixture', factors: [] }));
+        expect(await authStep(config, browser, 'verify-link', input)).toMatchObject({
+            status: 200, body: { aal: 'aal1', factor: null }, cookie: expect.stringContaining('__Host-tax-portal=link-'),
+        });
+        assertCall(1, 'POST', '/verify', null, { token_hash: tokenHash, type: 'email' });
+        fetchMock.mockResolvedValueOnce(Response.json({}, { status: 403 }));
+        await expect(authStep(config, browser, 'verify-link', input)).resolves.toEqual({
+            status: 401, body: { error: 'Unable to complete authentication.' },
+        });
+        fetchMock.mockResolvedValueOnce(Response.json({ access_token: emailToken }));
+        fetchMock.mockResolvedValueOnce(Response.json({ id: userId, email: 'other@example.test', email_confirmed_at: 'fixture' }));
+        fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+        expect(await authStep(config, browser, 'verify-link', input)).not.toHaveProperty('cookie');
+        assertCall(6, 'POST', '/logout?scope=local', emailToken);
+    });
 });
 
 afterEach(() => {
@@ -66,7 +113,9 @@ afterEach(() => {
 describe('readSession', () => {
     it('returns the verified TOTP ID after checking the exact cookie JWT with GoTrue', async () => {
         fetchMock.mockResolvedValueOnce(user({ ...pendingFactor, id: otherFactorId }, verifiedFactor));
-        await expect(readSession(config, request(mfaToken))).resolves.toEqual({ userId, aal: 'aal2', factor: factorId });
+        await expect(readSession(config, request(mfaToken))).resolves.toEqual({
+            userId, aal: 'aal2', factor: factorId, sessionId, selfService: false, authenticatedAt: now, factorCreatedAt: null, factorVerifiedAt: now,
+        });
         assertCall(0, 'GET', '/user', mfaToken);
     });
 

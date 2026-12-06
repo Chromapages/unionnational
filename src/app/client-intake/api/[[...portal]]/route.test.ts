@@ -1,11 +1,25 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET, POST } from './route';
 
-const f = vi.hoisted(() => ({ auth: vi.fn(), store: vi.fn(), readCase: vi.fn(), upload: vi.fn(), download: vi.fn(), scan: vi.fn(), submit: vi.fn(), save: vi.fn() }));
-vi.mock('@/lib/client-intake/config', () => ({ portalConfig: () => ({ origin: new URL('https://clients.example.test'), scannerPort: 3310 }) }));
-vi.mock('@/lib/client-intake/auth', () => ({ readSession: f.auth }));
+const f = vi.hoisted(() => ({
+    auth: vi.fn(), authStep: vi.fn(), config: vi.fn(), selfServiceYear: vi.fn(), store: vi.fn(),
+    start: vi.fn(), readCase: vi.fn(), upload: vi.fn(), download: vi.fn(), scan: vi.fn(), submit: vi.fn(), save: vi.fn(),
+    passkeyState: vi.fn(), assignedPolicy: vi.fn(),
+}));
+vi.mock('@/lib/client-intake/config', async (importOriginal) => ({
+    ...await importOriginal<typeof import('@/lib/client-intake/config')>(),
+    portalConfig: f.config,
+    portalSelfServiceTaxYear: f.selfServiceYear,
+    portalAssignedPasskeys: f.assignedPolicy,
+}));
+vi.mock('@/lib/client-intake/auth', () => ({ readSession: f.auth, authStep: f.authStep }));
 vi.mock('@/lib/client-intake/store', () => ({ portalStore: f.store }));
 vi.mock('@/lib/client-intake/scanner', () => ({ scanDocument: f.scan }));
+vi.mock('@/lib/client-intake/passkeys', async (importOriginal) => ({
+    ...await importOriginal<typeof import('@/lib/client-intake/passkeys')>(),
+    portalPasskeys: () => ({ state: f.passkeyState }),
+}));
+vi.mock('@/lib/security/rate-limiter', () => ({ checkRateLimit: async () => ({ success: true }) }));
 
 const host = 'clients.example.test';
 const caseId = '20000000-0000-4000-a000-000000000001';
@@ -23,11 +37,96 @@ function upload(overrides: HeadersInit = {}, body: BodyInit | null = pdf) {
 
 beforeEach(() => {
     vi.resetAllMocks();
+    f.config.mockReturnValue({ origin: new URL('https://clients.example.test'), scannerPort: 3310 });
     f.auth.mockResolvedValue(session);
-    f.store.mockReturnValue({ case: f.readCase, upload: f.upload, download: f.download, submit: f.submit, save: f.save });
+    f.selfServiceYear.mockReturnValue(null);
+    f.store.mockReturnValue({ start: f.start, case: f.readCase, upload: f.upload, download: f.download, submit: f.submit, save: f.save });
     f.readCase.mockResolvedValue({ role: 'client', status: 'draft', documents: [] });
     f.scan.mockResolvedValue('clean');
     f.upload.mockResolvedValue(true);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+it('only lets the configured, freshly verified approver see and approve requests, and enforces cutover', async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const approver = '50000000-0000-4000-a000-000000000001';
+    const client = { ...session, sessionId: documentId, authenticatedAt: now, factorCreatedAt: null, factorVerifiedAt: null };
+    const state = { purpose: 'staff', legacyDisabled: true, revoked: false, unlocked: false, fresh: false, credentials: [] };
+    const calls: { path: string; body: Record<string, unknown> }[] = [];
+    vi.stubGlobal('fetch', async (path: string, init: RequestInit) => {
+        calls.push({ path, body: JSON.parse(String(init.body)) });
+        return Response.json(path.endsWith('assigned_state') ? state : path.endsWith('access_queue') ? [] : true);
+    });
+    f.config.mockReturnValue({ origin: new URL('https://' + host), scannerPort: 3310,
+        supabaseUrl: 'https://db.example.test', serviceKey: 'fixture' });
+    f.assignedPolicy.mockReturnValue({ approverId: approver, totpCutoff: Date.now() });
+    const read = (parts: string[]) => GET(new Request(`https://${host}/client-intake/api/${parts.join('/')}`, { headers: { host } }), params(...parts));
+    const approve = () => POST(new Request(`https://${host}/client-intake/api/assigned/approve`, {
+        method: 'POST',
+        headers: { host, origin: 'https://' + host, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: caseId, method: 'known_number', actor: client.userId }),
+    }), params('assigned', 'approve'));
+
+    f.auth.mockResolvedValue(client);
+    expect((await read(['cases', caseId])).status).toBe(403);
+    expect(f.readCase).not.toHaveBeenCalled();
+    state.unlocked = true;
+    state.fresh = true;
+    expect((await read(['assigned', 'queue'])).status).toBe(403);
+    expect((await approve()).status).toBe(403);
+    expect(calls.every(call => call.path.endsWith('assigned_state'))).toBe(true);
+    expect((await read(['cases', caseId])).status).toBe(200);
+    f.auth.mockResolvedValue({ ...client, userId: approver });
+    state.fresh = false;
+    expect((await approve()).status).toBe(403);
+    state.fresh = true;
+    expect((await approve()).status).toBe(200);
+    expect(calls.at(-1)?.body).toEqual({
+        p_request_id: caseId, p_approver: approver, p_origin: 'https://' + host, p_identity_check: 'known_number',
+    });
+    state.revoked = true;
+    expect((await read(['cases', caseId])).status).toBe(403);
+    expect((await approve()).status).toBe(403);
+});
+
+it('allows a link session to start a draft without exposing tax data until a passkey is verified', async () => {
+    const call = (parts: string[], body?: unknown, origin = 'https://' + host) => POST(new Request(
+        `https://${host}/client-intake/api/${parts.join('/')}`, {
+            method: 'POST', headers: { host, origin, 'Content-Type': 'application/json' },
+            body: body === undefined ? undefined : JSON.stringify(body),
+        },
+    ), params(...parts));
+    const start = ['cases', 'start'];
+    const link = ['auth', 'send-link'];
+    const email = { email: 'fixture@example.test' };
+    expect((await call(link, email)).status).toBe(404);
+    expect((await call(start)).status).toBe(404);
+    expect(f.authStep).not.toHaveBeenCalled();
+    expect(f.start).not.toHaveBeenCalled();
+    f.selfServiceYear.mockReturnValue(2026);
+    expect((await call(link, email, 'https://other.example.test')).status).toBe(403);
+    f.authStep.mockResolvedValue({ status: 200, body: { ok: true } });
+    expect((await call(link, email)).status).toBe(200);
+    expect(f.authStep).toHaveBeenCalledWith(expect.anything(), expect.any(Request), 'send-link', email);
+    f.auth.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...session, aal: 'aal1' });
+    expect((await call(start)).status).toBe(401);
+    expect((await call(start)).status).toBe(403);
+    expect(f.start).not.toHaveBeenCalled();
+    f.auth.mockResolvedValue({ ...session, aal: 'aal1', selfService: true });
+    f.start.mockResolvedValue(caseId);
+    expect(await (await call(start, { userId: documentId, taxYear: 2022 })).json()).toEqual({ caseId });
+    expect(f.store).toHaveBeenLastCalledWith(expect.anything(), session.userId);
+    expect(f.start).toHaveBeenCalledWith(2026);
+    expect((await GET(new Request(`https://${host}/client-intake/api/cases`, { headers: { host } }), params('cases'))).status).toBe(403);
+    const read = () => GET(new Request(`https://${host}/client-intake/api/cases/${caseId}`, { headers: { host } }), params('cases', caseId));
+    f.passkeyState.mockResolvedValueOnce({ unlocked: false });
+    expect((await read()).status).toBe(403);
+    expect(f.readCase).not.toHaveBeenCalled();
+    f.passkeyState.mockResolvedValue({ unlocked: true });
+    f.readCase.mockResolvedValueOnce({ role: 'client', selfService: false });
+    expect((await read()).status).toBe(404);
+    f.readCase.mockResolvedValueOnce({ role: 'client', selfService: true });
+    expect((await read()).status).toBe(200);
 });
 
 it("validates final details before submitting atomically and reports conflicting retries", async () => {
@@ -89,6 +188,19 @@ describe('document access and admission', () => {
         expect(accepted.status).toBe(201);
         expect(accepted.headers.get('cache-control')).toContain('no-store');
         expect(f.upload).toHaveBeenCalledWith(caseId, { name: 'synthetic.pdf', category: 'w2', mime: 'application/pdf', bytes: Buffer.from(pdf) });
+    });
+    it('sends validated files to private holding for the configured Mac without a Hostinger scanner', async () => {
+        const macWorkerId = '40000000-0000-4000-a000-000000000001';
+        f.config.mockReturnValue({ origin: new URL('https://clients.example.test'), scannerPort: null, macWorkerId });
+        expect((await upload({}, 'not a pdf')).status).toBe(415);
+        expect(f.upload).not.toHaveBeenCalled();
+        expect((await upload()).status).toBe(201);
+        expect(f.scan).not.toHaveBeenCalled();
+        expect(f.upload).toHaveBeenCalledWith(caseId, {
+            name: 'synthetic.pdf', category: 'w2', mime: 'application/pdf', bytes: Buffer.from(pdf),
+        }, macWorkerId);
+        f.upload.mockResolvedValueOnce(false);
+        expect((await upload()).status).toBe(409);
     });
     it('downloads only authorized files, as attachments rather than same-origin documents', async () => {
         const request = new Request(`https://${host}/client-intake/api/cases/${caseId}/documents/${documentId}`, { headers: { host } });

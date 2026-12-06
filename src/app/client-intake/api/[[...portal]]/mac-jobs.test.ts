@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { GET, POST } from './route';
 
-vi.mock('@/lib/client-intake/config', () => ({ portalConfig: () => ({
+vi.mock('@/lib/client-intake/config', async (importOriginal) => ({ ...await importOriginal<typeof import('@/lib/client-intake/config')>(), portalConfig: () => ({
     origin: new URL('https://clients.example.test'), supabaseUrl: 'https://intake-db.example.test', serviceKey: 'synthetic-backend-key',
 }) }));
 
@@ -14,11 +14,11 @@ const token = '12'.repeat(32);
 const host = 'clients.example.test';
 const upstream = vi.fn<typeof fetch>();
 
-function request(method: 'GET' | 'POST', worker: string[], extras?: HeadersInit) {
+function request(method: 'GET' | 'POST', worker: string[], extras?: HeadersInit, body?: string) {
     const headers = new Headers({ host, Authorization: 'Bearer ' + token });
     new Headers(extras).forEach((value, key) => headers.set(key, value));
     return (method === 'GET' ? GET : POST)(new Request('https://' + host + '/client-intake/api/jobs/' + worker.join('/'), {
-        headers, method,
+        headers, method, body,
     }), { params: Promise.resolve({ portal: ['jobs', ...worker] }) });
 }
 
@@ -87,4 +87,24 @@ it('distinguishes an accepted completion from an expired lease and masks backend
     const failure = await request('POST', ['claim']);
     expect(failure.status).toBe(503);
     expect(await failure.json()).toEqual({ error: 'Portal job service unavailable.' });
+});
+
+it('requires an enabled filing route, lease and exact evidence before removing a file', async () => {
+    const args = [jobId, 'documents', docId];
+    const headers = { 'X-Intake-Lease': leaseId, 'Content-Type': 'application/json' };
+    const proof = { sha256: 'ab'.repeat(32), path: `docs/2026/documents/${docId}.pdf` };
+    const body = JSON.stringify(proof);
+    expect((await request('POST', args, headers, body)).status).toBe(404);
+    vi.stubEnv('TAX_PORTAL_MAC_PURGE_ENABLED', 'true');
+    expect((await request('POST', args, { ...headers, 'X-Intake-Lease': '' }, body)).status).toBe(404);
+    expect((await request('POST', args, headers, '{}')).status).toBe(400);
+    expect(upstream).not.toHaveBeenCalled();
+    upstream.mockResolvedValueOnce(Response.json('mismatch')).mockResolvedValueOnce(Response.json('duplicate'));
+    expect((await request('POST', args, headers, body)).status).toBe(409);
+    expect(await (await request('POST', args, headers, body)).json()).toEqual({ ok: true });
+    expect(upstream.mock.calls[0][0]).toBe('https://intake-db.example.test/rest/v1/rpc/client_intake_mac_filed');
+    expect(JSON.parse(String(upstream.mock.calls[0][1]?.body))).toEqual({
+        p_worker_id: workerId, p_job_id: jobId, p_lease_id: leaseId, p_document_id: docId,
+        p_sha256: proof.sha256, p_path: proof.path,
+    });
 });

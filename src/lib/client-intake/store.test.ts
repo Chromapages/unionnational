@@ -55,6 +55,17 @@ it("handles an inaccessible case without conflating it with a PostgREST error", 
     await expect(store.case(caseId)).rejects.toThrow(/^Tax portal storage unavailable\.$/);
 });
 
+it("uses the worker-scoped upload RPC when storing a file for the Mac", async () => {
+    const workerId = "40000000-0000-4000-a000-000000000001";
+    fetchMock.mockResolvedValueOnce(Response.json(true));
+    await expect(store.upload(caseId, { ...file, bytes: Uint8Array.of(1, 2, 3) }, workerId)).resolves.toBe(true);
+    const [url, request] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://intake.example.test/rest/v1/rpc/client_intake_upload_for_mac");
+    expect(JSON.parse(String(request?.body))).toMatchObject({
+        p_user_id: userId, p_case_id: caseId, p_base64: "AQID", p_worker_id: workerId,
+    });
+});
+
 it("submits the final details and verified actor in one RPC", async () => {
     fetchMock.mockResolvedValueOnce(Response.json(true));
     await expect(store.submit(caseId, details)).resolves.toBe(true);

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ClientIntake } from "./ClientIntake";
 import { Cases } from "./Cases";
+import { SelfService } from "./SelfService";
 import type { PortalCase } from "@/lib/client-intake/store";
 
 const details = {
@@ -10,7 +11,7 @@ const details = {
     street: "1 Fixture Street", city: "Test City", region: "UT", postalCode: "84000",
     filingStatus: "Single", notes: "Synthetic note",
 };
-const doc = { id: "file-1", name: "fixture.pdf", category: "w2", size: 1025 };
+const doc = { id: "file-1", name: "fixture.pdf", category: "w2", size: 1025, stored: true };
 const fetchMock = vi.fn();
 let intake: PortalCase;
 beforeEach(() => {
@@ -34,6 +35,34 @@ async function openIntake() {
 }
 
 describe("portal authentication UI", () => {
+    it("requests a self-service link and verifies it only after the client confirms", async () => {
+        fetchMock.mockResolvedValueOnce(Response.json({ aal: null }));
+        const first = render(<ClientIntake available selfServiceTaxYear={2026} />);
+        await userEvent.type(await screen.findByRole("textbox", { name: "Email address" }), details.email);
+        await userEvent.click(screen.getByRole("button", { name: "Email me a sign-in link" }));
+        await screen.findByText(/open it in this browser/);
+        expect(requested("/auth/send-link")).toHaveLength(1);
+        first.unmount();
+
+        const href = window.location.href;
+        const tokenHash = "a".repeat(56);
+        try {
+            window.history.replaceState(null, "", `#intake-token=${tokenHash}`);
+            fetchMock.mockResolvedValueOnce(Response.json({ aal: null }));
+            render(<ClientIntake available selfServiceTaxYear={2026} />);
+            await screen.findByRole("heading", { name: "Confirm sign-in" });
+            expect(requested("/auth/verify-link")).toHaveLength(0);
+            fetchMock.mockResolvedValueOnce(Response.json({ factor: "existing-factor" }));
+            await userEvent.click(screen.getByRole("button", { name: "Continue sign-in" }));
+            await screen.findByRole("button", { name: "Start or resume intake" });
+            expect(JSON.parse(requested("/auth/verify-link")[0][1].body)).toEqual({ tokenHash });
+            expect(window.location.hash).toBe("");
+            expect(requested("/cases")).toHaveLength(0);
+        } finally {
+            window.history.replaceState(null, "", href);
+        }
+    });
+
     it("makes no requests on the wrong host or when configuration is unavailable", () => {
         render(<ClientIntake available={false} />);
         expect(screen.getByRole("heading", { name: "Client intake is unavailable" })).toBeVisible();
@@ -109,6 +138,19 @@ describe("portal authentication UI", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent("Your session expired");
         expect(screen.queryByText(/Synthetic Client/)).not.toBeInTheDocument();
     });
+});
+
+it("starts a private draft without an authenticator prompt and keeps it locked until passkey verification", async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+        if (url.endsWith("/cases/start")) return Response.json({ caseId: "case-1" });
+        return Response.json({ error: "Locked" }, { status: 403 });
+    });
+    render(<SelfService onExpired={vi.fn()} taxYear={2026} />);
+    await userEvent.click(screen.getByRole("button", { name: "Start or resume intake" }));
+    expect(await screen.findByRole("button", { name: "Continue with passkey" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: /Submit intake|Upload document/ })).not.toBeInTheDocument();
+    expect(requested("/passkey/options")).toHaveLength(0);
+    expect(requested("/cases/start")).toHaveLength(1);
 });
 
 describe("private case journeys", () => {
@@ -215,6 +257,14 @@ describe("private case journeys", () => {
         expect(screen.getByRole("link", { name: "fixture.pdf" })).toHaveAttribute("href", "/client-intake/api/cases/case-1/documents/file-1");
         expect(screen.getByRole("link", { name: "fixture.pdf" })).toHaveAttribute("download");
         expect(screen.queryByRole("button", { name: /Remove|Submit intake|Save details/ })).not.toBeInTheDocument();
+    });
+    it.each(["client", "preparer"] as const)("keeps a filed document listed without a download or status message for the %s", async role => {
+        intake = { ...intake, status: "submitted", role, documents: [{ ...doc, stored: false }] } as unknown as PortalCase;
+        render(<Cases onExpired={vi.fn()} />);
+        await openIntake();
+        expect(screen.getByText("fixture.pdf")).toBeVisible();
+        expect(screen.queryByRole("link", { name: "fixture.pdf" })).not.toBeInTheDocument();
+        expect(screen.queryByText(/filed|archived|transferred/i)).not.toBeInTheDocument();
     });
     it("removes a document, refreshes server state and preserves the intake selection", async () => {
         intake = { ...intake, documents: [doc] } as unknown as PortalCase;

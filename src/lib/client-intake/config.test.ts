@@ -50,6 +50,20 @@ describe('private intake configuration boundary', () => {
         vi.stubEnv('TAX_PORTAL_CLAMD_PORT', port);
         expect(portalConfig()).toBeNull();
     });
+    it('allows private holding without a scanner port only with a configured filing worker', () => {
+        vi.stubEnv('TAX_PORTAL_MAC_QUARANTINE', 'true');
+        vi.stubEnv('TAX_PORTAL_CLAMD_PORT', undefined);
+        vi.stubEnv('TAX_PORTAL_MAC_ENABLED', 'true');
+        vi.stubEnv('TAX_PORTAL_MAC_PURGE_ENABLED', 'false');
+        const workerId = '40000000-0000-4000-a000-000000000001';
+        vi.stubEnv('TAX_PORTAL_MAC_WORKER_ID', workerId);
+        vi.stubEnv('TAX_PORTAL_MAC_TOKEN_SHA256', 'ab'.repeat(32));
+        expect(portalConfig()).toBeNull();
+        vi.stubEnv('TAX_PORTAL_MAC_PURGE_ENABLED', 'true');
+        expect(portalConfig()).toMatchObject({ scannerPort: null, macWorkerId: workerId });
+        vi.stubEnv('TAX_PORTAL_MAC_TOKEN_SHA256', 'invalid');
+        expect(portalConfig()).toBeNull();
+    });
 
     it('allows loopback development fixtures but never a remote cleartext backend', () => {
         vi.stubEnv('NODE_ENV', 'development');

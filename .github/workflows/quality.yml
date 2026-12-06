@@ -128,8 +128,13 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612040001_client_intake_mac_jobs.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206050052_client_intake_retry_safety.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206051411_restrict_auto_rls_trigger.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206060000_client_intake_filed_documents.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206180000_client_intake_self_service.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206181000_client_intake_passkeys.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206190000_client_intake_assigned_passkeys.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/client_intake_mac_jobs.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/client_intake_retries.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/client_intake_assigned_access.sql
 
   browser-journeys:
     runs-on: ubuntu-latest

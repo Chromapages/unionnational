@@ -53,7 +53,7 @@ export function Cases({ onExpired }: { onExpired: () => void }) {
     }
 
     const path = intake ? 'cases/' + intake.id : '';
-    const editable = intake?.role === 'client' && intake.status === 'draft';
+    const editable = intake?.role === 'client' && intake.status === 'draft' && !intake.selfService;
 
     function save(event: FormEvent<HTMLFormElement>) {
         if (!intake) return;
@@ -129,7 +129,9 @@ export function Cases({ onExpired }: { onExpired: () => void }) {
             <section className={panel} aria-labelledby="document-heading">
                 <h3 id="document-heading" className="font-heading text-xl font-semibold">Tax documents</h3>
                 {intake.documents.length > 0 ? <ul className="mt-3 divide-y divide-slate-200">{intake.documents.map((file) => <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <div className="min-w-0 flex-1 basis-52 break-words"><a className="font-medium text-brand-800 underline underline-offset-4" href={`/client-intake/api/${path}/documents/${file.id}`} download>{file.name}</a><p className="text-sm text-slate-700">{documentCategories[file.category]} · {Math.ceil(file.size / 1024)} KB</p></div>
+                    <div className="min-w-0 flex-1 basis-52 break-words">{file.stored !== false
+                        ? <a className="font-medium text-brand-800 underline underline-offset-4" href={`/client-intake/api/${path}/documents/${file.id}`} download>{file.name}</a>
+                        : <span className="font-medium">{file.name}</span>}<p className="text-sm text-slate-700">{documentCategories[file.category]} · {Math.ceil(file.size / 1024)} KB</p></div>
                     {editable && <button type="button" className={secondary} disabled={busy} aria-label={'Remove ' + file.name} onClick={() => { void run(async () => {
                         await portalRequest(path + '/documents/' + file.id, { method: 'DELETE' }); await load(intake.id); setNotice('Document removed.');
                     }); }}>Remove</button>}

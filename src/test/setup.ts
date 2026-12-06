@@ -5,7 +5,7 @@ import { beforeEach, vi } from 'vitest'
 vi.mock('server-only', () => ({}))
 
 // Mock matchMedia if it doesn't exist
-Object.defineProperty(window, 'matchMedia', {
+if (typeof window !== 'undefined') Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation((query) => ({
     matches: false,
