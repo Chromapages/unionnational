@@ -6,6 +6,8 @@ import * as Icons from "lucide-react";
 import { AnimatedStat } from "@/components/ui/AnimatedStat";
 import { cn } from "@/lib/utils";
 import { safeHref } from "@/lib/security/content-urls";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
 
 // Dynamic Icon Component
 const DynamicIcon = ({ name, className }: { name: string; className?: string }) => {
@@ -53,9 +55,6 @@ export function PartnerProgramCard({
             text: "text-emerald-400",
             border: "border-emerald-500/20",
             hoverBorder: "hover:border-emerald-500/50",
-            badgeBg: "bg-emerald-500/10",
-            badgeBorder: "border-emerald-500/20",
-            badgeText: "text-emerald-400",
             badgeDot: "bg-emerald-400",
             iconGradient: "from-emerald-400 to-emerald-600",
             shadow: "shadow-emerald-500/20",
@@ -69,9 +68,6 @@ export function PartnerProgramCard({
             text: "text-orange-400",
             border: "border-orange-500/20",
             hoverBorder: "hover:border-orange-500/50",
-            badgeBg: "bg-orange-500/10",
-            badgeBorder: "border-orange-500/20",
-            badgeText: "text-orange-400",
             badgeDot: "bg-orange-400",
             iconGradient: "from-orange-400 to-orange-600",
             shadow: "shadow-orange-500/20",
@@ -84,7 +80,7 @@ export function PartnerProgramCard({
 
     return (
         <Link href={safeHref(ctaUrl) || "/contact"} className="block group h-full">
-            <div className={cn(
+            <Card className={cn(
                 "relative h-full rounded-[2.5rem] bg-brand-900 p-8 sm:p-10 border overflow-hidden transition-all duration-500 flex flex-col group-hover:-translate-y-1 hover:shadow-2xl",
                 theme.border,
                 theme.hoverBorder,
@@ -101,26 +97,13 @@ export function PartnerProgramCard({
                     </>
                 )}
 
-                {/* Featured Badge */}
-                {isFeatured && (
-                    <div className="absolute top-6 right-6">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500 text-brand-900 text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-gold-500/20">
-                            <span className="w-1.5 h-1.5 rounded-full bg-brand-900 animate-pulse" />
-                            Featured
-                        </div>
-                    </div>
-                )}
-
-                <div className="relative z-10 flex flex-col flex-grow">
-                    {/* Category Badge */}
-                    <div className={cn(
-                        "inline-flex self-start items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-bold uppercase tracking-widest mb-8",
-                        theme.badgeBg,
-                        theme.badgeBorder,
-                        theme.badgeText
-                    )}>
-                        <span className={cn("w-1.5 h-1.5 rounded-full animate-pulse", theme.badgeDot)} />
-                        For {colorTheme === 'emerald' ? 'Construction Firms' : 'Restaurants'}
+                <div className="relative z-10 flex flex-grow flex-col">
+                    <div className="mb-8 flex flex-wrap items-start justify-between gap-2">
+                        <Badge variant="inverse" className={cn("border-current px-3 py-1 font-bold uppercase tracking-wider", theme.text)}>
+                            <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full motion-safe:animate-pulse", theme.badgeDot)} />
+                            For {colorTheme === 'emerald' ? 'Construction Firms' : 'Restaurants'}
+                        </Badge>
+                        {isFeatured && <Badge variant="accent" className="border-gold-500 bg-gold-500 px-3 py-1 font-bold uppercase tracking-wider text-brand-950">Featured</Badge>}
                     </div>
 
                     <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-6">
@@ -186,7 +169,7 @@ export function PartnerProgramCard({
                         </div>
                     </div>
                 </div>
-            </div>
+            </Card>
         </Link>
     );
 }

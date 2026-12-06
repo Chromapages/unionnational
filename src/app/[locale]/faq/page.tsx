@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 export const revalidate = 3600; // Revalidate every hour
 
@@ -37,7 +38,7 @@ export default async function FAQPage(props: { params: Promise<{ locale: string 
     });
 
     return (
-        <main id="main-content" className="min-h-screen w-full bg-surface flex flex-col">
+        <main id="main-content" tabIndex={-1} className="min-h-screen w-full bg-surface flex flex-col">
             <FAQPageSchema />
             <HeaderWrapper />
 
@@ -45,9 +46,9 @@ export default async function FAQPage(props: { params: Promise<{ locale: string 
                 {/* Simple Hero */}
                 <div className="max-w-7xl mx-auto px-6 mb-16 text-center">
                     <RevealOnScroll>
-                        <span className="inline-block px-4 py-1.5 rounded-full bg-gold-50 text-gold-700 text-[10px] font-black uppercase tracking-[0.2em] mb-6 border border-gold-100">
+                        <Badge variant="accent" className="mb-6 px-4 py-1.5 font-bold uppercase tracking-wider">
                             {t("badge")}
-                        </span>
+                        </Badge>
                         <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold text-brand-900 mb-8 font-heading tracking-tight">
                             {t("title")} <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold-400 to-gold-600 italic">{t("titleAccent")}</span>
                         </h1>

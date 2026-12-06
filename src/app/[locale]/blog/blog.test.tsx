@@ -1,9 +1,9 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { evaluate, parse } from "groq-js";
-import { createTranslator, NextIntlClientProvider, useLocale } from "next-intl";
+import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import BlogIndex, { generateMetadata as indexMetadata } from "./page";
+import BlogIndex, { generateMetadata as generateIndexMetadata } from "./page";
 import BlogArticle, { generateMetadata } from "./[slug]/page";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
@@ -19,14 +19,19 @@ vi.mock("@/sanity/lib/live", () => ({ sanityFetch: fetchMock }));
 vi.mock("@/components/layout/HeaderWrapper", () => ({ HeaderWrapper: () => null }));
 vi.mock("@/components/layout/Footer", () => ({ Footer: () => null }));
 vi.mock("next/navigation", () => ({ notFound }));
-vi.mock("next-intl/server", () => ({
-    getTranslations: ({ locale, namespace }: { locale: "en" | "es"; namespace: "Blog" }) =>
-        createTranslator({ locale, messages: catalogs[locale], namespace }),
-}));
-vi.mock("@/i18n/navigation", () => ({
-    Link: ({ href, children, ...props }: React.ComponentPropsWithoutRef<"a">) =>
-        <a href={`/${useLocale()}${href}`} {...props}>{children}</a>,
-}));
+vi.mock("next-intl/server", async () => {
+    const { createTranslator } = await import("next-intl");
+    return {
+        getTranslations: ({ locale, namespace }: { locale: "en" | "es"; namespace: "Blog" }) =>
+            createTranslator({ locale, messages: catalogs[locale], namespace }),
+    };
+});
+vi.mock("@/i18n/navigation", async () => {
+    const { useLocale } = await import("next-intl");
+    return {
+        Link: ({ href, ...props }: React.ComponentProps<"a">) => <a {...props} href={`/${useLocale()}${href}`} />,
+    };
+});
 
 afterEach(() => {
     cleanup();
@@ -62,9 +67,13 @@ describe.each(localeCases)("blog in $locale", ({ locale, emptyTitle, other, keyw
     const excerpt = bilingualExcerpt[locale];
     const props = { params: Promise.resolve({ locale, slug: "checklist" }) };
 
-    async function renderIndex() {
+    function indexProps(page?: string | string[]) {
+        return { params: props.params, searchParams: Promise.resolve({ page }) };
+    }
+
+    async function renderIndex(page?: string | string[]) {
         render(<NextIntlClientProvider locale={locale} timeZone="UTC" messages={messages}>
-            {await BlogIndex(props)}
+            {await BlogIndex(indexProps(page))}
         </NextIntlClientProvider>);
         return within(screen.getByRole("main"));
     }
@@ -77,7 +86,7 @@ describe.each(localeCases)("blog in $locale", ({ locale, emptyTitle, other, keyw
         expect(main.getByText(messages.BlogPage.empty.body)).toBeVisible();
         expect(main.queryByRole("searchbox")).not.toBeInTheDocument();
         expect(main.queryByRole("link")).not.toBeInTheDocument();
-        expect(await indexMetadata(props)).toEqual({
+        expect(await generateIndexMetadata(indexProps())).toEqual({
             title: `${t.metaTitle} | Union National Tax`,
             description: t.metaDescription,
             alternates: { canonical: `${site}/${locale}/blog`, languages: { en: `${site}/en/blog`, es: `${site}/es/blog` } },
@@ -122,6 +131,42 @@ describe.each(localeCases)("blog in $locale", ({ locale, emptyTitle, other, keyw
         expect(main.getAllByRole("link")).toHaveLength(2);
         await user.tab();
         expect(main.getByRole("link", { name: new RegExp(title) })).toHaveFocus();
+    });
+
+    it("links to the right archive pages and still searches off-page articles", async () => {
+        const prefix = locale === "es" ? "Artículo" : "Article";
+        stubContentLake(Array.from({ length: 19 }, (_, index) => ({
+            _type: "blogPost", _id: `article-${index + 1}`, slug: { current: `entry-${index + 1}` },
+            title: { [locale]: `${prefix} ${index + 1}` }, publishedAt: `2026-01-${String(20 - index).padStart(2, "0")}T00:00:00Z`,
+            body: { [locale]: [block("intro", `${prefix} ${index + 1}`)] },
+        })));
+
+        const user = userEvent.setup();
+        const main = await renderIndex("2");
+        const pagination = within(main.getByRole("navigation", { name: t.pagination.label }));
+        expect(pagination.getByRole("link", { current: "page" })).toHaveTextContent("2");
+        expect(pagination.getByRole("link", { name: t.pagination.previous })).toHaveAttribute("href", `/${locale}/blog#blog-articles`);
+        expect(pagination.getByRole("link", { name: t.pagination.next })).toHaveAttribute("href", `/${locale}/blog?page=3#blog-articles`);
+        expect(main.getByRole("heading", { name: `${prefix} 10` })).toBeVisible();
+        expect(main.queryByRole("heading", { name: `${prefix} 1` })).not.toBeInTheDocument();
+        expect((await generateIndexMetadata(indexProps("2"))).alternates?.canonical).toBe(`https://unionnationaltax.com/${locale}/blog?page=2`);
+
+        await user.type(main.getByRole("searchbox", { name: t.searchLabel }), `${prefix} 19`);
+        expect(main.getByRole("heading", { name: `${prefix} 19` })).toBeVisible();
+        expect(main.queryByRole("navigation", { name: t.pagination.label })).not.toBeInTheDocument();
+        await user.click(main.getByRole("button", { name: t.clearSearch }));
+        expect(main.getByRole("heading", { name: `${prefix} 10` })).toBeVisible();
+
+        cleanup();
+        const lastPage = await renderIndex("3");
+        expect(lastPage.getByRole("heading", { name: `${prefix} 19` })).toBeVisible();
+        expect(lastPage.getByRole("button", { name: t.pagination.next })).toBeDisabled();
+
+        cleanup();
+        const fallback = await renderIndex("500");
+        expect(fallback.getByRole("heading", { name: `${prefix} 1` })).toBeVisible();
+        expect(fallback.getByRole("button", { name: t.pagination.previous })).toBeDisabled();
+        expect((await generateIndexMetadata(indexProps("500"))).alternates?.canonical).toBe(`https://unionnationaltax.com/${locale}/blog`);
     });
 
     it.each([false, true])("renders both article languages without media and respects explicit noindex (%s)", async noIndex => {

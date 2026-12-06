@@ -20,9 +20,11 @@ import {
 import Image from "next/image";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import Link from "next/link";
+import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 const FAQ_ITEMS = [
     {
@@ -256,7 +258,7 @@ export default function FractionalCFOClient() {
                                     <div className="w-16 h-16 bg-brand-950 rounded-2xl flex items-center justify-center mb-10 group-hover:scale-110 transition-transform">
                                         <pillar.icon size={28} className="text-gold-500" />
                                     </div>
-                                    <span className="inline-block text-[10px] font-black uppercase tracking-[0.2em] text-gold-600 mb-4 bg-gold-500/5 px-3 py-1 rounded-full">{pillar.bullet}</span>
+                                    <Badge variant="accent" className="mb-4 px-3 py-1 font-bold uppercase tracking-wider">{pillar.bullet}</Badge>
                                     <h3 className="text-3xl font-bold text-brand-950 mb-6 font-heading tracking-tighter not-italic">{pillar.title}</h3>
                                     <p className="text-slate-500 leading-relaxed text-lg font-light not-italic">{pillar.description}</p>
                                 </div>
@@ -381,19 +383,19 @@ export default function FractionalCFOClient() {
             <section className="py-32 px-6 bg-white">
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-20">
-                        <h2 className="text-4xl lg:text-6xl font-bold text-brand-950 font-heading mb-6 tracking-tighter leading-none">Advisory vs. <span className="italic text-slate-300">Compliance.</span></h2>
+                        <h2 id="cfo-comparison-heading" className="text-4xl lg:text-6xl font-bold text-brand-950 font-heading mb-6 tracking-tighter leading-none">Advisory vs. <span className="italic text-slate-300">Compliance.</span></h2>
                     </div>
                     
                     <div className="border border-slate-100 rounded-[2.5rem] overflow-hidden shadow-2xl">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-brand-950 text-white">
-                                    <th className="p-8 lg:p-12 text-lg font-heading tracking-tight">Feature / Service</th>
-                                    <th className="p-8 lg:p-12 text-lg font-heading tracking-tight text-slate-400">Generic Bookkeeping</th>
-                                    <th className="p-8 lg:p-12 text-lg font-heading tracking-tight text-gold-500">Union National CFO</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
+                        <Table aria-labelledby="cfo-comparison-heading" className="min-w-[30rem] text-base" containerProps={{ tabIndex: 0, role: "region", "aria-labelledby": "cfo-comparison-heading" }}>
+                            <TableHeader>
+                                <TableRow className="border-0 bg-brand-950 text-white">
+                                    <TableHead scope="col" className="text-lg font-heading tracking-tight md:p-8 lg:p-12">Feature / Service</TableHead>
+                                    <TableHead scope="col" className="text-lg font-heading tracking-tight text-slate-300 md:p-8 lg:p-12">Generic Bookkeeping</TableHead>
+                                    <TableHead scope="col" className="text-lg font-heading tracking-tight text-gold-500 md:p-8 lg:p-12">Union National CFO</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
                                 {[
                                     { f: "Forward-Looking Strategy", g: "Historical records only", u: "Predictive modeling and forecasting" },
                                     { f: "Margin & Profit Analysis", g: "Basic P&L statement", u: "Deep dive into project/service ROI" },
@@ -401,14 +403,14 @@ export default function FractionalCFOClient() {
                                     { f: "Cash Flow Management", g: "Manual checkbooks", u: "90-day rolling cash flow forecasting" },
                                     { f: "Executive Leadership", g: "Data entry clerk", u: "Board-level advisory partnership" }
                                 ].map((row, i) => (
-                                    <tr key={i} className="hover:bg-slate-50 transition-colors">
-                                        <td className="p-8 lg:px-12 font-bold text-brand-950 italic">{row.f}</td>
-                                        <td className="p-8 lg:px-12 text-slate-500 font-light">{row.g}</td>
-                                        <td className="p-8 lg:px-12 font-bold text-brand-900 bg-gold-500/5">{row.u}</td>
-                                    </tr>
+                                    <TableRow key={i} className="border-slate-100 transition-colors hover:bg-slate-50">
+                                        <TableHead scope="row" className="font-bold italic text-brand-950 md:p-8 lg:px-12">{row.f}</TableHead>
+                                        <TableCell className="text-slate-600 md:p-8 lg:px-12">{row.g}</TableCell>
+                                        <TableCell className="bg-gold-500/5 font-bold text-brand-900 md:p-8 lg:px-12">{row.u}</TableCell>
+                                    </TableRow>
                                 ))}
-                            </tbody>
-                        </table>
+                            </TableBody>
+                        </Table>
                     </div>
                 </div>
             </section>

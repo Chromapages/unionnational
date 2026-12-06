@@ -34,7 +34,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   ]);
   const body = <div className="min-h-dvh flex flex-col bg-white font-sans text-brand-950 antialiased selection:bg-gold-500 selection:text-white">
     <HeaderWrapper />
-    <main id="main-content"><AboutDesktopExperience members={(members || []) as AboutDesktopMember[]} founder={founder as AboutDesktopMember | undefined} featuredMembers={(page?.approvedFeaturedMembers || []) as AboutDesktopMember[]} approvedFounderTitle={typeof page?.approvedFounderTitle === "string" ? page.approvedFounderTitle : undefined} /></main>
+    <main id="main-content" tabIndex={-1}><AboutDesktopExperience members={(members || []) as AboutDesktopMember[]} founder={founder as AboutDesktopMember | undefined} featuredMembers={(page?.approvedFeaturedMembers || []) as AboutDesktopMember[]} approvedFounderTitle={typeof page?.approvedFounderTitle === "string" ? page.approvedFounderTitle : undefined} /></main>
     <Footer bookingCta />
   </div>;
   return (

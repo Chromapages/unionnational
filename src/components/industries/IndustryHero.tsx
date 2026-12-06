@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import type { ReactNode } from "react";
 import { ArrowRight, Play, CheckCircle2, TrendingUp, ShieldCheck, LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
@@ -8,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 
 interface IndustryHeroProps {
+    breadcrumb: ReactNode;
     title: string;
     highlight: string;
     subtitle: string;
@@ -25,6 +27,7 @@ interface IndustryHeroProps {
 }
 
 export function IndustryHero({
+    breadcrumb,
     title,
     highlight,
     subtitle,
@@ -36,7 +39,7 @@ export function IndustryHero({
     stats
 }: IndustryHeroProps) {
     return (
-        <section className="relative w-full min-h-[90dvh] flex items-center pt-32 pb-20 bg-brand-950 overflow-hidden">
+        <section className="relative w-full min-h-[90dvh] flex items-center pt-8 pb-20 lg:pt-12 bg-brand-950 overflow-hidden">
             {/* Background Effects */}
             <div className="absolute inset-0 z-0">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,_rgba(212,175,55,0.05)_0,_transparent_50%)]"></div>
@@ -48,6 +51,7 @@ export function IndustryHero({
             </div>
 
             <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10 w-full">
+                <div className="mb-8">{breadcrumb}</div>
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
                     
                     {/* Left: Content */}

@@ -65,7 +65,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
 
     return (
         <>
-            <main id="main-content" className="homepage-rhythm min-h-dvh bg-white">
+            <main id="main-content" tabIndex={-1} className="homepage-rhythm min-h-dvh bg-white">
                 <JsonLd
                     siteSettings={{
                         companyName: siteSettings?.companyName,

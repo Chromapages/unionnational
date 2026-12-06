@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { motion } from "framer-motion";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export const ThreeCorePaths = () => {
     const t = useTranslations("HomePage.ThreeCorePaths");
@@ -41,7 +42,7 @@ export const ThreeCorePaths = () => {
         return (
             <section className="relative overflow-hidden border-y border-slate-100 bg-white py-24">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="h-[600px] animate-pulse bg-slate-50/50 rounded-[2.5rem]" />
+                    <Skeleton className="h-[600px] rounded-[2.5rem]" />
                 </div>
             </section>
         );

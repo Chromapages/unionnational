@@ -5,24 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { SwipeableCarousel } from "@/components/ui/SwipeableCarousel";
 import { CheckCircle2, FileClock, FileWarning, Map, FileSignature, Sparkles, X, Calendar, ArrowRight, LucideIcon } from "lucide-react";
 import Link from "next/link";
-
-// Define strict types matching the Sanity query
-interface PricingTier {
-    _id: string;
-    name: string;
-    slug: { current: string };
-    category: string;
-    price?: string;
-    billingPeriod?: string;
-    features?: string[];
-    tagline?: string;
-    relatedService?: {
-        title?: string;
-        slug?: { current: string };
-        shortDescription?: string;
-        icon?: string;
-    } | null;
-}
+import type { PricingTier } from "@/types/sanity";
+import { Button } from "@/components/ui/Button";
 
 interface OptionalServicesProps {
     tiers: PricingTier[];
@@ -133,13 +117,13 @@ function ServiceModal({ service, isOpen, onClose }: ServiceModalProps) {
                             <div className="absolute bottom-0 left-0 w-48 h-48 bg-brand-900/5 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2" />
 
                             {/* Close Button */}
-                            <button
+                            <Button unstyled type="submit"
                                 onClick={onClose}
                                 className="absolute top-4 right-4 w-10 h-10 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-500 hover:text-zinc-700 transition-all z-10"
                                 aria-label="Close modal"
                             >
                                 <X className="w-5 h-5" />
-                            </button>
+                            </Button>
 
                             <div className="relative z-0 p-8">
                                 {/* Header: Icon & Title */}
@@ -196,20 +180,20 @@ function ServiceModal({ service, isOpen, onClose }: ServiceModalProps) {
 
                                 {/* Footer: CTAs */}
                                 <div className="flex flex-col sm:flex-row gap-3">
-                                    <Link
+                                    <Button asChild unstyled><Link
                                         href={`/contact?service=${serviceSlug}`}
                                         className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gold-500 hover:bg-gold-600 text-brand-950 font-bold rounded-xl transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-gold-500/20"
                                     >
                                         <Calendar className="w-5 h-5" />
                                         Schedule Consultation
                                         <ArrowRight className="w-4 h-4" />
-                                    </Link>
-                                    <button
+                                    </Link></Button>
+                                    <Button unstyled type="submit"
                                         onClick={onClose}
                                         className="sm:w-auto px-6 py-3.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold rounded-xl transition-all"
                                     >
                                         Close
-                                    </button>
+                                    </Button>
                                 </div>
                             </div>
                         </div>
@@ -227,7 +211,7 @@ interface ServiceCardProps {
 
 function ServiceCard({ service, onClick }: ServiceCardProps) {
     return (
-        <button
+        <Button unstyled type="submit"
             onClick={onClick}
             className="h-full w-full text-left bg-white rounded-2xl p-8 border border-zinc-100 shadow-sm hover:shadow-xl hover:border-gold-500/20 hover:scale-[1.02] transition-all duration-300 group flex flex-col relative overflow-hidden cursor-pointer"
         >
@@ -288,7 +272,7 @@ function ServiceCard({ service, onClick }: ServiceCardProps) {
                     )}
                 </div>
             </div>
-        </button>
+        </Button>
     );
 }
 

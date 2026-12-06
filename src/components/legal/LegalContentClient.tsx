@@ -1,16 +1,16 @@
 "use client";
 import { SanityBlock } from "@/types/sanity";
 
-import { PortableText } from "next-sanity";
+import { PortableText, type PortableTextBlockComponent } from "next-sanity";
 import { Link as ScrollLink } from "react-scroll";
-import { m, LazyMotion, domMax } from "framer-motion";
 import { Info, ChevronRight, Menu, X } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { safeHref } from "@/lib/security/content-urls";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
 
 function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -22,6 +22,22 @@ interface Heading {
     level: number;
 }
 
+const headingId = (text: string) => text.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
+
+function legalHeading(Tag: "h1" | "h2" | "h3" | "h4", className?: string): PortableTextBlockComponent {
+    return function Heading({ children, value }) {
+        const id = headingId(value.children?.map(child => "text" in child && typeof child.text === "string" ? child.text : "").join("") || "");
+        return <Tag id={id} tabIndex={-1} className={className}>{children}</Tag>;
+    };
+}
+
+const legalHeadings = {
+    h1: legalHeading("h1", "scroll-mt-[calc(var(--header-height)+1.5rem)]"),
+    h2: legalHeading("h2", "text-2xl font-bold text-brand-900 mt-12 mb-6 scroll-mt-[calc(var(--header-height)+1.5rem)] font-heading"),
+    h3: legalHeading("h3", "text-xl font-bold text-brand-900 mt-8 mb-4 scroll-mt-[calc(var(--header-height)+1.5rem)] font-heading"),
+    h4: legalHeading("h4", "scroll-mt-[calc(var(--header-height)+1.5rem)]"),
+};
+
 interface LegalContentClientProps {
     body: SanityBlock[];
     title: string;
@@ -31,13 +47,14 @@ export function LegalContentClient({ body, title }: LegalContentClientProps) {
     const t = useTranslations("LegalPage");
     const [activeId, setActiveId] = useState<string>("");
     const [isMobileTocOpen, setIsMobileTocOpen] = useState(false);
+    const jumpingToHeading = useRef(false);
 
     // Extract headings for TOC
     const headings: Heading[] = (body || [])
         .filter((block) => block._type === "block" && /^h[1-4]$/.test(block.style || ""))
         .map((block) => {
             const text = block.children?.map((c) => c.text).join("") || "";
-            const id = text.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
+            const id = headingId(text);
             return {
                 id,
                 text,
@@ -54,22 +71,7 @@ export function LegalContentClient({ body, title }: LegalContentClientProps) {
             },
         },
         block: {
-            h2: ({ children, value }: any) => {
-                const id = value.children?.map((c: any) => c.text).join("").toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
-                return (
-                    <h2 id={id} className="text-2xl font-bold text-brand-900 mt-12 mb-6 scroll-mt-[calc(var(--header-height)+1.5rem)] font-heading">
-                        {children}
-                    </h2>
-                );
-            },
-            h3: ({ children, value }: any) => {
-                const id = value.children?.map((c: any) => c.text).join("").toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
-                return (
-                    <h3 id={id} className="text-xl font-bold text-brand-900 mt-8 mb-4 scroll-mt-[calc(var(--header-height)+1.5rem)] font-heading">
-                        {children}
-                    </h3>
-                );
-            },
+            ...legalHeadings,
             normal: ({ children }: any) => {
                 // Simple logic for "Plain Language" callouts: if text starts with "Plain Language:"
                 const text = Array.isArray(children) ? children[0] : children;
@@ -94,7 +96,6 @@ export function LegalContentClient({ body, title }: LegalContentClientProps) {
     };
 
     return (
-        <LazyMotion features={domMax}>
             <div className="relative grid grid-cols-1 lg:grid-cols-[1fr_250px] gap-12 items-start">
                 {/* Main Content */}
                 <div className="prose prose-slate max-w-none prose-headings:font-heading prose-p:font-sans">
@@ -128,43 +129,54 @@ export function LegalContentClient({ body, title }: LegalContentClientProps) {
                     </nav>
                 </aside>
 
-                {/* Mobile Floating TOC Trigger */}
-                <Button unstyled
-                    type="button"
-                    aria-label={t(isMobileTocOpen ? "closeContents" : "openContents")}
-                    aria-expanded={isMobileTocOpen}
-                    onClick={() => setIsMobileTocOpen(!isMobileTocOpen)}
-                    className="lg:hidden fixed bottom-8 right-8 z-50 w-12 h-12 bg-brand-900 text-white rounded-full shadow-2xl flex items-center justify-center border border-white/10 active:scale-95 transition-transform"
-                >
-                    {isMobileTocOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-                </Button>
-
-                {/* Mobile TOC Overlay */}
-                {isMobileTocOpen && (
-                    <m.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="lg:hidden fixed inset-x-4 bottom-24 z-50 bg-white rounded-2xl shadow-2xl border border-slate-100 p-6 max-h-[60vh] overflow-y-auto"
+                <Popover open={isMobileTocOpen} onOpenChange={setIsMobileTocOpen}>
+                    <PopoverTrigger asChild>
+                        <Button unstyled
+                            type="button"
+                            aria-label={t(isMobileTocOpen ? "closeContents" : "openContents")}
+                            className="lg:hidden fixed bottom-8 right-8 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-brand-900 text-white shadow-2xl motion-safe:active:scale-95 motion-safe:transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
+                        >
+                            {isMobileTocOpen ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent
+                        side="top"
+                        align="end"
+                        sideOffset={16}
+                        collisionPadding={16}
+                        aria-label={t("jump")}
+                        className="max-h-[min(60vh,var(--radix-popover-content-available-height))] w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl p-4 shadow-2xl lg:hidden"
+                        onOpenAutoFocus={event => {
+                            const firstLink = event.target instanceof HTMLElement ? event.target.querySelector<HTMLAnchorElement>("a[href]") : null;
+                            if (!firstLink) return;
+                            event.preventDefault();
+                            firstLink.focus({ preventScroll: true });
+                        }}
+                        onCloseAutoFocus={event => {
+                            if (jumpingToHeading.current) event.preventDefault();
+                            jumpingToHeading.current = false;
+                        }}
                     >
-                        <h4 className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-6">{t("jump")}</h4>
-                        <div className="grid gap-4">
+                        <h4 className="mb-2 text-sm font-semibold text-brand-900">{t("jump")}</h4>
+                        <nav aria-label={t("jump")} className="divide-y divide-brand-100">
                             {headings.map((heading) => (
-                                <ScrollLink
+                                <a
                                     key={heading.id}
-                                    to={heading.id}
-                                    smooth={true}
-                                    offset={-80}
-                                    onClick={() => setIsMobileTocOpen(false)}
-                                    className="flex items-center justify-between text-brand-900 font-medium py-2 border-b border-slate-50"
+                                    href={`#${heading.id}`}
+                                    onClick={event => {
+                                        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                                        jumpingToHeading.current = true;
+                                        setIsMobileTocOpen(false);
+                                    }}
+                                    className="flex min-h-11 items-center justify-between gap-2 rounded-sm py-2 font-medium text-brand-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-900"
                                 >
                                     <span>{heading.text}</span>
-                                    <ChevronRight className="w-4 h-4 text-slate-400" />
-                                </ScrollLink>
+                                    <ChevronRight className="size-4 shrink-0 text-brand-600" aria-hidden="true" />
+                                </a>
                             ))}
-                        </div>
-                    </m.div>
-                )}
+                        </nav>
+                    </PopoverContent>
+                </Popover>
             </div>
-        </LazyMotion>
     );
 }

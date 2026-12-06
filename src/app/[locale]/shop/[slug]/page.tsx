@@ -1,7 +1,6 @@
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
-import { PRODUCT_DETAIL_QUERY, PRODUCT_SLUGS_QUERY } from "@/sanity/lib/queries";
-import { client } from "@/sanity/lib/client";
+import { PRODUCT_DETAIL_QUERY } from "@/sanity/lib/queries";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ArrowRight, CalendarDays, Target, Users, CheckCircle2, ShieldCheck, ChartNoAxesColumnIncreasing } from "lucide-react";
 import type { Metadata } from "next";
@@ -9,13 +8,16 @@ import { getTranslations } from "next-intl/server";
 import { sanityFetch } from "@/sanity/lib/live";
 import { urlFor } from "@/sanity/lib/image";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { ProductHero, type ProductEdition as HeroEdition } from "@/components/shop/ProductHero";
+import { ProductHero } from "@/components/shop/ProductHero";
 import { BookOverview } from "@/components/shop/BookOverview";
 import { Link } from "@/i18n/navigation";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
-import { getDefaultProductEdition, hasPublishedProductDescription, storefrontBookCopyKeys } from "@/lib/shop/commerce";
-import type { ProductEdition } from "@/lib/shop/types";
+import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, getDefaultProductEdition, hasPublishedProductDescription, storefrontBookCopyKeys } from "@/lib/shop/commerce";
+import { blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
+import { approvedShopOffers, verifiedBookEditions } from "@/lib/shop/verified-offers";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
+import type { ProductEdition } from "@/lib/shop/types";
+import { Button } from "@/components/ui/Button";
 
 export const revalidate = 60;
 
@@ -26,18 +28,13 @@ interface RelatedProductCardData {
     imageUrl?: string;
     imageMetadata?: { lqip?: string } | null;
     price: number;
-    shortDescription: string;
-    format: string;
-    editions?: ProductEdition[];
     compareAtPrice?: number;
     badge?: string;
     rating?: number;
+    shortDescription: string;
+    format: string;
+    editions?: ProductEdition[];
     category?: string;
-}
-
-export async function generateStaticParams() {
-    const slugs = await client.fetch<Array<{ slug: string }>>(PRODUCT_SLUGS_QUERY);
-    return slugs.flatMap(record => ["en", "es"].map(locale => ({ locale, slug: record.slug })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
@@ -66,7 +63,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
     const { slug, locale } = await params;
-    const enabled = paymentsEnabled();
     const [{ data: product }, catalog, copy, header, homepage] = await Promise.all([
         sanityFetch({ query: PRODUCT_DETAIL_QUERY, params: { slug, locale } }),
         getTranslations({ locale, namespace: "Shop.Desktop" }),
@@ -78,39 +74,49 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     const key = storefrontBookCopyKeys[slug];
     const measured = key ? catalog("books." + key + ".description") : product.shortDescription;
     const promise = hasPublishedProductDescription(measured) ? measured : product.shortDescription;
+    // Manuscript-backed local copy takes precedence until the published CMS copy is reconciled.
+    const constructionOverview = key === "construction" ? copy.raw("constructionOverview") as {
+        features: string[]; learningObjectives: Array<{ title: string; description: string }>;
+    } : null;
     const related = (product.relatedProducts || []).filter((book: RelatedProductCardData) =>
         book && book._id !== product._id && /^[a-z0-9-]+$/.test(book.slug || "")
-        && book.slug !== "undefined" && Number.isFinite(book.price)
+        && book.slug !== "undefined" && book.slug !== "the-retirement-crisis-in-america"
         && hasPublishedProductDescription(book.shortDescription),
     ).filter((book: RelatedProductCardData, index: number, books: RelatedProductCardData[]) =>
         books.findIndex(other => other._id === book._id) === index,
     ).slice(0, 2);
-    const offers = enabled
-        ? (product.editions || []).filter((edition: ProductEdition) => Number.isFinite(edition.price) && edition.price >= 0)
-            .map((edition: ProductEdition) => ({ "@type": "Offer", name: edition.name, priceCurrency: "USD", price: edition.price, url: "https://unionnationaltax.com/" + locale + "/shop/" + slug }))
-        : [];
+    const isBlueprint = slug === CONSTRUCTION_BLUEPRINT_SLUG;
+    const blueprintCheckout = isBlueprint ? blueprintCheckoutOffer(product, locale) : undefined;
+    const blueprint = isBlueprint || related.some((book: RelatedProductCardData) => book.slug === CONSTRUCTION_BLUEPRINT_SLUG)
+        ? await getTranslations({ locale, namespace: "ConstructionBlueprint" }) : null;
+    const approvals = approvedShopOffers();
+    const editions = isBlueprint ? [] : verifiedBookEditions(product, locale, approvals);
+    const offers = isBlueprint && blueprint ? [{
+        "@type": "Offer", name: blueprint("offerFormat"), priceCurrency: "USD", price: CONSTRUCTION_BLUEPRINT_PRICE,
+        availability: blueprintCheckout ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        url: "https://unionnationaltax.com/" + locale + "/shop/" + slug,
+    }] : editions.map(edition => ({ "@type": "Offer", name: edition.name, priceCurrency: "USD", price: edition.price, availability: "https://schema.org/InStock", url: "https://unionnationaltax.com/" + locale + "/shop/" + slug }));
     const productJsonLd = {
         "@context": "https://schema.org", "@type": "Product",
         name: product.title, description: promise, image: product.imageUrl, sku: product._id,
         brand: { "@type": "Brand", name: "Union National Tax" },
-        ...(enabled ? { offers: offers.length ? offers : { "@type": "Offer", priceCurrency: "USD", price: product.price, url: "https://unionnationaltax.com/" + locale + "/shop/" + slug } } : {}),
+        ...(paymentsEnabled() && offers.length ? { offers } : {}),
     };
 
     return <div className="min-h-dvh bg-white font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-brand-950">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }} />
-        <HeaderWrapper bookingCta={!enabled} />
-        <main id="main-content" className={enabled ? "pb-28 [&_a]:scroll-mb-28 [&_button]:scroll-mb-28" : undefined}>
+        <HeaderWrapper bookingCta={!paymentsEnabled()} />
+        <main id="main-content" tabIndex={-1} className="pb-28 [&_a]:scroll-mb-28 [&_button]:scroll-mb-28">
             <div className="mx-auto w-full max-w-[94rem] px-4 py-4 sm:px-6 lg:px-8">
                 <Link href="/shop" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-heading text-sm font-semibold text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700"><ChevronLeft className="size-5" aria-hidden="true" />{copy("backToShop")}</Link>
             </div>
             <ProductHero key={product._id} id={product._id} slug={product.slug} title={product.title} subtitle={promise}
                 image={product.imageUrl} imageMetadata={product.imageMetadata} samplePages={product.samplePages || []}
-                format={product.format} paymentsEnabled={enabled}
-                {...(enabled ? { buyLink: product.buyLink, stripeProductId: product.stripeProductId, stripePriceId: product.stripePriceId } : {})}
-                defaultPrice={product.price} category={key ? catalog("books." + key + ".category") : product.category}
-                author={product.author} editions={enabled ? product.editions : product.editions?.map(({ _key, id, name, price, format, description }: HeroEdition) => ({ _key, id, name, price, format, description }))}
+                category={key ? catalog("books." + key + ".category") : product.category}
+                author={product.author} editions={editions}
+                blueprintCheckout={blueprintCheckout}
                 videoUrl={product.videoUrl} videoFileUrl={product.videoFileUrl} videoThumbnail={product.videoThumbnail} />
-            <BookOverview growthGuide={slug === "the-3m-s-to-freedom"} features={product.features} learningObjectives={product.learningObjectives}
+            <BookOverview growthGuide={slug === "the-3m-s-to-freedom"} features={constructionOverview?.features ?? product.features} learningObjectives={constructionOverview?.learningObjectives ?? product.learningObjectives}
                 summaryBullets={slug === "the-3m-s-to-freedom" ? [0, 1, 2].map(index => copy("growthBullets." + index)) : undefined} />
             {related.length > 0 ? <section id="book-related-section" aria-labelledby="related-books-heading" className="bg-slate-50/50 py-10 lg:py-12">
                 <div className="mx-auto grid w-full max-w-[94rem] gap-8 px-4 sm:px-6 lg:px-8 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
@@ -120,13 +126,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         <p className="mt-3 text-base leading-relaxed text-slate-700 sm:text-xl">{copy("related.intro")}</p>
                         <div data-related-books className="mt-6 grid items-stretch gap-5 sm:grid-cols-2">
                             {related.map((book: RelatedProductCardData) => {
-                                const edition = getDefaultProductEdition(book.editions || []);
+                                const bundleOnly = book.slug === CONSTRUCTION_BLUEPRINT_SLUG && blueprint;
+                                const edition = bundleOnly ? undefined : getDefaultProductEdition(verifiedBookEditions(book, locale, approvals));
                                 const relatedKey = storefrontBookCopyKeys[book.slug];
                                 const description = relatedKey ? catalog("books." + relatedKey + ".description") : book.shortDescription;
                                 return <ProductCard key={book._id} title={book.title} slug={book.slug} imageUrl={book.imageUrl} imageMetadata={book.imageMetadata}
-                                    layout="related" format={edition?.name || book.format}
-                                    price={enabled ? edition?.price ?? book.price : undefined}
-                                    compareAtPrice={enabled ? book.compareAtPrice : undefined} badge={book.badge} rating={book.rating}
+                                    badge={book.badge} rating={book.rating} layout="related"
+                                    price={bundleOnly ? CONSTRUCTION_BLUEPRINT_PRICE : edition?.price}
+                                    format={bundleOnly ? `${bundleOnly("offerFormat")}${blueprintCheckoutOffer(book, locale) ? "" : ` · ${bundleOnly("offerInquiry")}`}` : edition?.name}
+                                    compareAtPrice={undefined}
                                     category={relatedKey ? catalog("books." + relatedKey + ".category") : book.category}
                                     shortDescription={hasPublishedProductDescription(description) ? description : book.shortDescription} />;
                             })}
@@ -145,7 +153,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                                 </li>)}
                             </ul>
                             <div className="mt-6 border-t border-gold-100 pt-5">
-                                <Link href="/book" className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-brand-500 px-4 py-4 font-heading text-base font-bold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700"><CalendarDays className="size-6 shrink-0" aria-hidden="true" /><span>{header("bookCall")}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link>
+                                <Button asChild unstyled><Link href="/book" className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-brand-500 px-4 py-4 font-heading text-base font-bold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700"><CalendarDays className="size-6 shrink-0" aria-hidden="true" /><span>{header("bookCall")}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" /></Link></Button>
                                 <p className="mt-3 text-center text-xs leading-relaxed text-slate-700">{copy("related.duration")}<br />{homepage("final.reassurance")}</p>
                             </div>
                             <ul className="mt-5 grid gap-3 border-t border-gold-100 pt-5 sm:grid-cols-3 xl:gap-2">

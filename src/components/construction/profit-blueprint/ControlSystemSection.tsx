@@ -10,6 +10,7 @@ import {
     Calendar
 } from "lucide-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
 
 const pillars = [
@@ -52,9 +53,9 @@ export function ControlSystemSection() {
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                         <div className="bg-gradient-to-br from-brand-900/5 to-transparent rounded-3xl p-8 lg:p-0">
-                            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-900/5 border border-brand-900/10 text-[10px] font-bold uppercase tracking-widest text-brand-900 mb-6">
+                            <Badge className="mb-6 px-4 py-2 font-bold uppercase tracking-wider">
                                 Construction Financial Control
-                            </span>
+                            </Badge>
                             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-brand-900 tracking-tight mb-6">
                                 Six Key Areas of Construction Financial Control
                             </h2>

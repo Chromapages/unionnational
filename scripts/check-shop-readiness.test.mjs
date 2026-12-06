@@ -7,6 +7,7 @@ import path from "node:path";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = {
   SHOP_READINESS_STATIC: "1", STRIPE_SECRET_KEY: "sk_test_ci_fixture", STRIPE_WEBHOOK_SECRET: "whsec_ci_fixture",
+  SHOP_RECEIPT_SIGNING_SECRET: "fixture-independent-receipt-key-not-for-production",
   NEXT_PUBLIC_BASE_URL: "https://example.test", NEXT_PUBLIC_SANITY_DATASET: "public-ci-fixture",
   SANITY_PAYMENT_PROJECT_ID: "fixture-payment-project",
   SANITY_PAYMENT_DATASET: "private-ci-fixture", SANITY_PAYMENT_AUTH_TOKEN: "fixture-ci-private-sanity-token",
@@ -36,4 +37,10 @@ test("readiness blocks an unauthenticated or unapproved receiver configuration",
   assert.equal(check({ GHL_SHOP_FULFILLMENT_ALLOWED_HOSTS: "different.example.test" }).status, 1);
   assert.equal(check({ GHL_SHOP_FULFILLMENT_SECRET: "short" }).status, 1);
   assert.equal(check({ GHL_SHOP_PURCHASE_WEBHOOK_URL: "http://example.test/webhook" }).status, 1);
+});
+test("readiness requires independent receipt proof and validates optional rotation", () => {
+  assert.equal(check({ SHOP_RECEIPT_SIGNING_SECRET: "" }).status, 1);
+  assert.equal(check({ STRIPE_WEBHOOK_SECRET: "whsec_identical_key_at_least_32_chars", SHOP_RECEIPT_SIGNING_SECRET: "whsec_identical_key_at_least_32_chars" }).status, 1);
+  assert.equal(check({ SHOP_RECEIPT_SIGNING_SECRET_PREV: fixture.SHOP_RECEIPT_SIGNING_SECRET }).status, 1);
+  assert.equal(check({ SHOP_RECEIPT_SIGNING_SECRET_PREV: "fixture-previous-receipt-key-not-for-production" }).status, 0);
 });

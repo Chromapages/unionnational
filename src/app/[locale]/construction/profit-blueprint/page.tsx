@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { CartSidebar } from "@/components/shop/CartSidebar";
-import { ConstructionBookSalesSection, type BookEdition } from "@/components/construction/profit-blueprint/ConstructionBookSalesSection";
+import { ConstructionBookSalesSection } from "@/components/construction/profit-blueprint/ConstructionBookSalesSection";
 import { BlueprintFAQ } from "@/components/construction/profit-blueprint/BlueprintFAQ";
 import { ExitIntentChecklist } from "@/components/construction/profit-blueprint/ExitIntentChecklist";
 import { BlueprintMoreInfoForm } from "@/components/construction/profit-blueprint/BlueprintMoreInfoForm";
@@ -16,10 +16,11 @@ import HeroVideoEmbed from "@/components/construction/profit-blueprint/HeroVideo
 import { PRODUCT_DETAIL_QUERY } from "@/sanity/lib/queries";
 import { sanityFetch } from "@/sanity/lib/live";
 import { BlueprintAuthorBio } from "@/components/construction/profit-blueprint/BlueprintAuthorBio";
-import { CHECKOUT_PRODUCTS_QUERY, resolveCheckoutItem, type ProductCheckoutRecord } from "@/lib/shop/checkout";
-import { classifyFulfillment, normalizeEditionId } from "@/lib/shop/commerce";
-import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
+import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG } from "@/lib/shop/commerce";
+import { blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
 import type { ClientReturn } from "next-sanity";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await props.params;
@@ -56,13 +57,11 @@ const FALLBACK_PRODUCT = {
         en: "The Money-Making Blueprint for Construction Companies",
         es: "El Plan Para Generar Dinero en Empresas de Construcción",
     },
-    slug: "the-money-making-blueprint-for-construction-companies",
     imageUrl: "/images/og-construction.png",
     shortDescription: {
         en: "The ultimate implementation guide to job costing, cash flow control, and protecting your construction margins.",
         es: "La guía de implementación definitiva para el costo de trabajo, el control del flujo de efectivo y la protección de sus márgenes de construcción.",
     },
-    format: "Book",
     badge: {
         en: "Contractor Edition",
         es: "Edición para Contratistas",
@@ -100,39 +99,17 @@ const resolveLocalized = (value: unknown, locale: Locale): string | undefined =>
 export default async function ProfitBlueprintPage(props: { params: Promise<{ locale: string }> }) {
     const { locale: rawLocale } = await props.params;
     const locale: Locale = rawLocale === "es" ? "es" : "en";
-    const checkoutEnabled = paymentsEnabled();
     const t = await getTranslations({ locale, namespace: "ConstructionBlueprint" });
-    const shopCopy = await getTranslations({ locale, namespace: "Shop.ProductPage" });
-    const footerCopy = await getTranslations({ locale, namespace: "Shop.Desktop.footer" });
 
     // Fetch construction book details from Sanity
     let product: ClientReturn<typeof PRODUCT_DETAIL_QUERY> | null = null;
-    let catalogProduct: ProductCheckoutRecord | undefined;
     try {
-        const [response, catalog] = await Promise.all([
-            sanityFetch({ query: PRODUCT_DETAIL_QUERY, params: { slug: "the-money-making-blueprint-for-construction-companies", locale } }),
-            checkoutEnabled ? sanityFetch({ query: CHECKOUT_PRODUCTS_QUERY, params: { slugs: ["the-money-making-blueprint-for-construction-companies"] } }) : null,
-        ]);
-        product = response?.data;
-        catalogProduct = (catalog?.data as ProductCheckoutRecord[] | null)?.find(record => record._id === product?._id);
+        const { data } = await sanityFetch({ query: PRODUCT_DETAIL_QUERY, params: { slug: CONSTRUCTION_BLUEPRINT_SLUG, locale } });
+        product = data;
     } catch (err) {
         console.error("Error fetching construction book product details:", err);
     }
-
-    const editions = (product?.editions || []).flatMap((edition: BookEdition) => {
-        if (!catalogProduct || !Number.isFinite(edition.price) || edition.price < 0) return [];
-        // A language-specific edition must have its own configured price; the generic map denotes the English offer.
-        if (edition.language === "es" && !/^price_[A-Za-z0-9]+$/.test(edition.stripePriceId || "")) return [];
-        const canonicalId = normalizeEditionId(catalogProduct._id, edition);
-        const resolved = resolveCheckoutItem(catalogProduct, {
-            productId: catalogProduct._id, slug: catalogProduct.slug, editionId: canonicalId, quantity: 1,
-        });
-        if (!resolved || resolved.fulfillmentType === "unknown" || resolved.fulfillmentType === "bundle") return [];
-        return [{ ...edition, _key: resolved.editionId || canonicalId, stripePriceId: resolved.stripePriceId }];
-    });
-    const localeEditions = editions.filter((edition: BookEdition) => !edition.language || edition.language === locale);
-    const selectedEdition = localeEditions.find((edition: BookEdition) => classifyFulfillment(edition.format, edition.name) === "physical") || localeEditions[0];
-    const canPurchase = checkoutEnabled && !!product && !!selectedEdition;
+    const checkout = blueprintCheckoutOffer(product, locale);
 
     const productData = product ? {
         ...FALLBACK_PRODUCT,
@@ -151,9 +128,6 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
             ...FALLBACK_PRODUCT.author,
             bioShort: resolveLocalized(FALLBACK_PRODUCT.author.bioShort, locale) || FALLBACK_PRODUCT.author.bioShort.en,
         },
-        editions,
-        price: selectedEdition?.price,
-        orderBump: product.orderBump,
     } : {
         ...FALLBACK_PRODUCT,
         title: resolveLocalized(FALLBACK_PRODUCT.title, locale) || FALLBACK_PRODUCT.title.en,
@@ -168,7 +142,7 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
     return (
         <div className="min-h-screen bg-surface flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden pb-20 md:pb-0">
             <LocaleSwitcher className="fixed right-6 top-6 z-[1100] hidden min-h-11 items-center border-gold-500/50 bg-brand-900 px-4 shadow-lg shadow-brand-950/30 hover:border-gold-400 hover:bg-brand-800 md:inline-flex" />
-            <main id="main-content" className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1">
             <ExitIntentChecklist />
 
             {/* Hero Section - Two-column: copy + video above the fold */}
@@ -216,28 +190,19 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
                             </ul>
 
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-7">
-                                 {!checkoutEnabled ? (
-                                     <Link id="hero-get-blueprint-link" href="/contact" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gold-500 px-8 py-4 text-center text-sm font-black uppercase tracking-wider text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400">
-                                         {footerCopy("contact")} <ArrowRight size={16} aria-hidden="true" />
-                                     </Link>
-                                 ) : (
-                                 <a
+                                 <Button asChild unstyled><a
                                      id="hero-get-blueprint-link"
                                      href="#book-sales"
-                                     aria-label={canPurchase ? t("heroCtaWithPrice", { price: selectedEdition.price }) : shopCopy("purchaseUnavailable")}
-                                     tabIndex={0}
                                      className="inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-8 py-4 bg-gold-500 hover:bg-gold-600 active:scale-[0.98] active:bg-gold-600 text-white font-black uppercase tracking-wider rounded-full transition-all shadow-lg shadow-gold-500/30 w-full sm:w-auto text-center"
                                  >
                                      <span className="text-sm font-black flex items-center gap-1.5 justify-center">
-                                         {t("heroCta")}
-                                         {canPurchase && <span className="inline sm:hidden">&nbsp;&mdash;&nbsp;${selectedEdition.price}</span>}
+                                         {t("offerDetails")}
                                          <ArrowRight size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" />
                                      </span>
-                                     <span className="block sm:hidden text-[9px] font-bold text-white/80 uppercase tracking-widest leading-none mt-0.5">
-                                         {canPurchase ? resolveLocalized(selectedEdition.name, locale) : shopCopy("purchaseUnavailable")}
+                                     <span className="text-xs font-bold normal-case tracking-normal text-white/90">
+                                         {t("offerLine", { price: CONSTRUCTION_BLUEPRINT_PRICE })}
                                      </span>
-                                 </a>
-                                 )}
+                                 </a></Button>
                              </div>
 
                             <div className="flex items-center gap-3 mt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -275,13 +240,9 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
                 </div>
             </section>
 
-            {/* Book Sales Section - Buy Widget + Guarantee */}
-            {checkoutEnabled && <div id="book-sales">
-                {canPurchase ? <ConstructionBookSalesSection product={productData} /> : <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" role="status">
-                    <p className="text-lg text-brand-900">{shopCopy("purchaseUnavailable")}</p>
-                    <Link href="/contact" className="mt-4 inline-flex min-h-11 items-center font-semibold text-brand-900 underline underline-offset-4">{footerCopy("contact")}</Link>
-                </div>}
-            </div>}
+            <div id="book-sales" className="mx-auto max-w-7xl scroll-mt-8 px-4 py-12 sm:px-6 lg:px-8">
+                <ConstructionBookSalesSection checkout={checkout} />
+            </div>
 
             {/* Alternative path for contractors who want hands-on implementation support */}
             <BlueprintServicesAlternative />
@@ -294,36 +255,36 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
                         <div className="absolute -bottom-40 -left-24 h-[320px] w-[320px] rounded-full bg-gold-600/10 blur-[80px]" />
                     </div>
                     <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-                        <span className="mb-6 inline-flex rounded-full border border-gold-500/20 bg-gold-500/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-gold-400">
+                        <Badge variant="inverse" className="mb-6 border-gold-500/30 px-4 py-2 font-bold uppercase tracking-wider text-gold-300">
                             {locale === "es" ? "Próximo Paso" : "Next Step"}
-                        </span>
+                        </Badge>
                         <h2 className="font-heading text-3xl font-black uppercase leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
                             {locale === "es" ? "¿Listo para identificar sus fugas de ganancias específicas?" : "Ready to Find Your Specific Profit Leaks?"}
                         </h2>
                         <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
                             {locale === "es"
-                                ? "Realice la Evaluación de Rentabilidad de la Construcción: un diagnóstico de 6 preguntas que identifica exactamente dónde su empresa está perdiendo el control."
-                                : "Take the Construction Profitability Assessment — a 6-question diagnostic that identifies exactly where your business is losing control."}
+                                ? "Después de obtener el plan, realice la Evaluación de Rentabilidad de la Construcción: un diagnóstico de 6 preguntas que identifica exactamente dónde su empresa está perdiendo el control."
+                                : "After you get the blueprint, take the Construction Profitability Assessment — a 6-question diagnostic that identifies exactly where your business is losing control."}
                         </p>
-                        <Link
+                        <Button asChild unstyled><Link
                             href="/construction-profitability-assessment"
                             className="mt-8 inline-flex min-h-11 items-center justify-center gap-3 rounded-full bg-gold-500 px-8 py-4 text-sm font-bold uppercase tracking-widest text-brand-900 shadow-lg shadow-gold-500/20 transition-colors hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
                         >
                             {locale === "es" ? "Realizar la Evaluación" : "Take the Assessment"}
                             <ArrowRight size={18} aria-hidden="true" />
-                        </Link>
+                        </Link></Button>
                     </div>
                 </section>
             </RevealOnScroll>
 
             {/* Money Slide - The Math - Hit hard right after the emotional hook */}
-            <MathSection contactLabel={checkoutEnabled ? undefined : footerCopy("contact")} />
+            <MathSection />
 
             {/* Author Bio Section */}
             <BlueprintAuthorBio author={productData.author} />
 
             {/* Assessment questions */}
-            <BlueprintFAQ checkoutEnabled={checkoutEnabled} />
+            <BlueprintFAQ checkoutEnabled={!!checkout} />
 
             {/* More Info Form - quick contact form at bottom */}
             <section className="py-12 lg:py-16 bg-brand-900 border-t border-brand-800">
@@ -334,10 +295,10 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
 
             </main>
             <Footer />
-            {canPurchase && <CartSidebar />}
-            {canPurchase && <a href="#book-sales" className="fixed inset-x-4 bottom-4 z-40 flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand-900 px-5 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] text-center font-bold text-gold-400 shadow-lg md:hidden">
-                {t("heroCtaWithPrice", { price: selectedEdition.price })}<ArrowRight className="size-4" aria-hidden="true" />
-            </a>}
+            {checkout && <CartSidebar />}
+            <Button asChild unstyled><a href="#book-sales" className="fixed inset-x-4 bottom-4 z-40 flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand-900 px-5 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] text-center font-bold text-gold-400 shadow-lg md:hidden">
+                {t("offerDetails")}<ArrowRight className="size-4" aria-hidden="true" />
+            </a></Button>
         </div>
     );
 }

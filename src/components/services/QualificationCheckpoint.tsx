@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, ChartNoAxesColumnIncreasing, FileText, ShieldCheck, UserRound } from "lucide-react";
 import type { ServicePage } from "@/types/sanity";
+import { Badge } from "@/components/ui/Badge";
 
 type FitCard = { title: string; detail?: string };
 type QualificationCheckpointProps = {
@@ -40,7 +41,7 @@ export function QualificationCheckpoint({ eligibility, sectionId, heading, cards
             <div className="mx-auto w-full max-w-[94rem] px-4 sm:px-6 lg:px-8">
                 {eligibility.eyebrow && <p className="flex items-center gap-4 font-heading text-sm font-bold uppercase tracking-[.14em] text-brand-500"><span className="h-px w-10 bg-gold-600" aria-hidden="true" />{eligibility.eyebrow}</p>}
                 <h2 id={headingId} className="mt-5 font-heading text-3xl font-bold leading-[1.12] tracking-[-.025em] text-brand-950 sm:text-4xl lg:text-[2.75rem]">{heading || eligibility.heading}</h2>
-                {hasGroupedContent && eligibility.badge && <p className="mt-4 inline-flex rounded-lg border border-gold-300 bg-gold-50 px-3 py-2 text-sm font-semibold text-gold-900">{eligibility.badge}</p>}
+                {hasGroupedContent && eligibility.badge && <Badge variant="accent" className="mt-4 rounded-lg px-3 py-2 text-sm">{eligibility.badge}</Badge>}
                 {eligibility.description && <p className="mt-5 max-w-[85ch] text-base leading-relaxed text-slate-700 sm:text-xl">{eligibility.description}</p>}
                 <div className="mt-8">
                     {hasGroupedContent ? <>

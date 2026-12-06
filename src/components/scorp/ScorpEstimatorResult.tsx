@@ -3,7 +3,7 @@
 import { ScorpFitLevel } from "@/lib/scorp/schema";
 import { motion } from "framer-motion";
 import { CheckCircle2, AlertCircle, TrendingUp, type LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/Badge";
 import { ScorpEstimatorCTA } from "./ScorpEstimatorCTA";
 
 interface ScorpEstimatorResultProps {
@@ -18,12 +18,12 @@ const MESSAGES: Record<ScorpFitLevel, string> = {
     HIGH_INTENT_SCORP: "Your responses suggest a strong S-Corp opportunity with enough business size or profitability to justify a deeper review now. The next step is to confirm the real savings range, compensation strategy, payroll readiness, and broader tax fit. Your assessment results are ready for review."
 };
 
-const FIT_LABELS: Record<ScorpFitLevel, { label: string; color: string; icon: LucideIcon }> = {
-    LOW_FIT: { label: "Review Recommended", color: "text-slate-400", icon: AlertCircle },
-    POSSIBLE_FIT: { label: "Potential Fit", color: "text-blue-500", icon: TrendingUp },
-    STRONG_CANDIDATE: { label: "Strong Candidate", color: "text-brand-900", icon: CheckCircle2 },
-    HIGH_INTENT_SCORP: { label: "High-Value Opportunity", color: "text-gold-600", icon: CheckCircle2 }
-};
+const FIT_LABELS = {
+    LOW_FIT: { label: "Review Recommended", variant: "outline", icon: AlertCircle },
+    POSSIBLE_FIT: { label: "Potential Fit", variant: "secondary", icon: TrendingUp },
+    STRONG_CANDIDATE: { label: "Strong Candidate", variant: "success", icon: CheckCircle2 },
+    HIGH_INTENT_SCORP: { label: "High-Value Opportunity", variant: "accent", icon: CheckCircle2 },
+} as const satisfies Record<ScorpFitLevel, { label: string; variant: string; icon: LucideIcon }>;
 
 export const ScorpEstimatorResult = ({ fitLevel, savingsRange }: ScorpEstimatorResultProps) => {
     const config = FIT_LABELS[fitLevel];
@@ -38,12 +38,10 @@ export const ScorpEstimatorResult = ({ fitLevel, savingsRange }: ScorpEstimatorR
             <div className="bg-slate-50 border border-slate-100 rounded-3xl p-8 md:p-12 text-center relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-gold-500/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
                 
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-sm mb-10">
-                    <Icon size={18} className={config.color} />
-                    <span className={cn("text-[10px] font-semibold uppercase tracking-widest", config.color)}>
-                        {config.label}
-                    </span>
-                </div>
+                <Badge variant={config.variant} className="mb-10 gap-2 px-4 py-2 uppercase tracking-wider">
+                    <Icon aria-hidden="true" />
+                    {config.label}
+                </Badge>
 
                 <div className="mb-10">
                     <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-[0.2em] mb-4">Estimated Potential Savings</h2>

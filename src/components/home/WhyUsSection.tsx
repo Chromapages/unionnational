@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Clock, FileText, Calendar, BarChart3, Star, type LucideIcon } from "lucide-react";
 import { WhyUsConversionArea } from "./WhyUsConversionArea";
 import { WhyUsEvidenceModule, type WhyUsEvidenceModuleProps } from "./WhyUsEvidenceModule";
+import { Badge } from "@/components/ui/Badge";
 
 export interface ComparisonRow {
     id: string;
@@ -181,13 +182,13 @@ export const WhyUsSection = async ({
                                                 {t("proactiveLabel")}
                                             </h3>
                                             {showRecommendedBadge ? (
-                                                <span
-                                                    className="inline-flex items-center gap-1.5 rounded-full border border-gold-400/40 bg-brand-900 px-3 py-0.5 text-xs font-semibold text-gold-300"
+                                                <Badge variant="inverse"
+                                                    className="border-gold-400/40 px-3 text-gold-300"
                                                     aria-label={`${t("proactiveLabel")} (${recommendedLabel})`}
                                                 >
                                                     <Star className="h-3 w-3 fill-gold-400 text-gold-400" aria-hidden="true" />
                                                     {recommendedLabel}
-                                                </span>
+                                                </Badge>
                                             ) : null}
                                         </div>
                                         <p className="mt-1.5 text-xs sm:text-sm text-gold-200/80 font-normal">

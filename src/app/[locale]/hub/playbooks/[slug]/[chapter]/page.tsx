@@ -59,7 +59,7 @@ export default async function ChapterPage({ params }: PageProps) {
     const hasVideoEmbed = Boolean(videoEmbed);
 
     return (
-        <main id="main-content" className="min-h-screen bg-surface">
+        <main id="main-content" tabIndex={-1} className="min-h-screen bg-surface">
             <HeaderWrapper />
             <section className="bg-forest-gradient px-6 pb-10 pt-32 text-white">
                 <div className="mx-auto max-w-7xl">

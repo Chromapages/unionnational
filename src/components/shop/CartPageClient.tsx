@@ -1,14 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Image from "next/image";
-import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Lock } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowRight, CircleCheck, Minus, Plus, ShoppingBag, Trash2, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 
-import { beginCheckout } from "@/lib/shop/checkout-client";
+import { CartCover } from "./CartCover";
+import { CartPriceReview } from "./CartPriceReview";
+import { useCartCheckout } from "./useCartCheckout";
 import { useCartStore } from "@/store/useCartStore";
+import { classifyFulfillment, requiresShippingForFulfillment } from "@/lib/shop/commerce";
+import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Toast, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from "@/components/ui/Toast";
 
 interface CartPageClientProps {
     recoveryCta?: {
@@ -23,54 +28,36 @@ const formatPrice = (price: number, locale: string) =>
     new Intl.NumberFormat(locale === "es" ? "es-US" : "en-US", {
         style: "currency",
         currency: "USD",
-        minimumFractionDigits: 0,
+        minimumFractionDigits: 2,
     }).format(price);
 
-const getImageSrc = (image: string) => {
-    const trimmedImage = image.trim();
-    return trimmedImage.length > 0 ? trimmedImage : null;
-};
+const formatKeys = {
+    physical: "printEdition", digital: "digitalEdition", audio: "audioEdition",
+    bundle: "bundleEdition", service: "serviceEdition", unknown: "resourceEdition",
+} as const;
 
 export function CartPageClient({ recoveryCta }: CartPageClientProps) {
     const tCart = useTranslations("Shop.Cart");
     const locale = useLocale();
-    const router = useRouter();
     const searchParams = useSearchParams();
     const items = useCartStore((state) => state.items);
     const updateQuantity = useCartStore((state) => state.updateQuantity);
     const removeItem = useCartStore((state) => state.removeItem);
     const setIsOpen = useCartStore((state) => state.setIsOpen);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [checkoutMessage, setCheckoutMessage] = useState<string | null>(null);
+    const subtotal = useCartStore(state => state.totalPrice);
+    const { checkout, prices, isSubmitting, checkoutMessage } = useCartCheckout(items);
+    const heading = useRef<HTMLHeadingElement>(null);
+    const toastViewport = useRef<HTMLOListElement>(null);
+    const [removed, setRemoved] = useState<{ title: string; sequence: number } | null>(null);
+    const hasPrint = items.some(item => item.requiresShipping || requiresShippingForFulfillment(item.fulfillmentType ?? classifyFulfillment(item.format, item.editionName)));
 
-    const subtotal = useMemo(
-        () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
-        [items]
-    );
+    const handleContinueShopping = () => setIsOpen(false);
 
-    const handleCheckout = async () => {
-        setCheckoutMessage(null);
-        setIsSubmitting(true);
-
-        try {
-            const result = await beginCheckout(items);
-            if (result.ok && result.redirectUrl) {
-                window.location.assign(result.redirectUrl);
-                return;
-            }
-
-            setCheckoutMessage(result.message || tCart("checkoutError"));
-        } catch {
-            setCheckoutMessage(tCart("checkoutError"));
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    const handleContinueShopping = () => {
-        setIsOpen(false);
-        router.push("/shop");
-    };
+    function removeLine(id: string, title: string) {
+        heading.current?.focus();
+        removeItem(id);
+        setRemoved(current => ({ title, sequence: (current?.sequence ?? 0) + 1 }));
+    }
 
     return (
         <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
@@ -78,16 +65,16 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-600">
                     {tCart("eyebrow")}
                 </p>
-                <h1 className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
+                <h1 ref={heading} tabIndex={-1} className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
                     {tCart("reviewTitle")}
                 </h1>
                 <p className="max-w-2xl text-base leading-relaxed text-slate-600">
                     {tCart("reviewBody")}
                 </p>
                 {searchParams.get("checkout") === "cancelled" && (
-                    <div className="mt-4 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-medium text-amber-900">
-                        {tCart("cancelled")}
-                    </div>
+                    <Alert variant="warning" role={undefined} className="mt-4 max-w-2xl font-medium">
+                        <AlertDescription>{tCart("cancelled")}</AlertDescription>
+                    </Alert>
                 )}
             </div>
 
@@ -104,13 +91,16 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                     </p>
 
                     <div className="mt-8 flex flex-col items-center gap-4">
-                        <button
-                            onClick={handleContinueShopping}
-                            className="inline-flex items-center gap-2 rounded-full bg-brand-900 px-6 py-3 text-sm font-bold uppercase tracking-[0.16em] text-gold-400 transition-colors hover:bg-brand-800"
-                        >
-                            {tCart("continueShopping")}
-                            <ArrowRight className="h-4 w-4" />
-                        </button>
+                        <Button asChild unstyled>
+                            <Link
+                                href="/shop"
+                                onClick={handleContinueShopping}
+                                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-900 px-6 py-3 text-sm font-bold uppercase tracking-[0.16em] text-gold-400 transition-colors hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900"
+                            >
+                                {tCart("continueShopping")}
+                                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                            </Link>
+                        </Button>
 
                         {recoveryCta?.buttonUrl && (
                             <div className="max-w-xl rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5 text-left">
@@ -134,7 +124,7 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                 <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
                     <div className="space-y-4">
                         {items.map((item) => {
-                            const imageSrc = getImageSrc(item.image);
+                            const type = item.fulfillmentType ?? classifyFulfillment(item.format, item.editionName);
 
                             return (
                                 <div
@@ -142,19 +132,7 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                                     className="flex gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm"
                                 >
                                     <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-slate-50">
-                                        {imageSrc ? (
-                                            <Image
-                                                src={imageSrc}
-                                                alt={item.title}
-                                                fill
-                                                sizes="80px"
-                                                className="object-contain p-2"
-                                            />
-                                        ) : (
-                                            <div className="flex h-full w-full items-center justify-center text-slate-300">
-                                                <ShoppingBag className="h-7 w-7" aria-hidden="true" />
-                                            </div>
-                                        )}
+                                        <CartCover image={item.image} sizes="80px" />
                                     </div>
 
                                 <div className="flex min-w-0 flex-1 flex-col">
@@ -167,38 +145,46 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                                                 {item.title}
                                             </Link>
                                             <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
-                                                {item.format}
+                                                {tCart(formatKeys[type])}
                                             </p>
+                                            <p className="mt-1 text-xs text-slate-700">{tCart(item.editionLanguage === "es" ? "editionSpanish" : item.editionLanguage === "en" ? "editionEnglish" : "editionLanguageUnknown")}</p>
                                         </div>
 
-                                        <button
-                                            onClick={() => removeItem(item.id)}
-                                            className="rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-50 hover:text-red-500"
+                                        <Button unstyled
+                                            type="button"
+                                            onClick={() => removeLine(item.id, item.title)}
+                                            className="flex min-h-11 min-w-11 items-center justify-center rounded-full p-2 text-slate-600 transition-colors hover:bg-slate-50 hover:text-red-700 focus-visible:outline-gold-700"
                                             aria-label={tCart("removeItem", { title: item.title })}
                                         >
                                             <Trash2 className="h-4 w-4" />
-                                        </button>
+                                        </Button>
                                     </div>
 
                                     <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-4">
                                         <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-2 py-1">
-                                            <button
-                                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                            <Button unstyled
+                                                type="button"
+                                                onClick={() => {
+                                                    if (item.quantity === 1) removeLine(item.id, item.title);
+                                                    else updateQuantity(item.id, item.quantity - 1);
+                                                }}
                                                 className="flex min-h-11 min-w-11 items-center justify-center rounded-full p-1 text-slate-500 transition-colors hover:bg-white hover:text-brand-900"
                                                 aria-label={tCart("decreaseQuantity", { title: item.title })}
                                             >
                                                 <Minus className="h-3.5 w-3.5" />
-                                            </button>
+                                            </Button>
                                             <span className="w-8 text-center text-sm font-bold text-brand-900">
                                                 {item.quantity}
                                             </span>
-                                            <button
+                                            <Button unstyled
+                                                type="button"
+                                                disabled={item.quantity >= 99}
                                                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
                                                 className="flex min-h-11 min-w-11 items-center justify-center rounded-full p-1 text-slate-500 transition-colors hover:bg-white hover:text-brand-900"
                                                 aria-label={tCart("increaseQuantity", { title: item.title })}
                                             >
                                                 <Plus className="h-3.5 w-3.5" />
-                                            </button>
+                                            </Button>
                                         </div>
 
                                         <div className="text-right">
@@ -206,7 +192,7 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                                                 {tCart("lineTotal")}
                                             </p>
                                             <p className="text-lg font-bold text-brand-900">
-                                                {formatPrice(item.price * item.quantity, locale)}
+                                                {formatPrice(Math.round(item.price * 100) * item.quantity / 100, locale)}
                                             </p>
                                         </div>
                                     </div>
@@ -225,15 +211,21 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                             </div>
                             <div className="flex items-center justify-between text-slate-600">
                                 <span>{tCart("shipping")}</span>
-                                <span>{tCart("free")}</span>
+                                <span>{tCart(hasPrint ? "shippingAtCheckout" : "notRequired")}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 text-slate-600">
+                                <span>{tCart("tax")}</span>
+                                <span>{tCart("taxCalculated")}</span>
                             </div>
                             <div className="border-t border-slate-200 pt-4">
-                                <div className="flex items-center justify-between text-lg font-bold text-brand-900">
-                                    <span>{tCart("total")}</span>
+                                <div className="flex items-center justify-between gap-4 text-lg font-bold text-brand-900">
+                                    <span>{tCart("estimatedTotal")}</span>
                                     <span>{formatPrice(subtotal, locale)}</span>
                                 </div>
                             </div>
+                            <p className="text-xs text-slate-600">{tCart("taxAtCheckout")}</p>
                         </div>
+                        {prices && <CartPriceReview items={items} prices={prices} />}
 
                         <div className="mt-5 rounded-2xl border border-slate-100 bg-slate-50 p-4">
                             <div className="flex items-center gap-3 mb-2">
@@ -253,29 +245,56 @@ export function CartPageClient({ recoveryCta }: CartPageClientProps) {
                         </div>
 
                         {checkoutMessage && (
-                            <div role="alert" className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                                {checkoutMessage}
-                            </div>
+                            <Alert variant="warning" className="mt-4">
+                                <AlertDescription>
+                                    {checkoutMessage}{" "}<Link href="/contact" className="font-semibold underline">{tCart("recoveryCta")}</Link>
+                                </AlertDescription>
+                            </Alert>
                         )}
 
-                        <button
-                            onClick={handleCheckout}
+                        <Button unstyled
+                            type="button"
+                            onClick={checkout}
                             disabled={isSubmitting}
                             className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.16em] text-gold-400 transition-colors hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {isSubmitting ? tCart("startingCheckout") : tCart("checkout")}
+                            {tCart(isSubmitting ? "startingCheckout" : prices ? "confirmQuote" : "checkout")}
                             <ArrowRight className="h-4 w-4" />
-                        </button>
+                        </Button>
 
-                        <button
-                            onClick={handleContinueShopping}
-                            className="mt-3 inline-flex w-full items-center justify-center rounded-full border border-slate-200 px-6 py-3 text-sm font-bold uppercase tracking-[0.16em] text-brand-900 transition-colors hover:bg-slate-50"
-                        >
-                            {tCart("continueShopping")}
-                        </button>
+                        <Button asChild unstyled>
+                            <Link
+                                href="/shop"
+                                onClick={handleContinueShopping}
+                                className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-slate-200 px-6 py-3 text-sm font-bold uppercase tracking-[0.16em] text-brand-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900"
+                            >
+                                {tCart("continueShopping")}
+                            </Link>
+                        </Button>
                     </aside>
                 </div>
             )}
+            <ToastProvider label={tCart("toastAnnouncement")} duration={6000}>
+                {removed && (
+                    <Toast key={removed.sequence} type="background" onOpenChange={open => {
+                        if (open) return;
+                        if (toastViewport.current?.contains(document.activeElement)) heading.current?.focus({ preventScroll: true });
+                        setRemoved(current => current === removed ? null : current);
+                    }}>
+                        <CircleCheck className="size-5 text-brand-500" aria-hidden="true" />
+                        <div className="min-w-0">
+                            <ToastTitle>{tCart("removedToastTitle")}</ToastTitle>
+                            <ToastDescription>{removed.title}</ToastDescription>
+                        </div>
+                        <ToastClose aria-label={tCart("dismissToast")} />
+                    </Toast>
+                )}
+                <ToastViewport
+                    ref={toastViewport}
+                    label={tCart("toastRegion", { shortcut: "F8" })}
+                    className="bottom-[calc(var(--shop-cart-offset)+4.75rem)] sm:bottom-[calc(max(env(safe-area-inset-bottom,0px),var(--floating-cookie-inset,0px))+.75rem)]"
+                />
+            </ToastProvider>
         </section>
     );
 }

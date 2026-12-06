@@ -7,7 +7,7 @@ const nextBin = path.resolve("node_modules/next/dist/bin/next");
 
 const child = spawn(
   process.execPath,
-  [nextBin, "dev", "--webpack", "--port", port],
+  [nextBin, "dev", "--turbopack", "--hostname", "127.0.0.1", "--port", port],
   {
     stdio: "inherit",
     env: {

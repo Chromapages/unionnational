@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { IndustryExpertise } from "@/components/industries/IndustriesDesktopExperience";
 import { 
     CheckCircle2,
@@ -101,20 +102,14 @@ const ECOMMERCE_COMPARISON = [
 ];
 
 export default function EcommerceIndustryClient() {
+    const t = useTranslations("Header");
     return (
         <div className="bg-white overflow-x-hidden">
-            <div className="absolute top-24 left-0 right-0 z-50 pointer-events-none">
-                <div className="max-w-7xl mx-auto px-6 lg:px-8">
-                    <Breadcrumbs 
-                        items={[
-                            { label: "Industries", href: "/industries" },
-                            { label: "E-commerce", href: "/industries/e-commerce" }
-                        ]} 
-                    />
-                </div>
-            </div>
-
             <IndustryHero 
+                breadcrumb={<Breadcrumbs variant="dark" items={[
+                    { label: t("industries"), href: "/industries" },
+                    { label: t("breadcrumbEcommerce"), href: "/industries/e-commerce" },
+                ]} />}
                 eyebrow="Digital-First Scale"
                 eyebrowIcon={Zap}
                 title="Scale with"

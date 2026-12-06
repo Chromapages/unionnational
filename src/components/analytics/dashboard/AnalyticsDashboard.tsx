@@ -3,6 +3,10 @@
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { reportQuerySchema, type AnalyticsReport, type DashboardSnapshot, type ReportRange, type ReportRow } from "@/lib/analytics/reporting";
+import { Input } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Badge } from "@/components/ui/Badge";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 const number = new Intl.NumberFormat("en-US");
 const focus = "min-h-11 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900";
@@ -40,14 +44,14 @@ function ReportSection({ title, report, children }: { title: string; report: Ana
     return <section aria-labelledby={heading} className="min-w-0 rounded-xl border border-brand-100 bg-white p-5 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id={heading} className="font-heading text-2xl font-semibold text-brand-950">{title}</h2>
-            {report.status === "stale" && <p role="status" className="rounded-md bg-gold-100 px-3 py-2 text-sm font-semibold text-brand-900">Stale report</p>}
+            {report.status === "stale" && <Badge variant="warning" role="status" className="rounded-md px-3 py-2">Stale report</Badge>}
         </div>
-        {available ? children : <p role="status" className="mt-5 rounded-md bg-slate-50 p-4 leading-relaxed text-slate-700">{
+        {available ? children : <Alert variant={report.status === "empty" ? "default" : "warning"} role="status" className="mt-5"><AlertDescription>{
             report.status === "empty" ? "No data returned for this period. This does not establish zero traffic." :
             report.status === "not_configured" ? "Not configured. Reporting access or configuration is still pending." :
             report.reason === "quota_exceeded" ? "Temporarily unavailable. The reporting request limit was reached." :
             "Report unavailable. No values have been substituted."
-        }</p>}
+        }</AlertDescription></Alert>}
         {report.status === "stale" && <p className="mt-3 text-sm text-slate-700">Showing a previously generated report. It may not reflect current processing.</p>}
         <Metadata report={report} />
     </section>;
@@ -55,13 +59,37 @@ function ReportSection({ title, report, children }: { title: string; report: Ana
 
 function DataTable({ rows, caption, columns }: { rows?: ReportRow[]; caption: string; columns: { key: keyof ReportRow["values"]; label: string }[] }) {
     if (!rows?.length) return <p role="status" className="mt-5 text-slate-700">No rows returned. Missing data is not zero.</p>;
-    return <div className="mt-5 max-h-96 overflow-auto rounded-md border border-brand-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900" tabIndex={0} role="region" aria-label={`${caption} table, scrollable`}>
-        <table className="w-full text-left text-sm text-slate-700">
-            <caption className="sr-only">{caption}</caption>
-            <thead className="bg-slate-50 text-brand-900"><tr><th scope="col" className="px-4 py-3 font-semibold">{caption === "Daily traffic" ? "Date" : "Name"}</th>{columns.map(column => <th key={column.key} scope="col" className="whitespace-nowrap px-4 py-3 text-right font-semibold">{column.label}</th>)}</tr></thead>
-            <tbody className="divide-y divide-brand-100">{rows.map(row => <tr key={row.key}><th scope="row" className="break-words px-4 py-3 font-medium">{row.label}</th>{columns.map(column => <td key={column.key} className="px-4 py-3 text-right tabular-nums">{row.values[column.key] === undefined ? "Not available" : number.format(row.values[column.key]!)}</td>)}</tr>)}</tbody>
-        </table>
-    </div>;
+    return (
+        <Table
+            className="text-slate-700"
+            containerProps={{
+                className: "mt-5 max-h-96 overflow-auto rounded-md border border-brand-100 focus-visible:outline-offset-4",
+                tabIndex: 0,
+                role: "region",
+                "aria-label": `${caption} table, scrollable`,
+            }}
+        >
+            <TableCaption className="sr-only">{caption}</TableCaption>
+            <TableHeader className="bg-slate-50 text-brand-900">
+                <TableRow>
+                    <TableHead scope="col">{caption === "Daily traffic" ? "Date" : "Name"}</TableHead>
+                    {columns.map(column => <TableHead key={column.key} scope="col" className="whitespace-nowrap text-right">{column.label}</TableHead>)}
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {rows.map(row => (
+                    <TableRow key={row.key}>
+                        <TableHead scope="row" className="font-medium">{row.label}</TableHead>
+                        {columns.map(column => (
+                            <TableCell key={column.key} className="text-right tabular-nums">
+                                {row.values[column.key] === undefined ? "Not available" : number.format(row.values[column.key]!)}
+                            </TableCell>
+                        ))}
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
+    );
 }
 
 function Trend({ report }: { report: AnalyticsReport }) {
@@ -138,13 +166,13 @@ export function AnalyticsDashboard({ snapshot, fixture, onRangeChange }: Analyti
                     <legend className="font-heading text-lg font-semibold">Reporting period</legend>
                     <div className="mt-4 flex flex-wrap gap-3">{[7, 28].map(days => <Button key={days} type="button" variant="outline" className={`${focus} border-brand-400 text-brand-900`} onClick={() => applyRange(new Date(Date.parse(`${range.to}T00:00:00Z`) - (days - 1) * 86_400_000).toISOString().slice(0, 10), range.to)}>Last {days} days</Button>)}</div>
                     <div className="mt-4 grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
-                        <label className="grid min-w-0 gap-2 text-sm font-semibold" htmlFor={`${formId}-from`}>From<input id={`${formId}-from`} type="date" required value={from} onChange={event => setFrom(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? `${formId}-error` : undefined} className={`min-w-0 max-w-full rounded-md border border-brand-400 bg-white px-3 py-2 font-body text-brand-900 ${focus}`} /></label>
-                        <label className="grid min-w-0 gap-2 text-sm font-semibold" htmlFor={`${formId}-to`}>To<input id={`${formId}-to`} type="date" required value={to} onChange={event => setTo(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? `${formId}-error` : undefined} className={`min-w-0 max-w-full rounded-md border border-brand-400 bg-white px-3 py-2 font-body text-brand-900 ${focus}`} /></label>
+                        <label className="grid min-w-0 gap-2 text-sm font-semibold" htmlFor={`${formId}-from`}>From<Input unstyled id={`${formId}-from`} type="date" required value={from} onChange={event => setFrom(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? `${formId}-error` : undefined} className={`min-w-0 max-w-full rounded-md border border-brand-400 bg-white px-3 py-2 font-body text-brand-900 ${focus}`} /></label>
+                        <label className="grid min-w-0 gap-2 text-sm font-semibold" htmlFor={`${formId}-to`}>To<Input unstyled id={`${formId}-to`} type="date" required value={to} onChange={event => setTo(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? `${formId}-error` : undefined} className={`min-w-0 max-w-full rounded-md border border-brand-400 bg-white px-3 py-2 font-body text-brand-900 ${focus}`} /></label>
                         <Button type="submit" className={focus}>Apply dates</Button>
                     </div>
                 </fieldset>
                 <p id={`${formId}-help`} className="mt-3 text-sm leading-relaxed text-slate-700">Up to 90 inclusive days. Timezone: {range.timezone}.{!onRangeChange && " Date changes are unavailable in this read-only snapshot."}</p>
-                {error && <p id={`${formId}-error`} role="alert" className="mt-3 text-sm font-semibold text-brand-900">{error}</p>}
+                {error && <Alert id={`${formId}-error`} variant="destructive" className="mt-3"><AlertDescription>{error}</AlertDescription></Alert>}
             </form>
             <ReportSection title="Overview" report={reports.overview}>
                 {reports.overview.overview ? <>

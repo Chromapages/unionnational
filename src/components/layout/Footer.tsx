@@ -200,11 +200,10 @@ export async function Footer({ bookingCta = false, compact = false, bookingLabel
                         </p>
 
                         <div className="mt-6">
-                            <Button asChild unstyled><Link
+                            <Button asChild variant="accent" className="rounded-lg bg-[#e2bb58] px-6 py-3 font-sans shadow-sm hover:bg-[#ebd074] active:scale-[0.99] focus-visible:outline-offset-2 focus-visible:outline-gold-400"><Link
                                 href={bookingCta ? "/book" : "/contact"}
                                 data-footer-event="footer_contact_activate"
                                 data-footer-destination-id={bookingCta ? "booking_page" : "contact_page"}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#e2bb58] px-6 py-3 font-sans text-sm font-bold text-brand-950 shadow-sm transition-colors hover:bg-[#ebd074] active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400 motion-reduce:transition-none"
                             >
                                 <span>{bookingLabel || (bookingCta ? tHeader("bookCall") : tFooter("contactTitle"))}</span>
                                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

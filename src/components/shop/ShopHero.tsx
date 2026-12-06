@@ -7,6 +7,7 @@ import Autoplay from "embla-carousel-autoplay";
 import { useCallback, useEffect, useState } from "react";
 import { clsx } from "clsx";
 import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 interface HeroSlide {
     imageUrl: string;
@@ -99,9 +100,9 @@ export function ShopHero({ title, subtitle, slides = [] }: ShopHeroProps) {
 
             {/* Content */}
             <div className="relative max-w-7xl mx-auto px-6 sm:px-16 text-left z-10">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-gold-400 text-[10px] font-bold uppercase tracking-widest mb-4 shadow-sm">
+                <Badge variant="inverse" className="mb-4 px-3 py-1 font-bold uppercase tracking-wider text-gold-300">
                     {t("resourceCenter")}
-                </div>
+                </Badge>
 
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight mb-4 font-heading drop-shadow-lg max-w-4xl">
                     {title}

@@ -5,6 +5,14 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
+// Reviewed examples only: exact path, detector and value hash. New values still fail.
+const reviewedExamples = [
+  [".agents/skills/sanity-best-practices/references/functions.md", "secret-assignment", "c10fae3edd7242c4"], // Sanity resource reference, not a token.
+  [".omx/remaining-website-final-2026-10-11/unit-results.json", "credential-in-url", "89a03691db607dcf"], // user:pass at unt.example.
+  [".omx/tmp/unt-pricing-preview/unt-pricing-local.patch", "credential-in-url", "3ba4b9eb95fbafcb"], // user:pass at example.com.
+  ["scripts/test-shop-privacy.mjs", "secret-assignment", "41db50b6efb58dbf"], // Local Stripe fixture.
+  ["scripts/test-shop-privacy.mjs", "secret-assignment", "6d88d23f3dacd5dd"], // Synthetic local receiver fixture.
+];
 const patterns = [
   ["private-key", /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/g],
   ["github-token", /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b/g],
@@ -25,8 +33,9 @@ export function scanText(text, filename, scope = "source") {
       const value = match[1] || match[0];
       if ((type === "secret-assignment" || type === "credential-in-url") && /(?:\.test\.|\.spec\.|\/test\/|\/tests\/)/.test(filename)) continue;
       if (type === "secret-assignment" && (/^(?:test|mock|fixture|dry-run|your|example|placeholder)/i.test(value) || /^[A-Z][A-Z0-9_]+$/.test(value) || /\$\{|process\.env|import\.meta/.test(value))) continue;
-      findings.push({ scope, path: filename, line: normalized.slice(0, match.index).split("\n").length, type,
-        fingerprint: createHash("sha256").update(value).digest("hex").slice(0, 16) });
+      const fingerprint = createHash("sha256").update(value).digest("hex").slice(0, 16);
+      if (reviewedExamples.some(([file, detector, hash]) => filename === file && type === detector && fingerprint === hash)) continue;
+      findings.push({ scope, path: filename, line: normalized.slice(0, match.index).split("\n").length, type, fingerprint });
     }
   }
   return findings;

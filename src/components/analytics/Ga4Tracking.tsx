@@ -7,6 +7,8 @@ import { getGa4Consent, getGa4ConsentExpiry, subscribeGa4Consent } from "@/lib/a
 import { resolveGa4PageContext } from "@/lib/analytics/page-policy";
 import { changeGa4Consent, failGa4Loading, finishGa4Loading, haveGa4ToolsLoaded, isolateGa4Document, mustIsolateGa4Document, notifyGa4Navigation, startGa4Runtime, subscribeGa4Runtime } from "@/lib/analytics/ga4-client";
 import type { Ga4ClientConfig } from "@/lib/analytics/ga4-config";
+import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 export function Ga4Tracking({ config, nonce, locale }: { config: Ga4ClientConfig | null; nonce?: string; locale: string }) {
     const path = usePathname();
@@ -61,8 +63,8 @@ export function Ga4Tracking({ config, nonce, locale }: { config: Ga4ClientConfig
         <section aria-label={es ? "Preferencias de analítica" : "Analytics preferences"} className="border-t border-brand-100 bg-white p-5 text-brand-900">
             <p className="text-sm leading-relaxed">{es ? "La analítica opcional de Google mide visitas y clics en páginas aprobadas. Esta elección no activa publicidad, marketing ni chat." : "Optional Google analytics measures visits and clicks on approved pages. This choice does not enable advertising, marketing, or chat."}</p>
             <p role="status" className="mt-2 text-sm">{consent ? (es ? "Preferencia de analítica activada." : "Analytics preference enabled.") : (es ? "Preferencia de analítica desactivada." : "Analytics preference off.")}</p>
-            {saveError && <p role="alert" className="mt-2 text-sm font-semibold">{es ? "No se pudo guardar la preferencia. La analítica está pausada en esta página; inténtelo de nuevo cuando el almacenamiento del navegador esté disponible." : "The preference could not be saved. Analytics is paused in this page; try again when browser storage is available."}</p>}
-            <div className="mt-3 flex flex-wrap gap-3"><button type="button" onClick={() => choose(false)} className="min-h-11 rounded-md border border-brand-500 px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900">{es ? "Mantener desactivada" : "Keep analytics off"}</button><button type="button" onClick={() => choose(true)} className="min-h-11 rounded-md bg-brand-500 px-4 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900">{es ? "Activar analítica" : "Enable analytics"}</button></div>
+            {saveError && <Alert variant="destructive" className="mt-2"><AlertDescription>{es ? "No se pudo guardar la preferencia. La analítica está pausada en esta página; inténtelo de nuevo cuando el almacenamiento del navegador esté disponible." : "The preference could not be saved. Analytics is paused in this page; try again when browser storage is available."}</AlertDescription></Alert>}
+            <div className="mt-3 flex flex-wrap gap-3"><Button unstyled type="button" onClick={() => choose(false)} className="min-h-11 rounded-md border border-brand-500 px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900">{es ? "Mantener desactivada" : "Keep analytics off"}</Button><Button unstyled type="button" onClick={() => choose(true)} className="min-h-11 rounded-md bg-brand-500 px-4 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900">{es ? "Activar analítica" : "Enable analytics"}</Button></div>
         </section>
     </>;
 }

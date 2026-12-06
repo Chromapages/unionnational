@@ -15,10 +15,6 @@ import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 
 export const revalidate = 60;
 
-export function generateStaticParams() {
-    return [{ locale: "en" }, { locale: "es" }];
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const [{ data: settings }, t] = await Promise.all([
@@ -54,7 +50,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
     return <div className="min-h-dvh bg-white font-sans text-brand-950 antialiased selection:bg-gold-500 selection:text-white">
         <JsonLd siteSettings={siteSettings} teamPageData={{ heroSubtitle: directory("heroSubtitle"), seo: { metaDescription: metadata("description") } }} />
         <HeaderWrapper />
-        <main id="main-content">
+        <main id="main-content" tabIndex={-1}>
             <TeamHero badge={directory("eyebrow")} title={directory("heroTitle")} subtitle={directory("heroSubtitle")} />
             <FounderSpotlight founder={founder} approvedTitle={typeof about?.approvedFounderTitle === "string" ? about.approvedFounderTitle : undefined} />
             <TeamGrid members={directoryMembers} title={directory("rosterTitle")} subtitle={directory("rosterSubtitle")} />

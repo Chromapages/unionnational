@@ -5,30 +5,12 @@ import { LEGAL_PAGE_QUERY } from "@/sanity/lib/queries";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
-import { client } from "@/sanity/lib/client";
+import { Badge } from "@/components/ui/Badge";
 import { LegalContentClient } from "@/components/legal/LegalContentClient";
 import { PRIVACY_POLICY_DATA } from "@/data/privacy-policy-content";
 import { PRIVACY_POLICY_DATA_ES } from "@/data/privacy-policy-content.es";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 import type { Metadata } from "next";
-
-const LEGAL_SLUGS_QUERY = `*[_type == "legalPage" && isPublished == true && defined(slug.current)]{ "slug": slug.current }`;
-
-export async function generateStaticParams() {
-    const pages = await client.fetch<Array<{ slug: string }>>(LEGAL_SLUGS_QUERY).catch(() => []);
-    const locales = ["en", "es"];
-
-    // Add default privacy-policy to static params if not already there
-    const slugs = pages.map((page) => page.slug);
-    if (!slugs.includes("privacy-policy")) slugs.push("privacy-policy");
-
-    return slugs.flatMap((slug: string) =>
-        locales.map((locale) => ({
-            locale,
-            slug,
-        }))
-    );
-}
 
 async function getLegalPage(slug: string, locale: string) {
     const fallback = locale === "es" ? PRIVACY_POLICY_DATA_ES : PRIVACY_POLICY_DATA;
@@ -72,13 +54,13 @@ export default async function LegalPage(props: { params: Promise<{ locale: strin
         <div className="min-h-screen bg-surface flex flex-col font-sans text-brand-900 antialiased overflow-x-hidden">
             <HeaderWrapper />
 
-            <main id="main-content" className="pt-20 pb-24 flex-grow">
+            <main id="main-content" tabIndex={-1} className="pt-20 pb-24 flex-grow">
                 <div className="max-w-6xl mx-auto px-6">
                     <RevealOnScroll>
                         <header className="mb-16 border-b border-slate-200 pb-12 max-w-3xl">
-                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em] mb-8 font-sans">
+                            <Badge variant="outline" className="mb-8 px-3 py-1 font-sans font-bold uppercase tracking-wider">
                                 {t("badge")}
-                            </div>
+                            </Badge>
                             <h1 className="text-4xl sm:text-5xl font-bold text-brand-900 tracking-tight mb-6 font-heading leading-[1.1]">
                                 {page.title}
                             </h1>

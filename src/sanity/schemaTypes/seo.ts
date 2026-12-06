@@ -58,6 +58,7 @@ export const seo = defineType({
             name: "structuredDataType",
             title: "Structured Data Type",
             type: "string",
+            hidden: ({ document }) => document?._type === "servicePage",
             description: "Pista sobre qué tipo de esquema generar para esta página.",
             options: {
                 list: [
@@ -73,6 +74,7 @@ export const seo = defineType({
             name: "keywords",
             title: "Keywords",
             type: "array",
+            hidden: ({ document }) => document?._type === "servicePage",
             of: [{ type: "localizedString" }],
             validation: (Rule) => Rule.unique(),
         }),

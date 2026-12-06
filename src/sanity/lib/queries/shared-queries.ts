@@ -87,6 +87,16 @@ export const FAQ_QUERY = defineQuery(`
   }
 `)
 
+export const TESTIMONIALS_QUERY = defineQuery(`
+  * [_type == "testimonial" && isPublished != false && !defined(googleReviewUrl)] | order(displayOrder asc) {
+    _id,
+    clientName,
+    clientCompany,
+    "quote": coalesce(quote[$locale], quote.en, quote),
+    isFeatured
+  }
+`)
+
 export const CLIENT_RESULTS_QUERY = defineQuery(`
   * [_type == "testimonial" && isPublished != false] | order(displayOrder asc) {
     _id,
@@ -104,31 +114,6 @@ export const CLIENT_RESULTS_QUERY = defineQuery(`
     "after": coalesce(after[$locale], after.en, after),
     "outcome": coalesce(outcome[$locale], outcome.en, outcome),
     isFeatured
-  }
-`)
-
-export const TESTIMONIALS_QUERY = defineQuery(`
-  * [_type == "testimonial" && isPublished != false] | order(displayOrder asc) {
-    _id,
-    format,
-    displayOrder,
-    clientName,
-    "clientTitle": coalesce(clientTitle[$locale], clientTitle.en, clientTitle),
-    "quote": coalesce(quote[$locale], quote.en, quote),
-    clientCompany,
-    verifiedClient,
-    "eyebrowLabel": coalesce(eyebrowLabel[$locale], eyebrowLabel.en, eyebrowLabel),
-    "before": coalesce(before[$locale], before.en, before),
-    "after": coalesce(after[$locale], after.en, after),
-    "outcome": coalesce(outcome[$locale], outcome.en, outcome),
-    rating,
-    isFeatured,
-    image {
-      asset ->
-    },
-    serviceUsed -> {
-      "title": coalesce(title[$locale], title.en, title)
-    }
   }
 `)
 

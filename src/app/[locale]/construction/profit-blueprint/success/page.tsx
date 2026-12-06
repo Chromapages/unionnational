@@ -15,7 +15,6 @@ export default async function BlueprintSuccessPage({
         const { locale } = await params;
         return redirect(`/${locale === "es" ? "es" : "en"}/contact`);
     }
-
     const [{ locale }, { session_id }] = await Promise.all([params, searchParams]);
     const id = typeof session_id === "string" && /^cs_(?:test|live)_[A-Za-z0-9_]+$/.test(session_id)
         ? session_id

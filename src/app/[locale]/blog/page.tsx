@@ -9,23 +9,50 @@ import { Tag } from "lucide-react";
 import type { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 import { getTranslations } from "next-intl/server";
+import { cache } from "react";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-    const { locale } = await params;
-    const t = await getTranslations({ locale, namespace: "Blog" });
+const pageSize = 9;
+
+type BlogPageProps = {
+    params: Promise<{ locale: string }>;
+    searchParams: Promise<{ page?: string | string[] }>;
+};
+
+const getPosts = cache(async (locale: string) => {
+    const { data } = await sanityFetch({ query: BLOG_POSTS_QUERY, params: { locale }, perspective: "published" });
+    return data;
+});
+
+function readPage(value: string | string[] | undefined) {
+    return typeof value === "string" && /^[1-9]\d*$/.test(value) ? Number(value) : 1;
+}
+
+function resolvePage(requestedPage: number, postCount: number) {
+    return requestedPage <= Math.ceil(postCount / pageSize) ? requestedPage : 1;
+}
+
+export async function generateMetadata({ params, searchParams }: BlogPageProps): Promise<Metadata> {
+    const [{ locale }, { page }] = await Promise.all([params, searchParams]);
+    const requestedPage = readPage(page);
+    const [t, posts] = await Promise.all([
+        getTranslations({ locale, namespace: "Blog" }),
+        requestedPage > 1 ? getPosts(locale) : [],
+    ]);
+    const currentPage = resolvePage(requestedPage, posts?.length ?? 0);
     return {
         title: `${t("metaTitle")} | Union National Tax`,
         description: t("metaDescription"),
-        alternates: localizedAlternates(locale, "/blog"),
+        alternates: localizedAlternates(locale, currentPage === 1 ? "/blog" : `/blog?page=${currentPage}`),
     };
 }
 
-export default async function BlogIndexPage(props: { params: Promise<{ locale: string }> }) {
-    const { locale } = await props.params;
-    const [t, { data: posts }] = await Promise.all([
+export default async function BlogIndexPage({ params, searchParams }: BlogPageProps) {
+    const [{ locale }, { page }] = await Promise.all([params, searchParams]);
+    const [t, postResults] = await Promise.all([
         getTranslations({ locale, namespace: "Blog" }),
-        sanityFetch({ query: BLOG_POSTS_QUERY, params: { locale }, perspective: "published" }),
+        getPosts(locale),
     ]);
+    const posts = postResults ?? [];
 
     const insightsTitle = t("insightsTitle");
     const accentBreak = insightsTitle.lastIndexOf(" ");
@@ -36,7 +63,7 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: s
         <div className="min-h-dvh bg-surface flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden">
             <HeaderWrapper />
 
-            <main id="main-content" className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1">
                 {/* Hero Section */}
                 <section className="bg-brand-900 px-6 py-12 md:py-20 relative overflow-hidden">
                     {/* Background Visuals */}
@@ -63,7 +90,7 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: s
                     </div>
                 </section>
 
-                <BlogList initialPosts={posts ?? []} />
+                <BlogList initialPosts={posts} currentPage={resolvePage(readPage(page), posts.length)} pageSize={pageSize} />
             </main>
 
             <Footer />
@@ -72,7 +99,7 @@ export default async function BlogIndexPage(props: { params: Promise<{ locale: s
 
     // A populated archive renders a free-text search field and was not reviewed.
     return (
-        <MetaReviewedPage pathname={`/${locale}/blog`} content={posts} excluded={!posts || posts.length > 0}>
+        <MetaReviewedPage pathname={`/${locale}/blog`} content={posts} excluded={!postResults || posts.length > 0}>
             {body}
         </MetaReviewedPage>
     );

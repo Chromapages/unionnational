@@ -91,7 +91,7 @@ export function ServiceSidebar({
     ].filter(item => item.show);
 
     return (
-        <div className={cn("sticky top-24 space-y-8", className)}>
+        <div className={cn("sticky top-[calc(var(--header-height)+1.5rem)] space-y-8", className)}>
             {/* Main Card */}
             <div className="bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm">
                 <div className="flex items-center gap-4 mb-6">
@@ -106,15 +106,13 @@ export function ServiceSidebar({
                     </div>
                 </div>
 
-                <Button asChild unstyled>
-                    <Link
-                        href="/contact"
-                        className="w-full py-3 bg-gold-500 text-brand-900 font-bold rounded-xl hover:bg-gold-400 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 mb-6"
-                    >
-                        Get Started
-                        <ArrowRight className="w-4 h-4" />
-                    </Link>
-                </Button>
+                <Button asChild unstyled><Link
+                    href="/contact"
+                    className="w-full py-3 bg-gold-500 text-brand-900 font-bold rounded-xl hover:bg-gold-400 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 mb-6"
+                >
+                    Get Started
+                    <ArrowRight className="w-4 h-4" />
+                </Link></Button>
 
                 <div className="space-y-3 mb-6">
                     {targetAudience && (
@@ -168,7 +166,7 @@ export function ServiceSidebar({
                     <ul className="space-y-1">
                         {navItems.map((item) => (
                             <li key={item.id}>
-                                <Button unstyled type="button"
+                                <Button unstyled type="submit"
                                     onClick={() => scrollToSection(item.id)}
                                     className={cn(
                                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",

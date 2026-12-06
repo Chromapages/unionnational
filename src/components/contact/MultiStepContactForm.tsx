@@ -15,6 +15,7 @@ import { getCalendarUrl } from "@/lib/security/content-urls";
 import { useContactDraftNavigation, type ContactProtection } from "./ContactDraftNavigation";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 const consultationGoal = z.enum(["tax-reduction", "audit-defense", "restructure", "partnership", "industry-inquiry"]);
 const contactFormSchema = z.object({
@@ -82,12 +83,12 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
     const inFlight = useRef(false);
     const retryData = useRef<ContactData | null>(null);
     const request = useRef<AbortController | null>(null);
-    const deliveryAlert = useRef<HTMLParagraphElement>(null);
+    const deliveryAlert = useRef<HTMLDivElement>(null);
     const previousView = useRef(view);
     const previousScheduleStage = useRef<ScheduleStage>("form");
 
     useEffect(() => {
-        if ((previousView.current !== view || previousScheduleStage.current !== scheduleStage) && !document.querySelector("dialog[open]")) {
+        if ((previousView.current !== view || previousScheduleStage.current !== scheduleStage) && !document.querySelector("dialog[open], [data-privacy-preferences-dialog]")) {
             const heading = stepHeadingRef.current;
             heading?.focus({ preventScroll: true });
             heading?.scrollIntoView?.({ block: "start", behavior: "instant" });
@@ -102,7 +103,7 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
 
     useEffect(() => () => request.current?.abort(), []);
     useEffect(() => {
-        if ((submission.status === "unconfirmed" || submission.status === "conflict") && !document.querySelector("dialog[open]")) deliveryAlert.current?.focus();
+        if ((submission.status === "unconfirmed" || submission.status === "conflict") && !document.querySelector("dialog[open], [data-privacy-preferences-dialog]")) deliveryAlert.current?.focus();
     }, [submission.status]);
 
     const { control, register, handleSubmit, reset, setValue, clearErrors, formState: { errors, isSubmitting } } = useForm<ContactDraft, unknown, ContactData>({
@@ -169,9 +170,7 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                 for (const [key, value] of Object.entries(fields)) form.append(key, value);
                 form.append("industry", industry);
                 const result = await submitContactForm(null, form);
-                if (result.status === "success") {
-                    setSubmission({ status: "success" });
-                } else setSubmission({ status: "error" });
+                setSubmission({ status: result.status === "success" ? "success" : "error" });
                 return;
             }
 
@@ -355,8 +354,13 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                             </label>
                             {errors.privacy && <p id="privacy-error" className={cn("mt-1 text-rose-700", industry ? "text-xs" : "text-sm")} role="alert">{t("validation.privacyRequired")}</p>}
                             </fieldset>
-                            {submission.status === "error" && <p className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700" role="alert">{t("errorMessage")}</p>}
-                            {!industry && (unconfirmed || conflict) && <p ref={deliveryAlert} tabIndex={-1} className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700" role="alert">{t(conflict ? "conflictMessage" : "timeoutMessage")}</p>}
+                            {submission.status === "error" && <Alert variant="destructive" className="mt-4"><AlertDescription>{t("errorMessage")}</AlertDescription></Alert>}
+                            {!industry && (unconfirmed || conflict) && (
+                                <Alert ref={deliveryAlert} tabIndex={-1} variant={conflict ? "destructive" : "warning"} className="mt-4 focus:outline-2 focus:outline-offset-2 focus:outline-solid focus:outline-brand-900">
+                                    <AlertCircle aria-hidden="true" />
+                                    <AlertDescription>{t(conflict ? "conflictMessage" : "timeoutMessage")}</AlertDescription>
+                                </Alert>
+                            )}
                             {!industry && <span className="sr-only" role="status">{sending ? t("step2.sending") : ""}</span>}
                             <Button unstyled type="submit" disabled={sending || conflict} className={cn("mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-5 font-bold text-brand-950 transition hover:bg-gold-400 disabled:opacity-60", contactFocus)}>{sending ? t("step2.sending") : unconfirmed || (industry && submission.status === "error") ? t("step2.retryButton") : t("step2.submitButton")} {!sending && <ArrowRight className="h-4 w-4" aria-hidden="true" />}</Button>
                             {call}

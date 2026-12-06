@@ -7,6 +7,7 @@ import { VaultNavbar } from "./FloatingNavbar";
 import { MobileSidebar } from "@/components/ui/MobileSidebar";
 import { ContactDraftNavigationProvider, useContactDraftNavigation } from "@/components/contact/ContactDraftNavigation";
 import { MultiStepContactForm } from "@/components/contact/MultiStepContactForm";
+import { TooltipProvider } from "@/components/ui/Tooltip";
 import en from "@/messages/en.json";
 import es from "@/messages/es.json";
 
@@ -40,7 +41,7 @@ vi.mock("framer-motion", async () => {
 });
 
 function TranslationFixture({ children }: PropsWithChildren) {
-  return <NextIntlClientProvider locale={fixture.locale} messages={fixture.locale === "es" ? es : en}>{children}</NextIntlClientProvider>;
+  return <NextIntlClientProvider locale={fixture.locale} messages={fixture.locale === "es" ? es : en}><TooltipProvider>{children}</TooltipProvider></NextIntlClientProvider>;
 }
 function render(view: ReactElement) { return renderWithRTL(view, { wrapper: TranslationFixture }); }
 
@@ -237,7 +238,7 @@ describe("mobile drawer focus and locale behavior", () => {
     const user = userEvent.setup();
     render(<DrawerHarness />);
     await user.click(screen.getByRole("button", { name: "Open test drawer" }));
-    const overlay = Array.from(document.body.children).find(element => element.getAttribute("aria-hidden") === "true");
+    const overlay = document.querySelector('[data-slot="sheet-overlay"]');
     expect(overlay).toBeDefined();
     fireEvent.click(overlay!);
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -258,7 +259,13 @@ describe("tablet modal navigation", () => {
     const labels = (await import(`@/messages/${locale}.json`)).default.Header;
     const user = userEvent.setup();
     document.body.style.overflow = "auto";
-    render(<><VaultNavbar /><main><button>Background action</button></main><footer inert>Existing footer</footer></>);
+    const { container } = render(<>
+      <VaultNavbar />
+      <main><button>Background action</button></main>
+      <footer inert>Existing footer</footer>
+      <style nonce="fixture">{"#nprogress { pointer-events: none; }"}</style>
+    </>);
+    const progressStyle = container.querySelector("style");
     const opener = screen.getByRole("button", { name: labels.openMenu });
     await user.click(opener);
     const dialog = screen.getByRole("dialog", { name: labels.mainNavigationAria });
@@ -267,6 +274,8 @@ describe("tablet modal navigation", () => {
     const services = panel.getByRole("button", { name: labels.services });
     await waitFor(() => expect(services).toHaveFocus());
     expect(document.querySelector("main")).toHaveAttribute("inert");
+    expect(progressStyle).toBeInTheDocument();
+    expect(progressStyle).not.toHaveAttribute("inert");
     expect(document.body.style.overflow).toBe("hidden");
     expect(within(dialog).getByRole("button", { name: labels.closeMenu })).toBe(opener);
 
@@ -523,6 +532,7 @@ describe.each([320, 820])("protected Contact drawer at %s px", width => {
     preferences.showModal();
     const closePreferences = within(preferences).getByRole("button", { name: "Close preferences" });
     closePreferences.focus();
+    expect(fireEvent.keyDown(closePreferences, { key: "Escape" })).toBe(true);
     act(finish);
     expect(panel).not.toBeInTheDocument();
     expect(screen.getAllByRole("dialog")).toEqual([preferences]);

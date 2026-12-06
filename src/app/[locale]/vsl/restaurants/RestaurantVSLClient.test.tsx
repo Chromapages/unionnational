@@ -1,9 +1,12 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render as renderWithRTL, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import en from "@/messages/en.json";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { UnifiedVSLTemplate } from "@/components/vsl/UnifiedVSLTemplate";
 import RestaurantVSLClient from "./RestaurantVSLClient";
 
 vi.mock("next/link", () => ({ default: (props: React.ComponentPropsWithoutRef<"a">) => <a {...props} /> }));
+vi.mock("@/i18n/navigation", () => ({ Link: (props: React.ComponentPropsWithoutRef<"a">) => <a {...props} /> }));
 vi.mock("@/components/ui/LuxuryTravelIncentive", () => ({ LuxuryTravelIncentive: () => null }));
 vi.mock("@/components/ui/VideoEmbed", () => ({ default: () => null }));
 vi.mock("@/components/vsl/VSLMetricsBar", () => ({ VSLMetricsBar: () => null }));
@@ -14,6 +17,10 @@ vi.mock("@/components/vsl/VSLTestimonial", () => ({ VSLTestimonial: () => null }
 vi.mock("@/components/vsl/VSLFaq", () => ({ VSLFaq: () => null }));
 
 afterEach(cleanup);
+
+function render(view: React.ReactElement) {
+  return renderWithRTL(view, { wrapper: ({ children }) => <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">{children}</NextIntlClientProvider> });
+}
 
 describe("legacy restaurant primary action", () => {
   it.each(["/en/vsl/construction", "/vsl", "/apply"])("ignores CMS destination %s in both languages", (heroCtaUrl) => {

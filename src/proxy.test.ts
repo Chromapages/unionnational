@@ -28,6 +28,22 @@ describe('nonce forwarding', () => {
         expect(response.headers.get('Content-Security-Policy')).toContain("'strict-dynamic'");
         expect(response.headers.get('Cache-Control')).toContain('no-store');
     });
+    it('keeps the client portal off marketing providers and excludes public site routes on the portal host', () => {
+        vi.stubEnv('TAX_PORTAL_ORIGIN', 'https://clients.example.test');
+        try {
+            const request = (path: string, host = 'clients.example.test') => new NextRequest(`https://${host}${path}`, { headers: { host } });
+            const portal = proxy(request('/client-intake'));
+            expect(portal.headers.get('x-middleware-rewrite')).toBeNull();
+            expect(portal.headers.get('Content-Security-Policy')).toContain("connect-src 'self';");
+            expect(portal.headers.get('Content-Security-Policy')).not.toMatch(/sanity|facebook|google-analytics|leadconnector/);
+            expect(portal.headers.get('Referrer-Policy')).toBe('no-referrer');
+            expect(portal.headers.get('Cache-Control')).toContain('no-store');
+            expect(proxy(request('/')).headers.get('Location')).toBe('https://clients.example.test/client-intake');
+            expect(proxy(request('/en/contact')).status).toBe(404);
+            expect(proxy(request('/api/ghl/intake')).status).toBe(404);
+            expect(proxy(request('/api/ghl/intake', 'marketing.example.test')).headers.get('x-middleware-next')).toBe('1');
+        } finally { vi.unstubAllEnvs(); }
+    });
     it('includes dotted CMS document slugs while excluding actual asset families', () => {
         const matcher = new RegExp(`^${config.matcher[0]}$`);
         expect(matcher.test('/en/books/edition-1.0')).toBe(true);

@@ -1,6 +1,9 @@
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { Calendar, ExternalLink, Video } from "lucide-react";
 import { BOOKING_ROUTE } from "@/lib/booking";
+import { Button } from "@/components/ui/Button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/Tooltip";
+import { Badge } from "@/components/ui/Badge";
 
 interface Author {
     name: string;
@@ -49,10 +52,10 @@ export function BlueprintAuthorBio({ author }: BlueprintAuthorBioProps) {
                     {/* Left Column: Eyebrow, Portrait, Tags, Details */}
                     <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left">
                         <RevealOnScroll className="w-full text-center lg:text-left">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-rose-500/40 text-rose-400 text-[9px] font-black uppercase tracking-widest mb-5 lg:inline-block lg:px-0 lg:py-0 lg:rounded-none lg:border-0 lg:text-rose-500 lg:text-xs lg:font-bold lg:tracking-widest lg:mb-6 font-sans">
-                                <span className="w-1 h-1 rounded-full bg-rose-500 lg:hidden" />
+                            <Badge variant="inverse" className="mb-5 border-rose-400/40 px-3 py-1 font-sans font-bold uppercase tracking-wider text-rose-300 lg:mb-6 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+                                <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-rose-300 lg:hidden" />
                                 About the Author
-                            </span>
+                            </Badge>
                         </RevealOnScroll>
 
                         <RevealOnScroll className="w-full" delay={100}>
@@ -71,22 +74,31 @@ export function BlueprintAuthorBio({ author }: BlueprintAuthorBioProps) {
                             {/* Credentials Chips */}
                             <div className="flex flex-wrap gap-2 justify-center lg:justify-start mb-4">
                                 {tags.map((tag) => (
-                                    <span
-                                        key={tag.label}
-                                        title={tag.desc}
-                                        className={
-                                            tag.primary
-                                                ? "bg-rose-600 text-white font-bold text-[10px] lg:text-[11px] px-2.5 py-1 lg:px-3 lg:py-1 uppercase tracking-wide rounded-none cursor-help"
-                                                : "bg-white/5 border border-white/10 text-slate-300 font-bold text-[10px] lg:text-[11px] px-2.5 py-1 lg:px-3 lg:py-1 uppercase tracking-wide rounded-none cursor-help"
-                                        }
-                                    >
-                                        {tag.label}
-                                    </span>
+                                    <Tooltip key={tag.label}>
+                                        <TooltipTrigger asChild>
+                                            <Badge
+                                                variant={tag.primary ? "destructive" : "inverse"}
+                                                tabIndex={0}
+                                                className="cursor-help rounded-sm py-1 font-bold uppercase tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 lg:px-3"
+                                            >
+                                                {tag.label}
+                                            </Badge>
+                                        </TooltipTrigger>
+                                        <TooltipContent>{tag.desc}</TooltipContent>
+                                    </Tooltip>
                                 ))}
                             </div>
                             <p className="text-slate-400 text-[10px] leading-relaxed max-w-sm text-center lg:text-left mx-auto lg:mx-0 mb-6 lg:mb-0">
                                 EA — IRS Enrolled Agent, licensed to represent taxpayers in audits across all 50 states
                             </p>
+                            <dl className="mx-auto mb-6 max-w-sm space-y-2 text-left text-xs leading-relaxed text-slate-300 [@media(hover:hover)]:hidden lg:mx-0">
+                                {tags.map(tag => !tag.primary && (
+                                    <div key={tag.label}>
+                                        <dt className="inline font-semibold text-white">{tag.label}</dt>{" — "}
+                                        <dd className="inline">{tag.desc}</dd>
+                                    </div>
+                                ))}
+                            </dl>
                         </RevealOnScroll>
 
                         <RevealOnScroll className="w-full" delay={200}>
@@ -158,7 +170,7 @@ export function BlueprintAuthorBio({ author }: BlueprintAuthorBioProps) {
                                 Book 30 minutes with Jason. Apply the blueprint to your specific numbers — no pitch, no obligation.
                             </p>
                             <div className="flex justify-center lg:justify-start">
-                                <a
+                                <Button asChild unstyled><a
                                     href={BOOKING_ROUTE}
                                     target="_blank"
                                     rel="noopener noreferrer"
@@ -167,7 +179,7 @@ export function BlueprintAuthorBio({ author }: BlueprintAuthorBioProps) {
                                 >
                                     <Calendar className="w-4 h-4" />
                                     Book a Free 30-Min Call
-                                </a>
+                                </a></Button>
                             </div>
                             <div className="flex flex-col xs:flex-row items-center xs:items-center justify-center lg:justify-start gap-3 xs:gap-4 mt-4 text-[10px] text-slate-500">
                                 <div className="flex items-center gap-1.5 justify-center xs:justify-start">

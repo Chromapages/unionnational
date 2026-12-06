@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CartLineItem } from "@/lib/shop/types";
+import { CONSTRUCTION_BLUEPRINT_SLUG } from "@/lib/shop/commerce";
 
 interface CartStore {
     items: CartLineItem[];
@@ -11,6 +12,7 @@ interface CartStore {
     removeItem: (id: string) => void;
     removeProductItems: (productId: string) => void;
     updateQuantity: (id: string, quantity: number) => void;
+    applyQuotedPrices: (prices: ReadonlyMap<string, number>) => void;
     clearCart: () => void;
     setIsOpen: (isOpen: boolean) => void;
     toggleCart: () => void;
@@ -18,20 +20,22 @@ interface CartStore {
 
 const calculateCartTotals = (items: CartLineItem[]) => ({
     totalItems: items.reduce((acc, item) => acc + item.quantity, 0),
-    totalPrice: items.reduce((acc, item) => acc + item.price * item.quantity, 0),
+    totalPrice: items.reduce((acc, item) => acc + Math.round(item.price * 100) * item.quantity, 0) / 100,
 });
 
-const isValidPersistedCartItem = (item: Partial<CartLineItem>): item is CartLineItem =>
+const isValidPersistedCartItem = (item: Partial<CartLineItem> | null): item is CartLineItem =>
+    item !== null &&
     typeof item.id === "string" &&
     typeof item.productId === "string" &&
     typeof item.slug === "string" &&
     typeof item.title === "string" &&
     typeof item.price === "number" &&
+    Number.isFinite(item.price) && item.price >= 0 && Number.isSafeInteger(Math.round(item.price * 100) * 99) &&
     typeof item.image === "string" &&
     typeof item.format === "string" &&
     typeof item.quantity === "number" &&
     Number.isInteger(item.quantity) &&
-    item.quantity > 0;
+    item.quantity > 0 && item.quantity <= 99;
 
 export const useCartStore = create<CartStore>()(
     persist(
@@ -48,7 +52,7 @@ export const useCartStore = create<CartStore>()(
 
                 if (existingItem) {
                     newItems = currentItems.map((i) =>
-                        i.id === item.id ? { ...i, ...item, quantity: i.quantity + 1 } : i
+                        i.id === item.id ? { ...i, ...item, quantity: Math.min(99, i.quantity + 1) } : i
                     );
                 } else {
                     newItems = [...currentItems, { ...item, quantity: 1 }];
@@ -77,6 +81,7 @@ export const useCartStore = create<CartStore>()(
             },
 
             updateQuantity: (id, quantity) => {
+                if (!Number.isInteger(quantity) || quantity > 99) return;
                 if (quantity <= 0) {
                     get().removeItem(id);
                     return;
@@ -90,6 +95,14 @@ export const useCartStore = create<CartStore>()(
                 });
             },
 
+            applyQuotedPrices: (prices) => set(({ items }) => {
+                const updated = items.map(item => {
+                    const cents = prices.get(item.id);
+                    return cents === undefined ? item : { ...item, price: cents / 100 };
+                });
+                return { items: updated, ...calculateCartTotals(updated) };
+            }),
+
             clearCart: () => set({ items: [], totalItems: 0, totalPrice: 0 }),
 
             setIsOpen: (isOpen) => set({ isOpen }),
@@ -98,24 +111,16 @@ export const useCartStore = create<CartStore>()(
         }),
         {
             name: "union-national-cart",
-            version: 2,
-            migrate: (persistedState) => {
-                if (!persistedState || typeof persistedState !== "object") {
-                    return persistedState;
-                }
-
-                const state = persistedState as Partial<CartStore>;
-                const items = Array.isArray(state.items)
-                    ? state.items.filter(isValidPersistedCartItem)
-                    : [];
-
-                return {
-                    ...state,
-                    items,
-                    ...calculateCartTotals(items),
-                    isOpen: false,
-                };
+            version: 3,
+            partialize: ({ items }) => ({ items }),
+            merge: (persisted, current) => {
+                const candidate = (persisted as Partial<CartStore> | undefined)?.items;
+                const items = Array.isArray(candidate)
+                    ? candidate.filter(item => isValidPersistedCartItem(item) && item.slug !== CONSTRUCTION_BLUEPRINT_SLUG)
+                    : current.items;
+                return { ...current, items, ...calculateCartTotals(items) };
             },
+            migrate: (persisted) => persisted as { items: CartLineItem[] },
         }
     )
 );

@@ -6,6 +6,7 @@ import { ArrowRight, Check, HardHat, UtensilsCrossed } from "lucide-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { PartnerProgramCard } from "@/components/services/PartnerProgramCard";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 const partnerPrograms = [
     {
@@ -69,9 +70,7 @@ function MobilePartnerProgramChooser() {
                 {partnerPrograms.map((program, index) => {
                     const Icon = program.icon;
                     return (
-                        <article
-                            key={program.id}
-                            className={`flex-none w-[88vw] snap-center rounded-2xl border bg-brand-900 p-6 shadow-sm transition-[box-shadow,border-color] duration-200 motion-reduce:transition-none ${activeIndex === index ? "border-gold-400/80 shadow-md shadow-gold-500/10" : "border-brand-700"}`}
+                        <Card asChild key={program.id} className={`flex-none w-[88vw] snap-center rounded-2xl bg-brand-900 p-6 shadow-sm transition-[box-shadow,border-color] duration-200 motion-reduce:transition-none ${activeIndex === index ? "border-gold-400/80 shadow-md shadow-gold-500/10" : "border-brand-700"}`}><article
                             aria-roledescription="slide"
                             aria-label={`${index + 1} of ${partnerPrograms.length}: ${program.title}`}
                         >
@@ -99,7 +98,7 @@ function MobilePartnerProgramChooser() {
                                     </Link>
                                 </Button>
                             </div>
-                        </article>
+                        </article></Card>
                     );
                 })}
             </div>

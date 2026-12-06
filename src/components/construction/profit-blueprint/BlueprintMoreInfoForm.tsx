@@ -5,8 +5,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { motion } from "framer-motion";
-import { Loader2, CheckCircle2, Lock, MessageSquare } from "lucide-react";
+import { CheckCircle2, Lock, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 type FormData = {
     firstName: string;
@@ -142,7 +146,7 @@ export function BlueprintMoreInfoForm({ className, locale = "en" }: BlueprintMor
                         <label htmlFor="firstName" className="block text-sm font-medium text-slate-300 mb-1.5">
                             {locale === "es" ? "Nombre" : "First Name"}
                         </label>
-                        <input
+                        <Input unstyled
                             id="firstName"
                             type="text"
                             autoComplete="given-name"
@@ -158,7 +162,7 @@ export function BlueprintMoreInfoForm({ className, locale = "en" }: BlueprintMor
                         <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-1.5">
                             {locale === "es" ? "Correo Electrónico" : "Email Address"}
                         </label>
-                        <input
+                        <Input unstyled
                             id="email"
                             type="email"
                             autoComplete="email"
@@ -177,7 +181,7 @@ export function BlueprintMoreInfoForm({ className, locale = "en" }: BlueprintMor
                         <label htmlFor="phone" className="block text-sm font-medium text-slate-300 mb-1.5">
                             {locale === "es" ? "Número de Teléfono" : "Phone Number"}
                         </label>
-                        <input
+                        <Input unstyled
                             id="phone"
                             type="tel"
                             autoComplete="tel"
@@ -193,7 +197,7 @@ export function BlueprintMoreInfoForm({ className, locale = "en" }: BlueprintMor
                         <label htmlFor="businessName" className="block text-sm font-medium text-slate-300 mb-1.5">
                             {locale === "es" ? "Nombre de la Empresa" : "Business Name"}
                         </label>
-                        <input
+                        <Input unstyled
                             id="businessName"
                             type="text"
                             autoComplete="organization"
@@ -211,7 +215,7 @@ export function BlueprintMoreInfoForm({ className, locale = "en" }: BlueprintMor
                     <label htmlFor="state" className="block text-sm font-medium text-slate-300 mb-1.5">
                         {locale === "es" ? "Estado" : "State"}
                     </label>
-                    <input
+                    <Input unstyled
                         id="state"
                         type="text"
                         autoComplete="address-level1"
@@ -226,23 +230,23 @@ export function BlueprintMoreInfoForm({ className, locale = "en" }: BlueprintMor
                 </div>
 
                 {errorMessage && (
-                    <p className="text-sm text-red-400 bg-red-500/10 rounded-xl p-4">{errorMessage}</p>
+                    <Alert variant="destructive"><AlertDescription>{errorMessage}</AlertDescription></Alert>
                 )}
 
-                <button
+                <Button unstyled
                     type="submit"
                     disabled={isSubmitting}
                     className="w-full py-4 px-6 bg-gold-500 hover:bg-gold-600 disabled:bg-slate-600 disabled:cursor-not-allowed text-brand-900 font-bold font-heading rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
                 >
                     {isSubmitting ? (
                         <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Spinner />
                             {locale === "es" ? "Enviando..." : "Sending..."}
                         </>
                     ) : (
                         locale === "es" ? "Enviar Mensaje" : "Send Message"
                     )}
-                </button>
+                </Button>
 
                 <p className="text-xs text-slate-500 text-center flex items-center justify-center gap-1.5">
                     <Lock className="w-3 h-3" />

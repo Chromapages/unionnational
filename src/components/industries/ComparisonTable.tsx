@@ -1,9 +1,10 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useId } from "react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
-import { Check, X, ShieldCheck } from "lucide-react";
+import { Check, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
 interface ComparisonRow {
     feature: string;
@@ -23,6 +24,7 @@ export function ComparisonTable({
     subtitle,
     rows
 }: ComparisonTableProps) {
+    const headingId = useId();
     return (
         <section className="py-24 px-6 lg:px-8 bg-white relative overflow-hidden">
             {/* Background Decorations */}
@@ -31,7 +33,7 @@ export function ComparisonTable({
 
             <div className="max-w-7xl mx-auto relative z-10">
                 <RevealOnScroll className="text-center mb-20">
-                    <h2 className="text-4xl md:text-6xl font-bold font-heading text-brand-950 tracking-tighter leading-tight mb-6">
+                    <h2 id={headingId} className="text-4xl md:text-6xl font-bold font-heading text-brand-950 tracking-tighter leading-tight mb-6">
                         {title}
                     </h2>
                     <p className="text-xl text-slate-500 font-light max-w-2xl mx-auto">
@@ -42,40 +44,48 @@ export function ComparisonTable({
                 <div className="max-w-5xl mx-auto">
                     <RevealOnScroll>
                         <div className="bg-white rounded-[3rem] border border-slate-100 shadow-2xl shadow-slate-200/50 overflow-hidden">
-                            <div className="grid grid-cols-12 bg-brand-950 text-white items-center">
-                                <div className="col-span-4 p-8 lg:p-10 text-sm font-bold uppercase tracking-widest text-slate-400 border-r border-white/5">
-                                    Capability
-                                </div>
-                                <div className="col-span-4 p-8 lg:p-10 text-sm font-bold uppercase tracking-widest text-slate-400 border-r border-white/5 text-center">
-                                    Standard CPA
-                                </div>
-                                <div className="col-span-4 p-8 lg:p-10 text-sm font-black uppercase tracking-widest text-gold-500 flex items-center justify-center gap-2">
-                                    <ShieldCheck size={18} />
-                                    Wealth Architect
-                                </div>
-                            </div>
-
-                            <div className="divide-y divide-slate-100">
-                                {rows.map((row, i) => (
-                                    <div key={i} className="grid grid-cols-12 items-center group hover:bg-slate-50/50 transition-colors">
-                                        <div className="col-span-4 p-8 lg:px-10 font-bold text-brand-950 font-heading text-lg lg:text-xl border-r border-slate-100 italic">
-                                            {row.feature}
-                                        </div>
-                                        <div className="col-span-4 p-8 lg:px-10 text-slate-400 font-light border-r border-slate-100 text-center">
-                                            {row.generic}
-                                        </div>
-                                        <div className={cn(
-                                            "col-span-4 p-8 lg:px-10 font-bold text-brand-900 bg-gold-500/[0.03] flex items-center justify-center gap-3",
-                                            row.architectHighlight ? "text-gold-700" : ""
-                                        )}>
-                                            <div className="w-6 h-6 rounded-full bg-gold-500 text-brand-950 flex items-center justify-center shrink-0">
-                                                <Check size={14} strokeWidth={4} />
-                                            </div>
-                                            <span className="text-center">{row.architect}</span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
+                            <Table
+                                aria-labelledby={headingId}
+                                className="min-w-[30rem] table-fixed"
+                                containerProps={{ tabIndex: 0, role: "region", "aria-labelledby": headingId }}
+                            >
+                                <TableHeader>
+                                    <TableRow className="border-0 bg-brand-950 text-white">
+                                        <TableHead scope="col" className="w-1/3 border-r border-white/5 font-bold uppercase tracking-widest text-slate-300 md:p-8 lg:p-10">
+                                            Capability
+                                        </TableHead>
+                                        <TableHead scope="col" className="w-1/3 border-r border-white/5 text-center font-bold uppercase tracking-widest text-slate-300 md:p-8 lg:p-10">
+                                            Standard CPA
+                                        </TableHead>
+                                        <TableHead scope="col" className="w-1/3 text-center font-black uppercase tracking-widest text-gold-400 md:p-8 lg:p-10">
+                                            <span className="inline-flex items-center gap-2"><ShieldCheck size={18} className="shrink-0" aria-hidden="true" /> Wealth Architect</span>
+                                        </TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {rows.map((row, i) => (
+                                        <TableRow key={i} className="border-slate-100 transition-colors hover:bg-slate-50/50">
+                                            <TableHead scope="row" className="border-r border-slate-100 font-heading text-base font-bold italic text-brand-950 md:p-8 lg:px-10 lg:text-xl">
+                                                {row.feature}
+                                            </TableHead>
+                                            <TableCell className="border-r border-slate-100 text-center text-slate-600 md:p-8 lg:px-10">
+                                                {row.generic}
+                                            </TableCell>
+                                            <TableCell className={cn(
+                                                "bg-gold-500/[0.03] text-center font-bold text-brand-900 md:p-8 lg:px-10",
+                                                row.architectHighlight && "text-gold-700",
+                                            )}>
+                                                <div className="flex items-center justify-center gap-3">
+                                                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gold-500 text-brand-950">
+                                                        <Check size={14} strokeWidth={4} aria-hidden="true" />
+                                                    </span>
+                                                    <span>{row.architect}</span>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
 
                             <div className="bg-slate-50 p-8 text-center">
                                 <div className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">

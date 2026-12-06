@@ -10,6 +10,7 @@ import { CategoryFilter } from "./CategoryFilter";
 import { SearchBar } from "./SearchBar";
 import { Button } from "@/components/ui/Button";
 import { NativeSelect } from "@/components/ui/FormControls";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface ShopClientProduct {
     _id: string;
@@ -102,12 +103,12 @@ export function ShopClient({ products }: ShopClientProps) {
         return (
             <div className="max-w-7xl mx-auto px-6 mb-32 min-h-[600px]">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 bg-white/50 backdrop-blur-md p-6 rounded-3xl border border-slate-200">
-                    <div className="h-10 w-64 bg-slate-100 animate-pulse rounded-xl" />
-                    <div className="h-10 w-48 bg-slate-100 animate-pulse rounded-xl" />
+                    <Skeleton className="h-10 w-64 max-w-full rounded-xl" />
+                    <Skeleton className="h-10 w-48 max-w-full rounded-xl" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {[1, 2, 3].map((i) => (
-                        <div key={i} className="h-96 bg-slate-50 animate-pulse rounded-2xl border border-slate-200" />
+                        <Skeleton key={i} className="h-96 rounded-2xl border border-slate-200" />
                     ))}
                 </div>
             </div>

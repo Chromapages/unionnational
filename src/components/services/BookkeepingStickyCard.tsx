@@ -52,18 +52,16 @@ export function BookkeepingStickyCard() {
 
     return (
         <aside className="hidden lg:block">
-            <div className="sticky top-28 space-y-4">
+            <div className="sticky top-[calc(var(--header-height)+1.5rem)] space-y-4">
                 <p className="rounded-2xl border border-gold-500/25 bg-gold-500/10 p-5 text-sm leading-relaxed text-brand-950">
                     <span className="font-heading text-2xl font-bold text-gold-700">3 days</span> to close the books for our featured $1.2M contractor result.
                 </p>
                 <div className="rounded-3xl border border-gold-500/20 bg-brand-950 p-8 shadow-2xl">
                     <h2 className="font-heading text-2xl font-bold tracking-tighter text-white">{message.title}</h2>
                     <p className="mt-6 text-sm leading-relaxed text-slate-300">{message.body}</p>
-                    <Button asChild unstyled>
-                        <Link href="/contact" className="mt-8 flex min-h-12 w-full items-center justify-center rounded-xl bg-gold-500 px-5 font-heading font-bold text-brand-900 transition-colors hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400">
-                            Book a Strategy Call
-                        </Link>
-                    </Button>
+                    <Button asChild unstyled><Link href="/contact" className="mt-8 flex min-h-12 w-full items-center justify-center rounded-xl bg-gold-500 px-5 font-heading font-bold text-brand-900 transition-colors hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400">
+                        Book a Strategy Call
+                    </Link></Button>
                     <div className="mt-6 border-t border-white/10 pt-6">
                         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{message.detailLabel}</p>
                         <p className="mt-1 text-sm font-medium text-white">{message.detail}</p>

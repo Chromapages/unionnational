@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { locales, defaultLocale } from "@/i18n/config";
 import { NextRequest, NextResponse } from "next/server";
 import { getContentSecurityPolicy } from "@/lib/security/content-security-policy";
+import { portalOrigin } from "@/lib/client-intake/config";
 
 const localeMiddleware = createMiddleware({
     locales,
@@ -15,9 +16,29 @@ const localeMiddleware = createMiddleware({
 });
 
 export default function proxy(request: NextRequest) {
+    const pathname = request.nextUrl.pathname;
+    const portalPath = /^\/client-intake(?:\/|$)/.test(pathname);
+    const origin = portalOrigin();
+    const portalHost = origin !== null && request.headers.get("host") === origin.host;
+    if (portalHost && !portalPath) {
+        if (pathname === "/") return NextResponse.redirect(new URL("/client-intake", origin), 307);
+        return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
+    if (/^\/api(?:\/|$)/.test(pathname)) return NextResponse.next();
     const studio = /^\/hq(?:\/|$)/.test(request.nextUrl.pathname);
     const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-    const policy = getContentSecurityPolicy(nonce, studio);
+    const development = process.env.NODE_ENV === "development";
+    const policy = portalPath
+        ? [
+            "default-src 'self'",
+            `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
+            `style-src 'self' ${development ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
+            "img-src 'self' data:",
+            `connect-src 'self'${development ? " ws://localhost:* ws://127.0.0.1:*" : ""}`,
+            "frame-src 'none'", "frame-ancestors 'none'", "object-src 'none'",
+            "base-uri 'none'", "form-action 'self'",
+        ].join("; ")
+        : getContentSecurityPolicy(nonce, studio);
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-nonce", nonce);
     requestHeaders.set("Content-Security-Policy", policy);
@@ -30,14 +51,21 @@ export default function proxy(request: NextRequest) {
         redirect.headers.set("Content-Security-Policy", policy);
         return redirect;
     }
-    const standalone = /^\/(?:hq|analytics|healthz|readyz|scorp-advantage|scorp-estimator)(?:\/|$)/.test(request.nextUrl.pathname);
+    const standalone = portalPath || /^\/(?:hq|analytics|healthz|readyz|scorp-advantage|scorp-estimator)(?:\/|$)/.test(pathname);
     const response = standalone ? NextResponse.next({ request: { headers: requestHeaders } }) : localeMiddleware(forwardedRequest);
     response.headers.set("Content-Security-Policy", policy);
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
+    if (portalPath) {
+        response.headers.set("Referrer-Policy", "no-referrer");
+        response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
     return response;
 }
 
 export const config = {
     // Dots in CMS slugs are document paths too. Exclude only known assets/metadata.
-    matcher: ["/((?!api(?:/|$)|_next(?:/|$)|_vercel(?:/|$)|images(?:/|$)|videos(?:/|$)|fonts(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.(?:webmanifest|json)$|(?:icon|apple-touch-icon|icon-\\d+x\\d+)\\.png$).*)"],
+    matcher: [
+        "/((?!api(?:/|$)|_next(?:/|$)|_vercel(?:/|$)|images(?:/|$)|videos(?:/|$)|fonts(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.(?:webmanifest|json)$|(?:icon|apple-touch-icon|icon-\\d+x\\d+)\\.png$).*)",
+        "/api/:path*",
+    ],
 };

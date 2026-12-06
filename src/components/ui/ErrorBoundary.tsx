@@ -3,6 +3,7 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { AlertTriangle, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 interface Props {
     children: ReactNode;
@@ -38,24 +39,20 @@ class ErrorBoundary extends Component<Props, State> {
             }
 
             return (
-                <div className="p-6 rounded-2xl bg-brand-800/50 border border-brand-700 flex flex-col items-center justify-center text-center space-y-4 min-h-[200px]">
-                    <div className="w-12 h-12 bg-feedback-error/10 rounded-full flex items-center justify-center">
-                        <AlertTriangle className="w-6 h-6 text-feedback-error" />
-                    </div>
-                    <div className="space-y-1">
-                        <h3 className="text-white font-semibold">Something went wrong here</h3>
-                        <p className="text-brand-300 text-sm max-w-sm">
-                            We encountered an issue displaying this section.
-                        </p>
-                    </div>
+                <Alert variant="destructive" role={undefined} className="min-h-[200px] content-center gap-y-4 p-6 text-center">
+                    <AlertDescription role="alert" className="space-y-1">
+                        <AlertTriangle className="mx-auto mb-2 size-6" aria-hidden="true" />
+                        <h3 className="font-semibold">Something went wrong here</h3>
+                        <p>We encountered an issue displaying this section.</p>
+                    </AlertDescription>
                     <Button unstyled type="submit"
                         onClick={this.handleReset}
-                        className="flex items-center gap-2 px-4 py-2 bg-brand-700 hover:bg-brand-600 text-white rounded-lg text-sm transition-colors"
+                        className="col-start-2 flex min-h-11 items-center gap-2 justify-self-center rounded-lg bg-brand-700 px-4 py-2 text-sm text-white transition-colors hover:bg-brand-600"
                     >
                         <RefreshCcw className="w-4 h-4" />
                         Try again
                     </Button>
-                </div>
+                </Alert>
             );
         }
 

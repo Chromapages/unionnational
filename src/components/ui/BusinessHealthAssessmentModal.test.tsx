@@ -1,0 +1,82 @@
+import type { HTMLAttributes, ReactNode } from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BusinessHealthAssessmentModal } from "./BusinessHealthAssessmentModal";
+vi.mock("framer-motion", () => ({
+    motion: { div: ({ children, role, onClick }: HTMLAttributes<HTMLDivElement>) => <div role={role} onClick={onClick}>{children}</div> },
+    AnimatePresence: ({ children }: { children: ReactNode }) => children,
+}));
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => { cleanup(); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+const advance = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
+describe("legacy business health assessment prototype", () => {
+    it("allows revising entity and revenue choices and resets after dismissal", async () => {
+        const close = vi.fn();
+        const view = render(<BusinessHealthAssessmentModal isOpen={false} onClose={close} />);
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        view.rerender(<BusinessHealthAssessmentModal isOpen onClose={close} />);
+        expect(document.body.style.overflow).toBe("hidden");
+        fireEvent.click(screen.getByRole("button", { name: /LLC Limited/ }));
+        await advance(300);
+        fireEvent.click(screen.getByRole("button", { name: /Back to Entity/ }));
+        fireEvent.click(screen.getByRole("button", { name: /Partnership Multi/ }));
+        await advance(300);
+        fireEvent.click(screen.getByRole("button", { name: /\$5M\+/ }));
+        await advance(300);
+        expect(screen.getByText("Analyzing entity structure...")).toBeInTheDocument();
+        await advance(750);
+        expect(screen.getByText("Evaluating revenue optimization...")).toBeInTheDocument();
+        await advance(750);
+        expect(screen.getByText("Checking compliance requirements...")).toBeInTheDocument();
+        await advance(750);
+        expect(screen.getByText("Finalizing recommendations...")).toBeInTheDocument();
+        await advance(300);
+        await advance(500);
+        expect(screen.getByText(/Based on your/)).toHaveTextContent("Partnership structure and $5m+ revenue");
+        fireEvent.click(screen.getByRole("button", { name: /Back to Revenue/ }));
+        expect(screen.getByRole("heading", { name: "What's your annual revenue?" })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Close modal" }));
+        expect(close).toHaveBeenCalledOnce();
+        view.rerender(<BusinessHealthAssessmentModal isOpen={false} onClose={close} />);
+        await advance(300);
+        view.rerender(<BusinessHealthAssessmentModal isOpen onClose={close} />);
+        expect(screen.getByRole("heading", { name: "What's your business entity type?" })).toBeInTheDocument();
+    });
+    it("simulates submission locally without delivering a lead", async () => {
+        const fetch = vi.fn();
+        vi.stubGlobal("fetch", fetch);
+        const close = vi.fn();
+        render(<BusinessHealthAssessmentModal isOpen onClose={close} />);
+        fireEvent.click(screen.getByRole("button", { name: /S-Corporation Pass/ }));
+        await advance(300);
+        fireEvent.click(screen.getByRole("button", { name: /\$100K - \$500K/ }));
+        await advance(300);
+        await advance(2550);
+        await advance(500);
+        const email = screen.getByRole("textbox");
+        fireEvent.submit(email.closest("form")!);
+        expect(screen.getByRole("button", { name: "Get My Assessment" })).toBeEnabled();
+        fireEvent.change(email, { target: { value: "fixture@example.test" } });
+        fireEvent.submit(email.closest("form")!);
+        expect(screen.getByRole("button", { name: /Sending/ })).toBeDisabled();
+        await advance(2000);
+        expect(screen.getByRole("heading", { name: "Assessment Complete!" })).toBeInTheDocument();
+        expect(fetch).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole("button", { name: "Done" }));
+        expect(close).toHaveBeenCalledOnce();
+    });
+    it("dismisses only backdrop clicks and Escape, and releases scrolling", () => {
+        const close = vi.fn();
+        const view = render(<BusinessHealthAssessmentModal isOpen onClose={close} />);
+        fireEvent.click(screen.getByRole("heading", { name: "What's your business entity type?" }));
+        fireEvent.keyDown(document, { key: "Enter" });
+        expect(close).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole("dialog"));
+        fireEvent.keyDown(document, { key: "Escape" });
+        expect(close).toHaveBeenCalledTimes(2);
+        view.unmount();
+        expect(document.body.style.overflow).toBe("unset");
+        fireEvent.keyDown(document, { key: "Escape" });
+        expect(close).toHaveBeenCalledTimes(2);
+    });
+});

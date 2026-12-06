@@ -5,24 +5,34 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ArrowRight, BarChart3, BookOpen, Check, Coins, FileText, Headphones, Instagram, LayoutGrid, Leaf, Lightbulb, Linkedin, ShieldCheck, Target, TrendingUp, UsersRound, Youtube } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { classifyFulfillment, getDefaultProductEdition, hasPublishedProductDescription, storefrontBookCopyKeys as bookCopy } from "@/lib/shop/commerce";
+import { classifyFulfillment, CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, getDefaultProductEdition, hasPublishedProductDescription, storefrontBookCopyKeys as bookCopy } from "@/lib/shop/commerce";
 import { ShopFAQ } from "./ShopFAQ";
 import { FinalBookingCTA } from "@/components/home/FinalBookingCTA";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 export interface ShopDesktopProduct {
   _id: string;
   title: string;
   slug: string;
   imageUrl?: string | null;
+  imageMetadata?: { lqip?: string } | null;
   price: number;
+  compareAtPrice?: number;
   shortDescription: string;
   format: string;
+  category?: string;
+  rating?: number;
+  badge?: string;
   isFeatured?: boolean;
-  editions?: Array<{ name: string; price: number; format: string; description?: string; stripePriceId?: string }>;
+  buyLink?: string;
+  stripeProductId?: string;
+  stripePriceId?: string;
+  editions?: Array<{ _key?: string; id?: string; name: string; price: number; format: string; description?: string; language?: string | null; stripePriceId?: string; stripeProductId?: string }>;
+  blueprintAvailable?: boolean;
 }
 
 interface ShopDesktopExperienceProps {
-  paymentsEnabled: boolean;
   products: ShopDesktopProduct[];
   featuredProduct?: ShopDesktopProduct | null;
   faqItems?: Array<{ question: string; answer: string }>;
@@ -41,10 +51,17 @@ const goals = [
 const container = "mx-auto w-full shop-content-width max-w-[94rem] px-4 sm:px-6 lg:px-8";
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700";
 const formatPrice = (price: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(price).replace(/\.00$/, "");
+const displayPrice = (product: ShopDesktopProduct) => product.slug === CONSTRUCTION_BLUEPRINT_SLUG
+  ? CONSTRUCTION_BLUEPRINT_PRICE
+  : getDefaultProductEdition(product.editions || [])?.price;
 
-function BookFormats({ product, paymentsEnabled, detailed = false }: { product: ShopDesktopProduct; paymentsEnabled: boolean; detailed?: boolean }) {
+function BookFormats({ product, detailed = false }: { product: ShopDesktopProduct; detailed?: boolean }) {
   const t = useTranslations("Shop.Desktop.formats");
-  const formats = [...new Set((product.editions || []).filter((edition) => paymentsEnabled ? edition.stripePriceId : Number.isFinite(edition.price) && edition.price >= 0)
+  const blueprint = useTranslations("ConstructionBlueprint");
+  if (product.slug === CONSTRUCTION_BLUEPRINT_SLUG) {
+    return <p className={`text-sm leading-relaxed ${detailed ? "text-white" : "text-slate-700"}`}>{blueprint("offerFormat")}{!product.blueprintAvailable && ` · ${blueprint("offerInquiry")}`}</p>;
+  }
+  const formats = [...new Set((product.editions || []).filter((edition) => edition.stripePriceId)
     .map((edition) => classifyFulfillment(edition.format, edition.name)).filter((format) => format !== "unknown"))];
   if (!detailed || !formats.length) return <p className={`text-sm leading-relaxed ${detailed ? "text-white" : "text-slate-700"}`}>{formats.length ? formats.map((format) => t(format)).join(" · ") : t("pending")}</p>;
   return (
@@ -57,12 +74,13 @@ function BookFormats({ product, paymentsEnabled, detailed = false }: { product: 
   );
 }
 
-export function ShopDesktopExperience({ paymentsEnabled, products, featuredProduct, faqItems = [], socialLinks, termsHref, logoUrl }: ShopDesktopExperienceProps) {
+export function ShopDesktopExperience({ products, featuredProduct, faqItems = [], socialLinks, termsHref, logoUrl }: ShopDesktopExperienceProps) {
   const t = useTranslations("Shop.Desktop");
   const header = useTranslations("Header");
   const [goal, setGoal] = useState<string | null>(null);
   const publishedProducts = products.filter(product => hasPublishedProductDescription(product.shortDescription));
   const featured = featuredProduct && hasPublishedProductDescription(featuredProduct.shortDescription) ? featuredProduct : publishedProducts.find(product => product.isFeatured) || publishedProducts[0];
+  const featuredPrice = featured ? displayPrice(featured) : undefined;
   const catalogOrder = Object.keys(bookCopy);
   const gridProducts = publishedProducts
     .filter((product, index) => product._id !== featured?._id && publishedProducts.findIndex((other) => other._id === product._id) === index)
@@ -107,12 +125,12 @@ export function ShopDesktopExperience({ paymentsEnabled, products, featuredProdu
               <p className="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-white">{category(featured)}</p>
               <h2 id="shop-featured-heading" className="mt-3 font-heading text-3xl font-bold leading-tight sm:text-4xl">{featured.title}</h2>
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-white lg:text-lg">{description(featured)}</p>
-              <div className="mt-6 w-full"><BookFormats product={featured} paymentsEnabled={paymentsEnabled} detailed /></div>
-              {paymentsEnabled && <div className="mt-6 flex w-full flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/25 pt-5">
-                <p className="font-data text-4xl font-bold tabular-nums">{formatPrice(getDefaultProductEdition(featured.editions || [])?.price ?? featured.price)}</p>
-                <p className="border-l border-white/25 pl-5 text-sm leading-relaxed text-white">{t("featured.editionNote")}</p>
-              </div>}
-              <Link href={`/shop/${featured.slug}`} className="mt-5 inline-flex min-h-14 w-full max-w-xs items-center justify-center gap-5 rounded-xl bg-gold-300 px-6 py-3 text-lg font-semibold text-brand-950 hover:bg-gold-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">{t("actions.viewBook")}<ArrowRight className="h-6 w-6" aria-hidden="true" /></Link>
+              <div className="mt-6 w-full"><BookFormats product={featured} detailed /></div>
+              <div className="mt-6 flex w-full flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/25 pt-5">
+                {featuredPrice !== undefined && <p className="font-data text-4xl font-bold tabular-nums">{formatPrice(featuredPrice)}</p>}
+                {featuredPrice !== undefined && featured.slug !== CONSTRUCTION_BLUEPRINT_SLUG && <p className="border-l border-white/25 pl-5 text-sm leading-relaxed text-white">{t("featured.editionNote")}</p>}
+              </div>
+              <Button asChild unstyled><Link href={`/shop/${featured.slug}`} className="mt-5 inline-flex min-h-14 w-full max-w-xs items-center justify-center gap-5 rounded-xl bg-gold-300 px-6 py-3 text-lg font-semibold text-brand-950 hover:bg-gold-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">{t("actions.viewBook")}<ArrowRight className="h-6 w-6" aria-hidden="true" /></Link></Button>
             </div>
             {featured.slug === "the-s-corp-playbook" && <ul className="mx-6 mb-6 hidden gap-5 border-t border-white/25 pt-6 md:col-span-2 md:grid md:grid-cols-2 md:gap-x-8 xl:col-span-1 xl:m-0 xl:my-9 xl:mr-7 xl:grid-cols-1 xl:gap-0 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
               {[TrendingUp, ShieldCheck, Target, UsersRound].map((Icon, index) => <li key={index} className="flex gap-4 border-white/25 xl:py-4 xl:not-last:border-b"><Icon className="h-8 w-8 shrink-0 text-gold-300" aria-hidden="true" /><div><h3 className="font-heading text-lg font-semibold leading-tight">{t(`featured.topics.${index}.title`)}</h3><p className="mt-2 text-sm leading-relaxed text-white">{t(`featured.topics.${index}.body`)}</p></div></li>)}
@@ -128,13 +146,13 @@ export function ShopDesktopExperience({ paymentsEnabled, products, featuredProdu
         <h2 id="shop-library-heading" className="mt-4 font-heading text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{t("goals.title")}</h2>
         <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">{t("goals.subtitle")}</p>
         <div role="group" aria-label={t("goals.title")} className="mt-6 flex flex-wrap gap-3">
-          <button type="button" aria-pressed={goal === null} aria-controls="shop-book-grid" onClick={() => setGoal(null)} className={`flex min-h-14 items-center justify-center gap-3 rounded-lg border px-6 py-3 text-base font-semibold shadow-sm ${focus} ${goal === null ? "border-brand-900 bg-brand-900 text-white" : "border-slate-600 bg-white text-brand-950 hover:border-gold-700"}`}>
+          <Button unstyled type="button" aria-pressed={goal === null} aria-controls="shop-book-grid" onClick={() => setGoal(null)} className={`flex min-h-14 items-center justify-center gap-3 rounded-lg border px-6 py-3 text-base font-semibold shadow-sm ${focus} ${goal === null ? "border-brand-900 bg-brand-900 text-white" : "border-slate-600 bg-white text-brand-950 hover:border-gold-700"}`}>
             <LayoutGrid className="h-5 w-5 shrink-0" aria-hidden="true" />{t("library.allBooks")}{goal === null && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-          </button>
+          </Button>
           {goals.map(({ key, icon: Icon, match }, index) => (
-            <button key={key} type="button" aria-pressed={goal === key} aria-controls="shop-book-grid" disabled={!gridProducts.some((product) => match.test(product.slug))} onClick={() => setGoal(goal === key ? null : key)} className={`flex min-h-14 items-center justify-center gap-3 rounded-lg border px-6 py-3 text-left text-base font-semibold disabled:opacity-60 ${focus} ${goal === key ? "border-brand-900 bg-brand-900 text-white" : "border-slate-600 bg-white text-brand-950 hover:border-gold-700"}`}>
+            <Button unstyled key={key} type="button" aria-pressed={goal === key} aria-controls="shop-book-grid" disabled={!gridProducts.some((product) => match.test(product.slug))} onClick={() => setGoal(goal === key ? null : key)} className={`flex min-h-14 items-center justify-center gap-3 rounded-lg border px-6 py-3 text-left text-base font-semibold disabled:opacity-60 ${focus} ${goal === key ? "border-brand-900 bg-brand-900 text-white" : "border-slate-600 bg-white text-brand-950 hover:border-gold-700"}`}>
               <Icon className="h-5 w-5 shrink-0" aria-hidden="true" /><span>{t(`goals.items.${index}.title`)}</span>{goal === key && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
@@ -142,8 +160,10 @@ export function ShopDesktopExperience({ paymentsEnabled, products, featuredProdu
           <p className="hidden items-center gap-3 text-xs font-medium uppercase tracking-[0.13em] text-slate-700 lg:flex"><span className="h-px w-9 bg-gold-700" aria-hidden="true" />{t("library.collectionNote")}</p>
         </div>
         <div id="shop-book-grid" className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {visibleProducts.map((product) => (
-            <article key={product._id} className="grid min-w-0 grid-cols-[6.25rem_minmax(0,1fr)] gap-4 rounded-md border border-slate-200 bg-white p-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-5 xl:grid-cols-[9rem_minmax(0,1fr)] xl:gap-5">
+          {visibleProducts.map((product) => {
+            const price = displayPrice(product);
+            return (
+            <Card asChild key={product._id} className="grid min-w-0 grid-cols-[6.25rem_minmax(0,1fr)] gap-4 rounded-md p-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-5 xl:grid-cols-[9rem_minmax(0,1fr)] xl:gap-5"><article>
               <div className="relative min-h-56 self-stretch">
                 {product.imageUrl ? <Image src={product.imageUrl} alt={product.title} fill sizes="(min-width: 1280px) 144px, (min-width: 640px) 120px, 100px" className="object-contain object-top drop-shadow-[4px_8px_5px_rgba(0,0,0,.18)]" /> : <BookOpen className="absolute left-0 right-0 top-8 mx-auto h-12 w-12 text-gold-800" aria-hidden="true" />}
               </div>
@@ -151,24 +171,25 @@ export function ShopDesktopExperience({ paymentsEnabled, products, featuredProdu
                 <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-gold-900">{category(product)}</p>
                 <h3 className="mt-2 font-heading text-xl font-semibold leading-tight xl:text-[1.375rem]">{product.title}</h3>
                 <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-slate-600">{description(product)}</p>
-                <div className="mt-auto pt-5"><div className="border-t border-slate-200 pt-3"><BookFormats product={product} paymentsEnabled={paymentsEnabled} /></div></div>
+                <div className="mt-auto pt-5"><div className="border-t border-slate-200 pt-3"><BookFormats product={product} /></div></div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  {paymentsEnabled && <p className="font-data text-2xl font-bold tabular-nums">{formatPrice(getDefaultProductEdition(product.editions || [])?.price ?? product.price)}</p>}
+                  {price !== undefined && <p className="font-data text-2xl font-bold tabular-nums">{formatPrice(price)}</p>}
                   <Link href={`/shop/${product.slug}`} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded px-1 text-sm font-semibold text-brand-900 hover:text-gold-900 ${focus}`}>{t("actions.viewBook")}<ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Link>
                 </div>
               </div>
-            </article>
-          ))}
+            </article></Card>
+            );
+          })}
         </div>
         {!publishedProducts.length && !featured && <p className="mt-6 text-slate-600">{t("library.empty")}</p>}
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-slate-300 pt-5 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-700">
           <p>{t("library.footerNote")}</p><p className="flex items-center gap-3"><span className="h-px w-10 bg-gold-700" aria-hidden="true" />Union National Tax</p>
         </div>
       </section>
-      <ShopFAQ items={faqItems} contactOnly={!paymentsEnabled} />
+      <ShopFAQ items={faqItems} />
       <div className="homepage-rhythm"><FinalBookingCTA id="shop-next-step" placement="shop_final_cta" label={header("bookCall")} /></div>
       <footer className="bg-brand-950 text-white">
-        <div className={`${container} flex flex-col items-start justify-between gap-4 py-6 xl:flex-row xl:items-center ${paymentsEnabled ? "pb-28 xl:pb-6" : ""}`}>
+        <div className={`${container} flex flex-col items-start justify-between gap-4 py-6 pb-28 xl:flex-row xl:items-center xl:pb-6`}>
           <Link href="/" className="inline-flex min-h-11 items-center font-heading text-lg font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">{logoUrl ? <Image src={logoUrl} alt="Union National Tax" width={230} height={39} style={{ height: "auto" }} className="w-[230px] object-contain" /> : "Union National Tax"}</Link>
           <p className="text-sm leading-relaxed text-white">{t("footer.tagline")}</p>
           <nav aria-label={t("footer.navigationLabel")} className="flex flex-wrap items-center gap-4 text-sm">

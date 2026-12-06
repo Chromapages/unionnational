@@ -7,7 +7,6 @@ export function SkipLink({ label }: { label: string }) {
         const main = document.getElementById("main-content");
         if (!main) return;
         event.preventDefault();
-        main.tabIndex = -1;
         main.focus({ preventScroll: true });
         main.scrollIntoView();
     };

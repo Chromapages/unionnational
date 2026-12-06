@@ -5,6 +5,7 @@ import { ProfitabilityAssessmentForm } from "@/components/construction/profitabi
 import { FadeIn } from "@/components/ui/FadeIn";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { Badge } from "@/components/ui/Badge";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
@@ -24,9 +25,9 @@ export default function ProfitabilityAssessmentPage() {
                     {/* Intro */}
                     <FadeIn>
                         <div className="text-center mb-12 lg:mb-16">
-                            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-900/5 border border-brand-900/10 text-[10px] font-bold uppercase tracking-widest text-brand-900 mb-6">
+                            <Badge className="mb-6 px-4 py-2 font-bold uppercase tracking-wider">
                                 Construction Profitability Assessment
-                            </span>
+                            </Badge>
                             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading text-brand-900 tracking-tight mb-6">
                                 Find Out Where Your Construction Company Is{" "}
                                 <span className="italic text-gold-500">Leaking Profit</span>

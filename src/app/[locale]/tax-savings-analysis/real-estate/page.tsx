@@ -23,7 +23,7 @@ export default async function RealEstateTaxAnalysisPage({ params }: { params: Pr
         <div className="min-h-screen bg-brand-950 font-sans flex flex-col antialiased selection:bg-gold-500 selection:text-white">
             <HeaderWrapper />
 
-            <main id="main-content" className="flex-grow">
+            <main id="main-content" tabIndex={-1} className="flex-grow">
                 {/* Hero Section */}
                 <LandingHero
                     badge="Free Analysis — Utah Real Estate"

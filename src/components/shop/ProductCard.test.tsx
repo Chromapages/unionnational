@@ -6,7 +6,7 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({ children, ...props }: React.ComponentPropsWithoutRef<"a">) => <a {...props}>{children}</a>,
 }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
-vi.mock("next/image", () => ({ default: ({ src, alt, onLoad, className, placeholder, blurDataURL }: { src: string; alt: string; onLoad?: () => void; className?: string; placeholder?: string; blurDataURL?: string }) => <img src={src} alt={alt} onLoad={onLoad} className={className} data-placeholder={placeholder} data-blur={blurDataURL} /> }));
+vi.mock("next/image", () => ({ default: ({ src, alt, onLoad, onError, placeholder, blurDataURL }: React.ComponentPropsWithoutRef<"img"> & { placeholder?: string; blurDataURL?: string }) => <img src={src} alt={alt} onLoad={onLoad} onError={onError} data-placeholder={placeholder} data-blur={blurDataURL} /> }));
 
 describe("ProductCard", () => {
   const props = { title: "Published resource", slug: "published-resource", shortDescription: "Approved description", price: 20, format: "ebook" };
@@ -15,14 +15,30 @@ describe("ProductCard", () => {
     expect(container).toBeEmptyDOMElement();
   });
   it("uses the cover fallback and removes its skeleton only after image load", () => {
-    const { container } = render(<ProductCard {...props} coverImage="/images/fixture-cover.png" imageMetadata={{ lqip: "data:image/png;base64,fixture" }} />);
+    render(<ProductCard {...props} coverImage="/images/fixture-cover.png" imageMetadata={{ lqip: "data:image/png;base64,fixture" }} />);
     const image = screen.getByRole("img", { name: props.title });
     expect(image).toHaveAttribute("src", "/images/fixture-cover.png");
     expect(image).toHaveAttribute("data-placeholder", "blur");
-    expect(container.querySelector(".animate-pulse")).not.toBeNull();
+    expect(image.parentElement).toHaveAttribute("aria-busy", "true");
     fireEvent.load(image);
-    expect(container.querySelector(".animate-pulse")).toBeNull();
-    expect(image.className).toContain("opacity-100");
+    expect(image.parentElement).not.toHaveAttribute("aria-busy");
+  });
+  it("ends the loading state after a failed cover and starts again if the source changes", () => {
+    const { rerender } = render(<ProductCard {...props} imageUrl="/images/unavailable.png" />);
+    const image = screen.getByRole("img", { name: props.title });
+    const cover = image.parentElement;
+
+    fireEvent.error(image);
+    expect(screen.queryByRole("img", { name: props.title })).not.toBeInTheDocument();
+    expect(cover).not.toHaveAttribute("aria-busy");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/shop/published-resource");
+
+    rerender(<ProductCard {...props} imageUrl="/images/replacement.png" />);
+    const replacement = screen.getByRole("img", { name: props.title });
+    expect(replacement).toHaveAttribute("src", "/images/replacement.png");
+    expect(replacement.parentElement).toHaveAttribute("aria-busy", "true");
+    fireEvent.load(replacement);
+    expect(replacement.parentElement).not.toHaveAttribute("aria-busy");
   });
   it("prefers a published image URL without a fabricated blur placeholder", () => {
     render(<ProductCard {...props} imageUrl="/images/primary.png" coverImage="/images/fallback.png" />);
@@ -38,11 +54,6 @@ describe("ProductCard", () => {
     expect(screen.queryByRole("img")).toBeNull();
     expect(container.querySelector(".lucide-star")).not.toBeNull();
   });
-  it("browses a related book without advertising a price when none is passed", () => {
-    render(<ProductCard {...props} layout="related" price={undefined} compareAtPrice={30} />);
-    expect(screen.getByRole("link", { name: `viewBook: ${props.title}` })).toHaveAttribute("href", "/shop/published-resource");
-    expect(screen.queryByText(/\$/)).toBeNull();
-  });
   it.each([undefined, 0, 10, 20])("does not invent a discount from compareAtPrice %j", compareAtPrice => {
     const { container } = render(<ProductCard {...props} compareAtPrice={compareAtPrice} />);
     expect(container.querySelector(".line-through")).toBeNull();
@@ -51,6 +62,10 @@ describe("ProductCard", () => {
     const { container } = render(<ProductCard {...props} badge={badge} format="Unrecognized resource" />);
     expect(screen.getByText(badge)).toBeInTheDocument();
     expect(container.querySelector(".lucide-file-text")).not.toBeNull();
+  });
+  it("links the published product to its canonical storefront detail", () => {
+    render(<ProductCard {...props} />);
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/shop/published-resource");
   });
   it("shows the product without a perpetual image skeleton when its image is missing", () => {
     const { container } = render(
@@ -66,7 +81,7 @@ describe("ProductCard", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Test resource" })).toBeInTheDocument();
-    expect(container.querySelector(".animate-pulse")).toBeNull();
+    expect(container.querySelector('[aria-busy="true"]')).toBeNull();
     expect(container.querySelector(".lucide-star")).toBeNull();
   });
 });

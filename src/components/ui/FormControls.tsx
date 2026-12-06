@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type NativeFieldProps<Tag extends "input" | "textarea" | "select"> = ComponentProps<Tag> & {
@@ -17,8 +18,31 @@ function Textarea({ className, unstyled, ...props }: NativeFieldProps<"textarea"
     return <textarea data-slot="textarea" className={unstyled ? className : cn(fieldClass, "resize-y", className)} {...props} />;
 }
 
-function NativeSelect({ className, unstyled, ...props }: NativeFieldProps<"select">) {
-    return <select data-slot="native-select" className={unstyled ? className : cn(fieldClass, className)} {...props} />;
+type NativeSelectProps = NativeFieldProps<"select"> & {
+    wrapperClassName?: string;
+    iconClassName?: string;
+};
+
+function NativeSelect({ className, unstyled, wrapperClassName, iconClassName, ...props }: NativeSelectProps) {
+    return (
+        <span data-slot="native-select-wrapper" className={cn("relative block w-full min-w-0 has-[select:disabled]:opacity-60", wrapperClassName)}>
+            <select
+                data-slot="native-select"
+                className={cn(
+                    "min-h-11 w-full min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-900 disabled:cursor-not-allowed",
+                    !unstyled && fieldClass,
+                    className,
+                    "appearance-none pr-10 forced-colors:appearance-auto",
+                )}
+                {...props}
+            />
+            <ChevronDown
+                data-slot="native-select-icon"
+                aria-hidden="true"
+                className={cn("pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-brand-700 forced-colors:hidden", iconClassName)}
+            />
+        </span>
+    );
 }
 
 export { Input, NativeSelect, Textarea };

@@ -13,6 +13,7 @@ import { ResultVaultPreview } from "./ResultVaultPreview";
 import { SecureLeadCapture } from "./SecureLeadCapture";
 import { getHealthScoreCategory, HEALTH_QUESTIONS, HEALTH_ANSWER_CONTRACT_VERSION } from "@/lib/intake/health-score";
 import { Button } from "@/components/ui/Button";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 type ModuleStatus = "idle" | "active" | "complete";
 
@@ -310,7 +311,7 @@ export function HealthCheckSurvey() {
                         isSubmitting={isSubmitting}
                         onSubmit={handleFormSubmit}
                     />
-                    {submitError && <p role="alert" className="mt-4 text-rose-700">{submitError}</p>}
+                    {submitError && <Alert variant="destructive" className="mt-4"><AlertDescription>{submitError}</AlertDescription></Alert>}
                 </motion.div>
             )}
 

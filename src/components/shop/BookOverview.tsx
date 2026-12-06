@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Users, Tag, Settings, ChartNoAxesColumnIncreasing, BookOpen, ArrowRight } from "lucide-react";
 import { extractString } from "@/lib/utils";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/Accordion";
 
 interface BookOverviewProps {
     features?: unknown[] | null;
@@ -52,18 +53,26 @@ export function BookOverview({ features = [], summaryBullets = [], growthGuide =
                 })}
             </ul>}
 
-            {takeaways.length > 0 && <details className="group mt-5 overflow-hidden rounded-xl border border-brand-200 bg-brand-50/60">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 rounded-xl px-5 py-5 text-brand-500 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-gold-700 sm:gap-6 sm:px-8">
-                    <BookOpen className="size-8 shrink-0 sm:size-10" aria-hidden="true" />
-                    <span className="min-w-0 flex-1"><span className="block font-heading text-lg font-bold leading-snug sm:text-xl">{t("sourceTakeaways")}</span><span className="mt-1 block text-sm leading-relaxed text-slate-700 sm:text-base">{t("coverage.disclosureBody")}</span></span>
-                    <ArrowRight className="size-6 shrink-0 group-open:rotate-90 sm:size-8" aria-hidden="true" />
-                </summary>
-                <ul data-publisher-takeaways className="mx-5 border-t border-brand-200 py-5 pl-5 text-base leading-relaxed text-slate-700 sm:mx-8">{takeaways.map(feature => <li key={feature} className="list-disc py-1.5">{feature}</li>)}</ul>
-            </details>}
-            {objectives.length > 0 && <details className="mt-5 rounded-xl border border-slate-200 px-5">
-                <summary className="min-h-11 cursor-pointer rounded-sm py-4 font-heading font-semibold text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700">{t("sourceObjectives")}</summary>
-                <ul className="mb-5 space-y-3">{objectives.map(objective => <li key={objective.title} className="text-base leading-relaxed text-slate-700"><strong>{objective.title}</strong>{" "}{objective.description}</li>)}</ul>
-            </details>}
+            <Accordion type="multiple">
+                {takeaways.length > 0 && <AccordionItem value="takeaways" className="mt-5 overflow-hidden rounded-xl border border-brand-200 bg-brand-50/60">
+                    <AccordionTrigger className="flex min-h-14 items-center gap-4 rounded-xl px-5 py-5 text-brand-500 focus-visible:outline-offset-[-4px] focus-visible:outline-gold-700 sm:gap-6 sm:px-8">
+                        <BookOpen className="size-8 shrink-0 sm:size-10" aria-hidden="true" />
+                        <span className="min-w-0 flex-1"><span className="block font-heading text-lg font-bold leading-snug sm:text-xl">{t("sourceTakeaways")}</span><span className="mt-1 block text-sm leading-relaxed text-slate-700 sm:text-base">{t("coverage.disclosureBody")}</span></span>
+                        <ArrowRight className="size-6 shrink-0 group-data-[state=open]:rotate-90 sm:size-8" aria-hidden="true" />
+                    </AccordionTrigger>
+                    <AccordionContent forceMount>
+                        <ul data-publisher-takeaways className="mx-5 border-t border-brand-200 py-5 pl-5 text-base leading-relaxed text-slate-700 sm:mx-8">{takeaways.map(feature => <li key={feature} className="list-disc py-1.5">{feature}</li>)}</ul>
+                    </AccordionContent>
+                </AccordionItem>}
+                {objectives.length > 0 && <AccordionItem value="objectives" className="mt-5 rounded-xl border border-slate-200 px-5">
+                    <AccordionTrigger className="flex items-center justify-between gap-4 py-4 font-heading font-semibold text-brand-500 focus-visible:outline-offset-4 focus-visible:outline-gold-700">
+                        {t("sourceObjectives")}<ArrowRight className="size-5 shrink-0 group-data-[state=open]:rotate-90" aria-hidden="true" />
+                    </AccordionTrigger>
+                    <AccordionContent forceMount>
+                        <ul className="mb-5 space-y-3">{objectives.map(objective => <li key={objective.title} className="text-base leading-relaxed text-slate-700"><strong>{objective.title}</strong>{" "}{objective.description}</li>)}</ul>
+                    </AccordionContent>
+                </AccordionItem>}
+            </Accordion>
         </div>
     </section>;
 }

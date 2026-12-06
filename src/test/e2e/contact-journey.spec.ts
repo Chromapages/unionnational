@@ -13,6 +13,7 @@ const areas = [["en", 320, 740], ["en", 390, 844], ["en", 430, 932], ["es", 320,
 async function enterDetails(page: Page, locale: Locale) {
     const t = app[locale].ContactPage.MultiStepForm;
     await page.getByText(t.step1.goals.taxReduction, { exact: true }).click();
+    await expect(page.locator("#consultation-goal-tax-reduction")).toBeChecked();
     await page.getByRole("button", { name: t.step1.continueButton }).click();
     const heading = page.getByRole("heading", { name: t.step2.title });
     await expect(heading).toBeFocused();
@@ -109,6 +110,7 @@ for (const [locale, width, height] of areas) {
             await page.getByRole("button", { name: t.changeGoal }).click();
             await expect(progress.locator('[aria-current="step"]')).toHaveText(t.progressGoal);
             await page.getByText(goal, { exact: true }).click();
+            await expect(page.getByRole("radio", { name: goal, exact: false })).toBeChecked();
             await page.getByRole("button", { name: t.step1.continueButton }).click();
             await expect(progress.locator('[aria-current="step"]')).toHaveText(t.progressDetails);
             await expect(page.getByText(`${t.selectedGoal} ${goal}`, { exact: true })).toBeVisible();
@@ -122,12 +124,11 @@ for (const [locale, width, height] of areas) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         await name.focus();
         await checkFocus(name);
-
-        const prefs = locale === "en" ? ["Privacy preferences", "Close preferences", "Changing this preference reloads"] : ["Preferencias de privacidad", "Cerrar preferencias", "Cambiar esta preferencia recarga"];
+        const prefs = locale === "en" ? ["Privacy preferences", "Close preferences", "Changing this preference reloads", "Optional analytics and chat"] : ["Preferencias de privacidad", "Cerrar preferencias", "Cambiar esta preferencia recarga", "Analítica y chat opcionales"];
         const preferencesButton = page.getByRole("button", { name: prefs[0] });
         await preferencesButton.click();
-        const preferences = page.locator("dialog[open]");
-        await expect(preferences).toHaveCount(1);
+        const preferences = page.getByRole("dialog", { name: prefs[3], exact: true });
+        await expect(preferences).toBeVisible();
         await expect(preferences).toHaveAccessibleDescription(new RegExp(prefs[2]));
         await preferences.getByRole("button", { name: prefs[1] }).click();
         await expect(preferencesButton).toBeFocused();
@@ -174,7 +175,10 @@ for (const [locale, width, height, device, reducedMotion] of sizes) {
         await expect(page).toHaveURL(new RegExp(`/${locale}/contact\\?review=fixture#consultation-form$`));
         await language(page, locale, device);
         await expect(warning).toBeVisible();
-        await confirm.click();
+        await Promise.all([
+            page.waitForURL(new RegExp(`/${other}/contact\\?review=fixture#consultation-form$`), { waitUntil: "load" }),
+            confirm.click(),
+        ]);
         await expect(page).toHaveURL(new RegExp(`/${other}/contact\\?review=fixture#consultation-form$`));
         await expect(page.getByRole("list", { name: app[other].ContactPage.MultiStepForm.progressLabel }).locator('[aria-current="step"]')).toHaveText(app[other].ContactPage.MultiStepForm.progressGoal);
         await expect(page.locator("#firstName")).toHaveCount(0);

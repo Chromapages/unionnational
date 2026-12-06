@@ -2,10 +2,12 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { formatCurrency } from "@/lib/scorp-advantage/calculator";
 import { Button } from "@/components/ui/Button";
 import { Input, NativeSelect } from "@/components/ui/FormControls";
+import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { Spinner } from "@/components/ui/Spinner";
 
 export type SCorpEstimatorFormData = {
     firstName: string;
@@ -200,7 +202,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
 
                     <div className="mt-6">
                         <label htmlFor="nicheVertical" className="font-semibold text-gray-900">Niche vertical</label>
-                        <NativeSelect unstyled id="nicheVertical" className={fieldClass()} value={formData.nicheVertical} onChange={(event) => updateField("nicheVertical", event.target.value as SCorpEstimatorFormData["nicheVertical"])}>
+                        <NativeSelect unstyled id="nicheVertical" wrapperClassName="mt-2" className={`${fieldClass()} mt-0`} value={formData.nicheVertical} onChange={(event) => updateField("nicheVertical", event.target.value as SCorpEstimatorFormData["nicheVertical"])}>
                             <option value="CONSTRUCTION">Construction / HVAC</option>
                             <option value="REAL_ESTATE">Real Estate</option>
                             <option value="RESTAURANT">Restaurant / Food Service</option>
@@ -294,9 +296,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
             )}
 
             {error && (
-                <div className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
-                    {error}
-                </div>
+                <Alert variant="destructive" className="mt-6"><AlertDescription>{error}</AlertDescription></Alert>
             )}
 
             <div className="mt-10 flex flex-col-reverse gap-4 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
@@ -318,7 +318,7 @@ export function SavingsEstimatorForm({ onSubmit, isLoading }: SavingsEstimatorFo
                 >
                     {isLoading ? (
                         <>
-                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            <Spinner />
                             Submitting your assessment...
                         </>
                     ) : (

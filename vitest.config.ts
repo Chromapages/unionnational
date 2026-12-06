@@ -16,6 +16,7 @@ export default defineConfig({
     },
     coverage: {
       provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
       reporter: ['text', 'json', 'html'],
       thresholds: {
         statements: 80,
@@ -25,7 +26,8 @@ export default defineConfig({
       },
       exclude: [
         'node_modules/',
-        'src/test/setup.ts',
+        'src/test/**',
+        '**/*.{test,spec}.{ts,tsx}',
         '**/*.d.ts',
         '**/*.config.*',
         '**/types/**',

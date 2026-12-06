@@ -36,6 +36,11 @@ function requireEnv(name, predicate = (value) => Boolean(value)) {
 
 requireEnv("STRIPE_SECRET_KEY", (value) => typeof value === "string" && /^sk_(test|live)_/.test(value));
 requireEnv("STRIPE_WEBHOOK_SECRET", (value) => typeof value === "string" && value.startsWith("whsec_") && !value.includes("..."));
+const validReceiptKey = (value) => typeof value === "string" && value.length >= 32 && value.length <= 512 && !/\s/.test(value) && value !== env.STRIPE_WEBHOOK_SECRET;
+requireEnv("SHOP_RECEIPT_SIGNING_SECRET", validReceiptKey);
+if (env.SHOP_RECEIPT_SIGNING_SECRET_PREV !== undefined) {
+  requireEnv("SHOP_RECEIPT_SIGNING_SECRET_PREV", (value) => validReceiptKey(value) && value !== env.SHOP_RECEIPT_SIGNING_SECRET);
+}
 requireEnv("NEXT_PUBLIC_BASE_URL", (value) => typeof value === "string" && /^https?:\/\//.test(value));
 for (const name of paymentTargetGaps(env)) failures.push(`${name} is missing or invalid.`);
 requireEnv("SANITY_PAYMENT_AUTH_TOKEN");

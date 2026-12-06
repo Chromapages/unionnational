@@ -31,7 +31,9 @@ describe("ExitIntentChecklist", () => {
 
         const dialog = await screen.findByRole("dialog", { name: /Contractor Profit Leak Checklist/ });
         expect(screen.getByRole("button", { name: "Close checklist request" })).toHaveFocus();
-        expect(trigger).toHaveAttribute("inert");
+        expect(screen.queryByRole("button", { name: "Earlier control" })).not.toBeInTheDocument();
+        trigger.focus();
+        expect(screen.getByRole("button", { name: "Close checklist request" })).toHaveFocus();
         await user.keyboard("{Shift>}{Tab}{/Shift}");
         expect(screen.getByRole("button", { name: "Send Me the Checklist" })).toHaveFocus();
         await user.keyboard("{Tab}");
@@ -43,12 +45,23 @@ describe("ExitIntentChecklist", () => {
         await user.type(screen.getByRole("textbox", { name: "First name" }), "Alex");
         await user.type(screen.getByRole("textbox", { name: "Email address" }), "alex@example.com");
         await user.click(screen.getByRole("button", { name: "Send Me the Checklist" }));
-        expect(await screen.findByText("We could not receive your request. Please try again.")).toHaveAttribute("role", "alert");
+        expect(await screen.findByRole("alert")).toHaveTextContent("We could not receive your request. Please try again.");
         expect(screen.getByRole("textbox", { name: "Email address" })).toHaveValue("alex@example.com");
         expect(dialog).toBeInTheDocument();
 
         await user.keyboard("{Escape}");
         await waitFor(() => expect(trigger).toHaveFocus());
-        expect(trigger).not.toHaveAttribute("inert");
+        expect(screen.getByRole("button", { name: "Earlier control" })).toBe(trigger);
+    });
+
+    it("does not interrupt an open native confirmation on pointer exit", async () => {
+        const { rerender } = render(<><dialog open aria-label="Privacy preferences" /><ExitIntentChecklist /></>);
+        fireEvent.mouseLeave(document.body, { clientY: 0 });
+        expect(screen.getByRole("dialog", { name: "Privacy preferences" })).toBeVisible();
+        expect(screen.queryByRole("dialog", { name: /Contractor Profit Leak Checklist/ })).toBeNull();
+        rerender(<><dialog aria-label="Privacy preferences" /><ExitIntentChecklist /></>);
+        fireEvent.mouseLeave(document.body, { clientY: 0 });
+        const dialog = await screen.findByRole("dialog", { name: /Contractor Profit Leak Checklist/ });
+        await waitFor(() => expect(dialog).toBeVisible());
     });
 });
