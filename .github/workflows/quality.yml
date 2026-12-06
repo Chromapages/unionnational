@@ -126,7 +126,10 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/bootstrap.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612030001_client_intake.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612040001_client_intake_mac_jobs.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206050052_client_intake_retry_safety.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261206051411_restrict_auto_rls_trigger.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/client_intake_mac_jobs.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/client_intake_retries.sql
 
   browser-journeys:
     runs-on: ubuntu-latest

@@ -43,6 +43,21 @@ export function portalStore(config: { supabaseUrl: string; serviceKey: string },
     const request = intakeRpc(config);
     const rpc = <T>(operation: string, args: Record<string, string> = {}) =>
         request<T>(operation, { ...args, p_user_id: userId });
+    function writeDetails(operation: "save" | "submit_details", caseId: string, details: CaseDetails): Promise<boolean> {
+        if (!uuid.test(caseId)) return Promise.resolve(false);
+        return rpc(operation, {
+            p_case_id: caseId,
+            p_full_name: details.fullName,
+            p_phone: details.phone,
+            p_email: details.email,
+            p_street: details.street,
+            p_city: details.city,
+            p_region: details.region,
+            p_postal_code: details.postalCode,
+            p_filing_status: details.filingStatus,
+            p_notes: details.notes,
+        });
+    }
 
     return {
         list(): Promise<CaseSummary[]> {
@@ -53,23 +68,10 @@ export function portalStore(config: { supabaseUrl: string; serviceKey: string },
             return rpc("case", { p_case_id: caseId });
         },
         async save(caseId: string, details: CaseDetails): Promise<boolean> {
-            if (!uuid.test(caseId)) return false;
-            return rpc("save", {
-                p_case_id: caseId,
-                p_full_name: details.fullName,
-                p_phone: details.phone,
-                p_email: details.email,
-                p_street: details.street,
-                p_city: details.city,
-                p_region: details.region,
-                p_postal_code: details.postalCode,
-                p_filing_status: details.filingStatus,
-                p_notes: details.notes,
-            });
+            return writeDetails("save", caseId, details);
         },
-        async submit(caseId: string): Promise<boolean> {
-            if (!uuid.test(caseId)) return false;
-            return rpc("submit", { p_case_id: caseId });
+        async submit(caseId: string, details: CaseDetails): Promise<boolean> {
+            return writeDetails("submit_details", caseId, details);
         },
         async upload(caseId: string, file: UploadedFile): Promise<boolean> {
             if (!uuid.test(caseId) || file.bytes.byteLength === 0 || file.bytes.byteLength > maxDocumentSize) return false;

@@ -137,18 +137,74 @@ describe("private case journeys", () => {
         await userEvent.click(screen.getByRole("button", { name: "Submit intake" }));
         await screen.findByText("Intake submitted. Your preparer can now review it.");
         expect(requested("/submit")).toHaveLength(1);
+        expect(requested("/details")).toHaveLength(1);
+        expect(JSON.parse(requested("/submit")[0][1].body)).toMatchObject({ fullName: "Changed Fixture" });
         expect(screen.queryByRole("textbox", { name: "Full name" })).not.toBeInTheDocument();
         await userEvent.click(screen.getByRole("button", { name: "All intakes" }));
         expect(screen.getByText("Submitted · Your intake")).toBeVisible();
     });
-    it("keeps unsaved details when saving is rejected and never submits them", async () => {
+    it("keeps unsaved details when final validation is rejected", async () => {
         render(<Cases onExpired={vi.fn()} />);
         await openIntake();
         fetchMock.mockResolvedValueOnce(Response.json({ error: "Please correct the phone" }, { status: 400 }));
         await userEvent.click(screen.getByRole("button", { name: "Submit intake" }));
         expect(await screen.findByRole("alert")).toHaveTextContent("Please correct the phone");
         expect(screen.getByRole("textbox", { name: "Full name" })).toHaveValue(details.fullName);
-        expect(requested("/submit")).toHaveLength(0);
+        expect(requested("/submit")).toHaveLength(1);
+        expect(requested("/details")).toHaveLength(0);
+    });
+    it("recovers a lost submit response by retrying the same final details without a separate save", async () => {
+        render(<Cases onExpired={vi.fn()} />);
+        await openIntake();
+        fireEvent.change(screen.getByRole("textbox", { name: /^Notes for your preparer/ }), { target: { value: "Final synthetic note" } });
+        const original = fetchMock.getMockImplementation()!;
+        let lost = true;
+        fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+            if (url.endsWith("/submit")) {
+                intake = { ...intake, status: "submitted", details: JSON.parse(String(init.body)) };
+                if (lost) { lost = false; throw new Error("lost response after commit"); }
+            }
+            return original(url, init);
+        });
+        await userEvent.click(screen.getByRole("button", { name: "Submit intake" }));
+        expect(await screen.findByRole("alert")).toHaveTextContent("Check your connection");
+        expect(screen.getByRole("textbox", { name: /^Notes for your preparer/ })).toHaveValue("Final synthetic note");
+        await userEvent.click(screen.getByRole("button", { name: "Submit intake" }));
+        await screen.findByText("Intake submitted. Your preparer can now review it.");
+        expect(requested("/details")).toHaveLength(0);
+        const attempts = requested("/submit");
+        expect(attempts).toHaveLength(2);
+        expect(attempts[0][1].body).toBe(attempts[1][1].body);
+        expect(screen.queryByRole("button", { name: "Submit intake" })).not.toBeInTheDocument();
+    });
+    it.each(["upload", "refresh"])("preserves the selected file after a lost %s response for a safe retry", async failure => {
+        render(<Cases onExpired={vi.fn()} />);
+        await openIntake();
+        await userEvent.selectOptions(screen.getByLabelText("Document type"), "w2");
+        const file = new File(["%PDF-1.7 fixture"], "fixture.pdf", { type: "application/pdf" });
+        const input = screen.getByLabelText("File") as HTMLInputElement;
+        await userEvent.upload(input, file);
+        expect(input.files?.[0]).toBe(file);
+        const original = fetchMock.getMockImplementation()!;
+        let lost = true;
+        fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+            if (url.endsWith("/documents")) {
+                intake = { ...intake, documents: [doc] } as unknown as PortalCase;
+                if (failure === "upload" && lost) { lost = false; throw new Error("lost upload response"); }
+            }
+            if (url.endsWith("/cases/case-1") && failure === "refresh" && lost) {
+                lost = false; throw new Error("lost refresh response");
+            }
+            return original(url, init);
+        });
+        fireEvent.submit(screen.getByRole("button", { name: "Upload document" }).closest("form")!);
+        expect(await screen.findByRole("alert")).toHaveTextContent("Check your connection");
+        expect(input.files?.[0]).toBe(file);
+        expect(screen.getByLabelText("Document type")).toHaveValue("w2");
+        fireEvent.submit(screen.getByRole("button", { name: "Upload document" }).closest("form")!);
+        await screen.findByText("Document uploaded.");
+        expect(requested("/documents")).toHaveLength(2);
+        expect(screen.getAllByRole("link", { name: "fixture.pdf" })).toHaveLength(1);
     });
     it.each(["client", "preparer"] as const)("renders submitted %s cases as read-only with same-origin downloads", async role => {
         intake = { ...intake, status: "submitted", role, documents: [doc] } as unknown as PortalCase;

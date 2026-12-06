@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET, POST } from './route';
 
-const f = vi.hoisted(() => ({ auth: vi.fn(), store: vi.fn(), readCase: vi.fn(), upload: vi.fn(), download: vi.fn(), scan: vi.fn() }));
+const f = vi.hoisted(() => ({ auth: vi.fn(), store: vi.fn(), readCase: vi.fn(), upload: vi.fn(), download: vi.fn(), scan: vi.fn(), submit: vi.fn(), save: vi.fn() }));
 vi.mock('@/lib/client-intake/config', () => ({ portalConfig: () => ({ origin: new URL('https://clients.example.test'), scannerPort: 3310 }) }));
 vi.mock('@/lib/client-intake/auth', () => ({ readSession: f.auth }));
 vi.mock('@/lib/client-intake/store', () => ({ portalStore: f.store }));
@@ -24,10 +24,33 @@ function upload(overrides: HeadersInit = {}, body: BodyInit | null = pdf) {
 beforeEach(() => {
     vi.resetAllMocks();
     f.auth.mockResolvedValue(session);
-    f.store.mockReturnValue({ case: f.readCase, upload: f.upload, download: f.download });
+    f.store.mockReturnValue({ case: f.readCase, upload: f.upload, download: f.download, submit: f.submit, save: f.save });
     f.readCase.mockResolvedValue({ role: 'client', status: 'draft', documents: [] });
     f.scan.mockResolvedValue('clean');
     f.upload.mockResolvedValue(true);
+});
+
+it("validates final details before submitting atomically and reports conflicting retries", async () => {
+    const details = {
+        fullName: 'Synthetic Client', phone: '5551234567', email: 'client@example.test',
+        street: '1 Fixture Street', city: 'Test City', region: 'UT', postalCode: '84000',
+        filingStatus: 'Single', notes: '',
+    };
+    const submit = (body: unknown) => POST(new Request(`https://${host}/client-intake/api/cases/${caseId}/submit`, {
+        method: 'POST', headers: { host, origin: 'https://' + host, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+    }), params('cases', caseId, 'submit'));
+    expect((await submit({})).status).toBe(400);
+    expect(f.submit).not.toHaveBeenCalled();
+    f.submit.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    expect((await submit(details)).status).toBe(200);
+    expect(f.submit).toHaveBeenCalledWith(caseId, details);
+    expect(f.save).not.toHaveBeenCalled();
+    expect((await submit(details)).status).toBe(409);
+    f.auth.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...session, aal: 'aal1' });
+    expect((await submit(details)).status).toBe(401);
+    expect((await submit(details)).status).toBe(403);
+    expect(f.submit).toHaveBeenCalledTimes(2);
 });
 
 describe('document access and admission', () => {

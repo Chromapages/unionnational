@@ -8,6 +8,11 @@ const config = { supabaseUrl: "https://intake.example.test/", serviceKey: "synth
 const store = portalStore(config, userId);
 const fetchMock = vi.fn<typeof fetch>();
 const file = { name: "example.pdf", category: "w2", mime: "application/pdf" } as const;
+const details = {
+    fullName: "Synthetic Client", phone: "5551234567", email: "client@example.test",
+    street: "1 Fixture Street", city: "Test City", region: "UT", postalCode: "84000",
+    filingStatus: "Single", notes: "",
+};
 
 beforeEach(() => {
     fetchMock.mockReset();
@@ -46,8 +51,22 @@ it("handles an inaccessible case without conflating it with a PostgREST error", 
         .mockResolvedValueOnce(outage);
 
     await expect(store.case(caseId)).resolves.toBeNull();
-    await expect(store.submit(caseId)).resolves.toBe(false);
+    await expect(store.submit(caseId, details)).resolves.toBe(false);
     await expect(store.case(caseId)).rejects.toThrow(/^Tax portal storage unavailable\.$/);
+});
+
+it("submits the final details and verified actor in one RPC", async () => {
+    fetchMock.mockResolvedValueOnce(Response.json(true));
+    await expect(store.submit(caseId, details)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, request] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://intake.example.test/rest/v1/rpc/client_intake_submit_details");
+    expect(JSON.parse(String(request?.body))).toEqual({
+        p_user_id: userId, p_case_id: caseId, p_full_name: details.fullName,
+        p_phone: details.phone, p_email: details.email, p_street: details.street,
+        p_city: details.city, p_region: details.region, p_postal_code: details.postalCode,
+        p_filing_status: details.filingStatus, p_notes: details.notes,
+    });
 });
 
 it("does not surface sensitive diagnostics from network or JSON errors", async () => {

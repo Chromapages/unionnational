@@ -119,6 +119,10 @@ Set up a dedicated, approved Supabase project and a separate HTTPS portal origin
 
 Keep the public link unset until synthetic staging verifies email delivery, authenticator enrollment and sign-in, cross-case denial, upload limits, scanner failure and rejection, successful submission, and authorized preparer download. Verify that deployment ingress restricts requests to the dedicated hostname and portal paths, uses TLS, does not log or capture bodies, rate-limits sign-in and uploads, and does not cache portal responses. Before accepting real data, approve the firm's vendor/access and retention policies, define account recovery and record disposal, and verify backups, monitoring, and recovery in the approved environment.
 
+Apply the subsequent retry-safety and project-permissions migrations before deploying the current portal code. Final submission sends the details in one transaction. Retrying the same submitted details succeeds without another submission event or Mac job; different details cannot replace a submitted case. Identical file bytes, filename, category, and MIME type count as one document, even when an upload response is lost or the case has reached its file limit. Files still pass scanning on every upload attempt.
+
+The current ClamAV integration requires a host that can run a persistent loopback service. Hostinger managed Web/Cloud Node.js hosting does not support custom ports or extra services, so it cannot run this portal architecture by itself. Use an approved server with that capability. See [intake launch status and staff setup](docs/client-intake-launch.md).
+
 ### Mac intake connector
 
 The Mac connector pulls explicitly assigned **submitted** cases from `/client-intake/api/jobs` over outbound HTTPS. The web app does not call into the Mac. The connector verifies the size and SHA-256 of every original, then saves a private case manifest, original files, and a local Hermes draft report under `<vault>/<client ID>/<tax year>/`. A submission without a Mac assignment remains available to its preparer as before. This integration does not send anything to GHL or other agents.

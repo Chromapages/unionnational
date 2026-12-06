@@ -59,13 +59,14 @@ async function handle(request: Request, { params }: { params: Promise<{ portal?:
             const intake = await store.case(key);
             return intake ? json({ intake }) : json({ error: 'This intake was not found.' }, 404);
         }
-        if (portal.length === 3 && action === 'details' && request.method === 'POST') {
+        if (portal.length === 3 && (action === 'details' || action === 'submit') && request.method === 'POST') {
             const result = detailsSchema.safeParse(await readJson(request));
             if (!result.success) return json({ error: 'Check the contact details and filing status. Notes must be 1,500 characters or fewer.' }, 400);
+            if (action === 'submit') {
+                return await store.submit(key, result.data) ? json({ ok: true })
+                    : json({ error: 'This intake is unavailable or was already submitted with different details. Reopen it from All intakes to check.' }, 409);
+            }
             return await store.save(key, result.data) ? json({ ok: true }) : json({ error: 'This draft is not available for editing.' }, 409);
-        }
-        if (portal.length === 3 && action === 'submit' && request.method === 'POST') {
-            return await store.submit(key) ? json({ ok: true }) : json({ error: 'Save the required details before submitting, or refresh to check the current status.' }, 409);
         }
         if (portal.length === 3 && action === 'documents' && request.method === 'POST') {
             const intake = await store.case(key);
