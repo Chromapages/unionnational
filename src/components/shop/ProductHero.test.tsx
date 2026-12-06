@@ -46,8 +46,9 @@ it.each(["en", "es"] as const)("uses manuscript topic callouts for construction 
         expect(strip).toContain(highlight.body);
     }
     expect(strip).not.toMatch(/depreciation|depreciación|Tax planning|Planificación fiscal/);
-    expect(html).toContain(translated.ConstructionBlueprint.offerLine.replace("{price}", "29").replace("&", "&amp;"));
-    expect(html).toContain(translated.ConstructionBlueprint.offerUnavailable);
-    expect(html).not.toContain("$27");
+    const text = new DOMParser().parseFromString(html, "text/html").body.textContent;
+    expect(text).toContain(translated.ConstructionBlueprint.offerLine.replace("{price}", "29"));
+    expect(text).toContain(translated.ConstructionBlueprint.offerUnavailable);
+    expect(text).not.toContain("$27");
     expect(html).not.toContain("product-add-to-cart");
 });
