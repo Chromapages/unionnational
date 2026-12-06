@@ -89,6 +89,26 @@ it('distinguishes an accepted completion from an expired lease and masks backend
     expect(await failure.json()).toEqual({ error: 'Portal job service unavailable.' });
 });
 
+it('exposes only enabled machine notices, with a separate acknowledgment and no approval route', async () => {
+    expect((await request('GET', ['access-notices'])).status).toBe(404);
+    vi.stubEnv('TAX_PORTAL_ASSIGNED_PASSKEYS_ENABLED', 'true');
+    vi.stubEnv('TAX_PORTAL_PASSKEY_APPROVER_ID', workerId);
+    vi.stubEnv('TAX_PORTAL_TOTP_ENROLLED_BEFORE', '2025-01-01T00:00:00Z');
+    expect((await request('GET', ['access-notices'], { Authorization: '' })).status).toBe(401);
+    expect((await request('POST', ['access-notices', 'approve'])).status).toBe(404);
+    upstream.mockResolvedValueOnce(Response.json([{ id: jobId, kind: 'setup' }]))
+        .mockResolvedValueOnce(Response.json(true))
+        .mockResolvedValueOnce(Response.json(false));
+    expect(await (await request('GET', ['access-notices'])).json()).toEqual({ requests: [{ id: jobId, kind: 'setup' }] });
+    expect(await (await request('POST', ['access-notices', jobId])).json()).toEqual({ ok: true });
+    expect((await request('POST', ['access-notices', docId])).status).toBe(404);
+    expect(upstream.mock.calls.map(([url, init]) => [String(url).split('client_intake_').at(-1), JSON.parse(String(init?.body))])).toEqual([
+        ['access_queue', { p_origin: 'https://clients.example.test', p_include_email: 'false' }],
+        ['access_notified', { p_origin: 'https://clients.example.test', p_request_id: jobId }],
+        ['access_notified', { p_origin: 'https://clients.example.test', p_request_id: docId }],
+    ]);
+});
+
 it('requires an enabled filing route, lease and exact evidence before removing a file', async () => {
     const args = [jobId, 'documents', docId];
     const headers = { 'X-Intake-Lease': leaseId, 'Content-Type': 'application/json' };

@@ -4,7 +4,7 @@ import { GET, POST } from './route';
 const f = vi.hoisted(() => ({
     auth: vi.fn(), authStep: vi.fn(), config: vi.fn(), selfServiceYear: vi.fn(), store: vi.fn(),
     start: vi.fn(), readCase: vi.fn(), upload: vi.fn(), download: vi.fn(), scan: vi.fn(), submit: vi.fn(), save: vi.fn(),
-    passkeyState: vi.fn(), assignedPolicy: vi.fn(),
+    passkeyState: vi.fn(), assignedPolicy: vi.fn(), rateLimit: vi.fn(),
 }));
 vi.mock('@/lib/client-intake/config', async (importOriginal) => ({
     ...await importOriginal<typeof import('@/lib/client-intake/config')>(),
@@ -19,7 +19,7 @@ vi.mock('@/lib/client-intake/passkeys', async (importOriginal) => ({
     ...await importOriginal<typeof import('@/lib/client-intake/passkeys')>(),
     portalPasskeys: () => ({ state: f.passkeyState }),
 }));
-vi.mock('@/lib/security/rate-limiter', () => ({ checkRateLimit: async () => ({ success: true }) }));
+vi.mock('@/lib/security/rate-limiter', () => ({ checkRateLimit: f.rateLimit }));
 
 const host = 'clients.example.test';
 const caseId = '20000000-0000-4000-a000-000000000001';
@@ -40,6 +40,7 @@ beforeEach(() => {
     f.config.mockReturnValue({ origin: new URL('https://clients.example.test'), scannerPort: 3310 });
     f.auth.mockResolvedValue(session);
     f.selfServiceYear.mockReturnValue(null);
+    f.rateLimit.mockResolvedValue({ success: true });
     f.store.mockReturnValue({ start: f.start, case: f.readCase, upload: f.upload, download: f.download, submit: f.submit, save: f.save });
     f.readCase.mockResolvedValue({ role: 'client', status: 'draft', documents: [] });
     f.scan.mockResolvedValue('clean');
@@ -87,6 +88,49 @@ it('only lets the configured, freshly verified approver see and approve requests
     state.revoked = true;
     expect((await read(['cases', caseId])).status).toBe(403);
     expect((await approve()).status).toBe(403);
+});
+
+it('routes assigned enrollment through approval, rate limits mutations, and honors storage denials', async () => {
+    const approver = '50000000-0000-4000-a000-000000000001';
+    const state = {
+        purpose: 'invited', credentials: [], legacyDisabled: false, revoked: false,
+        fresh: false, unlocked: false, approved: false,
+    };
+    const requests = vi.fn();
+    vi.stubGlobal('fetch', async (path: string, init: RequestInit) => {
+        if (path.endsWith('assigned_state')) return Response.json(state);
+        return Response.json(requests(path.split('client_intake_').at(-1), JSON.parse(String(init.body))));
+    });
+    f.config.mockReturnValue({ origin: new URL('https://' + host), supabaseUrl: 'https://db.example.test', serviceKey: 'fixture' });
+    f.assignedPolicy.mockReturnValue({ approverId: approver, totpCutoff: Date.now() });
+    f.auth.mockResolvedValue({ ...session, aal: 'aal1', selfService: false, sessionId: documentId,
+        authenticatedAt: 1_700_000_000, factorCreatedAt: null, factorVerifiedAt: null });
+    const mutate = (resource: string, key: string, body: unknown) => POST(new Request(
+        `https://${host}/client-intake/api/${resource}/${key}`, {
+            method: 'POST', headers: { host, origin: 'https://' + host, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+        },
+    ), params(resource, key));
+    expect((await mutate('auth', 'enroll', {})).status).toBe(403);
+    expect(f.authStep).not.toHaveBeenCalled();
+    expect((await mutate('assigned', 'options', {})).status).toBe(403);
+    expect((await mutate('assigned', 'verify', {})).status).toBe(403);
+    expect((await mutate('assigned', 'request', { kind: 'unknown' })).status).toBe(400);
+    f.rateLimit.mockResolvedValueOnce({ success: false });
+    expect((await mutate('assigned', 'request', { kind: 'setup' })).status).toBe(429);
+    expect(requests).not.toHaveBeenCalled();
+    requests.mockReturnValueOnce(true).mockReturnValueOnce(false);
+    expect((await mutate('assigned', 'request', { kind: 'setup' })).status).toBe(200);
+    expect((await mutate('assigned', 'cutover', {})).status).toBe(403);
+    expect(requests.mock.calls.map(([operation]) => operation)).toEqual(['access_request', 'passkey_cutover']);
+
+    state.approved = true;
+    requests.mockReturnValue(true);
+    const options = await mutate('assigned', 'options', {});
+    expect(options.status).toBe(200);
+    expect(await options.json()).toMatchObject({ kind: 'register', options: { rp: { id: host } } });
+    f.auth.mockResolvedValue({ ...session, selfService: true });
+    expect((await mutate('assigned', 'request', { kind: 'setup' })).status).toBe(403);
 });
 
 it('allows a link session to start a draft without exposing tax data until a passkey is verified', async () => {

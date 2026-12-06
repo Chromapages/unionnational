@@ -16,6 +16,34 @@ const rpHash = sha256(origin.hostname);
 
 afterEach(() => vi.unstubAllGlobals());
 
+it('binds generated options to the portal and switches from enrollment to the saved credential', async () => {
+    let credential: { id: string; publicKey: string; counter: number } | null = null;
+    const begin = vi.fn().mockReturnValue(true);
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+        if (url.endsWith('passkey_state')) return Response.json({ credential, challenge: null, unlocked: false });
+        return Response.json(begin(JSON.parse(String(init?.body))));
+    });
+    const passkeys = portalPasskeys(config, session);
+    const registration = await passkeys.options();
+    expect(registration).toMatchObject({
+        kind: 'register',
+        options: { rp: { id: origin.hostname }, authenticatorSelection: { userVerification: 'required' } },
+    });
+    expect(begin).toHaveBeenLastCalledWith({
+        p_user_id: session.userId, p_session_id: session.sessionId, p_origin: origin.origin,
+        p_challenge: registration.options.challenge,
+    });
+    credential = { id: Buffer.from('saved-key').toString('base64url'), publicKey: 'unused-public-key', counter: 0 };
+    const authentication = await passkeys.options();
+    expect(authentication).toMatchObject({ kind: 'authenticate', options: {
+        rpId: origin.hostname, userVerification: 'required', allowCredentials: [{ id: credential.id }],
+    } });
+    expect(authentication.options.challenge).not.toBe(registration.options.challenge);
+    expect(await passkeys.verify({ id: credential.id })).toBe(false);
+    begin.mockReturnValueOnce(false);
+    await expect(passkeys.options()).rejects.toThrow('Tax portal storage unavailable.');
+});
+
 function credentialKeyPair() {
     const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
     const jwk = pair.publicKey.export({ format: 'jwk' });
