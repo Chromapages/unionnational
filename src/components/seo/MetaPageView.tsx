@@ -24,8 +24,13 @@ export function MetaPageView({ config, reviewedPath }: { config: MetaClientConfi
         });
         // Meta's image endpoint needs no script, form hooks, URL parameters, or referrer.
         const pixel = new Image(1, 1);
+        pixel.alt = "";
+        pixel.hidden = true;
         pixel.referrerPolicy = "no-referrer";
+        pixel.onload = pixel.onerror = () => pixel.remove();
         sent.current = true;
+        // Meta's image integration requires a DOM image for in-app iOS browsers.
+        document.body.append(pixel);
         pixel.src = `https://www.facebook.com/tr?${params}`;
     }, [allowed, config.origin, config.pixelId, pathname, reviewedPath]);
 

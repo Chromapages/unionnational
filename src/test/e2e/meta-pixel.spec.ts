@@ -50,10 +50,12 @@ for (const locale of ["en", "es"]) {
     test(`${locale}: homepage, contact and booking send only a canonical page view`, async ({ page, baseURL }) => {
         const requests = await observeMeta(page, false);
         const pixel = "https://www.facebook.com/tr";
-        const events: { url: URL; referrer?: string }[] = [];
+        const events: { url: URL; referrer?: string; hiddenImage: boolean }[] = [];
         await page.route(`${pixel}?*`, async route => {
             const request = route.request();
-            events.push({ url: new URL(request.url()), referrer: (await request.allHeaders()).referer });
+            const hiddenImage = await page.evaluate(src =>
+                Array.from(document.images).some(image => image.src === src && image.hidden && image.alt === ""), request.url());
+            events.push({ url: new URL(request.url()), referrer: (await request.allHeaders()).referer, hiddenImage });
             await route.fulfill({ status: 204 });
         });
 
@@ -68,6 +70,7 @@ for (const locale of ["en", "es"]) {
                 await expect.poll(() => events.length).toBe(index + 1);
                 const event = events[index];
                 expect(event.referrer).toBeUndefined();
+                expect(event.hiddenImage).toBe(true);
                 expect(Object.fromEntries(event.url.searchParams)).toEqual({
                     id: "100000000000001", ev: "PageView", dl: `${baseURL}${path}`, ts: expect.stringMatching(/^\d+$/), noscript: "1",
                 });
