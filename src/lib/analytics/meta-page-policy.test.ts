@@ -38,16 +38,27 @@ describe("Meta page coverage", () => {
     });
 
     it.each([
-        "/", "/en", "/es", "/about", "/en/services", "/es/services", "/en/industries", "/es/industries",
+        "/", "/about", "/en/services", "/es/services", "/en/industries", "/es/industries",
         "/en/team", "/es/team", "/en/faq", "/es/faq", "/es/hub", "/es/hub/industries",
         "/es/industries/e-commerce", "/es/industries/real-estate",
         "/en/blog/2026-year-end-business-tax-checklist", "/es/blog/2026-year-end-business-tax-checklist",
-        "/en/blog/another-article", "/en/contact", "/en/book", "/en/shop/success", "/en/legal/privacy-policy",
+        "/en/blog/another-article", "/en/contact/thanks", "/es/book/confirmation", "/en/restaurants/booking", "/en/shop/success", "/en/legal/privacy-policy",
         "/en/about/", "/en//about", "/en/ABOUT", "/en/%61bout", "/en%2Fabout", "/en/%ZZabout", "/en/./about",
     ])("rejects excluded or inexact path %s", path => {
         expect(isMetaPageKey(path)).toBe(false);
         expect(resolveMetaLocation(`${origin}${path}`, policy)).toBeNull();
     });
+
+    it.each(["/en", "/es", "/en/contact", "/es/contact", "/en/book", "/es/book"] as const)(
+        "accepts %s for a page view but keeps it out of the SDK and its referrers",
+        path => {
+            const configured = { ...policy, approvedPageKeys: [...policy.approvedPageKeys, path] };
+            expect(isMetaPageKey(path)).toBe(true);
+            expect(requiresMetaContentReview(path)).toBe(false);
+            expect(resolveMetaLocation(`${origin}${path}`, configured)).toBeNull();
+            expect(isMetaReferrerAllowed(`${origin}${path}`, configured)).toBe(false);
+        },
+    );
 
     it("requires explicit approval for the exact localized path", () => {
         const onlyEnglish: MetaPagePolicy = { ...policy, approvedPageKeys: ["/en/about"] };

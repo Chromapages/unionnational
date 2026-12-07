@@ -1,4 +1,8 @@
+const pageViewOnlyKeys = ["/en", "/es", "/en/contact", "/es/contact", "/en/book", "/es/book"] as const;
+const pageViewOnlyPaths = new Set<string>(pageViewOnlyKeys);
+
 const metaPageKeys = [
+    ...pageViewOnlyKeys,
     "/en/about", "/es/about",
     "/en/blog", "/es/blog",
     "/en/blog/construction-job-profit-calculation", "/es/blog/construction-job-profit-calculation",
@@ -32,8 +36,12 @@ export function isMetaPageKey(path: string): path is MetaPageKey {
     return candidates.has(path);
 }
 
+export function isMetaPageViewOnly(path: string) {
+    return pageViewOnlyPaths.has(path);
+}
+
 export function requiresMetaContentReview(path: MetaPageKey): boolean {
-    return path !== "/en/industries/e-commerce" && path !== "/en/industries/real-estate";
+    return !isMetaPageViewOnly(path) && path !== "/en/industries/e-commerce" && path !== "/en/industries/real-estate";
 }
 
 export function isNeutralMetaCampaignCode(value: unknown): value is string {
@@ -73,7 +81,8 @@ function parseUrl(value: string): URL | null {
 function resolveMetaUrl(url: URL, href: string, policy: MetaPagePolicy): MetaPageKey | null {
     const { origin, pathname, search } = url;
     // Compare against only the serialized components we permit, including the raw query spelling.
-    if (origin !== policy.origin || href !== `${origin}${pathname}${search}` ||
+    // These pages must neither run the SDK nor be passed to it as referrers.
+    if (origin !== policy.origin || href !== `${origin}${pathname}${search}` || isMetaPageViewOnly(pathname) ||
         !isMetaPageKey(pathname) || !policy.approvedPageKeys.includes(pathname)) return null;
     return !search || isMetaCampaignAllowed(search, policy.campaigns) ? pathname : null;
 }

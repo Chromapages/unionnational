@@ -4,7 +4,8 @@ import { createContext, useContext, useEffect, useSyncExternalStore, type ReactN
 import { useLocale } from "next-intl";
 import { getMetaConsentStatus } from "@/lib/analytics/meta-consent";
 import type { MetaClientConfig } from "@/lib/analytics/meta-config";
-import { resolveMetaLocation } from "@/lib/analytics/meta-page-policy";
+import { isMetaPageViewOnly, resolveMetaLocation } from "@/lib/analytics/meta-page-policy";
+import { MetaPageView } from "./MetaPageView";
 import { getMetaLoadedPath, isolateMetaDocument, MetaPixel, subscribeMetaDocument } from "./MetaPixel";
 
 const Config = createContext<MetaClientConfig | null>(null);
@@ -34,5 +35,8 @@ export function MetaReviewedBoundary({ pathname, approved, children }: { pathnam
         if (blocked && getMetaConsentStatus() !== "unavailable") isolateMetaDocument(window.location.href);
     }, [blocked]);
     if (blocked) return <div role="status" className="min-h-32 p-6 text-center text-brand-900">{locale === "es" ? "Página no disponible en este documento." : "Page unavailable in this document."}</div>;
-    return <>{approved && config && <MetaPixel config={config} reviewedPath={pathname} />}{children}</>;
+    const tracking = approved && config && (isMetaPageViewOnly(pathname)
+        ? <MetaPageView key={pathname} config={config} reviewedPath={pathname} />
+        : <MetaPixel config={config} reviewedPath={pathname} />);
+    return <>{tracking}{children}</>;
 }

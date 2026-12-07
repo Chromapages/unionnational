@@ -7,6 +7,7 @@ import { ContactHero } from "@/components/contact/ContactHero";
 import { ContactDraftNavigationProvider } from "@/components/contact/ContactDraftNavigation";
 import { FAQSection } from "@/components/home/FAQSection";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { sanityFetch } from "@/sanity/lib/live";
 import { CONTACT_SETTINGS_QUERY, FAQ_QUERY, SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
 import type { Metadata } from "next";
@@ -67,6 +68,7 @@ export default async function ContactPage(props: { params: Promise<{ locale: str
     ]);
 
     return (
+        <MetaReviewedPage pathname={`/${locale}/contact`} excluded={settings?.seo?.noIndex === true}>
         <ContactDraftNavigationProvider>
         <div className="min-h-dvh bg-surface flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white overflow-x-clip">
             <JsonLd siteSettings={siteSettings ?? {}} contactSettings={{ contactPhone: contactPhoneHref.slice(4), contactEmail, officeAddress, seo: { metaDescription: metadata("description") } }} />
@@ -102,5 +104,6 @@ export default async function ContactPage(props: { params: Promise<{ locale: str
             <Footer />
         </div>
         </ContactDraftNavigationProvider>
+        </MetaReviewedPage>
     );
 }

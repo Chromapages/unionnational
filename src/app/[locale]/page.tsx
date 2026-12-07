@@ -6,6 +6,7 @@ import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { ConsumerHome } from "@/components/home/ConsumerHome";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
 import { mapHomeTrustLogos } from "@/lib/home/trust-logos";
 import { getMediaUrl } from "@/lib/security/content-urls";
@@ -64,7 +65,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
     const heroVideoPoster = getMediaUrl(homePage?.heroPlayerPosterUrl);
 
     return (
-        <>
+        <MetaReviewedPage pathname={`/${locale}`} excluded={homePage?.seo?.noIndex === true}>
             <main id="main-content" tabIndex={-1} className="homepage-rhythm min-h-dvh bg-white">
                 <JsonLd
                     siteSettings={{
@@ -80,6 +81,6 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
                 </ErrorBoundary>
             </main>
             <ErrorBoundary name="Footer"><Footer /></ErrorBoundary>
-        </>
+        </MetaReviewedPage>
     );
 }

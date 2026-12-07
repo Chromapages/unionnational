@@ -186,7 +186,7 @@ for (const transport of [http, https]) {
         env: { ...system, NODE_ENV: "development", NODE_OPTIONS: `--require "${preload.replaceAll("\\", "/")}"`, NEXT_TELEMETRY_DISABLED: "1",
             META_TRACKING_ENABLED: mode === "disabled" ? "false" : "true",
             META_PRIVACY_APPROVED: "true", META_PROVIDER_SETTINGS_CONFIRMED: "true",
-            META_PIXEL_ID: "100000000000001", META_APPROVED_PAGE_KEYS: Object.keys(metaDigests).join(","), META_APPROVED_ORIGIN: appOrigin,
+            META_PIXEL_ID: "100000000000001", META_APPROVED_PAGE_KEYS: [...Object.keys(metaDigests), "/en", "/es", "/en/contact", "/es/contact", "/en/book", "/es/book"].join(","), META_APPROVED_ORIGIN: appOrigin,
             META_APPROVED_CONTENT_DIGESTS: JSON.stringify(metaDigests),
             META_APPROVED_CAMPAIGNS: JSON.stringify([{ source: "meta", medium: "paid_social", campaign: "public-site" }]),
             META_APPROVED_REFERRER_ORIGINS: '["https://referral.example.test"]',
