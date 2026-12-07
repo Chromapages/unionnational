@@ -46,6 +46,62 @@ async function expectNoMeta(page: Page) {
     expect(await page.evaluate(() => "fbq" in window || "_fbq" in window)).toBe(false);
 }
 
+for (const locale of ["en", "es"]) {
+    test(`${locale}: homepage, contact and booking send only a canonical page view`, async ({ page, baseURL }) => {
+        const requests = await observeMeta(page, false);
+        const pixel = "https://www.facebook.com/tr";
+        const events: { url: URL; referrer?: string }[] = [];
+        await page.route(`${pixel}?*`, async route => {
+            const request = route.request();
+            events.push({ url: new URL(request.url()), referrer: (await request.allHeaders()).referer });
+            await route.fulfill({ status: 204 });
+        });
+
+        const home = `/${locale}`;
+        const paths = [home, `${home}/contact`, `${home}/book`];
+        for (const [index, path] of paths.entries()) {
+            await page.goto(`${path}?returnTo=%2F%23how-it-works&fbclid=private-fixture#private`, {
+                referer: `${baseURL}/client-intake?token=private-fixture`,
+            });
+            await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+            if (mode === "enabled") {
+                await expect.poll(() => events.length).toBe(index + 1);
+                const event = events[index];
+                expect(event.referrer).toBeUndefined();
+                expect(Object.fromEntries(event.url.searchParams)).toEqual({
+                    id: "100000000000001", ev: "PageView", dl: `${baseURL}${path}`, ts: expect.stringMatching(/^\d+$/), noscript: "1",
+                });
+            }
+            await expectNoMeta(page);
+        }
+        expect(requests).toEqual(events.map(event => event.url.href));
+
+        await page.evaluate(() => localStorage.setItem("unt-meta-consent", JSON.stringify({
+            version: 1, purpose: "meta_advertising", allowed: false, grantedAt: 1, expiresAt: 1000,
+        })));
+        await page.reload();
+        await expectNoMeta(page);
+        expect(events).toHaveLength(mode === "enabled" ? paths.length : 0);
+        expect(requests).toEqual(events.map(event => event.url.href));
+    });
+}
+
+test("visiting contact from a page with the Meta SDK opens a clean document", async ({ page }) => {
+    test.skip(mode === "disabled", "Requires the enabled local fixture");
+    const requests = await observeMeta(page);
+    await page.route(metaSdk, route => route.fulfill({ contentType: "application/javascript", body: metaSdkFixture }));
+    await page.route("https://www.facebook.com/tr?*", route => route.fulfill({ status: 204 }));
+    await page.goto("/en/about");
+    await expect.poll(() => metaCommands(page)).toContainEqual(view("/en/about"));
+    const [event] = await Promise.all([
+        page.waitForRequest(request => new URL(request.url()).pathname === "/tr" && request.url().startsWith("https://www.facebook.com/")),
+        page.locator('a[href="/en/contact"]:visible').first().click(),
+    ]);
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+    await expectNoMeta(page);
+    expect(requests).toEqual([metaSdk, event.url()]);
+});
+
 test("server gate and reviewed editorial content control SDK loading and ready views", async ({ page }) => {
     const requests = await observeMeta(page, false);
     if (mode === "enabled") await page.route(metaSdk, route => route.fulfill({ contentType: "application/javascript", body: metaSdkFixture }));

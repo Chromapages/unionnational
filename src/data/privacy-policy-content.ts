@@ -431,7 +431,7 @@ export const PRIVACY_POLICY_DATA = {
             _key: "metaPurpose",
             _type: "block",
             style: "normal",
-            children: [{ _type: "span", text: "When this feature is available, Union National Tax uses Meta Pixel, a browser tool provided by Meta, with measurement enabled by default only on approved public pages unless you opt out. We send only page-visit events (PageView) to measure visits and understand how people find those pages, including visits through approved campaign links. We do not use this Pixel integration to record leads, bookings, or purchases. We keep it off contact pages, tax and financial forms, assessments, estimators, booking, cart, checkout, payment, receipt pages, and private areas." }]
+            children: [{ _type: "span", text: "When this feature is available, Union National Tax uses Meta Pixel, a browser tool provided by Meta, with measurement enabled by default only on approved public pages unless you opt out. We send only page-visit events (PageView) to measure visits and understand how people find those pages, including visits through approved campaign links. On the homepage, Contact, and Book a Strategy Call pages, we send a page visit with the standard page address, without URL parameters or referring-page information. We do not load Meta’s script on those pages or use this integration to record leads, bookings, or purchases. We keep it off tax and financial forms, assessments, estimators, cart, checkout, payment, receipt pages, and private areas." }]
         },
         {
             _key: "metaData",
