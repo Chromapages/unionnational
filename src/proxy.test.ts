@@ -44,6 +44,29 @@ describe('nonce forwarding', () => {
             expect(proxy(request('/api/ghl/intake', 'marketing.example.test')).headers.get('x-middleware-next')).toBe('1');
         } finally { vi.unstubAllEnvs(); }
     });
+    it('cleans a Contact document before the SDK without redirecting a router data request', () => {
+        for (const [name, value] of Object.entries({
+            META_TRACKING_ENABLED: 'true', META_PRIVACY_APPROVED: 'true', META_PROVIDER_SETTINGS_CONFIRMED: 'true',
+            META_PIXEL_ID: '1234', META_APPROVED_ORIGIN: 'https://example.test',
+            META_APPROVED_PAGE_KEYS: '/en/contact,/es/contact', META_CONTACT_SDK_ENABLED: 'true',
+            META_CONTACT_SDK_SIGNING_KEY: 'a'.repeat(64), UPSTASH_REDIS_REST_URL: 'https://redis.example.test',
+            UPSTASH_REDIS_REST_TOKEN: 'synthetic',
+        })) vi.stubEnv(name, value);
+        try {
+            const headers = { host: 'example.test', 'sec-fetch-dest': 'document', referer: 'https://another.example.test/fixture' };
+            const landing = proxy(new NextRequest('https://internal.test/es/contact?fbclid=fixture', { headers }));
+            expect(landing.status).toBe(307);
+            expect(landing.headers.get('location')).toBe('https://example.test/es/contact');
+            expect(landing.headers.get('referrer-policy')).toBe('no-referrer');
+            const document = proxy(new NextRequest('https://internal.test/es/contact', { headers: { host: headers.host } }));
+            expect(document.headers.get('location')).toBeNull();
+            expect(document.headers.get('referrer-policy')).toBe('same-origin');
+            const rsc = proxy(new NextRequest('https://internal.test/es/contact?_rsc=fixture', {
+                headers: { ...headers, rsc: '1', 'sec-fetch-dest': 'empty' },
+            }));
+            expect(rsc.headers.get('location')).toBeNull();
+        } finally { vi.unstubAllEnvs(); }
+    });
     it('includes dotted CMS document slugs while excluding actual asset families', () => {
         const matcher = new RegExp(`^${config.matcher[0]}$`);
         expect(matcher.test('/en/books/edition-1.0')).toBe(true);

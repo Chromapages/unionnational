@@ -3,6 +3,8 @@ import { locales, defaultLocale } from "@/i18n/config";
 import { NextRequest, NextResponse } from "next/server";
 import { getContentSecurityPolicy } from "@/lib/security/content-security-policy";
 import { portalOrigin } from "@/lib/client-intake/config";
+import { getMetaContactLeadConfig } from "@/lib/analytics/meta-config";
+import { isMetaContactPath } from "@/lib/analytics/meta-page-policy";
 
 const localeMiddleware = createMiddleware({
     locales,
@@ -25,6 +27,20 @@ export default function proxy(request: NextRequest) {
         return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
     }
     if (/^\/api(?:\/|$)/.test(pathname)) return NextResponse.next();
+    const contactConfig = isMetaContactPath(pathname) ? getMetaContactLeadConfig() : null;
+    const contactOrigin = contactConfig?.meta.origin;
+    const contactSdk = contactOrigin && new URL(contactOrigin).host === request.headers.get("host");
+    const isDocument = request.headers.get("sec-fetch-dest") === "document" ||
+        (!request.headers.has("sec-fetch-dest") && request.headers.get("accept")?.includes("text/html"));
+    if (contactSdk && request.method === "GET" && isDocument &&
+        (request.nextUrl.search || request.headers.get("referer"))) {
+        // Redirect before the form exists. The redirect's policy clears the incoming document referrer.
+        const canonical = new URL(pathname, contactOrigin);
+        return NextResponse.redirect(canonical, {
+            status: 307,
+            headers: { "Referrer-Policy": "no-referrer", "Cache-Control": "private, no-store" },
+        });
+    }
     const studio = /^\/hq(?:\/|$)/.test(request.nextUrl.pathname);
     const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
     const development = process.env.NODE_ENV === "development";
@@ -55,6 +71,7 @@ export default function proxy(request: NextRequest) {
     const response = standalone ? NextResponse.next({ request: { headers: requestHeaders } }) : localeMiddleware(forwardedRequest);
     response.headers.set("Content-Security-Policy", policy);
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
+    if (contactSdk) response.headers.set("Referrer-Policy", "same-origin");
     if (portalPath) {
         response.headers.set("Referrer-Policy", "no-referrer");
         response.headers.set("X-Robots-Tag", "noindex, nofollow");

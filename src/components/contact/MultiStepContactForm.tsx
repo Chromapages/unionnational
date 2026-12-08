@@ -16,6 +16,10 @@ import { useContactDraftNavigation, type ContactProtection } from "./ContactDraf
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { Alert, AlertDescription } from "@/components/ui/Alert";
+import { getMetaLeadGrant } from "@/lib/analytics/meta-consent";
+import { META_LEAD_GRANT_HEADER } from "@/lib/analytics/meta-lead-grant";
+import { reportMetaContactLead } from "@/lib/analytics/meta-contact-lead-client";
+import { useMetaConfig } from "@/components/seo/MetaReviewedBoundary";
 
 const consultationGoal = z.enum(["tax-reduction", "audit-defense", "restructure", "partnership", "industry-inquiry"]);
 const contactFormSchema = z.object({
@@ -68,6 +72,7 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
 }) {
     const t = useTranslations(industry ? "IndustryContact" : "ContactPage.MultiStepForm");
     const locale = useLocale();
+    const meta = useMetaConfig();
     const navigation = useContactDraftNavigation();
     const publish = navigation?.publish;
     const clearRegistration = navigation?.clearRegistration;
@@ -177,18 +182,21 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
             const controller = new AbortController();
             request.current = controller;
             const deadline = setTimeout(() => controller.abort(), CONTACT_REPLY_TIMEOUT_MS);
+            const grant = meta?.contactLeadEnabled ? getMetaLeadGrant() : null;
             try {
                 const response = await fetch("/api/contact", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "application/json", ...(grant && { [META_LEAD_GRANT_HEADER]: grant }) },
                     body: JSON.stringify(fields),
                     signal: controller.signal,
                 });
-                if (response.ok && (await response.json()).acknowledged === true) {
+                const receipt = response.ok ? await response.json() : null;
+                if (receipt?.acknowledged === true) {
                     retryData.current = null;
                     reset();
                     setSubmission({ status: "idle" });
                     changeSchedule("calendar");
+                    void reportMetaContactLead(receipt.measurementReceipt, grant, meta, `/${locale}/contact`);
                 } else if (response.status === 409) {
                     setSubmission({ status: "conflict" });
                 } else if (response.status >= 500 || retryData.current) {

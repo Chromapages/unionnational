@@ -40,6 +40,10 @@ export function isMetaPageViewOnly(path: string) {
     return pageViewOnlyPaths.has(path);
 }
 
+export function isMetaContactPath(path: string): path is "/en/contact" | "/es/contact" {
+    return path === "/en/contact" || path === "/es/contact";
+}
+
 export function requiresMetaContentReview(path: MetaPageKey): boolean {
     return !isMetaPageViewOnly(path) && path !== "/en/industries/e-commerce" && path !== "/en/industries/real-estate";
 }

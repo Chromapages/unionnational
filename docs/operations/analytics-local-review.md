@@ -71,6 +71,15 @@ Meta sends only `PageView` on eligible approved public pages. Add `/en,/es,/en/c
 
 Run `node scripts/test-shop-privacy.mjs --meta-pixel=disabled` and `node scripts/test-shop-privacy.mjs --meta-pixel=enabled` for isolated browser verification. The fixture SDK cannot prove provider receipt. To stop a live rollout, turn `META_TRACKING_ENABLED` off, release that configuration, and confirm fresh documents send no Meta requests. Ask testers to reload any already-open documents.
 
+### Meta Pixel SDK on the Contact form
+
+Leave `META_CONTACT_SDK_ENABLED` unset or `false` in production. All four Contact choices follow the same rule in both languages: a new acknowledged CRM submission can issue a short-lived receipt; one atomic claim lets the ready Contact SDK send a manual browser `Lead`. The existing script-free PageView is independent. The image-Lead and server-side Lead pilots are superseded.
+
+- The SDK requires a fresh opt-in covering the script on the Contact page. A default PageView, earlier consent, and the form agreement do not qualify. Canonical document entry clears the query and incoming referrer before the form is shown. A document with an unapproved address or referrer cannot start this SDK. Withdrawal and navigation cancel pending work and revoke the SDK; keep the current draft on withdrawal and discard the old document when navigating out. A request already sent cannot be recalled.
+- Run `node scripts/test-shop-privacy.mjs --meta-pixel=lead` and the Contact recovery integration tests. They exercise the manual Pixel commands with fictional data and a stub SDK. Before live testing, verify `autoConfig` is off in the bootstrap, Automatic Advanced Matching and automatic events are off in the dataset, and no Event Setup Tool, tag manager, or CRM integration fires another Lead. Inspect real SDK traffic before and during form entry and after submission; the app only sends the dataset, event name and opaque event ID, and SDK-owned traffic still needs review.
+- Configure the exact origin, both localized Contact paths, shared Upstash Redis, and a 32-byte hex `META_CONTACT_SDK_SIGNING_KEY` only for an approved pilot. Require UNT privacy approval of all four choices in both languages and both published notices. Confirm CRM routing and the dataset with Blake; verify one fictional CRM record and one **Browser `Lead`** in Events Manager, including checks in mobile browsers used by the campaign. Keep `META_CONTACT_SDK_RELEASE_APPROVED` unset unless those release checks pass for both forms.
+- Roll back with `META_CONTACT_SDK_ENABLED=false`. The server blocks new and outstanding receipts. Verify form delivery, scheduling, and the existing script-free PageView. If any inquiry context or SDK request fails privacy review, the rollout stays off on both routes.
+
 ## Rollback
 
 Leave live flags off. Remove only the added analytics modules/routes/components and explicit integration imports/calls, using the baseline copies. Do not reset the dirty checkout. Remove only generated analytics TypeScript include paths if Next adds them again; stop only analytics child processes. No provider/credential/deployment rollback is needed.

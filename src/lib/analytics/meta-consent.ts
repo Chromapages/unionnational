@@ -1,18 +1,23 @@
 import { z } from "zod";
+import { META_LEAD_COOKIE, META_CONSENT_TTL_MS } from "./meta-lead-grant";
 
 export const META_CONSENT_KEY = "unt-meta-consent";
 export const META_CONSENT_DENIAL_KEY = "unt-meta-consent-denied";
-export const META_CONSENT_TTL_MS = 180 * 24 * 60 * 60 * 1000;
+export { META_CONSENT_TTL_MS };
 const CHOICE_EVENT = "unt-meta-consent-choice";
 const DENIAL_FENCE = "1";
 
-const consentSchema = z.object({
-    version: z.literal(1), purpose: z.literal("meta_advertising"), allowed: z.boolean(),
+const consentFields = {
+    purpose: z.literal("meta_advertising"), allowed: z.boolean(),
     grantedAt: z.number().int().nonnegative(), expiresAt: z.number().int().nonnegative(),
-}).strict();
+};
+const consentSchema = z.discriminatedUnion("version", [
+    z.strictObject({ ...consentFields, version: z.literal(1) }),
+    z.strictObject({ ...consentFields, version: z.union([z.literal(2), z.literal(3), z.literal(4)]), allowed: z.literal(true), grantId: z.uuid() }),
+]);
 
 type ConsentStatus = "default" | "undecided" | "granted" | "denied" | "unavailable";
-type SaveResult = "saved" | "protected" | "unsaved";
+type SaveResult = "saved" | "protected" | "unsaved" | "lead-unsaved";
 type Store = "localStorage" | "sessionStorage";
 let documentPause: "denying" | "paused" | "unavailable" | null = null;
 
@@ -74,13 +79,36 @@ export function getMetaConsentExpiry(): number | null {
     return typeof choice === "number" ? choice : null;
 }
 
-export function setMetaConsent(allowed: boolean): SaveResult {
+function grantCookie(grant = "", maxAge = 0) {
+    try {
+        document.cookie = `${META_LEAD_COOKIE}=${grant}; Max-Age=${maxAge}; Path=/; Secure; SameSite=Strict`;
+        return document.cookie.split("; ").includes(`${META_LEAD_COOKIE}=${grant}`);
+    } catch {
+        return false;
+    }
+}
+
+export function getMetaLeadGrant(): string | null {
+    if (getMetaConsentStatus() !== "granted") return null;
+    const raw = readItem("localStorage", META_CONSENT_KEY);
+    const record = raw && parseConsent(raw);
+    if (!record || record.version !== 4) return null;
+    const grant = `${record.grantId}.${record.expiresAt}`;
+    try {
+        return document.cookie.split("; ").includes(`${META_LEAD_COOKIE}=${grant}`) ? grant : null;
+    } catch {
+        return null;
+    }
+}
+
+export function setMetaConsent(allowed: boolean, includesContactLead = false): SaveResult {
     if (typeof window === "undefined") return "unsaved";
     const wasPaused = documentPause !== null;
     documentPause = allowed ? "unavailable" : "denying";
     const grantedAt = Date.now(), expiresAt = grantedAt + META_CONSENT_TTL_MS;
     const record = { version: 1, purpose: "meta_advertising", allowed, grantedAt, expiresAt };
-    const raw = JSON.stringify(record);
+    const grantId = allowed && includesContactLead ? globalThis.crypto?.randomUUID?.() : undefined;
+    const raw = JSON.stringify(grantId ? { ...record, version: 4, grantId } : record);
     let result: SaveResult = "unsaved";
 
     if (allowed) {
@@ -110,6 +138,11 @@ export function setMetaConsent(allowed: boolean): SaveResult {
         if (!allowed && fenced) result = "protected";
     }
 
+    if (allowed && includesContactLead && result === "saved") {
+        if (!grantId || !grantCookie(`${grantId}.${expiresAt}`, META_CONSENT_TTL_MS / 1_000)) result = "lead-unsaved";
+    } else {
+        grantCookie();
+    }
     window.dispatchEvent(new Event(CHOICE_EVENT));
     return result;
 }

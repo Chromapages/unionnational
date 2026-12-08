@@ -22,7 +22,7 @@ const ContactFormSchema = z.object({
     privacy: z.literal(true, { message: "You must agree to the privacy policy" }),
 }).refine((data) => data.industry ? data.goal === "industry-inquiry" : data.goal !== "industry-inquiry")
 
-export type ContactFormState = { status: "idle" } | { status: "success"; acknowledged?: true } | { status: "error"; message: string; unconfirmed?: true; conflict?: true }
+export type ContactFormState = { status: "idle" } | { status: "success"; acknowledged?: true; newlyAccepted?: true } | { status: "error"; message: string; unconfirmed?: true; conflict?: true }
 
 function contactIngressUrl(baseUrl: string, requestHeaders: Headers): string {
     const origin = requestHeaders.get("origin")
@@ -128,7 +128,9 @@ export async function submitContactForm(
             return { status: "error", message: "Submission failed. Please try again." }
         }
         logger.info("Contact form submitted", { goal: d.goal })
-        return d.industry ? { status: "success" } : { status: "success", acknowledged: true }
+        if (d.industry) return { status: "success" }
+        const newlyAccepted = ghl.headers.has("X-Lead-Receipt") && !ghl.headers.has("X-Lead-Duplicate")
+        return { status: "success", acknowledged: true, ...(newlyAccepted && { newlyAccepted: true }) }
     } catch (err) {
         const status = leadFailureStatus(err)
         logger.error("Contact form error", err, { status })

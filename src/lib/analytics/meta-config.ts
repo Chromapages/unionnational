@@ -2,12 +2,13 @@ import "server-only";
 
 import {
     isMetaPageKey,
+    isMetaContactPath,
     isNeutralMetaCampaignCode,
     requiresMetaContentReview,
     type MetaPagePolicy,
 } from "./meta-page-policy";
 
-export type MetaClientConfig = MetaPagePolicy & { pixelId: string };
+export type MetaClientConfig = MetaPagePolicy & { pixelId: string; contactLeadEnabled?: true };
 type MetaEnvironment = Record<string, string | undefined>;
 
 function parseJson(value: string): unknown {
@@ -72,7 +73,26 @@ function readMetaConfig(env: MetaEnvironment): {
 }
 
 export function getMetaClientConfig(env: MetaEnvironment = process.env): MetaClientConfig | null {
-    return readMetaConfig(env)?.client ?? null;
+    const client = readMetaConfig(env)?.client;
+    if (!client) return null;
+    return contactLeadSettings(client, env) ? { ...client, contactLeadEnabled: true } : client;
+}
+
+function contactLeadSettings(meta: MetaClientConfig, env: MetaEnvironment) {
+    const signingKey = env.META_CONTACT_SDK_SIGNING_KEY;
+    const redisUrl = env.UPSTASH_REDIS_REST_URL;
+    const redisToken = env.UPSTASH_REDIS_REST_TOKEN;
+    if (env.META_CONTACT_SDK_ENABLED !== "true" ||
+        meta.approvedPageKeys.filter(isMetaContactPath).length !== 2 ||
+        !signingKey || !/^[a-f0-9]{64}$/i.test(signingKey) || !redisUrl || !redisToken) return null;
+    // Release approval covers the SDK and all four inquiry choices in both languages.
+    if (env.NODE_ENV === "production" && env.META_CONTACT_SDK_RELEASE_APPROVED !== "true") return null;
+    return { meta, signingKey, redisUrl, redisToken };
+}
+
+export function getMetaContactLeadConfig() {
+    const meta = readMetaConfig(process.env)?.client;
+    return meta ? contactLeadSettings(meta, process.env) : null;
 }
 
 export function isMetaPageApproved(path: string, digest?: string, env: MetaEnvironment = process.env): boolean {

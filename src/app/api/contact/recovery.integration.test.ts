@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { META_CONSENT_TTL_MS, META_LEAD_COOKIE, META_LEAD_GRANT_HEADER } from "@/lib/analytics/meta-lead-grant";
 
 // Real API -> action -> ingress -> delivery; only configuration, quota and receiver are synthetic.
 const fixture = vi.hoisted(() => ({
     headers: new Headers({ origin: "https://contact.example.test", "content-type": "application/json" }),
-    rate: vi.fn(), receiver: vi.fn(), warn: vi.fn(),
+    rate: vi.fn(), receiver: vi.fn(), warn: vi.fn(), claim: vi.fn(),
 }));
+vi.mock("@upstash/redis", () => ({ Redis: class { set = fixture.claim; } }));
 vi.mock("next/headers", () => ({ headers: async () => fixture.headers }));
 vi.mock("@/lib/config/env", () => ({ getEnv: (key: string) => ({
     NEXT_PUBLIC_BASE_URL: "https://contact.example.test",
@@ -21,16 +23,17 @@ beforeEach(() => {
     fixture.rate.mockReset().mockResolvedValue({ success: true, resetTime: Date.now() + 60_000 });
     fixture.receiver.mockReset().mockResolvedValue(new Response(null, { status: 202 }));
     fixture.warn.mockClear();
+    fixture.claim.mockReset();
     vi.stubGlobal("fetch", fixture.receiver);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 function answers() {
     return { submissionId: crypto.randomUUID(), goal: "tax-reduction", clientType: "business", firstName: "Synthetic", lastName: "Contact", email: "synthetic@example.test", message: "Original answers", privacy: "true", locale: "en" };
 }
-async function post(data: ReturnType<typeof answers>) {
+async function post(data: ReturnType<typeof answers>, headers = fixture.headers) {
     const { POST } = await import("./route");
-    return POST(new Request("https://contact.example.test/api/contact", { method: "POST", headers: fixture.headers, body: JSON.stringify(data) }));
+    return POST(new Request("https://contact.example.test/api/contact", { method: "POST", headers, body: JSON.stringify(data) }));
 }
 
 describe("synthetic Contact recovery across the delivery boundary", () => {
@@ -83,5 +86,126 @@ describe("synthetic Contact recovery across the delivery boundary", () => {
         expect((await post({ ...data, message: "Changed answers" })).status).toBe(409);
         expect(await (await post(data)).json()).toEqual({ acknowledged: true });
         expect(fixture.receiver).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe("Browser Lead claim after new Contact delivery", () => {
+    const origin = "https://contact.example.test";
+    const setup = () => {
+        for (const [name, value] of Object.entries({
+            META_TRACKING_ENABLED: "true", META_PRIVACY_APPROVED: "true", META_PROVIDER_SETTINGS_CONFIRMED: "true",
+            META_APPROVED_ORIGIN: origin, META_PIXEL_ID: "1234", META_APPROVED_PAGE_KEYS: "/en/contact,/es/contact",
+            META_CONTACT_SDK_ENABLED: "true", META_CONTACT_SDK_SIGNING_KEY: "a".repeat(64),
+            UPSTASH_REDIS_REST_URL: "https://store.example.test", UPSTASH_REDIS_REST_TOKEN: "synthetic",
+        })) vi.stubEnv(name, value);
+        const claims = new Set<string>();
+        fixture.claim.mockImplementation(async (key: string) => {
+            if (claims.has(key)) return null;
+            claims.add(key);
+            return "OK";
+        });
+    };
+    const browser = (locale = "en", expiresAt = Date.now() + META_CONSENT_TTL_MS) => {
+        const grant = `${crypto.randomUUID()}.${expiresAt}`;
+        const headers = new Headers(fixture.headers);
+        headers.set("referer", `${origin}/${locale}/contact`);
+        headers.set("sec-fetch-site", "same-origin");
+        headers.set("cookie", `${META_LEAD_COOKIE}=${grant}`);
+        headers.set(META_LEAD_GRANT_HEADER, grant);
+        return headers;
+    };
+    const redeem = async (receipt: string, headers: Headers) => {
+        const { POST } = await import("../analytics/meta/lead/claim/route");
+        return POST(new Request(`${origin}/api/analytics/meta/lead/claim`, {
+            method: "POST", headers, body: JSON.stringify({ receipt }),
+        }));
+    };
+
+    it.each(["en", "es"].flatMap(locale => ["tax-reduction", "audit-defense", "restructure", "partnership"].map(goal => [locale, goal])))(
+        "allows one browser Lead claim for %s %s after a new CRM acknowledgment", async (locale, goal) => {
+        setup();
+        const form = { ...answers(), goal, locale };
+        const headers = browser(locale);
+        const { measurementReceipt } = await (await post(form, headers)).json();
+        expect(measurementReceipt).toEqual(expect.any(String));
+        expect(JSON.parse(Buffer.from(measurementReceipt.split(".")[0], "base64url").toString("utf8"))).toEqual({
+            id: expect.stringMatching(/^[\da-f-]{36}$/), path: `/${locale}/contact`, expiresAt: expect.any(Number),
+        });
+        expect(fixture.receiver.mock.calls.map(([url]) => url)).toEqual(["https://receiver.example.test/contact"]);
+        expect(await (await post({ ...form, submissionId: crypto.randomUUID() }, headers)).json()).toEqual({ acknowledged: true });
+        const claims = await Promise.all([redeem(measurementReceipt, headers), redeem(measurementReceipt, headers)]);
+        expect(claims.map(response => response.status).sort()).toEqual([200, 409]);
+        expect(await claims.find(response => response.ok)?.json()).toEqual({
+            eventId: expect.stringMatching(/^[\da-f-]{36}$/),
+        });
+        expect(fixture.claim).toHaveBeenCalledWith(expect.any(String), 1, { nx: true, ex: 120 });
+        expect(fixture.receiver).toHaveBeenCalledOnce();
+    });
+
+    it.each(["default", "denied", "expired", "referrer", "query", "disabled", "one locale", "honeypot", "invalid", "crm failure"])(
+        "issues no receipt for %s", async condition => {
+            setup();
+            const headers = browser("en", condition === "expired" ? Date.now() - 1 : undefined);
+            const form = { ...answers(), goal: "restructure", _hpt: "" };
+            if (condition === "default") headers.delete(META_LEAD_GRANT_HEADER);
+            if (condition === "denied") headers.delete("cookie");
+            if (condition === "referrer") headers.set("referer", `${origin}/en/book`);
+            if (condition === "query") headers.set("referer", `${origin}/en/contact?fbclid=synthetic`);
+            if (condition === "disabled") vi.stubEnv("META_CONTACT_SDK_ENABLED", "false");
+            if (condition === "one locale") vi.stubEnv("META_APPROVED_PAGE_KEYS", "/en/contact");
+            if (condition === "honeypot") form._hpt = "bot";
+            if (condition === "invalid") form.email = "bad-address";
+            if (condition === "crm failure") fixture.receiver.mockResolvedValueOnce(new Response(null, { status: 503 }));
+            expect((await (await post(form, headers)).json()).measurementReceipt).toBeUndefined();
+            expect(fixture.claim).not.toHaveBeenCalled();
+        });
+
+    it("rejects changed or withdrawn grants, tampered receipts, and expired receipts", async () => {
+        setup();
+        const headers = browser();
+        const { measurementReceipt } = await (await post({ ...answers(), goal: "restructure" }, headers)).json();
+        expect(measurementReceipt).toEqual(expect.any(String));
+        const withdrawn = new Headers(headers);
+        withdrawn.delete("cookie");
+        const tampered = measurementReceipt.replace(/^./, measurementReceipt.startsWith("e") ? "b" : "e");
+        const responses = await Promise.all([redeem(measurementReceipt, browser()), redeem(measurementReceipt, withdrawn), redeem(tampered, headers)]);
+        expect(responses.map(response => response.status)).toEqual([409, 409, 409]);
+        const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 46_000);
+        try { expect((await redeem(measurementReceipt, headers)).status).toBe(409); } finally { clock.mockRestore(); }
+        expect(fixture.claim).not.toHaveBeenCalled();
+        expect(fixture.receiver).toHaveBeenCalledOnce();
+    });
+
+    it("preserves a successful Contact acknowledgment when the claim store is unavailable", async () => {
+        setup();
+        const headers = browser();
+        const form = { ...answers(), goal: "restructure" };
+        const accepted = await (await post(form, headers)).json();
+        expect(accepted).toMatchObject({ acknowledged: true, measurementReceipt: expect.any(String) });
+        fixture.claim.mockRejectedValueOnce(new TypeError("Synthetic claim store failure"));
+        expect((await redeem(accepted.measurementReceipt, headers)).status).toBe(409);
+        expect(fixture.claim).toHaveBeenCalledOnce();
+        expect(await (await post(form, headers)).json()).toEqual({ acknowledged: true });
+        expect(fixture.receiver).toHaveBeenCalledOnce();
+    });
+
+    it("invalidates outstanding receipts when the browser Lead switch is turned off", async () => {
+        setup();
+        const headers = browser();
+        const first = await (await post({ ...answers(), goal: "restructure" }, headers)).json();
+        expect(first.measurementReceipt).toEqual(expect.any(String));
+        vi.stubEnv("META_CONTACT_SDK_ENABLED", "false");
+        expect((await redeem(first.measurementReceipt, headers)).status).toBe(409);
+        expect(await (await post({ ...answers(), goal: "restructure", email: "other@example.test" }, headers)).json()).toEqual({ acknowledged: true });
+        expect(fixture.claim).not.toHaveBeenCalled();
+    });
+
+    it("keeps production closed without an explicit release approval", async () => {
+        setup();
+        const { getMetaContactLeadConfig } = await import("@/lib/analytics/meta-config");
+        vi.stubEnv("NODE_ENV", "production");
+        expect(getMetaContactLeadConfig()).toBeNull();
+        vi.stubEnv("META_CONTACT_SDK_RELEASE_APPROVED", "true");
+        expect(getMetaContactLeadConfig()?.meta.approvedPageKeys).toEqual(["/en/contact", "/es/contact"]);
     });
 });

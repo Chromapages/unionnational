@@ -1,4 +1,5 @@
 import { submitContactForm } from "@/app/[locale]/contact/actions";
+import { issueMetaContactReceipt } from "@/lib/analytics/server/meta-contact-lead";
 import { readLeadJson } from "@/lib/intake/shared";
 import { z } from "zod";
 
@@ -22,7 +23,12 @@ export async function POST(request: Request) {
     }
     if (!z.string().uuid().safeParse(form.get("submissionId")).success) return Response.json({ acknowledged: false }, { status: 400, headers });
     const result = await submitContactForm(null, form);
-    if (result.status === "success" && result.acknowledged) return Response.json({ acknowledged: true }, { headers });
+    if (result.status === "success" && result.acknowledged) {
+        const measurementReceipt = result.newlyAccepted
+            ? issueMetaContactReceipt(request, form.get("locale"))
+            : undefined;
+        return Response.json({ acknowledged: true, ...(measurementReceipt && { measurementReceipt }) }, { headers });
+    }
     const status = result.status === "error" ? result.conflict ? 409 : result.unconfirmed ? 503 : 400 : 400;
     return Response.json({ acknowledged: false }, { status, headers });
 }

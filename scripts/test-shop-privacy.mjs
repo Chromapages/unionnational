@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 
 const arg = process.argv[2];
 const mode = arg?.startsWith("--meta-pixel=") ? arg.slice("--meta-pixel=".length) : null;
-if (mode !== null && mode !== "enabled" && mode !== "disabled") throw new Error("Expected --meta-pixel=enabled or --meta-pixel=disabled");
+if (mode !== null && !["enabled", "disabled", "lead"].includes(mode)) throw new Error("Expected --meta-pixel=enabled, --meta-pixel=disabled or --meta-pixel=lead");
 const httpsMode = process.argv[3] === "--https";
 if (process.argv.length > 4 || (process.argv.length === 4 && (!httpsMode || mode === null))) {
     throw new Error("Expected --meta-pixel=<mode> [--https] or a shop test filter");
@@ -190,6 +190,11 @@ for (const transport of [http, https]) {
             META_APPROVED_CONTENT_DIGESTS: JSON.stringify(metaDigests),
             META_APPROVED_CAMPAIGNS: JSON.stringify([{ source: "meta", medium: "paid_social", campaign: "public-site" }]),
             META_APPROVED_REFERRER_ORIGINS: '["https://referral.example.test"]',
+            ...(mode === "lead" && {
+                META_CONTACT_SDK_ENABLED: "true",
+                META_CONTACT_SDK_SIGNING_KEY: "a".repeat(64),
+                UPSTASH_REDIS_REST_URL: "https://redis-fixture.invalid", UPSTASH_REDIS_REST_TOKEN: "synthetic",
+            }),
             NEXT_PUBLIC_SANITY_PROJECT_ID: "fixture", NEXT_PUBLIC_SANITY_DATASET: "production", NEXT_PUBLIC_BASE_URL: "https://fixture.test",
             SHOP_PAYMENTS_ENABLED: "true", STRIPE_SECRET_KEY: `sk_test_${randomBytes(20).toString("hex")}`, STRIPE_WEBHOOK_SECRET: webhookKey, SHOP_RECEIPT_SIGNING_SECRET: receiptKey,
             SHOP_VERIFIED_OFFERS: JSON.stringify(offers), BLUEPRINT_CHECKOUT_PRICE_ID: bundle.stripePriceId,
@@ -214,7 +219,8 @@ for (const transport of [http, https]) {
     app.once("exit", code => ready.reject(new Error(`Fixture Next exited ${code}: ${output}`)));
     const timeout = setTimeout(() => ready.reject(new Error(`Fixture startup timed out: ${output}`)), 60_000);
     const origin = await ready.promise.finally(() => clearTimeout(timeout));
-    const specs = mode === "disabled" ? ["meta-pixel.spec.ts"]
+    const specs = mode === "lead" ? ["meta-contact-lead.spec.ts"]
+        : mode === "disabled" ? ["meta-pixel.spec.ts"]
         : mode === "enabled" ? ["meta-pixel.spec.ts", "shop-privacy.spec.ts"]
         : ["shop-privacy.spec.ts", "plan-a-checkout.spec.ts"];
     const filter = mode === null && arg ? ["--grep", arg] : [];

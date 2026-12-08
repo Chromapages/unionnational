@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CookieConsentBanner } from "./CookieConsentBanner";
 import { MetaConsentControls } from "./MetaConsentControls";
 const mocks = vi.hoisted(() => ({
-    choice: null as boolean | null, path: "/", config: true, draft: false,
+    choice: null as boolean | null, path: "/", config: true as boolean | { contactLeadEnabled: true }, draft: false,
     tracking: vi.fn(), metaStatus: "undecided", metaSave: vi.fn(), loaded: false, isolate: vi.fn(),
 }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
@@ -12,7 +12,7 @@ vi.mock("@/i18n/navigation", () => ({ usePathname: () => mocks.path, Link: (prop
 vi.mock("@/components/seo/MetaReviewedBoundary", () => ({ useMetaConfig: () => mocks.config }));
 vi.mock("@/components/contact/ContactDraftNavigation", () => ({ useContactDraftNavigation: () => ({ getProtection: () => ({ kind: mocks.draft ? "draft" : "none" }) }) }));
 vi.mock("@/lib/analytics/privacy", () => ({ getTrackingChoice: () => mocks.choice, subscribeTrackingChoice: () => () => {}, setTrackingChoice: mocks.tracking }));
-vi.mock("@/lib/analytics/meta-consent", () => ({ getMetaConsentStatus: () => mocks.metaStatus, subscribeMetaConsent: () => () => {}, setMetaConsent: mocks.metaSave }));
+vi.mock("@/lib/analytics/meta-consent", () => ({ getMetaConsentStatus: () => mocks.metaStatus, getMetaLeadGrant: () => null, subscribeMetaConsent: () => () => {}, setMetaConsent: mocks.metaSave }));
 vi.mock("@/components/seo/MetaPixel", () => ({ getMetaLoadedPath: () => mocks.loaded ? "/" : null, isolateMetaDocument: mocks.isolate }));
 beforeEach(() => {
     mocks.choice = null; mocks.path = "/"; mocks.config = true; mocks.draft = false;
@@ -79,7 +79,7 @@ describe("separate Meta preference controls", () => {
         expect(screen.getByRole("status")).toHaveTextContent("enabled");
         expect(screen.getByRole("link", { name: "privacyPolicy" })).toHaveAttribute("href", "/legal/privacy-policy");
         fireEvent.click(screen.getByRole("button", { name: "deny" }));
-        expect(mocks.metaSave).toHaveBeenCalledWith(false);
+        expect(mocks.metaSave).toHaveBeenCalledWith(false, false);
         expect(mocks.isolate).not.toHaveBeenCalled();
     });
     it.each(["default", "granted"])("does not prompt to enable active Meta measurement: %s", status => {
@@ -94,7 +94,7 @@ describe("separate Meta preference controls", () => {
         mocks.metaStatus = prior; mocks.metaSave.mockReturnValue(saved); mocks.loaded = loaded;
         render(<MetaConsentControls />);
         fireEvent.click(screen.getByRole("button", { name: "allow" }));
-        expect(mocks.metaSave).toHaveBeenCalledWith(true);
+        expect(mocks.metaSave).toHaveBeenCalledWith(true, false);
         expect(mocks.isolate).toHaveBeenCalledTimes(isolate ? 1 : 0);
         if (saved === "unsaved") expect(screen.getByRole("alert")).toHaveTextContent("unavailable");
     });
@@ -102,5 +102,13 @@ describe("separate Meta preference controls", () => {
         mocks.metaStatus = "unavailable";
         render(<MetaConsentControls />);
         expect(screen.getByRole("alert")).toHaveTextContent("unavailable");
+    });
+    it.each(["default", "granted"])("requires fresh consent for Contact Lead from %s", status => {
+        mocks.config = { contactLeadEnabled: true }; mocks.metaStatus = status;
+        render(<MetaConsentControls />);
+        expect(screen.getByText("leadDescription")).toBeVisible();
+        expect(screen.getByRole("status")).toHaveTextContent("leadOff");
+        fireEvent.click(screen.getByRole("button", { name: "allow" }));
+        expect(mocks.metaSave).toHaveBeenCalledWith(true, true);
     });
 });

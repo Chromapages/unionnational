@@ -6,6 +6,7 @@ import { getTrackingChoice, haveOptionalToolsLoaded, isTrackingPageAllowed, navi
 import { getMetaConsentStatus } from "@/lib/analytics/meta-consent";
 import { getMetaLoadedPath, isolateMetaDocument, subscribeMetaDocument } from "@/components/seo/MetaPixel";
 import { mustIsolateMetaLocation, useMetaConfig } from "@/components/seo/MetaReviewedBoundary";
+import { isMetaContactPath } from "@/lib/analytics/meta-page-policy";
 
 /** Withhold new page DOM before a full navigation discards optional vendor code. */
 export function OptionalTrackingBoundary({ children, locale = "en" }: { children: React.ReactNode; locale?: string }) {
@@ -18,11 +19,12 @@ export function OptionalTrackingBoundary({ children, locale = "en" }: { children
             || !isTrackingPageAllowed(window.location.href));
     }, () => false);
     const metaBlocked = useSyncExternalStore(subscribeMetaDocument, () => {
-        if (!meta || !getMetaLoadedPath()) return false;
+        const loaded = getMetaLoadedPath();
+        if (!meta || !loaded) return false;
         const consent = getMetaConsentStatus();
         return mustIsolateMetaLocation(meta, meta.origin + destination) ||
             mustIsolateMetaLocation(meta, window.location.href) ||
-            (consent !== "default" && consent !== "granted" && consent !== "unavailable");
+            (!isMetaContactPath(loaded) && consent !== "default" && consent !== "granted" && consent !== "unavailable");
     }, () => false);
     const blocked = legacyBlocked || metaBlocked;
     useEffect(() => {

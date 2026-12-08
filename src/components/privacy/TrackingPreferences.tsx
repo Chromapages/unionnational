@@ -10,6 +10,7 @@ import { getMetaConsentExpiry, getMetaConsentStatus, setMetaConsent, subscribeMe
 import { getMetaLoadedPath, isolateMetaDocument } from "@/components/seo/MetaPixel";
 import { mustIsolateMetaLocation, useMetaConfig } from "@/components/seo/MetaReviewedBoundary";
 import { MetaConsentControls } from "./MetaConsentControls";
+import { isMetaContactPath } from "@/lib/analytics/meta-page-policy";
 
 export function useOptionalTracking() {
     const pathname = usePathname();
@@ -40,14 +41,15 @@ export function TrackingPreferencesGuard() {
     const choice = useSyncExternalStore(subscribeTrackingChoice, getTrackingChoice, () => null);
     useEffect(() => {
         const handleLink = (event: MouseEvent) => {
-            if ((!haveOptionalToolsLoaded() && !getMetaLoadedPath()) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
             if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
             const target = new URL(anchor.href, window.location.href);
             if (target.origin !== window.location.origin) return;
             const isolateMeta = meta && mustIsolateMetaLocation(meta, target.href);
             const isolateLegacy = haveOptionalToolsLoaded() && !isTrackingPageAllowed(target.href);
-            if (!isolateMeta && !isolateLegacy) return;
+            const enterContact = meta?.contactLeadEnabled && isMetaContactPath(target.pathname) && !isMetaContactPath(window.location.pathname);
+            if (!isolateMeta && !isolateLegacy && !enterContact) return;
             // Let the browser commit a fragment-only link before the history/hash guard reloads it.
             if (isolateMeta && target.pathname === window.location.pathname && target.search === window.location.search && target.hash !== window.location.hash) return;
             event.preventDefault();
