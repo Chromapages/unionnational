@@ -17,7 +17,7 @@
 
 export const PRIVACY_POLICY_DATA = {
     title: "Privacy Policy",
-    lastUpdated: "2026-12-03",
+    lastUpdated: "2026-12-08",
     intro: [
         {
             _key: "intro1",
@@ -142,7 +142,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "We use personal information to provide and administer tax resolution and accounting services. We also use limited website activity for Meta advertising measurement, enabled by default only on approved public pages unless you opt out, as described in section 4.C. Our tax and accounting uses include:"
+                    text: "We use personal information to provide and administer tax resolution and accounting services. We also use limited website activity for Meta advertising measurement: visits to approved public pages and, if you explicitly allow it, a count when we accept a new inquiry on our Contact page. See section 4.C. Our tax and accounting uses include:"
                 }
             ]
         },
@@ -312,7 +312,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "We disclose personal information as described below. This includes limited information about visits to approved public pages that we share with Meta for advertising measurement, enabled by default on those pages unless you opt out. Section 4.C explains what Meta may receive, when measurement is paused, and how to change your choice."
+                    text: "We disclose personal information as described below. This includes limited information about visits to approved public pages and, with your explicit permission, accepted Contact inquiries for Meta advertising measurement. Section 4.C explains what Meta may receive, when measurement is paused, and how to change your choice."
                 }
             ]
         },
@@ -431,13 +431,19 @@ export const PRIVACY_POLICY_DATA = {
             _key: "metaPurpose",
             _type: "block",
             style: "normal",
-            children: [{ _type: "span", text: "When this feature is available, Union National Tax uses Meta Pixel, a browser tool provided by Meta, with measurement enabled by default only on approved public pages unless you opt out. We send only page-visit events (PageView) to measure visits and understand how people find those pages, including visits through approved campaign links. On the homepage, Contact, and Book a Strategy Call pages, we send a page visit with the standard page address, without URL parameters or referring-page information. We do not load Meta’s script on those pages or use this integration to record leads, bookings, or purchases. We keep it off tax and financial forms, assessments, estimators, cart, checkout, payment, receipt pages, and private areas." }]
+            children: [{ _type: "span", text: "We use Meta Pixel on approved public pages to measure visits and understand how people find those pages. On the homepage, Contact, and Book a Strategy Call pages, the page-visit event uses the standard page address, without URL parameters or referring-page information. A page visit doesn’t tell Meta that you submitted an inquiry or booked an appointment." }]
+        },
+        {
+            _key: "metaContactLead",
+            _type: "block",
+            style: "normal",
+            children: [{ _type: "span", text: "On the Contact page, when inquiry measurement is enabled, we load Meta’s script only after you explicitly allow it in Privacy preferences. After our system accepts a new inquiry, Meta may receive a Lead event as a count for advertising measurement. We don’t send your name, email address, phone number, answers, message, or reason for contacting us in that event. Meta may receive the standard page address, event time, browser or device information, IP address, and cookie or similar identifiers. Depending on Meta’s settings, Meta may use this information to measure ads and help target or deliver them." }]
         },
         {
             _key: "metaData",
             _type: "block",
             style: "normal",
-            children: [{ _type: "span", text: "Depending on the browser and Meta’s settings, Meta may receive information about a page visit, such as the page address, an approved campaign tag, limited referring information, visit time, IP address, browser or device information, and cookie or similar identifiers. Those identifiers may help Meta recognize a browser. We do not configure the Pixel to send form answers, tax or financial details, or transaction data. The Pixel does not run on every page." }]
+            children: [{ _type: "span", text: "Depending on the browser and Meta’s settings, Meta may receive information about a page visit, such as the page address, an approved campaign tag, limited referring information, visit time, IP address, browser or device information, and cookie or similar identifiers. Those identifiers may help Meta recognize a browser. We don’t use this integration to measure booked appointments, purchases, or activity on other tax and financial forms, assessments, estimators, carts, checkout, payment or receipt pages, or in private areas." }]
         },
         {
             _key: "metaPrivacyPolicy",
