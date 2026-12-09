@@ -4,7 +4,7 @@ import { validReceiptSigningKey } from "./payment-configuration";
 export const RECEIPT_COOKIE = "__Host-unt_shop_receipt";
 export const RECEIPT_TTL_SECONDS = 24 * 60 * 60;
 const MAX_GRANTS = 1;
-type Grant = { s: string; e: number };
+type Grant = { s: string; e: number; meta?: string };
 
 export function receiptCookieName(reference: unknown) {
     return typeof reference === "string" && /^order_[a-f0-9]{32}$/.test(reference) ? `${RECEIPT_COOKIE}_${reference.slice(6)}` : null;
@@ -45,16 +45,28 @@ function grants(value: string | undefined, secret: string, now: number): Grant[]
     } catch { return []; }
 }
 
-export function issueReceiptCookie(sessionId: string, secret: string, now = Math.floor(Date.now() / 1000)) {
+export function issueReceiptCookie(sessionId: string, secret: string, now = Math.floor(Date.now() / 1000), meta?: string) {
     if (!isCheckoutSessionId(sessionId) || !secret) throw new Error("Receipt configuration unavailable");
-    const g = [{ s: sessionId, e: now + RECEIPT_TTL_SECONDS }];
+    const g = [{ s: sessionId, e: now + RECEIPT_TTL_SECONDS, meta }];
     const payload = Buffer.from(JSON.stringify({ v: 1, g })).toString("base64url");
     return `${payload}.${sign(payload, secret)}`;
 }
 
-export function receiptSession(value: string | undefined, reference: unknown, secret: string, now = Math.floor(Date.now() / 1000)) {
+function receiptGrant(value: string | undefined, reference: unknown, secret: string, now = Math.floor(Date.now() / 1000)) {
     if (typeof reference !== "string" || !/^order_[a-f0-9]{32}$/.test(reference)) return null;
-    return grants(value, secret, now).find(g => purchaseReference(g.s, secret) === reference)?.s ?? null;
+    return grants(value, secret, now).find(g => purchaseReference(g.s, secret) === reference) ?? null;
+}
+
+export function receiptSession(value: string | undefined, reference: unknown, secret: string, now = Math.floor(Date.now() / 1000)) {
+    return receiptGrant(value, reference, secret, now)?.s ?? null;
+}
+
+export function receiptMetaSession(value: string | undefined, reference: unknown, secrets: readonly string[], meta: string) {
+    for (const secret of secrets) {
+        const grant = receiptGrant(value, reference, secret);
+        if (grant && grant.meta === meta) return grant.s;
+    }
+    return null;
 }
 
 export function receiptSigningSecrets() {

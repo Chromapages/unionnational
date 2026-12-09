@@ -27,6 +27,7 @@ const PRICING_OFFER_FIELDS = `
 
 export const SERVICES_QUERY = defineQuery(`*[_type == "service"] | order(isPopular desc) {
   _id,
+  "hasMetaLocalizedCopy": defined(title[$locale]) && defined(shortDescription[$locale]),
   "title": coalesce(title[$locale], title.en, title),
   slug,
   "shortDescription": coalesce(shortDescription[$locale], shortDescription.en, shortDescription),

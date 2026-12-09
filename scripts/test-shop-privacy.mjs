@@ -8,12 +8,12 @@ import { join, resolve } from "node:path";
 
 const arg = process.argv[2];
 const mode = arg?.startsWith("--meta-pixel=") ? arg.slice("--meta-pixel=".length) : null;
-if (mode !== null && !["enabled", "disabled", "lead"].includes(mode)) throw new Error("Expected --meta-pixel=enabled, --meta-pixel=disabled or --meta-pixel=lead");
+if (mode !== null && !["enabled", "disabled", "lead", "expansion"].includes(mode)) throw new Error("Expected --meta-pixel=enabled, disabled, lead or expansion");
 const httpsMode = process.argv[3] === "--https";
 if (process.argv.length > 4 || (process.argv.length === 4 && (!httpsMode || mode === null))) {
     throw new Error("Expected --meta-pixel=<mode> [--https] or a shop test filter");
 }
-const appPort = mode === "disabled" ? "3416" : "3417";
+const appPort = mode === "disabled" ? "3416" : mode === "expansion" ? "3418" : "3417";
 const appOrigin = `${httpsMode ? "https" : "http"}://127.0.0.1:${appPort}`;
 const fixtureAbout = { approvedFounderTitle: "Synthetic founder" };
 const fixtureFounder = { _id: "meta-fixture-founder", name: "Fixture Founder" };
@@ -44,6 +44,7 @@ const product = {
     shopDescriptions: { en: "Synthetic published catalog description.", es: "Descripción sintética publicada." },
     format: "physical", editions: [print, audio, edition("Unapproved Fixture PDF", "pdf", 29, "digital", "es")],
     buyLink: "https://buy.stripe.com/synthetic-unapproved",
+    hasMetaLocalizedCopy: true,
 };
 const blueprint = { ...product, _id: "fixture-blueprint", slug: blueprintSlug, title: "Synthetic Construction Book", price: 29, format: "bundle", editions: [bundle] };
 const catalog = [product, blueprint];
@@ -51,6 +52,20 @@ const offers = [print, audio].map(({ _key, price, format, language, stripePriceI
     slug, editionId: _key, unitAmount: price * 100, format, language, stripePriceId, stripeProductId,
     ...(format === "physical" && { shipping: "included-us-ca" }),
 }));
+const copy = JSON.parse(readFileSync(resolve("src/messages/en.json"), "utf8"));
+const expansionDigests = {
+    "/en/about": metaDigests["/en/about"],
+    "/es/about": metaDigests["/es/about"],
+    [`/en/shop/${slug}`]: digest({
+        product: { ...product, videoFileUrl: undefined },
+        promise: copy.Shop.Desktop.books.scorp.description,
+        constructionOverview: null, related: [],
+        offers: [print, audio].map(edition => ({
+            "@type": "Offer", name: edition.name, priceCurrency: "USD", price: edition.price, availability: "https://schema.org/InStock",
+            url: `https://unionnationaltax.com/en/shop/${slug}`,
+        })),
+    }),
+};
 const receiptKey = randomBytes(32).toString("hex");
 const webhookKey = `whsec_${randomBytes(32).toString("hex")}`;
 const receiptLines = [
@@ -190,10 +205,17 @@ for (const transport of [http, https]) {
             META_APPROVED_CONTENT_DIGESTS: JSON.stringify(metaDigests),
             META_APPROVED_CAMPAIGNS: JSON.stringify([{ source: "meta", medium: "paid_social", campaign: "public-site" }]),
             META_APPROVED_REFERRER_ORIGINS: '["https://referral.example.test"]',
-            ...(mode === "lead" && {
+            ...(["lead", "expansion"].includes(mode) && {
                 META_CONTACT_SDK_ENABLED: "true",
                 META_CONTACT_SDK_SIGNING_KEY: "a".repeat(64),
                 UPSTASH_REDIS_REST_URL: "https://redis-fixture.invalid", UPSTASH_REDIS_REST_TOKEN: "synthetic",
+            }),
+            ...(mode === "expansion" && {
+                META_EXPANSION_APPROVED_PAGE_KEYS: Object.keys(expansionDigests).join(","),
+                META_EXPANSION_APPROVED_CONTENT_DIGESTS: JSON.stringify(expansionDigests),
+                META_PUBLIC_PAGE_VIEWS_ENABLED: "true",
+                META_BOOK_VIEWS_ENABLED: "true", META_BOOK_CART_ENABLED: "true", META_BOOK_PURCHASE_ENABLED: "true",
+                META_CONTACT_CLICKS_ENABLED: "true",
             }),
             NEXT_PUBLIC_SANITY_PROJECT_ID: "fixture", NEXT_PUBLIC_SANITY_DATASET: "production", NEXT_PUBLIC_BASE_URL: "https://fixture.test",
             SHOP_PAYMENTS_ENABLED: "true", STRIPE_SECRET_KEY: `sk_test_${randomBytes(20).toString("hex")}`, STRIPE_WEBHOOK_SECRET: webhookKey, SHOP_RECEIPT_SIGNING_SECRET: receiptKey,
@@ -220,10 +242,12 @@ for (const transport of [http, https]) {
     const timeout = setTimeout(() => ready.reject(new Error(`Fixture startup timed out: ${output}`)), 60_000);
     const origin = await ready.promise.finally(() => clearTimeout(timeout));
     const specs = mode === "lead" ? ["meta-contact-lead.spec.ts"]
+        : mode === "expansion" ? ["meta-expansion.spec.ts"]
         : mode === "disabled" ? ["meta-pixel.spec.ts"]
         : mode === "enabled" ? ["meta-pixel.spec.ts", "shop-privacy.spec.ts"]
         : ["shop-privacy.spec.ts", "plan-a-checkout.spec.ts"];
-    const filter = mode === null && arg ? ["--grep", arg] : [];
+    const filter = mode === null && arg ? ["--grep", arg]
+        : process.env.PLAYWRIGHT_FIXTURE_GREP ? ["--grep", process.env.PLAYWRIGHT_FIXTURE_GREP] : [];
     const runner = spawn(process.execPath, [resolve("node_modules/@playwright/test/cli.js"), "test", ...specs, ...filter, "--project=chromium", "--workers=1", "--reporter=line", `--output=${join(scratch, "results")}`], {
         cwd: scratch,
         env: { ...system, PLAYWRIGHT_EXTERNAL_SERVER: "true", PLAYWRIGHT_BASE_URL: origin, PLAYWRIGHT_CHANNEL: "chrome", PLAN_A_RECEIPT_FIXTURE_KEY: receiptKey,

@@ -2,6 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { CheckCircle2, ShoppingBag, ArrowRight, Mail, Download, Package } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
 import { ClearCartAfterPurchase } from "@/components/shop/ClearCartAfterPurchase";
+import { MetaBookPurchase } from "@/components/shop/MetaBookPurchase";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import type Stripe from "stripe";
@@ -145,6 +146,7 @@ export default async function ShopSuccessPage({ searchParams, params }: SuccessP
 
     return (
         <main id="main-content" tabIndex={-1} className="min-h-[70vh] flex flex-col items-center justify-center py-20 px-4 bg-slate-50/30">
+            {process.env.META_BOOK_PURCHASE_ENABLED === "true" && metadataItems.length > 0 && <MetaBookPurchase reference={reference} locale={locale} />}
             {metadataItems.length > 0 && <ClearCartAfterPurchase sessionId={replayKey} purchasedItems={metadataItems.flatMap(item =>
                 typeof item.p === "string" && typeof item.q === "number" && Number.isInteger(item.q) && item.q > 0
                     ? [{ productId: item.p, editionId: item.ce === null ? undefined : typeof item.ce === "string" ? item.ce : typeof item.e === "string" ? item.e : undefined, quantity: item.q }]

@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readBookPurchaseConsent } from "@/lib/analytics/server/meta-book-purchase";
 import { client } from "@/sanity/lib/client";
 import { getStripe } from "@/lib/stripe";
 import { getEnv, publicEnv } from "@/lib/config/env";
@@ -266,7 +267,8 @@ export async function POST(request: NextRequest) {
             { headers: handler.rateLimitHeaders(rateLimit.remaining, rateLimit.resetAt) }
         );
         const name = receiptCookieName(purchaseReference(session.id, receiptSecret))!;
-        const cookie = issueReceiptCookie(session.id, receiptSecret);
+        const metaConsent = readBookPurchaseConsent(request, resolvedItems.map(item => item.slug));
+        const cookie = issueReceiptCookie(session.id, receiptSecret, undefined, metaConsent);
         for (const stale of oldReceiptCookieNames(request.headers.get("cookie"), name)) response.headers.append("Set-Cookie", `${stale}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
         response.headers.append("Set-Cookie", `${name}=${cookie}; Path=/; Max-Age=${RECEIPT_TTL_SECONDS}; HttpOnly; Secure; SameSite=Lax`);
         response.headers.set("Cache-Control", "private, no-store");

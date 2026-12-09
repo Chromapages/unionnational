@@ -11,6 +11,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { ProductHero } from "@/components/shop/ProductHero";
 import { BookOverview } from "@/components/shop/BookOverview";
 import { Link } from "@/i18n/navigation";
+import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, getDefaultProductEdition, hasPublishedProductDescription, storefrontBookCopyKeys } from "@/lib/shop/commerce";
 import { blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
@@ -103,7 +104,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         ...(paymentsEnabled() && offers.length ? { offers } : {}),
     };
 
-    return <div className="min-h-dvh bg-white font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-brand-950">
+    const body = <div className="min-h-dvh bg-white font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-brand-950">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }} />
         <HeaderWrapper bookingCta={!paymentsEnabled()} />
         <main id="main-content" tabIndex={-1} className="pb-28 [&_a]:scroll-mb-28 [&_button]:scroll-mb-28">
@@ -170,4 +171,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </main>
         <Footer bookingCta />
     </div>;
+    return (
+        <MetaReviewedPage pathname={`/${locale}/shop/${slug}`}
+            content={{ product, promise, constructionOverview, related, offers }}
+            cart={paymentsEnabled() && Boolean(offers.length)} excluded={Boolean(product.seo?.noIndex) || !product.hasMetaLocalizedCopy}>
+            {body}
+        </MetaReviewedPage>
+    );
 }

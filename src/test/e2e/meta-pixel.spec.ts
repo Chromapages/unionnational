@@ -113,7 +113,7 @@ test("server gate and reviewed editorial content control SDK loading and ready v
     if (mode === "enabled") {
         await expect.poll(() => metaCommands(page)).toEqual([...bootstrap(article), view(article)]);
         await visitBlog(page);
-        await expect.poll(() => metaCommands(page)).toEqual([...bootstrap(article), view(article), view(blog)]);
+        await expectNoMeta(page);
         expect(requests).toEqual([metaSdk]);
     } else {
         await expectNoMeta(page);
@@ -137,7 +137,7 @@ for (const [locale, title, disclosure, link] of [
     });
 }
 
-test("a pending SDK tracks the last reviewed route and a blocked SDK is not retried", async ({ page }) => {
+test("a pending or blocked SDK stays out of the blog index", async ({ page }) => {
     test.skip(mode === "disabled", "Requires the enabled local fixture");
     const requests = await observeMeta(page);
     const release = Promise.withResolvers<void>();
@@ -155,7 +155,7 @@ test("a pending SDK tracks the last reviewed route and a blocked SDK is not retr
     } finally {
         release.resolve();
     }
-    await expect.poll(() => metaCommands(page)).toEqual([...bootstrap(blog), view(blog)]);
+    await expectNoMeta(page);
     expect(requests).toEqual([metaSdk]);
 
     await page.unroute(metaSdk);

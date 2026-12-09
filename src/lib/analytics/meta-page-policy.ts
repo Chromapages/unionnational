@@ -1,13 +1,33 @@
 const pageViewOnlyKeys = ["/en", "/es", "/en/contact", "/es/contact", "/en/book", "/es/book"] as const;
 const pageViewOnlyPaths = new Set<string>(pageViewOnlyKeys);
 
-const metaPageKeys = [
-    ...pageViewOnlyKeys,
-    "/en/about", "/es/about",
-    "/en/blog", "/es/blog",
+const expansionPageViewKeys = [
+    "/en/services", "/es/services", "/en/industries", "/es/industries",
+    "/en/about", "/es/about", "/en/blog", "/es/blog",
     "/en/blog/construction-job-profit-calculation", "/es/blog/construction-job-profit-calculation",
     "/en/blog/profit-versus-cash-flow", "/es/blog/profit-versus-cash-flow",
     "/en/blog/restaurant-card-sales-bank-deposits", "/es/blog/restaurant-card-sales-bank-deposits",
+    "/en/industries/e-commerce", "/en/industries/real-estate",
+] as const;
+const expansionPageViews = new Set<string>(expansionPageViewKeys);
+
+const publicBookSlugs = new Set([
+    "the-money-making-blueprint-for-construction-companies", "the-proactive-cfo-solution",
+    "the-3m-s-to-freedom", "the-s-corp-playbook", "the-restaurant-profit-blueprint",
+]);
+
+export function isMetaPublicBook(slug: string): boolean {
+    return publicBookSlugs.has(slug);
+}
+
+export function isMetaShopPath(path: string): boolean {
+    const match = /^\/(?:en|es)\/shop(?:\/([a-z0-9-]+))?$/.exec(path);
+    return Boolean(match && (!match[1] || isMetaPublicBook(match[1])));
+}
+
+const metaPageKeys = [
+    ...pageViewOnlyKeys,
+    ...expansionPageViewKeys,
     "/en/fractional-cfo", "/es/fractional-cfo",
     "/en/new-business-formation", "/es/new-business-formation",
     "/en/payroll-services", "/es/payroll-services",
@@ -17,11 +37,9 @@ const metaPageKeys = [
     "/en/tax-preparation-and-filing", "/es/tax-preparation-and-filing",
     "/en/hub",
     "/en/hub/industries",
-    "/en/industries/e-commerce",
-    "/en/industries/real-estate",
 ] as const;
 
-export type MetaPageKey = (typeof metaPageKeys)[number];
+export type MetaPageKey = (typeof metaPageKeys)[number] | `/${"en" | "es"}/shop${"" | `/${string}`}`;
 const candidates = new Set<string>(metaPageKeys);
 
 type MetaCampaign = { source: string; medium: string; campaign: string };
@@ -30,14 +48,26 @@ export type MetaPagePolicy = {
     approvedPageKeys: MetaPageKey[];
     campaigns: MetaCampaign[];
     referrerOrigins: string[];
+    publicPageViews?: true;
+    expansionPageKeys?: readonly MetaPageKey[];
 };
 
 export function isMetaPageKey(path: string): path is MetaPageKey {
-    return candidates.has(path);
+    return candidates.has(path) || isMetaShopPath(path);
 }
 
 export function isMetaPageViewOnly(path: string) {
     return pageViewOnlyPaths.has(path);
+}
+
+export function isMetaExpansionPageView(path: string) {
+    return expansionPageViews.has(path);
+}
+
+export function isMetaScriptFreeExpansion(path: string, policy: MetaPagePolicy) {
+    return isMetaShopPath(path) ||
+        /^\/(?:en|es)\/(?:services|industries|blog)$/.test(path) ||
+        (policy.expansionPageKeys?.some(key => key === path) === true && isMetaExpansionPageView(path));
 }
 
 export function isMetaContactPath(path: string): path is "/en/contact" | "/es/contact" {
@@ -87,6 +117,7 @@ function resolveMetaUrl(url: URL, href: string, policy: MetaPagePolicy): MetaPag
     // Compare against only the serialized components we permit, including the raw query spelling.
     // These pages must neither run the SDK nor be passed to it as referrers.
     if (origin !== policy.origin || href !== `${origin}${pathname}${search}` || isMetaPageViewOnly(pathname) ||
+        isMetaScriptFreeExpansion(pathname, policy) ||
         !isMetaPageKey(pathname) || !policy.approvedPageKeys.includes(pathname)) return null;
     return !search || isMetaCampaignAllowed(search, policy.campaigns) ? pathname : null;
 }

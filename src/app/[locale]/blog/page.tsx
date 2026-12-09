@@ -97,9 +97,9 @@ export default async function BlogIndexPage({ params, searchParams }: BlogPagePr
         </div>
     );
 
-    // A populated archive renders a free-text search field and was not reviewed.
+    // The archive only uses the canonical image request; the search UI must never load the SDK.
     return (
-        <MetaReviewedPage pathname={`/${locale}/blog`} content={posts} excluded={!postResults || posts.length > 0}>
+        <MetaReviewedPage pathname={`/${locale}/blog`} content={{ insightsTitle, insightsSubtitle: t("insightsSubtitle"), posts }} excluded={!postResults}>
             {body}
         </MetaReviewedPage>
     );

@@ -12,7 +12,7 @@ vi.mock("@/i18n/navigation", () => ({ usePathname: () => mocks.path, Link: (prop
 vi.mock("@/components/seo/MetaReviewedBoundary", () => ({ useMetaConfig: () => mocks.config }));
 vi.mock("@/components/contact/ContactDraftNavigation", () => ({ useContactDraftNavigation: () => ({ getProtection: () => ({ kind: mocks.draft ? "draft" : "none" }) }) }));
 vi.mock("@/lib/analytics/privacy", () => ({ getTrackingChoice: () => mocks.choice, subscribeTrackingChoice: () => () => {}, setTrackingChoice: mocks.tracking }));
-vi.mock("@/lib/analytics/meta-consent", () => ({ getMetaConsentStatus: () => mocks.metaStatus, getMetaLeadGrant: () => null, subscribeMetaConsent: () => () => {}, setMetaConsent: mocks.metaSave }));
+vi.mock("@/lib/analytics/meta-consent", () => ({ getMetaConsentStatus: () => mocks.metaStatus, getMetaLeadGrant: () => null, getMetaExpansionGrant: () => null, subscribeMetaConsent: () => () => {}, setMetaConsent: mocks.metaSave }));
 vi.mock("@/components/seo/MetaPixel", () => ({ getMetaLoadedPath: () => mocks.loaded ? "/" : null, isolateMetaDocument: mocks.isolate }));
 beforeEach(() => {
     mocks.choice = null; mocks.path = "/"; mocks.config = true; mocks.draft = false;

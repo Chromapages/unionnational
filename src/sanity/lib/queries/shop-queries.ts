@@ -92,6 +92,7 @@ export const ALL_PRODUCTS_QUERY = defineQuery(`
 export const PRODUCT_DETAIL_QUERY = defineQuery(`
   *[_type == "product" && slug.current == $slug][0] {
     _id,
+    "hasMetaLocalizedCopy": defined(title[$locale]) && defined(shortDescription[$locale]),
     "title": coalesce(title[$locale], title.en, title),
     "slug": slug.current,
     "imageUrl": coverImage.asset->url,

@@ -8,7 +8,7 @@ import type { MetaClientConfig } from '@/lib/analytics/meta-config';
 import { CspNonceProvider } from '@/components/security/CspNonceProvider';
 
 const A = '/en/about';
-const B = '/en/blog';
+const B = '/en/fractional-cfo';
 const config: MetaClientConfig = { origin: window.location.origin, pixelId: '100000000000001', approvedPageKeys: [A, B], campaigns: [], referrerOrigins: [] };
 type Pixel = ((...args: unknown[]) => void) & { queue: unknown[][]; callMethod?: (...args: unknown[]) => void };
 const browser = window as Window & { fbq?: Pixel; _fbq?: Pixel };

@@ -4,7 +4,8 @@ import { Redis } from "@upstash/redis";
 import { z } from "zod";
 import { logger } from "@/lib/observability/logger";
 import { getMetaContactLeadConfig } from "../meta-config";
-import { META_CONSENT_TTL_MS, META_LEAD_COOKIE, META_LEAD_GRANT_HEADER } from "../meta-lead-grant";
+import { META_LEAD_COOKIE, META_LEAD_GRANT_HEADER } from "../meta-lead-grant";
+import { readMetaRequestGrant } from "./meta-request-grant";
 
 type Config = NonNullable<ReturnType<typeof getMetaContactLeadConfig>>;
 const contactPath = z.enum(["/en/contact", "/es/contact"]);
@@ -19,14 +20,7 @@ function matchesContact(request: Request, path: z.infer<typeof contactPath>, { m
 }
 
 function getGrant(request: Request) {
-    const grant = request.headers.get(META_LEAD_GRANT_HEADER);
-    if (!grant || !/^[\da-f-]{36}\.\d{13}$/.test(grant)) return;
-    const [id, expiry] = grant.split(".");
-    const remaining = Number(expiry) - Date.now();
-    if (!z.uuid().safeParse(id).success || remaining <= 0 || remaining > META_CONSENT_TTL_MS) return;
-    const cookies = request.headers.get("cookie")?.split(";").map(value => value.trim()) ?? [];
-    const matches = cookies.filter(value => value.startsWith(`${META_LEAD_COOKIE}=`));
-    if (matches.length === 1 && matches[0] === `${META_LEAD_COOKIE}=${grant}`) return grant;
+    return readMetaRequestGrant(request, META_LEAD_COOKIE, META_LEAD_GRANT_HEADER);
 }
 
 function sign(receipt: string, grant: string, { meta, signingKey }: Config) {

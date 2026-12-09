@@ -31,5 +31,5 @@ export default async function EcommerceIndustryPage(props: { params: Promise<{ l
     );
 
     if (locale !== "en") return body;
-    return <MetaReviewedPage pathname="/en/industries/e-commerce">{body}</MetaReviewedPage>;
+    return <MetaReviewedPage pathname="/en/industries/e-commerce" content={{ locale, copy: process.env.NEXT_PUBLIC_META_INDUSTRY_COPY_HASH }}>{body}</MetaReviewedPage>;
 }

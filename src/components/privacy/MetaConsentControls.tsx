@@ -3,7 +3,7 @@
 import { useId, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { getMetaConsentStatus, getMetaLeadGrant, setMetaConsent, subscribeMetaConsent } from "@/lib/analytics/meta-consent";
+import { getMetaConsentStatus, getMetaExpansionGrant, getMetaLeadGrant, setMetaConsent, subscribeMetaConsent } from "@/lib/analytics/meta-consent";
 import { getMetaLoadedPath, isolateMetaDocument } from "@/components/seo/MetaPixel";
 import { useMetaConfig } from "@/components/seo/MetaReviewedBoundary";
 import { Button } from "@/components/ui/Button";
@@ -11,25 +11,29 @@ import { isMetaContactPath } from "@/lib/analytics/meta-page-policy";
 
 export function MetaConsentControls() {
     const config = useMetaConfig();
-    return config ? <MetaConsentOptions contactLeadEnabled={config.contactLeadEnabled === true} /> : null;
+    const expansion = Boolean(config?.bookViews || config?.bookCart || config?.bookPurchase || config?.contactClicks);
+    return config ? <MetaConsentOptions contactLeadEnabled={config.contactLeadEnabled === true} expansion={expansion} /> : null;
 }
 
-function MetaConsentOptions({ contactLeadEnabled }: { contactLeadEnabled: boolean }) {
+function MetaConsentOptions({ contactLeadEnabled, expansion }: { contactLeadEnabled: boolean; expansion: boolean }) {
     const t = useTranslations("MetaConsent");
     const headingId = useId();
     const status = useSyncExternalStore(subscribeMetaConsent, getMetaConsentStatus, () => "undecided");
     const leadGrant = useSyncExternalStore(subscribeMetaConsent, getMetaLeadGrant, () => null);
-    const [saveError, setSaveError] = useState<"unavailable" | "leadUnavailable" | null>(null);
+    const expansionGrant = useSyncExternalStore(subscribeMetaConsent, getMetaExpansionGrant, () => null);
+    const [saveError, setSaveError] = useState<"unavailable" | "leadUnavailable" | "expansionUnavailable" | null>(null);
     const active = status === "default" || status === "granted";
-    const leadAlreadyAllowed = contactLeadEnabled && Boolean(leadGrant);
+    const offerOptIn = !active || contactLeadEnabled || expansion;
+    const fullyAllowed = active && (!contactLeadEnabled || Boolean(leadGrant)) && (!expansion || Boolean(expansionGrant));
     const pageViewStatus = status === "default" ? "defaultEnabled" : status === "granted" ? "enabled" : "disabled";
 
     function choose(allowed: boolean) {
         const prior = getMetaConsentStatus();
-        const result = setMetaConsent(allowed, contactLeadEnabled);
-        setSaveError(result === "unsaved" ? "unavailable" : result === "lead-unsaved" ? "leadUnavailable" : null);
+        const result = expansion ? setMetaConsent(allowed, contactLeadEnabled, true) : setMetaConsent(allowed, contactLeadEnabled);
+        const errors = { unsaved: "unavailable", "lead-unsaved": "leadUnavailable", "expansion-unsaved": "expansionUnavailable" } as const;
+        setSaveError(result in errors ? errors[result as keyof typeof errors] : null);
         const loadedPath = getMetaLoadedPath();
-        if (allowed && prior !== "default" && prior !== "granted" && (result === "saved" || result === "lead-unsaved") &&
+        if (allowed && prior !== "default" && prior !== "granted" && (result === "saved" || result === "lead-unsaved" || result === "expansion-unsaved") &&
             loadedPath && !isMetaContactPath(loadedPath)) {
             isolateMetaDocument(window.location.href);
         }
@@ -39,14 +43,16 @@ function MetaConsentOptions({ contactLeadEnabled }: { contactLeadEnabled: boolea
         <h3 id={headingId} className="font-heading font-bold">{t("heading")}</h3>
         <p className="mt-2 text-sm leading-relaxed">{t("description")} <Link href="/legal/privacy-policy" className="underline">{t("privacyPolicy")}</Link></p>
         {contactLeadEnabled && <p className="mt-2 text-sm leading-relaxed">{t("leadDescription")}</p>}
+        {expansion && <p className="mt-2 text-sm leading-relaxed">{t("expansionDescription")}</p>}
         {saveError || status === "unavailable" ? <p role="alert" className="mt-2 text-sm font-semibold">{t(saveError ?? "unavailable")}</p>
             : <p role="status" className="mt-2 text-sm font-semibold">
                 {t(pageViewStatus)} {contactLeadEnabled && active && t(leadGrant ? "leadEnabled" : "leadOff")}
+                {expansion && active && <> {t(expansionGrant ? "expansionEnabled" : "expansionOff")}</>}
             </p>}
         <div className="mt-3 flex flex-wrap gap-3">
             <Button type="button" onClick={() => choose(false)}>{t("deny")}</Button>
-            {(!active || contactLeadEnabled) && <Button type="button" variant="outline" aria-disabled={leadAlreadyAllowed || undefined} onClick={() => {
-                if (!leadAlreadyAllowed) choose(true);
+            {offerOptIn && <Button type="button" variant="outline" aria-disabled={fullyAllowed || undefined} onClick={() => {
+                if (!fullyAllowed) choose(true);
             }}>{t("allow")}</Button>}
         </div>
     </section>;

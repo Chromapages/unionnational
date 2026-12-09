@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CartLineItem } from "@/lib/shop/types";
 import { CONSTRUCTION_BLUEPRINT_SLUG } from "@/lib/shop/commerce";
+import { META_ADD_TO_CART } from "@/lib/analytics/meta-browser-events";
 
 interface CartStore {
     items: CartLineItem[];
@@ -62,6 +63,9 @@ export const useCartStore = create<CartStore>()(
                     items: newItems,
                     ...calculateCartTotals(newItems),
                 });
+                if ((existingItem?.quantity ?? 0) < 99 && typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent(META_ADD_TO_CART, { detail: item.slug }));
+                }
             },
 
             removeItem: (id) => {

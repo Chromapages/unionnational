@@ -3,7 +3,6 @@ import { isMetaPageKey, isMetaReferrerAllowed, requiresMetaContentReview, resolv
 
 const reviewedPaths = [
     "/en/about", "/es/about",
-    "/en/blog", "/es/blog",
     "/en/blog/construction-job-profit-calculation", "/es/blog/construction-job-profit-calculation",
     "/en/blog/profit-versus-cash-flow", "/es/blog/profit-versus-cash-flow",
     "/en/blog/restaurant-card-sales-bank-deposits", "/es/blog/restaurant-card-sales-bank-deposits",
@@ -38,7 +37,7 @@ describe("Meta page coverage", () => {
     });
 
     it.each([
-        "/", "/about", "/en/services", "/es/services", "/en/industries", "/es/industries",
+        "/", "/about",
         "/en/team", "/es/team", "/en/faq", "/es/faq", "/es/hub", "/es/hub/industries",
         "/es/industries/e-commerce", "/es/industries/real-estate",
         "/en/blog/2026-year-end-business-tax-checklist", "/es/blog/2026-year-end-business-tax-checklist",
@@ -49,6 +48,15 @@ describe("Meta page coverage", () => {
         expect(resolveMetaLocation(`${origin}${path}`, policy)).toBeNull();
     });
 
+    it.each(["/en/services", "/es/services", "/en/industries", "/es/industries", "/en/blog", "/es/blog"] as const)(
+        "requires content review for %s and excludes it from the SDK",
+        path => {
+            const configured = { ...policy, approvedPageKeys: [...policy.approvedPageKeys, path] };
+            expect(isMetaPageKey(path)).toBe(true);
+            expect(requiresMetaContentReview(path)).toBe(true);
+            expect(resolveMetaLocation(`${origin}${path}`, configured)).toBeNull();
+        },
+    );
     it.each(["/en", "/es", "/en/contact", "/es/contact", "/en/book", "/es/book"] as const)(
         "accepts %s for a page view but keeps it out of the SDK and its referrers",
         path => {

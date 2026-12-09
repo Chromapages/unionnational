@@ -1,4 +1,6 @@
 import type { CartLineItem, CheckoutCartItemPayload } from "@/lib/shop/types";
+import { getMetaExpansionGrant } from "@/lib/analytics/meta-consent";
+import { META_EXPANSION_GRANT_HEADER } from "@/lib/analytics/meta-lead-grant";
 
 type CartOffer = Pick<CheckoutCartItemPayload, "productId" | "editionId" | "slug">;
 export type CheckoutQuote = { currency: "USD"; items: (CartOffer & { quantity: number; unitAmount: number })[] };
@@ -43,10 +45,11 @@ export async function submitCheckout(items: CheckoutCartItemPayload[], locale = 
     const cart = JSON.stringify(payload);
     const request = checkoutAttempt(cart);
     if (request.expiresAt <= Date.now()) return { ok: false, code: "CHECKOUT_ATTEMPT_CONFLICT" };
+    const grant = getMetaExpansionGrant();
     const response = await fetch("/api/shop/checkout", {
         method: "POST",
         signal: AbortSignal.timeout(30_000),
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(grant && { [META_EXPANSION_GRANT_HEADER]: grant }) },
         body: JSON.stringify({ ...payload, requestId: request.id }),
     });
     const result = await response.json() as CheckoutResult;

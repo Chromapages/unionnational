@@ -1,4 +1,5 @@
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
+import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { getCachedLegalPages } from "@/components/layout/Footer";
 import { ALL_PRODUCTS_QUERY, SHOP_PAGE_QUERY, SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -92,7 +93,7 @@ export default async function ShopPage(props: { params: Promise<{ locale: string
     // Client-approved replacement answers; CMS delivery/refund statements conflict with fulfillment.
     const faqItems = (enabled ? [0, 1, 2, 3, 4] : [0, 1, 2]).map((index) => ({ question: faqCopy(`items.${index}.question`), answer: faqCopy(`items.${index}.answer`) }));
 
-    return (
+    const body = (
         <div className="min-h-screen bg-white flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-brand-950">
             <JsonLd siteSettings={siteSettings} shopPageData={shopSettings} />
             <HeaderWrapper bookingCta={!enabled} />
@@ -108,5 +109,11 @@ export default async function ShopPage(props: { params: Promise<{ locale: string
                 />
             </main>
         </div>
+    );
+    return (
+        <MetaReviewedPage pathname={`/${locale}/shop`} cart={enabled}
+            content={{ products: typedProducts, featured, faqItems }} excluded={!products?.length || Boolean(shopSettings?.seo?.noIndex)}>
+            {body}
+        </MetaReviewedPage>
     );
 }

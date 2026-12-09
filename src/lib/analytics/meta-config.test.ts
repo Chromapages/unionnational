@@ -24,6 +24,16 @@ const sourceOnly = {
 };
 
 describe("Meta activation gates", () => {
+    it("requires reviewed expansion content without risking the existing page approvals", () => {
+        const env = { ...approved, META_PUBLIC_PAGE_VIEWS_ENABLED: "true", META_EXPANSION_APPROVED_PAGE_KEYS: "/en/services",
+            META_EXPANSION_APPROVED_CONTENT_DIGESTS: JSON.stringify({ "/en/services": enDigest }) };
+        expect(getMetaClientConfig(env)?.publicPageViews).toBe(true);
+        expect(isMetaPageApproved("/en/services", enDigest, env)).toBe(true);
+        expect(isMetaPageApproved("/en/services", esDigest, env)).toBe(false);
+        const invalid = { ...env, META_EXPANSION_APPROVED_CONTENT_DIGESTS: "{}" };
+        expect(getMetaClientConfig(invalid)?.publicPageViews).toBeUndefined();
+        expect(isMetaPageApproved("/en/about", enDigest, invalid)).toBe(true);
+    });
     it("defaults off and requires each gate to be exactly true", () => {
         expect(getMetaClientConfig({})).toBeNull();
         for (const key of ["META_TRACKING_ENABLED", "META_PRIVACY_APPROVED", "META_PROVIDER_SETTINGS_CONFIRMED"]) {

@@ -4,9 +4,10 @@ import { createContext, useContext, useEffect, useSyncExternalStore, type ReactN
 import { useLocale } from "next-intl";
 import { getMetaConsentStatus } from "@/lib/analytics/meta-consent";
 import type { MetaClientConfig } from "@/lib/analytics/meta-config";
-import { isMetaContactPath, isMetaPageViewOnly, resolveMetaLocation } from "@/lib/analytics/meta-page-policy";
+import { isMetaContactPath, isMetaExpansionPageView, isMetaPageViewOnly, isMetaScriptFreeExpansion, isMetaShopPath, resolveMetaLocation } from "@/lib/analytics/meta-page-policy";
 import { MetaPageView } from "./MetaPageView";
 import { getMetaLoadedPath, isolateMetaDocument, MetaPixel, subscribeMetaDocument } from "./MetaPixel";
+import { MetaPublicInteractions } from "./MetaPublicInteractions";
 
 const Config = createContext<MetaClientConfig | null>(null);
 
@@ -21,7 +22,7 @@ export function useMetaConfig() {
 export function mustIsolateMetaLocation(config: MetaClientConfig, href: string) {
     const loaded = getMetaLoadedPath();
     if (!loaded) return false;
-    if (isMetaContactPath(loaded)) {
+    if (isMetaContactPath(loaded) || isMetaShopPath(loaded)) {
         // In-page anchors can move focus without exposing another document's content.
         return href.split("#", 1)[0] !== config.origin + loaded;
     }
@@ -30,20 +31,28 @@ export function mustIsolateMetaLocation(config: MetaClientConfig, href: string) 
     return path === null || (path !== loaded && /^\/(?:en|es)\/blog\//.test(path) && getMetaConsentStatus() !== "unavailable");
 }
 
-export function MetaReviewedBoundary({ pathname, approved, children }: { pathname: string; approved: boolean; children: ReactNode }) {
+export function MetaReviewedBoundary({ pathname, approved, cart = false, children }: { pathname: string; approved: boolean; cart?: boolean; children: ReactNode }) {
     const config = useMetaConfig();
     const locale = useLocale();
     const blocked = useSyncExternalStore(subscribeMetaDocument, () =>
-        Boolean(config && !approved && getMetaLoadedPath()), () => false);
+        Boolean(config && getMetaLoadedPath() &&
+            (!approved || getMetaLoadedPath() !== pathname && isMetaScriptFreeExpansion(pathname, config))), () => false);
     useEffect(() => {
         if (blocked && getMetaConsentStatus() !== "unavailable") isolateMetaDocument(window.location.href);
     }, [blocked]);
     if (blocked) return <div role="status" className="min-h-32 p-6 text-center text-brand-900">{locale === "es" ? "Página no disponible en este documento." : "Page unavailable in this document."}</div>;
-    const tracking = approved && config && (isMetaPageViewOnly(pathname)
-        ? <>
-            <MetaPageView key={pathname} config={config} reviewedPath={pathname} />
-            {config.contactLeadEnabled && isMetaContactPath(pathname) && <MetaPixel config={config} reviewedPath={pathname} />}
-        </>
-        : <MetaPixel config={config} reviewedPath={pathname} />);
-    return <>{tracking}{children}</>;
+    if (!approved || !config) return <>{children}</>;
+    const expansionPage = config.expansionPageKeys?.some(key => key === pathname);
+    const pageView = isMetaPageViewOnly(pathname) || (expansionPage && config.publicPageViews && isMetaExpansionPageView(pathname));
+    const cartSdk = Boolean(expansionPage && cart && config.bookCart && isMetaShopPath(pathname));
+    const loadSdk = isMetaContactPath(pathname) ? config.contactLeadEnabled
+        : cartSdk || (!pageView && !isMetaScriptFreeExpansion(pathname, config));
+    const interactions = (expansionPage && isMetaShopPath(pathname) && (config.bookViews || config.bookCart)) ||
+        (isMetaContactPath(pathname) && config.contactClicks);
+    return <>
+        {pageView && <MetaPageView key={pathname} config={config} reviewedPath={pathname} />}
+        {loadSdk && <MetaPixel config={config} reviewedPath={pathname} cart={cartSdk} />}
+        {interactions && <MetaPublicInteractions key={`interactions:${pathname}`} config={config} path={pathname} cart={cart} />}
+        {children}
+    </>;
 }

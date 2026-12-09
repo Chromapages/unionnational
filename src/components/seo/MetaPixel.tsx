@@ -4,8 +4,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { useCspNonce } from "@/components/security/CspNonceProvider";
-import { canUseMetaTracking, getMetaLeadGrant, subscribeMetaConsent } from "@/lib/analytics/meta-consent";
-import { isMetaContactPath, isMetaReferrerAllowed, resolveMetaLocation } from "@/lib/analytics/meta-page-policy";
+import { canUseMetaTracking, getMetaExpansionGrant, getMetaLeadGrant, subscribeMetaConsent } from "@/lib/analytics/meta-consent";
+import { isMetaContactPath, isMetaReferrerAllowed, isMetaShopPath, resolveMetaLocation } from "@/lib/analytics/meta-page-policy";
 import { navigateWithoutOptionalTools } from "@/lib/analytics/privacy";
 import type { MetaClientConfig } from "@/lib/analytics/meta-config";
 
@@ -21,6 +21,7 @@ type Runtime = {
     pending: boolean;
     sent: boolean;
     contactGrant: string | null;
+    cartGrant: string | null;
     canDispatch: () => boolean;
 };
 let runtime: Runtime | undefined;
@@ -46,7 +47,7 @@ export function subscribeMetaDocument(listener: () => void) {
 export function isolateMetaDocument(href: string, assign = false) {
     if (!runtime || runtime.navigating) return;
     runtime.navigating = true;
-    if (runtime.contactGrant) stopPixel(runtime);
+    if (runtime.contactGrant || runtime.cartGrant) stopPixel(runtime);
     if (href === window.location.href && window.location.hash) window.location.reload();
     else if (assign) window.location.assign(href);
     else navigateWithoutOptionalTools(href);
@@ -84,7 +85,21 @@ export function trackMetaContactLead(pixelId: string, path: string, grant: strin
     }
 }
 
-function installPixel(pixelId: string, pathname: string, contactGrant: string | null, canDispatch: () => boolean) {
+export function trackMetaOfficeClick(pixelId: string, path: string, event: "PhoneLinkClick" | "EmailLinkClick") {
+    const state = ownedRuntime(pixelId);
+    if (state?.status === "ready" && state.contactGrant && state.loadedPath === path && getMetaExpansionGrant() && state.canDispatch()) {
+        state.pixel("trackSingleCustom", pixelId, event);
+    }
+}
+
+export function trackMetaBookAdded(pixelId: string, path: string, book: string) {
+    const state = ownedRuntime(pixelId);
+    if (state?.status === "ready" && state.cartGrant && state.loadedPath === path && state.canDispatch()) {
+        state.pixel("trackSingle", pixelId, "AddToCart", { content_type: "product", content_ids: [book] });
+    }
+}
+
+function installPixel(pixelId: string, pathname: string, contactGrant: string | null, cartGrant: string | null, canDispatch: () => boolean) {
     const win = window as PixelWindow;
     if (win.fbq || win._fbq) return;
     const pixel = function (...args: unknown[]) {
@@ -99,14 +114,14 @@ function installPixel(pixelId: string, pathname: string, contactGrant: string | 
     pixel.push = pixel;
     win.fbq = pixel;
     win._fbq = pixel;
-    const state: Runtime = { pixel, pixelId, status: "loading", pathname, loadedPath: pathname, navigating: false, pending: false, sent: false, contactGrant, canDispatch };
+    const state: Runtime = { pixel, pixelId, status: "loading", pathname, loadedPath: pathname, navigating: false, pending: false, sent: false, contactGrant, cartGrant, canDispatch };
     runtime = state;
     const unsubscribe = subscribeMetaConsent(() => {
         if (canDispatch()) return;
         stopPixel(state);
         unsubscribe();
     });
-    if (contactGrant) window.addEventListener("pagehide", () => {
+    if (contactGrant || cartGrant) window.addEventListener("pagehide", () => {
         stopPixel(state);
         unsubscribe();
     }, { once: true });
@@ -127,6 +142,13 @@ function contactGrantFor(config: MetaClientConfig, path: string) {
     return null;
 }
 
+function cartGrantFor(config: MetaClientConfig, path: string) {
+    if (config.bookCart && isMetaShopPath(path) && window.location.href === config.origin + path && document.referrer === "") {
+        return getMetaExpansionGrant();
+    }
+    return null;
+}
+
 function flushPageView(config: MetaClientConfig, state: Runtime) {
     if (state.status !== "ready" || !state.pending) return;
     state.pending = false;
@@ -136,25 +158,30 @@ function flushPageView(config: MetaClientConfig, state: Runtime) {
     state.pixel("track", "PageView");
 }
 
-export function MetaPixel({ config, reviewedPath }: { config: MetaClientConfig; reviewedPath: string }) {
+export function MetaPixel({ config, reviewedPath, cart = false }: { config: MetaClientConfig; reviewedPath: string; cart?: boolean }) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const nonce = useCspNonce();
     const contact = isMetaContactPath(reviewedPath);
+    const restricted = contact || cart;
     const enabled = useSyncExternalStore(subscribeMetaDocument, () =>
-        pathname === reviewedPath && (contact ? Boolean(contactGrantFor(config, reviewedPath)) : isMetaLocationAllowed(config, reviewedPath)),
+        pathname === reviewedPath && (restricted
+            ? Boolean(contact ? contactGrantFor(config, reviewedPath) : cartGrantFor(config, reviewedPath))
+            : isMetaLocationAllowed(config, reviewedPath)),
     () => false);
 
     useLayoutEffect(() => {
         const existing = ownedRuntime(config.pixelId);
         // Next commits its canonical URL after rendering the new pathname.
         const contactGrant = contact ? contactGrantFor(config, reviewedPath) : null;
-        const eligible = pathname === reviewedPath && (contact ? Boolean(contactGrant) : isMetaLocationAllowed(config, reviewedPath));
-        const canDispatch = contact ? () => contactGrantFor(config, reviewedPath) === contactGrant : canUseMetaTracking;
-        const state = existing ?? (eligible ? installPixel(config.pixelId, reviewedPath, contactGrant, canDispatch) : undefined);
+        const cartGrant = cart ? cartGrantFor(config, reviewedPath) : null;
+        const eligible = pathname === reviewedPath && (restricted ? Boolean(contactGrant || cartGrant) : isMetaLocationAllowed(config, reviewedPath));
+        const canDispatch = contact ? () => contactGrantFor(config, reviewedPath) === contactGrant
+            : cart ? () => cartGrantFor(config, reviewedPath) === cartGrant : canUseMetaTracking;
+        const state = existing ?? (eligible ? installPixel(config.pixelId, reviewedPath, contactGrant, cartGrant, canDispatch) : undefined);
         if (!state || state.status === "stopped") return;
-        if (contact) {
-            if (!eligible || state.contactGrant !== contactGrant) stopPixel(state);
+        if (restricted) {
+            if (!eligible || state.contactGrant !== contactGrant || state.cartGrant !== cartGrant) stopPixel(state);
             return;
         }
         if (!canUseMetaTracking()) {
@@ -169,13 +196,13 @@ export function MetaPixel({ config, reviewedPath }: { config: MetaClientConfig; 
         state.pending = eligible && !state.sent;
         flushPageView(config, state);
         return () => { state.pending = false; };
-    }, [config, contact, enabled, pathname, reviewedPath, searchParams]);
+    }, [config, cart, contact, restricted, enabled, pathname, reviewedPath, searchParams]);
 
     if (!enabled) return null;
     const win = window as PixelWindow;
     const state = ownedRuntime(config.pixelId);
     if (state?.status === "stopped" || (!state && (win.fbq || win._fbq))) return null;
-    return <Script id="meta-pixel-library" src="https://connect.facebook.net/en_US/fbevents.js" nonce={nonce} referrerPolicy={contact ? "no-referrer" : undefined} strategy="afterInteractive" onReady={() => {
+    return <Script id="meta-pixel-library" src="https://connect.facebook.net/en_US/fbevents.js" nonce={nonce} referrerPolicy={restricted ? "no-referrer" : undefined} strategy="afterInteractive" onReady={() => {
         const current = ownedRuntime(config.pixelId);
         if (current?.status !== "loading" || typeof current.pixel.callMethod !== "function") return;
         if (!current.canDispatch()) {

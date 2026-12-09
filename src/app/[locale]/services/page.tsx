@@ -9,6 +9,7 @@ import type { Service } from "@/components/services/ServicesClient";
 import { applyPreviewServiceOffers, getPricingContent, isPricingDraftPreview } from "@/lib/pricing/data";
 import { PricingDraftNotice } from "@/components/pricing/PricingDraftNotice";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
@@ -59,7 +60,7 @@ export default async function ServicesPage(props: { params: Promise<{ locale: st
         }
     };
 
-    return (
+    const body = (
         <div className="min-h-dvh bg-white font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
             <HeaderWrapper />
@@ -69,5 +70,13 @@ export default async function ServicesPage(props: { params: Promise<{ locale: st
             </main>
             <Footer />
         </div>
+    );
+    return (
+        <MetaReviewedPage pathname={`/${locale}/services`}
+            content={{ services: previewServices, tiers: pricing.tiers, faqItems, title: t("metadata.title") }}
+            excluded={Boolean(pricing.preview) || !services?.length ||
+                services.some((service: { hasMetaLocalizedCopy?: boolean }) => !service.hasMetaLocalizedCopy)}>
+            {body}
+        </MetaReviewedPage>
     );
 }

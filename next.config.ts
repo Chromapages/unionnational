@@ -1,10 +1,21 @@
 import type { NextConfig } from "next";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import createNextIntlPlugin from "next-intl/plugin";
 import { getContentSecurityPolicy } from "./src/lib/security/content-security-policy";
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
+// Let reviewed static industry copy expire on edits, not on configuration-only rebuilds.
+const industryCopyHash = createHash("sha256");
+for (const path of [
+  "src/components/industries/IndustriesDesktopExperience.tsx",
+  "src/app/[locale]/industries/e-commerce/EcommerceIndustryClient.tsx",
+  "src/app/[locale]/industries/real-estate/RealEstateIndustryClient.tsx",
+]) industryCopyHash.update(readFileSync(path, "utf8").replaceAll("\r\n", "\n")).update("\0");
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_META_INDUSTRY_COPY_HASH: industryCopyHash.digest("hex") },
   // Allow concurrent local dev servers to use isolated build output directories.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   images: {

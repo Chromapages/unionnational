@@ -31,5 +31,5 @@ export default async function RealEstateIndustryPage(props: { params: Promise<{ 
     );
 
     if (locale !== "en") return body;
-    return <MetaReviewedPage pathname="/en/industries/real-estate">{body}</MetaReviewedPage>;
+    return <MetaReviewedPage pathname="/en/industries/real-estate" content={{ locale, copy: process.env.NEXT_PUBLIC_META_INDUSTRY_COPY_HASH }}>{body}</MetaReviewedPage>;
 }

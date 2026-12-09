@@ -39,8 +39,8 @@ export function ContactHero({
                     <div className="mt-5 max-w-xl text-sm leading-6 text-slate-200">
                         <p>{officeAlternative.description}</p>
                         <div className="mt-1 flex flex-wrap gap-x-5">
-                            <a href={officeAlternative.phoneHref} className="inline-flex min-h-11 min-w-0 items-center rounded-sm font-semibold text-gold-300 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300">{officeAlternative.phoneLabel}: {officeAlternative.phone}</a>
-                            <a href={`mailto:${officeAlternative.email}`} className="inline-flex min-h-11 min-w-0 items-center rounded-sm font-semibold text-gold-300 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"><span className="[overflow-wrap:anywhere]">{officeAlternative.emailLabel}: {officeAlternative.email}</span></a>
+                            <a href={officeAlternative.phoneHref} data-meta-office-link="phone" className="inline-flex min-h-11 min-w-0 items-center rounded-sm font-semibold text-gold-300 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300">{officeAlternative.phoneLabel}: {officeAlternative.phone}</a>
+                            <a href={`mailto:${officeAlternative.email}`} data-meta-office-link="email" className="inline-flex min-h-11 min-w-0 items-center rounded-sm font-semibold text-gold-300 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"><span className="[overflow-wrap:anywhere]">{officeAlternative.emailLabel}: {officeAlternative.email}</span></a>
                         </div>
                     </div>
 

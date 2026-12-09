@@ -1,4 +1,5 @@
-import { NextRequest } from "next/server";
+import { after, NextRequest } from "next/server";
+import { recordVerifiedMetaBookPayment } from "@/lib/analytics/server/meta-book-purchase";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { getEnv } from "@/lib/config/env";
@@ -178,6 +179,10 @@ export async function POST(req: NextRequest) {
             handler.error("Missing-items status update failed", error, { orderReference: purchaseReference(session.id, endpointSecret) });
             return handler.jsonError("Order storage unavailable", 503);
         }
+    }
+    if (process.env.META_BOOK_PURCHASE_ENABLED === "true" && session.mode === "payment" && session.status === "complete") {
+        const order = { id: session.id, amount_total: session.amount_total, currency: session.currency, livemode: session.livemode };
+        after(() => recordVerifiedMetaBookPayment(order, items.map(item => item.s ?? ""), event.created));
     }
     const shippingDetails = session.collected_information?.shipping_details;
     const hasPhysical = items.some(item => item.sh === true || ["physical", "bundle"].includes(item.t || ""));

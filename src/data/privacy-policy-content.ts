@@ -440,10 +440,16 @@ export const PRIVACY_POLICY_DATA = {
             children: [{ _type: "span", text: "On the Contact page, when inquiry measurement is enabled, we load Meta’s script only after you explicitly allow it in Privacy preferences. After our system accepts a new inquiry, Meta may receive a Lead event as a count for advertising measurement. We don’t send your name, email address, phone number, answers, message, or reason for contacting us in that event. Meta may receive the standard page address, event time, browser or device information, IP address, and cookie or similar identifiers. Depending on Meta’s settings, Meta may use this information to measure ads and help target or deliver them." }]
         },
         {
+            _key: "metaBookAndOffice",
+            _type: "block",
+            style: "normal",
+            children: [{ _type: "span", text: "Where enabled, after you explicitly allow this measurement in Privacy preferences, we may report a public book page view, a book added to your cart, a paid book order, or a click on a public phone or email link. Some of these events use Meta’s script on approved pages. A paid order event may include the amount paid and currency. We do not send your contact details, card details, receipt or order number, or the phone number or email address you clicked." }]
+        },
+        {
             _key: "metaData",
             _type: "block",
             style: "normal",
-            children: [{ _type: "span", text: "Depending on the browser and Meta’s settings, Meta may receive information about a page visit, such as the page address, an approved campaign tag, limited referring information, visit time, IP address, browser or device information, and cookie or similar identifiers. Those identifiers may help Meta recognize a browser. We don’t use this integration to measure booked appointments, purchases, or activity on other tax and financial forms, assessments, estimators, carts, checkout, payment or receipt pages, or in private areas." }]
+            children: [{ _type: "span", text: "Depending on the browser and Meta’s settings, Meta may receive information about a page visit, such as the page address, an approved campaign tag, limited referring information, visit time, IP address, browser or device information, and cookie or similar identifiers. Those identifiers may help Meta recognize a browser. We don’t use this integration to measure booked appointments or load Meta’s script on assessments, estimators, other tax and financial forms, payment or receipt pages, or in private areas." }]
         },
         {
             _key: "metaPrivacyPolicy",
