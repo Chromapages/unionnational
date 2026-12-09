@@ -7,6 +7,7 @@ import { BookOpen, ShoppingCart, Play, ChartNoAxesColumnIncreasing, Settings, Us
 import VideoEmbed from "@/components/ui/VideoEmbed";
 import { StickyBuyBar } from "@/components/ui/StickyBuyBar";
 import { ProductOfferSelector } from "./ProductOfferSelector";
+import { BookBundlePrice } from "./BookBundlePrice";
 import { Link } from "@/i18n/navigation";
 import { CONSTRUCTION_BLUEPRINT_SLUG, normalizeProductEdition, getDefaultProductEdition, formatProductPrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
 import { extractString, cn } from "@/lib/utils";
@@ -43,6 +44,7 @@ interface ProductHeroProps {
     publishDate?: string;
     isbn?: string;
     editions?: ProductEdition[] | null;
+    bundlePrice?: number;
     videoUrl?: string;
     videoFileUrl?: string;
     videoThumbnail?: { url?: string; alt?: string };
@@ -62,11 +64,12 @@ const bookHighlightIcons: Record<string, LucideIcon[]> = {
 
 export function ProductHero({
     id, slug, title, subtitle, image, imageMetadata, samplePages = [], category, author,
-    editions: initialEditions = [], videoUrl, videoFileUrl, videoThumbnail,
+    editions: initialEditions = [], bundlePrice, videoUrl, videoFileUrl, videoThumbnail,
     blueprintCheckout,
 }: ProductHeroProps) {
     const locale = useLocale();
     const t = useTranslations("Shop.ProductHero");
+    const bundle = useTranslations("Shop.Bundle");
     const page = useTranslations("Shop.ProductPage");
     const bookKey = storefrontBookCopyKeys[slug] || "general";
     const isBlueprint = slug === CONSTRUCTION_BLUEPRINT_SLUG;
@@ -141,6 +144,10 @@ export function ProductHero({
                 {author?.name && <p className="mt-4 text-sm text-slate-700">{t("author")}: {author.name}</p>}
                 <div id="product-purchase" className="mt-6 scroll-mt-28 border-t border-slate-200 pt-5">
                     {isBlueprint ? <ConstructionBookSalesSection checkout={blueprintCheckout} /> : <>
+                    {!selectedEdition && bundlePrice !== undefined && <div className="space-y-2">
+                        <BookBundlePrice price={bundlePrice} className="font-data text-2xl font-bold tabular-nums text-brand-900 sm:text-3xl" />
+                        <p className="text-sm leading-relaxed text-slate-700">{bundle("contents")}</p>
+                    </div>}
                     {selectedEdition && <div className="mb-4"><span data-selected-price={selectedEdition.price} className="font-data text-4xl font-bold tabular-nums text-brand-900 sm:text-5xl">{formatProductPrice(selectedEdition.price)}</span><span data-selected-format className="sr-only">{selectedEdition.name}</span></div>}
                     {sortedEditions.length > 0 && <ProductOfferSelector editions={sortedEditions} selectedId={selectedEdition?.id || ""} groupId={"format-" + id} onSelect={setSelectedId} />}
                     {canAdd ? <Button unstyled id="product-add-to-cart" type="button" onClick={handleAddToCart} className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border border-gold-800 bg-gold-500 px-6 py-4 font-heading text-lg font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700">

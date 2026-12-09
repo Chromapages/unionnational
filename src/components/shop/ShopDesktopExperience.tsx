@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ArrowRight, BarChart3, BookOpen, Check, Coins, FileText, Headphones, Instagram, LayoutGrid, Leaf, Lightbulb, Linkedin, ShieldCheck, Target, TrendingUp, UsersRound, Youtube } from "lucide-react";
+import { ArrowRight, BarChart3, BookOpen, Check, Coins, Instagram, LayoutGrid, Leaf, Lightbulb, Linkedin, ShieldCheck, Target, TrendingUp, UsersRound, Youtube } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { classifyFulfillment, CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, getDefaultProductEdition, hasPublishedProductDescription, storefrontBookCopyKeys as bookCopy } from "@/lib/shop/commerce";
+import { hasPublishedProductDescription, publicBookBundlePrice, storefrontBookCopyKeys as bookCopy } from "@/lib/shop/commerce";
+import { BookBundlePrice } from "./BookBundlePrice";
 import { ShopFAQ } from "./ShopFAQ";
 import { FinalBookingCTA } from "@/components/home/FinalBookingCTA";
 import { Button } from "@/components/ui/Button";
@@ -29,7 +30,6 @@ export interface ShopDesktopProduct {
   stripeProductId?: string;
   stripePriceId?: string;
   editions?: Array<{ _key?: string; id?: string; name: string; price: number; format: string; description?: string; language?: string | null; stripePriceId?: string; stripeProductId?: string }>;
-  blueprintAvailable?: boolean;
 }
 
 interface ShopDesktopExperienceProps {
@@ -50,37 +50,14 @@ const goals = [
 ] as const;
 const container = "mx-auto w-full shop-content-width max-w-[94rem] px-4 sm:px-6 lg:px-8";
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700";
-const formatPrice = (price: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(price).replace(/\.00$/, "");
-const displayPrice = (product: ShopDesktopProduct) => product.slug === CONSTRUCTION_BLUEPRINT_SLUG
-  ? CONSTRUCTION_BLUEPRINT_PRICE
-  : getDefaultProductEdition(product.editions || [])?.price;
-
-function BookFormats({ product, detailed = false }: { product: ShopDesktopProduct; detailed?: boolean }) {
-  const t = useTranslations("Shop.Desktop.formats");
-  const blueprint = useTranslations("ConstructionBlueprint");
-  if (product.slug === CONSTRUCTION_BLUEPRINT_SLUG) {
-    return <p className={`text-sm leading-relaxed ${detailed ? "text-white" : "text-slate-700"}`}>{blueprint("offerFormat")}{!product.blueprintAvailable && ` · ${blueprint("offerInquiry")}`}</p>;
-  }
-  const formats = [...new Set((product.editions || []).filter((edition) => edition.stripePriceId)
-    .map((edition) => classifyFulfillment(edition.format, edition.name)).filter((format) => format !== "unknown"))];
-  if (!detailed || !formats.length) return <p className={`text-sm leading-relaxed ${detailed ? "text-white" : "text-slate-700"}`}>{formats.length ? formats.map((format) => t(format)).join(" · ") : t("pending")}</p>;
-  return (
-    <ul className="flex flex-wrap gap-x-6 gap-y-4" aria-label={t("label")}>
-      {formats.map((format) => {
-        const Icon = format === "audio" ? Headphones : format === "physical" || format === "bundle" ? BookOpen : FileText;
-        return <li key={format} className="flex items-center gap-2.5 text-sm font-semibold text-white"><Icon className="h-7 w-7 shrink-0 text-gold-300" aria-hidden="true" />{t(format)}</li>;
-      })}
-    </ul>
-  );
-}
-
 export function ShopDesktopExperience({ products, featuredProduct, faqItems = [], socialLinks, termsHref, logoUrl }: ShopDesktopExperienceProps) {
   const t = useTranslations("Shop.Desktop");
+  const bundle = useTranslations("Shop.Bundle");
   const header = useTranslations("Header");
   const [goal, setGoal] = useState<string | null>(null);
   const publishedProducts = products.filter(product => hasPublishedProductDescription(product.shortDescription));
   const featured = featuredProduct && hasPublishedProductDescription(featuredProduct.shortDescription) ? featuredProduct : publishedProducts.find(product => product.isFeatured) || publishedProducts[0];
-  const featuredPrice = featured ? displayPrice(featured) : undefined;
+  const featuredPrice = featured ? publicBookBundlePrice(featured) : undefined;
   const catalogOrder = Object.keys(bookCopy);
   const gridProducts = publishedProducts
     .filter((product, index) => product._id !== featured?._id && publishedProducts.findIndex((other) => other._id === product._id) === index)
@@ -125,11 +102,10 @@ export function ShopDesktopExperience({ products, featuredProduct, faqItems = []
               <p className="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-white">{category(featured)}</p>
               <h2 id="shop-featured-heading" className="mt-3 font-heading text-3xl font-bold leading-tight sm:text-4xl">{featured.title}</h2>
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-white lg:text-lg">{description(featured)}</p>
-              <div className="mt-6 w-full"><BookFormats product={featured} detailed /></div>
-              <div className="mt-6 flex w-full flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/25 pt-5">
-                {featuredPrice !== undefined && <p className="font-data text-4xl font-bold tabular-nums">{formatPrice(featuredPrice)}</p>}
-                {featuredPrice !== undefined && featured.slug !== CONSTRUCTION_BLUEPRINT_SLUG && <p className="border-l border-white/25 pl-5 text-sm leading-relaxed text-white">{t("featured.editionNote")}</p>}
-              </div>
+              {featuredPrice !== undefined && <div className="mt-6 w-full space-y-2 border-t border-white/25 pt-5">
+                <BookBundlePrice price={featuredPrice} className="font-data text-xl font-bold tabular-nums sm:text-2xl" />
+                <p className="text-sm leading-relaxed text-white">{bundle("contents")}</p>
+              </div>}
               <Button asChild unstyled><Link href={`/shop/${featured.slug}`} className="mt-5 inline-flex min-h-14 w-full max-w-xs items-center justify-center gap-5 rounded-xl bg-gold-300 px-6 py-3 text-lg font-semibold text-brand-950 hover:bg-gold-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">{t("actions.viewBook")}<ArrowRight className="h-6 w-6" aria-hidden="true" /></Link></Button>
             </div>
             {featured.slug === "the-s-corp-playbook" && <ul className="mx-6 mb-6 hidden gap-5 border-t border-white/25 pt-6 md:col-span-2 md:grid md:grid-cols-2 md:gap-x-8 xl:col-span-1 xl:m-0 xl:my-9 xl:mr-7 xl:grid-cols-1 xl:gap-0 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
@@ -161,7 +137,7 @@ export function ShopDesktopExperience({ products, featuredProduct, faqItems = []
         </div>
         <div id="shop-book-grid" className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {visibleProducts.map((product) => {
-            const price = displayPrice(product);
+            const price = publicBookBundlePrice(product);
             return (
             <Card asChild key={product._id} className="grid min-w-0 grid-cols-[6.25rem_minmax(0,1fr)] gap-4 rounded-md p-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-5 xl:grid-cols-[9rem_minmax(0,1fr)] xl:gap-5"><article>
               <div className="relative min-h-56 self-stretch">
@@ -171,9 +147,13 @@ export function ShopDesktopExperience({ products, featuredProduct, faqItems = []
                 <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-gold-900">{category(product)}</p>
                 <h3 className="mt-2 font-heading text-xl font-semibold leading-tight xl:text-[1.375rem]">{product.title}</h3>
                 <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-slate-600">{description(product)}</p>
-                <div className="mt-auto pt-5"><div className="border-t border-slate-200 pt-3"><BookFormats product={product} /></div></div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  {price !== undefined && <p className="font-data text-2xl font-bold tabular-nums">{formatPrice(price)}</p>}
+                <div className="mt-auto pt-5">
+                  {price !== undefined && <div className="space-y-1 border-t border-slate-200 pt-3">
+                    <BookBundlePrice price={price} className="font-data text-base font-bold tabular-nums" />
+                    <p className="text-sm leading-relaxed text-slate-700">{bundle("contents")}</p>
+                  </div>}
+                </div>
+                <div className="mt-3">
                   <Link href={`/shop/${product.slug}`} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded px-1 text-sm font-semibold text-brand-900 hover:text-gold-900 ${focus}`}>{t("actions.viewBook")}<ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Link>
                 </div>
               </div>

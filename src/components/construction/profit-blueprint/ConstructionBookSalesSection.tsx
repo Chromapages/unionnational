@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG } from "@/lib/shop/commerce";
+import { BOOK_BUNDLE_SHIPPING, CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, formatProductPrice } from "@/lib/shop/commerce";
 import { submitCheckout } from "@/lib/shop/checkout-client";
 import { Button } from "@/components/ui/Button";
 import { Alert, AlertDescription } from "@/components/ui/Alert";
 
 export function ConstructionBookSalesSection({ checkout }: { checkout?: { productId: string; editionId: string; editionLanguage?: "en" | "es" } }) {
     const t = useTranslations("ConstructionBlueprint");
+    const bundle = useTranslations("Shop.Bundle");
     const locale = useLocale();
     const [pending, setPending] = useState(false);
     const [failed, setFailed] = useState(false);
@@ -37,6 +38,7 @@ export function ConstructionBookSalesSection({ checkout }: { checkout?: { produc
     return (
         <div>
             <h2 className="text-2xl font-bold text-brand-900">{t("offerLine", { price: CONSTRUCTION_BLUEPRINT_PRICE })}</h2>
+            {!checkout && <p className="mt-2 text-sm font-semibold text-slate-700">{bundle("shipping", { shipping: formatProductPrice(BOOK_BUNDLE_SHIPPING) })}</p>}
             <p className="mt-3 text-slate-700">{t(checkout ? "offerShippingIncluded" : "offerUnavailable")}</p>
             {checkout?.editionLanguage && <p className="mt-2 text-sm text-slate-700">{new Intl.DisplayNames(locale, { type: "language" }).of(checkout.editionLanguage)}</p>}
             {checkout && <Button unstyled type="button" disabled={pending} onClick={buy} className="mt-4 block min-h-12 rounded-lg bg-brand-900 px-5 py-2 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 disabled:opacity-60">

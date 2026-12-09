@@ -12,6 +12,12 @@ export interface CommerceEditionLike {
 
 export const CONSTRUCTION_BLUEPRINT_SLUG = "the-money-making-blueprint-for-construction-companies";
 export const CONSTRUCTION_BLUEPRINT_PRICE = 29;
+export const BOOK_BUNDLE_SHIPPING = 5;
+
+export function publicBookBundlePrice(product: { format?: string | null; price?: number | null }) {
+    const { format, price } = product;
+    if (format === "bundle" && typeof price === "number" && Number.isFinite(price) && price > 0) return price;
+}
 
 export const storefrontBookCopyKeys: Record<string, string> = {
     "the-s-corp-playbook": "scorp", "the-3m-s-to-freedom": "growth",

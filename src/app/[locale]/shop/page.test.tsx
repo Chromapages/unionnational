@@ -43,9 +43,9 @@ describe("booking-only storefront boundaries", () => {
         renderToStaticMarkup(await ShopPage(params("es")));
         expect(mocks.header).toHaveBeenCalledWith({ bookingCta: true });
         const props = mocks.catalog.mock.calls[0][0];
-        expect(props).toMatchObject({ products: [{ title: product.title, editions: [], blueprintAvailable: false }], featuredProduct: { title: product.title, editions: [] } });
+        expect(props).toMatchObject({ products: [{ title: product.title }], featuredProduct: { title: product.title } });
         expect(props.faqItems).toHaveLength(3);
-        expect(JSON.stringify(props)).not.toMatch(/buyLink|stripePriceId|stripeProductId|provider\.example/);
+        expect(JSON.stringify(props)).not.toMatch(/editions|buyLink|stripePriceId|stripeProductId|provider\.example/);
     });
 
     it("does not serialize a CMS purchase CTA into the disabled shop header", async () => {
@@ -81,7 +81,7 @@ describe("booking-only storefront boundaries", () => {
         expect(mocks.header).toHaveBeenLastCalledWith({ bookingCta: false });
         const props = mocks.catalog.mock.calls[0][0];
         // Activation alone cannot publish an unverified CMS offer.
-        expect(props).toMatchObject({ products: [{ editions: [], blueprintAvailable: false }] });
+        expect(props.products[0]).not.toHaveProperty("editions");
         expect(props.faqItems).toHaveLength(5);
     });
 });

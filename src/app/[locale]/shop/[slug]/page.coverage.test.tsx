@@ -27,10 +27,14 @@ function approve(slug: string) {
         SANITY_PAYMENT_PRIVATE_CONFIRMED: "true", SANITY_PAYMENT_MIGRATION_CONFIRMED: "true",
         GHL_SHOP_PURCHASE_WEBHOOK_URL: "https://receiver.example.test/order", GHL_SHOP_FULFILLMENT_ALLOWED_HOSTS: "receiver.example.test",
         GHL_SHOP_FULFILLMENT_CONTRACT_CONFIRMED: "true", GHL_SHOP_FULFILLMENT_SECRET: "fixture-only-32-character-minimum-secret",
-        SHOP_VERIFIED_OFFERS: JSON.stringify([{ slug, editionId: "pdf", format: "digital", language: "en", unitAmount: 2900, stripeProductId: "prod_Fixture", stripePriceId: "price_Fixture" }]),
+        SHOP_VERIFIED_OFFERS: JSON.stringify([
+            { slug, editionId: "pdf", format: "digital", language: "en", unitAmount: 1900, stripeProductId: "prod_Pdf", stripePriceId: "price_Pdf" },
+            { slug, editionId: "bundle", format: "bundle", shipping: "included-us-ca", language: "en", unitAmount: 2900, stripeProductId: "prod_Fixture", stripePriceId: "price_Fixture" },
+        ]),
     })) vi.stubEnv(key, value);
 }
-const pdf = { _key: "pdf", name: "Digital PDF", format: "digital", language: "en", price: 29, stripeProductId: "prod_Fixture", stripePriceId: "price_Fixture" };
+const pdf = { _key: "pdf", name: "Digital PDF", format: "digital", language: "en", price: 19, stripeProductId: "prod_Pdf", stripePriceId: "price_Pdf" };
+const bundle = { _key: "bundle", name: "Complete Bundle", format: "bundle", language: "en", price: 29, stripeProductId: "prod_Fixture", stripePriceId: "price_Fixture" };
 
 describe("published product route contracts", () => {
     it.each(["en", "es"])("resolves a newly published slug at request time in %s", async locale => {
@@ -69,28 +73,28 @@ describe("published product route contracts", () => {
         renderToStaticMarkup(await Page(params("the-s-corp-playbook")));
         expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({ category: "Shop.Desktop.books.scorp.category", subtitle: mocks.copy }));
     });
-    it("deduplicates related books and emits a price only for a verified edition", async () => {
+    it("deduplicates related books and shows only a public bundle price", async () => {
         const slug = "the-s-corp-playbook";
         approve(slug);
-        const related = { _id: "related", title: "Valid related", slug, shortDescription: "Valid related description", price: 49, format: "physical", editions: [pdf] };
-        mocks.live.mockResolvedValue({ data: { ...product, relatedProducts: [null, { ...related, _id: product._id }, { ...related, _id: "badslug", slug: "undefined" }, { ...related, _id: "badcopy", shortDescription: "Coming soon" }, { ...related, _id: "invalidslug", slug: "/outside" }, related, related, { ...related, _id: "second", title: "Second related", slug: "other-related", editions: undefined }, { ...related, _id: "third" }] } });
+        const related = { _id: "related", title: "Valid related", slug, shortDescription: "Valid related description", price: 29, format: "bundle", editions: [pdf, bundle] };
+        mocks.live.mockResolvedValue({ data: { ...product, relatedProducts: [null, { ...related, _id: product._id }, { ...related, _id: "badslug", slug: "undefined" }, { ...related, _id: "badcopy", shortDescription: "Coming soon" }, { ...related, _id: "invalidslug", slug: "/outside" }, related, related, { ...related, _id: "second", title: "Second related", slug: "other-related", format: "digital", editions: [pdf] }, { ...related, _id: "third" }] } });
         const html = renderToStaticMarkup(await Page(params()));
         expect(html).toContain("Valid related");
         expect(html).toContain("Second related");
         expect(mocks.cards).toHaveBeenCalledTimes(2);
-        expect(mocks.cards.mock.calls[0][0]).toMatchObject({ price: 29, format: "Digital PDF", layout: "related", category: "Shop.Desktop.books.scorp.category" });
-        expect(mocks.cards.mock.calls[1][0]).toMatchObject({ price: undefined, format: undefined, shortDescription: "Valid related description" });
+        expect(mocks.cards.mock.calls[0][0]).toMatchObject({ bundlePrice: 29, layout: "related", category: "Shop.Desktop.books.scorp.category" });
+        expect(mocks.cards.mock.calls[1][0]).toMatchObject({ bundlePrice: undefined, shortDescription: "Valid related description" });
     });
-    it("publishes only approved offers and escapes structured-data markup", async () => {
+    it("publishes only approved bundle offers and escapes structured-data markup", async () => {
         const slug = "the-3m-s-to-freedom";
         approve(slug);
-        const editions = [{ name: "Hardcover", format: "physical", price: 49 }, pdf, { name: "Invalid", format: "digital", price: NaN }];
+        const editions = [{ name: "Hardcover", format: "physical", price: 49 }, pdf, bundle, { name: "Invalid", format: "digital", price: NaN }];
         mocks.live.mockResolvedValue({ data: { ...product, slug, title: "Safe </script> title", editions, samplePages: [{ url: "/fixture.png" }], videoUrl: "https://video.example.test/watch", author: { name: "Approved author" } } });
         const html = renderToStaticMarkup(await Page(params(slug, "es")));
         const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
         expect(json).not.toContain("</script>");
         expect(JSON.parse(json!).offers).toEqual([expect.objectContaining({ url: `https://unionnationaltax.com/es/shop/${slug}`, price: 29 })]);
         expect(mocks.overview).toHaveBeenCalledWith(expect.objectContaining({ growthGuide: true, summaryBullets: ["Shop.ProductPage.growthBullets.0", "Shop.ProductPage.growthBullets.1", "Shop.ProductPage.growthBullets.2"] }));
-        expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({ editions: [expect.objectContaining({ id: "pdf", language: "en" })], author: { name: "Approved author" }, videoUrl: "https://video.example.test/watch" }));
+        expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({ editions: [expect.objectContaining({ id: "bundle", language: "en" })], author: { name: "Approved author" }, videoUrl: "https://video.example.test/watch" }));
     });
 });

@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ShopDesktopExperience, type ShopDesktopProduct } from "./ShopDesktopExperience";
 
-vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}` }));
+vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: (namespace: string) => (key: string, values?: { price: string; shipping: string }) => values?.price && values?.shipping ? `${values.price} + ${values.shipping}` : `${namespace}.${key}` }));
 vi.mock("@/i18n/navigation", () => ({
     Link: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a>,
     usePathname: () => "/shop",
@@ -40,16 +40,14 @@ describe("ShopDesktopExperience proof", () => {
         expect(screen.getByRole("button", { name: "Shop.Desktop.goals.items.0.title" })).toBeDisabled();
         expect(screen.queryByRole("heading", { name: "Book hidden" })).toBeNull();
     });
-    it("renders only configured edition formats, actual selected price and approved footer destinations", () => {
+    it("renders the bundle price and shipping without listing standalone editions", () => {
         const editions = [{ name: "Digital PDF", format: "digital", price: 29, stripePriceId: "price_pdf" }, { name: "Audiobook", format: "audio", price: 27, stripePriceId: "price_audio" }, { name: "Hardcover", format: "physical", price: 49, stripePriceId: "price_print" }, { name: "Bundle", format: "bundle", price: 59, stripePriceId: "price_bundle" }, { name: "Not offered", format: "course", price: 0, stripePriceId: "price_unknown" }, { name: "Unconfigured", format: "audio", price: 0 }];
-        const featured = product("scorp", "the-s-corp-playbook", { imageUrl: "/images/fixture.png", editions });
+        const featured = product("scorp", "the-s-corp-playbook", { imageUrl: "/images/fixture.png", format: "bundle", price: 29, editions });
         const html = renderToStaticMarkup(<ShopDesktopExperience products={[featured, product("unknown", "new-book", { imageUrl: "/images/second.png", editions: [{ name: "Invalid", format: "audio", price: NaN, stripePriceId: "price_unavailable" }] })]} featuredProduct={featured} logoUrl="/images/logo.png" termsHref="/legal/approved" socialLinks={{ linkedin: "https://social.example.test/in/approved", youtube: "https://social.example.test/watch" }} />);
-        expect(html).toContain("Shop.Desktop.formats.digital");
-        expect(html).toContain("Shop.Desktop.formats.audio");
-        expect(html).toContain("Shop.Desktop.formats.physical");
-        expect(html).toContain("Shop.Desktop.formats.bundle");
-        expect(html).not.toContain("Shop.Desktop.formats.unknown");
-        expect(html).toContain("$29");
+        expect(html).not.toMatch(/Shop\.Desktop\.formats|\$27|\$49|\$59|price_pdf/);
+        expect(html).toContain("Shop.Bundle.contents");
+        expect(html).toContain("$29 + $5");
+        expect(html.match(/data-book-bundle-price/g)).toHaveLength(1);
         expect(html).toContain("/legal/approved");
         expect(html).toContain("https://social.example.test/in/approved");
         expect(html).not.toContain('aria-label="instagram"');
@@ -82,7 +80,7 @@ describe("ShopDesktopExperience proof", () => {
         const html = renderToStaticMarkup(<ShopDesktopExperience products={[...products, products[0], products[1]]} featuredProduct={products[0]} />);
         expect((html.match(/<article\b/g) || []).length).toBe(7);
         expect((html.match(/actions.viewBook/g) || []).length).toBe(7);
-        expect((html.match(/formats.pending/g) || []).length).toBe(1);
+        expect(html.match(/data-book-bundle-price/g)).toHaveLength(7);
         expect(html).not.toContain("type=\"search\"");
         expect(html).not.toContain("<select");
         expect(html).not.toContain("library.showAll");

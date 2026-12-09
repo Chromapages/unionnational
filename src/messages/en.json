@@ -2007,14 +2007,14 @@
         "offerFormat": "Full bundle: physical book, digital PDF and audio",
         "offerDetails": "View bundle details",
         "offerInquiry": "Ask about the bundle",
-        "offerUnavailable": "Online ordering is not available for this bundle. Contact us for availability, shipping and delivery details.",
+        "offerUnavailable": "Online ordering is not available for this bundle. Contact us for availability and delivery details.",
         "offerShippingIncluded": "Standard shipping to the U.S. and Canada is included. Enter your mailing address in secure checkout before you pay.",
         "offerFulfillment": "Standard shipping to the U.S. and Canada is included. After payment, Union National Tax ships the printed book. We send digital and audio access by email.",
         "offerBuy": "Buy the bundle — ${price} USD",
         "offerCheckoutStarting": "Opening secure checkout…",
         "offerCheckoutError": "Unable to open checkout. Try again or contact us about the bundle.",
         "offerShippingQuestion": "How will I receive the bundle?",
-        "offerShippingAnswer": "The bundle includes a physical book, digital PDF and audio. Contact us to confirm shipping costs, destinations and how the digital and audio editions will be delivered.",
+        "offerShippingAnswer": "The bundle includes a printed book, PDF, and audiobook. Contact us to confirm where we ship and how the PDF and audiobook are delivered.",
         "byline": "By Jason Astwood, EA · FSCP · LUTCF",
         "credentials": "IRS Enrolled Agent · Licensed in all 50 states"
     },
@@ -2029,6 +2029,11 @@
         "pageTitle": "Tax and Advisory by Industry"
     },
     "Shop": {
+        "Bundle": {
+            "price": "{price} bundle + {shipping} shipping",
+            "shipping": "+ {shipping} shipping",
+            "contents": "Printed book, PDF, and audiobook"
+        },
         "Page": {
             "fallbackHeroTitle": "Shop Our Resources",
             "fallbackHeroSubtitle": "Expert strategy to optimize your taxes and wealth.",
@@ -2200,15 +2205,15 @@
                     "answersTitle": "Common questions, clear answers.",
                     "answersBody": "Answers to help you choose a book and understand your order options.",
                     "items": [
-                        { "title": "Book formats", "body": "Compare the available editions." },
+                        { "title": "Book bundles", "body": "See what comes with each book." },
                         { "title": "Book recommendations", "body": "Choose around your business goals." },
                         { "title": "Order help", "body": "Confirm delivery and refund terms." }
                     ]
                 },
                 "items": [
                     {
-                        "question": "What formats are available?",
-                        "answer": "Available formats vary by book. Check the format list and edition options before choosing. The Retirement book’s formats still need confirmation."
+                        "question": "What comes with each bundle?",
+                        "answer": "Each bundle includes the printed book, PDF, and audiobook."
                     },
                     {
                         "question": "Which book should I start with?",

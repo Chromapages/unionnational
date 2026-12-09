@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import { formatProductPrice, hasPublishedProductDescription } from "@/lib/shop/commerce";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { BookBundlePrice } from "./BookBundlePrice";
 
 export interface ProductCardProps {
     title: string;
@@ -19,6 +20,7 @@ export interface ProductCardProps {
     imageUrl?: string | null;
     imageMetadata?: { lqip?: string } | null;
     price?: number;
+    bundlePrice?: number;
     compareAtPrice?: number;
     shortDescription: string;
     slug: string;
@@ -50,6 +52,7 @@ export function ProductCard({
     imageUrl,
     imageMetadata,
     price,
+    bundlePrice,
     compareAtPrice,
     shortDescription,
     slug,
@@ -138,7 +141,7 @@ export function ProductCard({
                     </p>
 
                     <div className={cn("mt-auto flex flex-wrap items-center justify-between gap-3 pt-4", !relatedLayout && "border-t border-slate-100")}>
-                        {price !== undefined && <div className="flex flex-col">
+                        {bundlePrice !== undefined ? <BookBundlePrice price={bundlePrice} className="font-data text-base font-bold tabular-nums text-brand-900" /> : price !== undefined && <div className="flex flex-col">
                             {compareAtPrice && compareAtPrice > price && (
                                 <span className="text-xs text-slate-700 line-through font-sans mb-0.5">
                                     {formatPrice(compareAtPrice)}

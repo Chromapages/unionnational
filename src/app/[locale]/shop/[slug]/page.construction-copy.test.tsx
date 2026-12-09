@@ -98,13 +98,12 @@ describe.each(["en", "es"] as const)("construction manuscript copy (%s)", locale
     });
 
     it("keeps other books on CMS overview copy and uses the construction description in related cards", async () => {
-        mocks.live.mockResolvedValue({ data: { ...structuredClone(product), slug: "another-book", relatedProducts: [{ ...product, _id: "related-construction" }] } });
+        mocks.live.mockResolvedValue({ data: { ...structuredClone(product), slug: "another-book", relatedProducts: [{ ...product, _id: "related-construction", format: "bundle", price: 29 }] } });
         const html = await renderPage("another-book");
         expect(html).toContain("Section 179 equipment depreciation");
         expect(html).toContain("Old tax planning");
         expect(mocks.card).toHaveBeenCalledWith(expect.objectContaining({
-            shortDescription: messages.Shop.Desktop.books.construction.description, price: 29,
-            format: `${messages.ConstructionBlueprint.offerFormat} · ${messages.ConstructionBlueprint.offerInquiry}`,
+            shortDescription: messages.Shop.Desktop.books.construction.description, bundlePrice: 29,
         }));
     });
 });

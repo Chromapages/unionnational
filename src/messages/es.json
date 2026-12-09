@@ -2015,14 +2015,14 @@
         "offerFormat": "Paquete completo: libro impreso, PDF digital y audio",
         "offerDetails": "Ver detalles del paquete",
         "offerInquiry": "Consultar sobre el paquete",
-        "offerUnavailable": "Este paquete no está disponible para compra en línea. Contáctenos para consultar la disponibilidad, el envío y la entrega.",
+        "offerUnavailable": "Este paquete no está disponible para compra en línea. Contáctenos para consultar la disponibilidad y la entrega.",
         "offerShippingIncluded": "El envío estándar a Estados Unidos y Canadá está incluido. Ingrese su dirección de envío en el pago seguro antes de pagar.",
         "offerFulfillment": "El envío estándar a Estados Unidos y Canadá está incluido. Después del pago, Union National Tax envía el libro impreso. Le enviamos por correo electrónico el acceso al PDF y al audio.",
         "offerBuy": "Comprar el paquete — ${price} USD",
         "offerCheckoutStarting": "Abriendo el pago seguro…",
         "offerCheckoutError": "No se pudo abrir el pago. Inténtelo de nuevo o contáctenos para consultar sobre el paquete.",
         "offerShippingQuestion": "¿Cómo recibiré el paquete?",
-        "offerShippingAnswer": "El paquete incluye un libro impreso, un PDF digital y audio. Contáctenos para confirmar los costos y destinos de envío y cómo se entregarán las ediciones digital y en audio.",
+        "offerShippingAnswer": "El paquete incluye un libro impreso, un PDF y un audiolibro. Contáctenos para confirmar los destinos de envío y cómo se entregan el PDF y el audiolibro.",
         "byline": "Por Jason Astwood, EA · FSCP · LUTCF",
         "credentials": "Agente Inscrito ante el IRS · Con licencia en los 50 estados"
     },
@@ -2037,6 +2037,11 @@
         "pageTitle": "Impuestos y asesoría por industria"
     },
     "Shop": {
+        "Bundle": {
+            "price": "Paquete de {price} + {shipping} de envío",
+            "shipping": "+ {shipping} de envío",
+            "contents": "Libro impreso, PDF y audiolibro"
+        },
         "Page": {
             "fallbackHeroTitle": "Explore nuestros recursos",
             "fallbackHeroSubtitle": "Estrategias de expertos para sus impuestos y su patrimonio.",
@@ -2208,15 +2213,15 @@
                     "answersTitle": "Preguntas comunes, respuestas claras.",
                     "answersBody": "Respuestas para ayudarle a elegir un libro y comprender las opciones de su pedido.",
                     "items": [
-                        { "title": "Formatos de libros", "body": "Compare las ediciones disponibles." },
+                        { "title": "Paquetes de libros", "body": "Vea qué incluye cada libro." },
                         { "title": "Recomendaciones", "body": "Elija según sus objetivos empresariales." },
                         { "title": "Ayuda con pedidos", "body": "Confirme entregas y condiciones de reembolso." }
                     ]
                 },
                 "items": [
                     {
-                        "question": "¿Qué formatos están disponibles?",
-                        "answer": "Los formatos disponibles varían según el libro. Revise la lista de formatos y las opciones de edición antes de elegir. Los formatos del libro sobre jubilación aún necesitan confirmación."
+                        "question": "¿Qué incluye cada paquete?",
+                        "answer": "Cada paquete incluye el libro impreso, un PDF y un audiolibro."
                     },
                     {
                         "question": "¿Con qué libro debo empezar?",

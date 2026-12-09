@@ -9,8 +9,6 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { urlFor } from "@/sanity/lib/image";
 import { ShopDesktopExperience, type ShopDesktopProduct } from "@/components/shop/ShopDesktopExperience";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
-import { approvedShopOffers, verifiedBookEditions } from "@/lib/shop/verified-offers";
-import { blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
 
 export const revalidate = 60; // Revalidate every minute
@@ -80,11 +78,9 @@ export default async function ShopPage(props: { params: Promise<{ locale: string
         getCachedLegalPages(locale as "en" | "es").catch(() => []),
     ]);
     const termsSlug = legalPages?.find((page) => page.pageType === "terms")?.slug;
-    const approvals = approvedShopOffers();
     function project(product: ShopDesktopProduct): ShopDesktopProduct {
         const { _id, title, slug, imageUrl, imageMetadata, shortDescription, format, price, isFeatured, category, badge, rating } = product;
-        return { _id, title, slug, imageUrl, imageMetadata, shortDescription, format, price, isFeatured, category, badge, rating,
-            editions: verifiedBookEditions(product, locale, approvals), blueprintAvailable: !!blueprintCheckoutOffer(product, locale) };
+        return { _id, title, slug, imageUrl, imageMetadata, shortDescription, format, price, isFeatured, category, badge, rating };
     }
     const typedProducts: ShopDesktopProduct[] = (products || [])
         .filter((product: ShopDesktopProduct) => product.slug !== "the-retirement-crisis-in-america").map(project);

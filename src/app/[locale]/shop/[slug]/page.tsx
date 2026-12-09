@@ -13,11 +13,10 @@ import { BookOverview } from "@/components/shop/BookOverview";
 import { Link } from "@/i18n/navigation";
 import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
-import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, getDefaultProductEdition, hasPublishedProductDescription, storefrontBookCopyKeys } from "@/lib/shop/commerce";
+import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, hasPublishedProductDescription, publicBookBundlePrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
 import { blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
 import { approvedShopOffers, verifiedBookEditions } from "@/lib/shop/verified-offers";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
-import type { ProductEdition } from "@/lib/shop/types";
 import { Button } from "@/components/ui/Button";
 
 export const revalidate = 60;
@@ -34,7 +33,6 @@ interface RelatedProductCardData {
     rating?: number;
     shortDescription: string;
     format: string;
-    editions?: ProductEdition[];
     category?: string;
 }
 
@@ -88,10 +86,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ).slice(0, 2);
     const isBlueprint = slug === CONSTRUCTION_BLUEPRINT_SLUG;
     const blueprintCheckout = isBlueprint ? blueprintCheckoutOffer(product, locale) : undefined;
-    const blueprint = isBlueprint || related.some((book: RelatedProductCardData) => book.slug === CONSTRUCTION_BLUEPRINT_SLUG)
-        ? await getTranslations({ locale, namespace: "ConstructionBlueprint" }) : null;
+    const blueprint = isBlueprint ? await getTranslations({ locale, namespace: "ConstructionBlueprint" }) : null;
     const approvals = approvedShopOffers();
-    const editions = isBlueprint ? [] : verifiedBookEditions(product, locale, approvals);
+    const editions = isBlueprint ? [] : verifiedBookEditions(product, locale, approvals).filter(edition => edition.format === "bundle");
     const offers = isBlueprint && blueprint ? [{
         "@type": "Offer", name: blueprint("offerFormat"), priceCurrency: "USD", price: CONSTRUCTION_BLUEPRINT_PRICE,
         availability: blueprintCheckout ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -114,7 +111,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <ProductHero key={product._id} id={product._id} slug={product.slug} title={product.title} subtitle={promise}
                 image={product.imageUrl} imageMetadata={product.imageMetadata} samplePages={product.samplePages || []}
                 category={key ? catalog("books." + key + ".category") : product.category}
-                author={product.author} editions={editions}
+                author={product.author} editions={editions} bundlePrice={publicBookBundlePrice(product)}
                 blueprintCheckout={blueprintCheckout}
                 videoUrl={product.videoUrl} videoFileUrl={product.videoFileUrl} videoThumbnail={product.videoThumbnail} />
             <BookOverview growthGuide={slug === "the-3m-s-to-freedom"} features={constructionOverview?.features ?? product.features} learningObjectives={constructionOverview?.learningObjectives ?? product.learningObjectives}
@@ -127,15 +124,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         <p className="mt-3 text-base leading-relaxed text-slate-700 sm:text-xl">{copy("related.intro")}</p>
                         <div data-related-books className="mt-6 grid items-stretch gap-5 sm:grid-cols-2">
                             {related.map((book: RelatedProductCardData) => {
-                                const bundleOnly = book.slug === CONSTRUCTION_BLUEPRINT_SLUG && blueprint;
-                                const edition = bundleOnly ? undefined : getDefaultProductEdition(verifiedBookEditions(book, locale, approvals));
                                 const relatedKey = storefrontBookCopyKeys[book.slug];
                                 const description = relatedKey ? catalog("books." + relatedKey + ".description") : book.shortDescription;
                                 return <ProductCard key={book._id} title={book.title} slug={book.slug} imageUrl={book.imageUrl} imageMetadata={book.imageMetadata}
                                     badge={book.badge} rating={book.rating} layout="related"
-                                    price={bundleOnly ? CONSTRUCTION_BLUEPRINT_PRICE : edition?.price}
-                                    format={bundleOnly ? `${bundleOnly("offerFormat")}${blueprintCheckoutOffer(book, locale) ? "" : ` · ${bundleOnly("offerInquiry")}`}` : edition?.name}
-                                    compareAtPrice={undefined}
+                                    bundlePrice={publicBookBundlePrice(book)}
                                     category={relatedKey ? catalog("books." + relatedKey + ".category") : book.category}
                                     shortDescription={hasPublishedProductDescription(description) ? description : book.shortDescription} />;
                             })}
