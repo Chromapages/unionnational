@@ -165,22 +165,24 @@ describe("request-time CMS routes", () => {
         expect(await teamMetadata(params("es"))).toMatchObject({ openGraph: { images: ["https://cdn.example.test/social.png"] } });
     });
     it("filters retired shop offers, uses approved FAQ copy and preserves legal navigation", async () => {
-        const product = { _id: "book", slug: "new-guide", title: "Guide", editions: [] };
-        const retired = { ...product, _id: "retired", slug: "the-retirement-crisis-in-america" };
+        const product = { _id: "book", slug: "new-guide", title: "Guide", format: "bundle", price: 29 };
+        const catalogRecord = { ...product, editions: [{ name: "PDF", format: "digital", price: 19 }] };
+        const retired = { ...catalogRecord, _id: "retired", slug: "the-retirement-crisis-in-america" };
         const data = new Map<string, unknown>([
-            [ALL_PRODUCTS_QUERY, [retired, product]], [SHOP_PAGE_QUERY, { featuredProduct: retired, faq: [{ question: "Stale", answer: "Wrong promise" }] }],
+            [ALL_PRODUCTS_QUERY, [retired, catalogRecord]], [SHOP_PAGE_QUERY, { featuredProduct: retired, faq: [{ question: "Stale", answer: "Wrong promise" }] }],
             [SITE_SETTINGS_QUERY, { logoAlt: { asset: { url: "/logo.svg" } }, socialLinks: { linkedin: "https://example.test" } }],
         ]);
         mocks.fetch.mockImplementation(async ({ query }) => ({ data: data.get(query) }));
         mocks.legalPages.mockResolvedValue([{ pageType: "terms", slug: "terms-of-sale" }]);
         renderToStaticMarkup(await ShopPage(params("es")));
         const props = mocks.shop.mock.calls[0][0];
-        expect(props).toMatchObject({ products: [{ ...product, blueprintAvailable: false }], featuredProduct: undefined, termsHref: "/legal/terms-of-sale", logoUrl: "/logo.svg" });
+        expect(props).toMatchObject({ products: [product], featuredProduct: undefined, termsHref: "/legal/terms-of-sale", logoUrl: "/logo.svg" });
+        expect(props.products[0]).not.toHaveProperty("editions");
         expect(props.faqItems).toHaveLength(3);
         expect(props.faqItems[0]).toEqual({ question: "es.Shop.Desktop.faq.items.0.question", answer: "es.Shop.Desktop.faq.items.0.answer" });
-        data.set(SHOP_PAGE_QUERY, { featuredProduct: product });
+        data.set(SHOP_PAGE_QUERY, { featuredProduct: catalogRecord });
         renderToStaticMarkup(await ShopPage(params("en")));
-        expect(mocks.shop).toHaveBeenLastCalledWith(expect.objectContaining({ featuredProduct: { ...product, blueprintAvailable: false } }));
+        expect(mocks.shop).toHaveBeenLastCalledWith(expect.objectContaining({ featuredProduct: expect.objectContaining(product) }));
     });
     it("keeps shop navigation renderable when optional CMS collections fail", async () => {
         mocks.fetch.mockRejectedValue(new Error("CMS unavailable"));
