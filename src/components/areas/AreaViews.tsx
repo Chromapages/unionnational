@@ -7,6 +7,7 @@ import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import type { Office } from "@/lib/office";
 import { areaPath, directoryPath, type Area } from "@/lib/areas";
 import { BOOKING_ROUTE } from "@/lib/booking";
+import { ServiceAreaMap } from "./ServiceAreaMap";
 
 const services = [
     ["tax-planning", "Tax planning", "Planificación fiscal", "Plan for taxes before year-end.", "Planifica tus impuestos antes del cierre del año."],
@@ -30,7 +31,7 @@ function AreaLinks({ areas }: { areas: Area[] }) {
     );
 }
 
-export function AreaDirectory({ locale, areas }: { locale: Area["locale"]; areas: Area[] }) {
+export function AreaDirectory({ locale, areas, office }: { locale: Area["locale"]; areas: Area[]; office: Office }) {
     const es = locale === "es";
     const counties = new Map<string, Area[]>();
     for (const area of areas) {
@@ -52,13 +53,23 @@ export function AreaDirectory({ locale, areas }: { locale: Area["locale"]; areas
                     </p>
                 </ServicePageContainer>
             </section>
-            <ServicePageContainer className="divide-y divide-brand-100 py-6">
-                {Array.from(counties, ([county, members]) => (
-                    <section key={county} className="grid gap-3 py-8 md:grid-cols-[1fr_2fr]">
-                        <h2 className={heading}>{county}</h2>
-                        <AreaLinks areas={members} />
+            <ServicePageContainer className="grid items-start gap-6 py-8 lg:grid-cols-[minmax(0,2fr)_3fr]">
+                <ServiceAreaMap locale={locale} counties={[...counties.keys()]} />
+                <div className="lg:col-end-3">
+                    {Array.from(counties, ([county, members], index) => (
+                        <section key={county} id={`county-${index}`} tabIndex={-1}
+                            className="scroll-mt-32 rounded-xl p-5 target:bg-gold-50 target:ring-2 target:ring-gold-600">
+                            <h2 className={heading}>{county}</h2>
+                            <AreaLinks areas={members} />
+                        </section>
+                    ))}
+                    <section id="orem-office" tabIndex={-1} className="scroll-mt-32 rounded-xl bg-brand-50 p-5 target:ring-2 target:ring-gold-600">
+                        <h2 className={heading}>{es ? "Nuestra única oficina está en Orem" : "Our only office is in Orem"}</h2>
+                        <address className="mt-3 not-italic">{office.address}</address>
+                        <p>{office.hours}</p>
+                        <a className={textLink} href={office.phoneHref}>{office.phone}</a>
                     </section>
-                ))}
+                </div>
             </ServicePageContainer>
         </>
     );

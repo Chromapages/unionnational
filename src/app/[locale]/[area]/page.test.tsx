@@ -31,7 +31,7 @@ const en: Area = {
     faqs: [{ question: "Where?", answer: "Orem" }],
 };
 const es: Area = {
-    ...en, locale: "es", slug: "servicios-de-impuestos-lehi", title: "Impuestos en Lehi",
+    ...en, locale: "es", county: "Condado de Utah", slug: "servicios-de-impuestos-lehi", title: "Impuestos en Lehi",
     description: "Ayuda fiscal", heading: "Ayuda fiscal en Lehi",
 };
 const provo = { ...en, key: "provo", name: "Provo", slug: "tax-services-provo", nearby: [] };
@@ -119,7 +119,12 @@ describe("localized service areas", () => {
         });
         render(await AreaPage(request));
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title);
-        expect(screen.getAllByRole("heading", { name: "Utah County" })).toHaveLength(1);
+        const county = locale === "es" ? "Condado de Utah" : "Utah County";
+        const heading = screen.getByRole("heading", { name: county });
+        expect(screen.getByRole("link", { name: county })).toHaveAttribute("href", "#" + heading.parentElement!.id);
+        expect(screen.queryByRole("link", { name: /Salt Lake/ })).toBeNull();
+        expect(screen.getByRole("link", { name: /Orem/ })).toHaveAttribute("href", "#orem-office");
+        expect(document.getElementById("orem-office")).toHaveTextContent(defaultOffice(locale).address);
         expect(screen.getByText("Lehi")).toHaveAttribute("href", languages[locale]);
         if (locale === "en") expect(screen.getByText("Provo")).toHaveAttribute("href", "/en/tax-services-provo");
         else expect(screen.queryByText("Provo")).toBeNull();

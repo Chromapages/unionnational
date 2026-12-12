@@ -42,18 +42,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AreaPage({ params }: Props) {
     const { locale, areas, area, languages } = await resolveArea(params);
-    const office = area ? await getOffice(locale) : null;
+    const office = await getOffice(locale);
     const alternate = languages[locale === "en" ? "es" : "en"];
     return (
         <>
-            {area && office && <JsonLd siteSettings={{ areaServed: [area.name] }}
+            {area && <JsonLd siteSettings={{ areaServed: [area.name] }}
                 contactSettings={{ officeAddress: office.officeAddress, contactPhone: office.phoneHref.slice(4), contactEmail: office.email, seo: { metaDescription: area.description } }} />}
             <AreaLanguage alternate={alternate ?? null}><HeaderWrapper /></AreaLanguage>
             <main id="main-content" tabIndex={-1}>
                 {previewAreas && <p className="bg-amber-100 px-5 py-3 text-center font-semibold text-brand-900">
                     {locale === "es" ? "Vista previa privada. Texto pendiente de aprobación." : "Private preview. Copy pending approval."}
                 </p>}
-                {area && office ? <AreaDetail area={area} areas={areas} office={office} /> : <AreaDirectory locale={locale} areas={areas} />}
+                {area ? <AreaDetail area={area} areas={areas} office={office} /> : <AreaDirectory locale={locale} areas={areas} office={office} />}
             </main>
             <Footer />
         </>
