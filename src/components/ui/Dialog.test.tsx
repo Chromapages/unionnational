@@ -29,7 +29,7 @@ describe("site dialog consumers", () => {
     it("returns focus to the Spanish profile opener when clearing the selected member unmounts the dialog", async () => {
         const user = userEvent.setup();
         render(<NextIntlClientProvider locale="es" messages={messages} timeZone="UTC">
-            <TooltipProvider><TeamGrid members={[member]} title="Nuestro equipo" subtitle="Conozca al equipo" /></TooltipProvider>
+            <TooltipProvider><TeamGrid officeEmail="hello@example.test" members={[member]} title="Nuestro equipo" subtitle="Conozca al equipo" /></TooltipProvider>
         </NextIntlClientProvider>);
         const opener = screen.getByRole("button", { name: /perfil.*Ana/i });
         await user.click(opener);

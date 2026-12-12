@@ -130,6 +130,7 @@ describe("request-time CMS routes", () => {
         mocks.fetch.mockImplementation(async ({ query }) => ({ data: data.get(query) }));
         renderToStaticMarkup(await ResourcesPage(params("es")));
         expect(mocks.resources).toHaveBeenCalledWith({
+            officeEmail: "hello@unionnationaltax.com",
             blogPosts: [{ _id: "post", title: "Article", _type: "blogPost" }],
             playbooks: [{ _id: "book", title: "Guide", _type: "playbook" }],
             showBlogPosts: false, showPlaybooks: true,
@@ -138,7 +139,7 @@ describe("request-time CMS routes", () => {
     });
     it("handles empty resource collections and unavailable metadata", async () => {
         renderToStaticMarkup(await ResourcesPage(params("en")));
-        expect(mocks.resources).toHaveBeenCalledWith({ blogPosts: [], playbooks: [], showBlogPosts: true, showPlaybooks: true });
+        expect(mocks.resources).toHaveBeenCalledWith({ officeEmail: "hello@unionnationaltax.com", blogPosts: [], playbooks: [], showBlogPosts: true, showPlaybooks: true });
         mocks.fetch.mockRejectedValue(new Error("CMS unavailable"));
         expect(await resourcesMetadata(params("en"))).toMatchObject({ description: expect.stringContaining("Tax and business"), alternates: { canonical: "https://unionnationaltax.com/en/resources" } });
     });

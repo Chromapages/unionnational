@@ -8,7 +8,7 @@ import es from "@/messages/es.json";
 
 const currentLocale = vi.hoisted(() => ({ value: "en" }));
 vi.mock("@/sanity/lib/live", () => ({ sanityFetch: async () => ({ data: [] }) }));
-vi.mock("@/sanity/lib/queries", () => ({ FAQ_QUERY: "faq" }));
+vi.mock("@/sanity/lib/queries", () => ({ FAQ_QUERY: "faq", SITE_SETTINGS_QUERY: "site", CONTACT_SETTINGS_QUERY: "contact" }));
 vi.mock("next-intl/server", () => ({
     getLocale: async () => currentLocale.value,
     getTranslations: async ({ locale }: { locale: string }) => createTranslator({ locale, messages: locale === "es" ? es : en, namespace: "FAQPage" }),

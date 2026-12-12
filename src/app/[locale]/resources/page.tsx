@@ -1,3 +1,4 @@
+import { getOffice } from "@/sanity/lib/getOffice";
 import { sanityFetch } from "@/sanity/lib/live";
 import { RESOURCES_PAGE_QUERY, RESOURCES_PLAYBOOKS_QUERY, RESOURCES_BLOG_POSTS_QUERY } from "@/sanity/lib/queries";
 import { ResourcesDesktopExperience } from "@/components/resources/ResourcesDesktopExperience";
@@ -28,17 +29,20 @@ export default async function ResourcesPage(props: { params: Promise<{ locale: s
     const [
         { data: pageData },
         { data: playbooks },
-        { data: blogPosts }
+        { data: blogPosts },
+        { email },
     ] = await Promise.all([
         sanityFetch({ query: RESOURCES_PAGE_QUERY, params: { locale } }),
         sanityFetch({ query: RESOURCES_PLAYBOOKS_QUERY, params: { locale } }),
         sanityFetch({ query: RESOURCES_BLOG_POSTS_QUERY, params: { locale } }),
+        getOffice(locale === "es" ? "es" : "en"),
     ]);
 
     return (
         <main id="main-content" tabIndex={-1} className="bg-surface xl:bg-[#06342f] min-h-screen">
             <HeaderWrapper />
                 <ResourcesDesktopExperience
+                    officeEmail={email}
                     blogPosts={(blogPosts || []).map((post: Omit<DesktopResource, "_type">) => ({ ...post, _type: "blogPost" as const }))}
                     playbooks={(playbooks || []).map((playbook: Omit<DesktopResource, "_type">) => ({ ...playbook, _type: "playbook" as const }))}
                     showBlogPosts={pageData?.showBlogPosts ?? true}

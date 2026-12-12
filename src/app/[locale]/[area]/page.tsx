@@ -5,7 +5,8 @@ import { AreaDetail, AreaDirectory } from "@/components/areas/AreaViews";
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { areaLanguages, areaOffice, directorySlug, isAreaSlug, officeAddress } from "@/lib/areas";
+import { areaLanguages, directorySlug, isAreaSlug } from "@/lib/areas";
+import { getOffice } from "@/sanity/lib/getOffice";
 import { getAreas, previewAreas } from "@/sanity/lib/serviceAreas";
 
 type Props = { params: Promise<{ locale: string; area: string }> };
@@ -41,17 +42,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AreaPage({ params }: Props) {
     const { locale, areas, area, languages } = await resolveArea(params);
+    const office = area ? await getOffice(locale) : null;
     const alternate = languages[locale === "en" ? "es" : "en"];
     return (
         <>
-            {area && <JsonLd siteSettings={{ areaServed: [area.name], address: officeAddress, phone: areaOffice.phone }}
-                contactSettings={{ seo: { metaDescription: area.description } }} />}
+            {area && office && <JsonLd siteSettings={{ areaServed: [area.name] }}
+                contactSettings={{ officeAddress: office.officeAddress, contactPhone: office.phoneHref.slice(4), contactEmail: office.email, seo: { metaDescription: area.description } }} />}
             <AreaLanguage alternate={alternate ?? null}><HeaderWrapper /></AreaLanguage>
             <main id="main-content" tabIndex={-1}>
                 {previewAreas && <p className="bg-amber-100 px-5 py-3 text-center font-semibold text-brand-900">
                     {locale === "es" ? "Vista previa privada. Texto pendiente de aprobación." : "Private preview. Copy pending approval."}
                 </p>}
-                {area ? <AreaDetail area={area} areas={areas} /> : <AreaDirectory locale={locale} areas={areas} />}
+                {area && office ? <AreaDetail area={area} areas={areas} office={office} /> : <AreaDirectory locale={locale} areas={areas} />}
             </main>
             <Footer />
         </>

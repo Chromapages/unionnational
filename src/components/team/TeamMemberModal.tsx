@@ -9,12 +9,13 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/Tooltip";
 
 interface TeamMemberModalProps {
+    officeEmail: string;
     member: TeamMember | null;
     isOpen: boolean;
     onClose: () => void;
 }
 
-export function TeamMemberModal({ member, isOpen, onClose }: TeamMemberModalProps) {
+export function TeamMemberModal({ officeEmail, member, isOpen, onClose }: TeamMemberModalProps) {
     const t = useTranslations("TeamPage");
     if (!member) return null;
     const credentials = memberCredentials(member);
@@ -83,7 +84,7 @@ export function TeamMemberModal({ member, isOpen, onClose }: TeamMemberModalProp
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <a
-                                            href={`mailto:hello@unionnationaltax.com?subject=Inquiry for ${member.name}`}
+                                            href={`mailto:${officeEmail}?subject=${encodeURIComponent(`Inquiry for ${member.name}`)}`}
                                             className="flex size-11 items-center justify-center rounded-full bg-brand-50 text-brand-900 transition-all hover:bg-brand-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"
                                             aria-label={t("profileContact")}
                                         >

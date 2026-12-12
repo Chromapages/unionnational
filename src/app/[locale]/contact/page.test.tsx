@@ -56,3 +56,18 @@ it.each(["en", "es"])("uses owner-approved contact details and matching JSON-LD 
     });
     expect(container.innerHTML).not.toMatch(/555-5555|123-4567|New York|wrong@example.test|2 hours/);
 });
+
+it("uses verified office details in contact links and structured data", async () => {
+    fetchMock.mockImplementation(({ query }) => Promise.resolve({ data: query === "settings" ? {
+        contactDetailsVerified: true, phone: "(801) 555-0100", email: "office@example.org",
+        address: { street: "123 Example St", city: "Orem", state: "UT", zip: "84057" },
+    } : query === "faq" ? [] : {} }));
+    const page = await ContactPage({ params: Promise.resolve({ locale: "en" }) });
+    const { container } = render(<NextIntlClientProvider locale="en" messages={en}>{page}</NextIntlClientProvider>);
+    expect(container.querySelectorAll('a[href="tel:+18015550100"]')).toHaveLength(2);
+    expect(container.querySelectorAll('a[href="mailto:office@example.org"]')).toHaveLength(2);
+    expect(screen.getByText("123 Example St, Orem, UT 84057")).toBeInTheDocument();
+    expect(JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!)).toMatchObject({
+        telephone: "+18015550100", email: "office@example.org", address: { streetAddress: "123 Example St" },
+    });
+});

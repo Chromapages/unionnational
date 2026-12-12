@@ -12,12 +12,13 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 
 interface TeamGridProps {
+    officeEmail: string;
     members: TeamMember[];
     title: string;
     subtitle: string;
 }
 
-export function TeamGrid({ members, title, subtitle }: TeamGridProps) {
+export function TeamGrid({ officeEmail, members, title, subtitle }: TeamGridProps) {
     const t = useTranslations("TeamPage.directory");
     const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
     const [group, setGroup] = useState<TeamGroup>("all");
@@ -73,6 +74,7 @@ export function TeamGrid({ members, title, subtitle }: TeamGridProps) {
             </div>
 
             <TeamMemberModal
+                officeEmail={officeEmail}
                 member={selectedMember}
                 isOpen={!!selectedMember}
                 onClose={closeProfile}

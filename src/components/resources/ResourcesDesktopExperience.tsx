@@ -62,7 +62,8 @@ function imageFor(resource: Resource) {
   return resource._type === "playbook" ? resource.coverImage?.asset?.url : undefined;
 }
 
-export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts, showPlaybooks }: {
+export function ResourcesDesktopExperience({ officeEmail, blogPosts, playbooks, showBlogPosts, showPlaybooks }: {
+  officeEmail: string;
   blogPosts: Resource[]; playbooks: Resource[]; showBlogPosts: boolean; showPlaybooks: boolean;
 }) {
   const locale = useLocale();
@@ -85,7 +86,7 @@ export function ResourcesDesktopExperience({ blogPosts, playbooks, showBlogPosts
   const requestUpdates = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const email = new FormData(event.currentTarget).get("email")?.toString().trim();
-    if (email) window.location.href = `mailto:hello@unionnationaltax.com?subject=${encodeURIComponent("Resource updates request")}&body=${encodeURIComponent(`Please send resource updates to ${email}.`)}`;
+    if (email) window.location.href = `mailto:${officeEmail}?subject=${encodeURIComponent("Resource updates request")}&body=${encodeURIComponent(`Please send resource updates to ${email}.`)}`;
   };
   const categoryFor = (resource: Resource) => resource.categories?.find(category => category && category.slug !== "tips-and-tricks")?.title || (resource._type === "playbook" ? t.guide : t.article);
   const metadata = (resource: Resource, light = false) => {

@@ -25,13 +25,6 @@ export const areaSchema = z.object({
 export type Area = z.infer<typeof areaSchema>;
 type Locale = Area["locale"];
 
-export const officeAddress = { street: "285 E 950 S", city: "Orem", state: "UT", zip: "84058" };
-export const areaOffice = {
-    address: `${officeAddress.street}, ${officeAddress.city}, ${officeAddress.state} ${officeAddress.zip}`,
-    phone: "(385) 425-5410",
-    phoneHref: "tel:+13854255410",
-};
-
 export function isAreaSlug(locale: Locale, slug: string) {
     return slug.startsWith(locale === "es" ? "servicios-de-impuestos-" : "tax-services-");
 }

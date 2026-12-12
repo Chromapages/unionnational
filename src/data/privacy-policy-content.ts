@@ -1182,7 +1182,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "Physical Address: 287 E 950 S, Orem, UT 84058"
+                    text: "Physical Address: 285 E 950 S, Orem, UT 84058"
                 }
             ]
         },

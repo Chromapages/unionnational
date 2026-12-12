@@ -5,6 +5,7 @@ import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { TeamHero } from "@/components/team/TeamHero";
 import { FounderSpotlight } from "@/components/team/FounderSpotlight";
+import { resolveOffice } from "@/lib/office";
 import { TeamGrid } from "@/components/team/TeamGrid";
 import { FinalBookingCTA } from "@/components/home/FinalBookingCTA";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -53,7 +54,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
         <main id="main-content" tabIndex={-1}>
             <TeamHero badge={directory("eyebrow")} title={directory("heroTitle")} subtitle={directory("heroSubtitle")} />
             <FounderSpotlight founder={founder} approvedTitle={typeof about?.approvedFounderTitle === "string" ? about.approvedFounderTitle : undefined} />
-            <TeamGrid members={directoryMembers} title={directory("rosterTitle")} subtitle={directory("rosterSubtitle")} />
+            <TeamGrid officeEmail={resolveOffice(locale === "es" ? "es" : "en", siteSettings).email} members={directoryMembers} title={directory("rosterTitle")} subtitle={directory("rosterSubtitle")} />
             <div className="homepage-rhythm"><FinalBookingCTA id="team-next-step" placement="team_final_cta" label={header("bookCall")} /></div>
         </main>
         <Footer bookingCta />

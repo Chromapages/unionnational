@@ -22,7 +22,7 @@ const posts: Resource[] = Array.from({ length: 13 }, (_, i) => ({
 const books: Resource[] = [{ _id: "book", _type: "playbook", slug: "llc-vs-s-corp-vs-c-corp-real-tax-impact-2026",
     title: "Entity guide", description: "Choose a structure", coverImage: { asset: { url: "/guide.jpg" } },
     categories: [{ title: "Entity planning", slug: "s-corp-guide" }] }];
-const props = { blogPosts: posts, playbooks: books, showBlogPosts: true, showPlaybooks: true };
+const props = { officeEmail: "updates@example.test", blogPosts: posts, playbooks: books, showBlogPosts: true, showPlaybooks: true };
 describe("resource discovery", () => {
     it("paginates, sorts, searches, and moves keyboard focus to the result count", async () => {
         const view = render(<ResourcesDesktopExperience {...props} />);
@@ -88,7 +88,7 @@ describe("resource discovery", () => {
         expect(location.href).toBe("");
         fireEvent.change(email, { target: { value: "reader+tax@example.test" } });
         fireEvent.submit(email.closest("form")!);
-        expect(location.href).toBe("mailto:hello@unionnationaltax.com?subject=Resource%20updates%20request&body=Please%20send%20resource%20updates%20to%20reader%2Btax%40example.test.");
+        expect(location.href).toBe("mailto:updates@example.test?subject=Resource%20updates%20request&body=Please%20send%20resource%20updates%20to%20reader%2Btax%40example.test.");
     });
 });
 describe("interactive tool chooser", () => {

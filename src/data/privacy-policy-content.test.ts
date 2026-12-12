@@ -21,7 +21,7 @@ describe("Spanish privacy fallback clause parity", () => {
 
     it("retains contact facts, opt-out command and template disclaimer", () => {
         expect(PRIVACY_POLICY_ES_TEXT.block28).toContain("hello@unionnationaltax.com");
-        expect(PRIVACY_POLICY_ES_TEXT.block29).toContain("287 E 950 S, Orem, UT 84058");
+        expect(PRIVACY_POLICY_ES_TEXT.block29).toContain("285 E 950 S, Orem, UT 84058");
         expect(PRIVACY_POLICY_ES_TEXT.block9).toContain("STOP");
         expect(PRIVACY_POLICY_ES_TEXT.disclaimer).toContain("no constituye asesoramiento legal");
         expect(es.body.at(-1)?.children[0]).toHaveProperty("marks", ["strong"]);

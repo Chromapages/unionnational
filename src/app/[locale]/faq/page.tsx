@@ -3,6 +3,7 @@ import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { FAQList } from "@/components/faq/FAQList";
+import { getOffice } from "@/sanity/lib/getOffice";
 import { sanityFetch } from "@/sanity/lib/live";
 import { FAQ_QUERY } from "@/sanity/lib/queries";
 import Link from "next/link";
@@ -32,10 +33,10 @@ export default async function FAQPage(props: { params: Promise<{ locale: string 
     const t = await getTranslations({ locale, namespace: "FAQPage" });
     
     // Fetch all FAQs with live data sync
-    const { data: faqs } = await sanityFetch({ 
-        query: FAQ_QUERY, 
-        params: { locale } 
-    });
+    const [{ data: faqs }, { email }] = await Promise.all([
+        sanityFetch({ query: FAQ_QUERY, params: { locale } }),
+        getOffice(locale === "es" ? "es" : "en"),
+    ]);
 
     return (
         <main id="main-content" tabIndex={-1} className="min-h-screen w-full bg-surface flex flex-col">
@@ -85,7 +86,7 @@ export default async function FAQPage(props: { params: Promise<{ locale: string 
                                     {t("book")}
                                 </LocalizedLink>
                                 <Button asChild unstyled><Link
-                                    href="mailto:hello@unionnationaltax.com"
+                                    href={`mailto:${email}`}
                                     className="w-full sm:w-auto bg-white/5 hover:bg-white/10 text-white border border-white/10 py-5 px-10 rounded-2xl transition-all font-bold text-xs uppercase tracking-widest text-center"
                                 >
                                     {t("email")}

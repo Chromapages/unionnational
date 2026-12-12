@@ -110,7 +110,7 @@ export const PRIVACY_POLICY_ES_TEXT: Record<string, string> = {
     h15: "16. Contáctenos",
     block27: "Si tiene preguntas sobre esta Política de privacidad, desea ejercer cualquiera de sus derechos o cree que podemos haber recopilado información de un menor de 13 años, contáctenos:",
     block28: "Correo electrónico: hello@unionnationaltax.com",
-    block29: "Dirección física: 287 E 950 S, Orem, UT 84058",
+    block29: "Dirección física: 285 E 950 S, Orem, UT 84058",
     disclaimer: "Esta Política de privacidad es una plantilla con fines informativos y no constituye asesoramiento legal. Consulte con un abogado cualificado para obtener asesoramiento legal específico para su situación. Los requisitos pueden variar según la jurisdicción, el modelo de negocio y los servicios específicos ofrecidos.",
 };
 
