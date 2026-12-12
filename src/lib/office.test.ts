@@ -17,8 +17,7 @@ const contact = {
 describe("public office details", () => {
     it.each([false, undefined, "true"])("requires explicit verification for both sources (%s)", contactDetailsVerified => {
         expect(resolveOffice("es", { ...site, contactDetailsVerified }, contact)).toEqual(defaultOffice("es"));
-        expect(defaultOffice("es").hours).toBe("");
-        expect(defaultOffice("es", true).hours).toContain("Lunes");
+        expect(defaultOffice("es").hours).toBe("Lunes a viernes, de 10 a. m. a 5 p. m.");
     });
 
     it("uses Site Settings first, keeping the address and phone link consistent", () => {

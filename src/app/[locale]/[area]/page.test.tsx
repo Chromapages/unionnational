@@ -60,7 +60,7 @@ describe("localized service areas", () => {
         const office = defaultOffice(area.locale);
         expect(container.querySelector("address")).toHaveTextContent(office.address);
         expect(screen.getByText(office.phone)).toHaveAttribute("href", office.phoneHref);
-        expect(container).not.toHaveTextContent(defaultOffice(area.locale, true).hours);
+        expect(container).toHaveTextContent(office.hours);
         const schema = container.querySelector('script[type="application/ld+json"]');
         expect(JSON.parse(schema!.textContent!)).toMatchObject({
             areaServed: ["Lehi"], address: { addressLocality: "Orem" }, telephone: office.phoneHref.slice(4),
@@ -137,6 +137,6 @@ describe("localized service areas", () => {
         expect(metadata.alternates).toBeUndefined();
         render(await AreaPage(request));
         expect(screen.getByText(area.locale === "es" ? /Vista previa privada/ : /Private preview/)).toBeInTheDocument();
-        expect(screen.getByText(defaultOffice(area.locale, true).hours)).toBeInTheDocument();
+        expect(screen.getByText(defaultOffice(area.locale).hours)).toBeInTheDocument();
     });
 });

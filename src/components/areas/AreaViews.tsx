@@ -4,8 +4,7 @@ import { ServiceHero } from "@/components/services/ServiceHero";
 import { ServicePageContainer } from "@/components/services/ServicePageContainer";
 import { Button } from "@/components/ui/Button";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
-import { defaultOffice, type Office } from "@/lib/office";
-import { previewAreas } from "@/sanity/lib/serviceAreas";
+import type { Office } from "@/lib/office";
 import { areaPath, directoryPath, type Area } from "@/lib/areas";
 import { BOOKING_ROUTE } from "@/lib/booking";
 
@@ -66,7 +65,6 @@ export function AreaDirectory({ locale, areas }: { locale: Area["locale"]; areas
 }
 
 export function AreaDetail({ area, areas, office }: { area: Area; areas: Area[]; office: Office }) {
-    const hours = office.hours || (previewAreas && defaultOffice(area.locale, true).hours);
     const es = area.locale === "es";
     const book = es ? "Reserva una llamada de estrategia" : "Book a strategy call";
     const nearby = areas.filter(other => other.key !== area.key && area.nearby.includes(other.key));
@@ -135,7 +133,7 @@ export function AreaDetail({ area, areas, office }: { area: Area; areas: Area[];
                             {office.address}<br />
                             <a href={office.phoneHref} className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2">{office.phone}</a>
                         </address>
-                        {hours && <p>{hours}</p>}
+                        <p>{office.hours}</p>
                     </div>
                     <Button asChild variant="accent" size="lg" className="focus-visible:outline-gold-300">
                         <Link href={`/${area.locale}${BOOKING_ROUTE}`}>{book}<ArrowRight aria-hidden="true" className="size-5 shrink-0" /></Link>

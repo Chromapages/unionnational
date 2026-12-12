@@ -50,6 +50,7 @@ it.each(["en", "es"])("uses owner-approved contact details and matching JSON-LD 
     expect(screen.getAllByRole("link", { name: /hello@unionnationaltax.com/ })).toHaveLength(2);
     for (const link of screen.getAllByRole("link", { name: /hello@unionnationaltax.com/ })) expect(link).toHaveAttribute("href", "mailto:hello@unionnationaltax.com");
     expect(screen.getByText("285 E 950 S, Orem, UT 84058")).toBeInTheDocument();
+    expect(screen.getByText(locale === "es" ? "Lunes a viernes, de 10 a. m. a 5 p. m." : "Monday through Friday, 10 a.m. to 5 p.m.")).toBeInTheDocument();
     expect(JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!)).toMatchObject({
         "@type": "AccountingService", telephone: "+13854255410", email: "hello@unionnationaltax.com",
         address: { streetAddress: "285 E 950 S", addressLocality: "Orem", addressRegion: "UT", postalCode: "84058" },

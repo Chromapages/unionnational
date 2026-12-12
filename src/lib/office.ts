@@ -8,14 +8,14 @@ function formatAddress({ street, city, state, zip }: typeof approvedAddress) {
 }
 
 // Owner-approved public details (TASKS.md, WEB-INT-05).
-export function defaultOffice(locale: Locale, preview = false) {
+export function defaultOffice(locale: Locale) {
     return {
         phone: "(385) 425-5410",
         phoneHref: "tel:+13854255410",
         email: "hello@unionnationaltax.com",
         officeAddress: approvedAddress,
         address: formatAddress(approvedAddress),
-        hours: !preview ? "" : locale === "es" ? "Lunes a viernes, de 10 a. m. a 5 p. m." : "Monday through Friday, 10 a.m. to 5 p.m.",
+        hours: locale === "es" ? "Lunes a viernes, de 10 a. m. a 5 p. m." : "Monday through Friday, 10 a.m. to 5 p.m.",
     };
 }
 
