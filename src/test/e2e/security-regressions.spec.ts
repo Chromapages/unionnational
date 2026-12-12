@@ -1,41 +1,37 @@
 import { test, expect, type Page } from "./fixtures";
+import { IntakeFormPage } from "./pages/lead-forms.pages";
 
 test.use({ serviceWorkers: "block" });
 test.setTimeout(60_000);
 
-async function fillStrategy(page: Page) {
-    await page.goto("/en/intake");
-    for (const [name, value] of Object.entries({ firstName: "Audit", lastName: "Example", companyName: "Synthetic Audit LLC", email: "audit@example.invalid", phone: "5550101234" })) {
-        await page.locator(`input[name="${name}"]`).fill(value);
-    }
-    const next = page.getByRole("button", { name: "Continue Path" });
-    await next.click();
-    await page.locator('select[name="industry"]').selectOption("Restaurant");
-    await page.locator('input[name="state"]').fill("Texas");
-    await page.getByText("Service-Based", { exact: true }).click();
-    await page.getByText("$1M-$3M", { exact: true }).click();
-    await next.click();
-    await page.getByText("LLC (Single)", { exact: true }).click();
-    await page.getByText("Yes, I have an accountant", { exact: true }).click();
-    await page.getByText("Books are current", { exact: true }).click();
-    await next.click();
-    await page.locator('textarea[name="primaryPainPoint"]').fill("Synthetic request for bookkeeping guidance.");
-    await page.getByText("S-Corp Advantage", { exact: true }).click();
-    await expect(page.locator('input[type="checkbox"][value="S-Corp Advantage"]')).toBeChecked();
-    await next.click();
-    await page.getByText("1-3 Months", { exact: true }).click();
-    await page.getByText("Maybe, depending on ROI", { exact: true }).click();
-    await page.getByText("Wait for callback", { exact: true }).click();
+const profile = { firstName: "Audit", lastName: "Example", companyName: "Synthetic Audit LLC", email: "audit@example.invalid", phone: "5550101234" };
+
+async function fillStrategy(intake: IntakeFormPage) {
+    await intake.goto();
+    await intake.fillStep1(profile);
+    await intake.next("Operating Scale");
+    await intake.fillStep2("Restaurant", "Texas", "Service-Based", "$1M-$3M");
+    await intake.next("Financial Health");
+    await intake.fillStep3("LLC (Single)", "Yes, I have an accountant", "Books are current");
+    await intake.next("Strategic Priorities");
+    await intake.fillStep4("Synthetic request for bookkeeping guidance.", ["S-Corp Advantage"]);
+    await intake.next("Deployment Urgency");
+    await intake.fillStep5("1-3 Months", "Maybe, depending on ROI", "Wait for callback");
 }
 
-async function fillConstruction(page: Page) {
-    await page.goto("/en/construction-profitability-assessment");
-    for (const name of ["$500K-$1M", "Yes, fully automated", "Weekly / Real-time", "Highly accurate / Data-driven", "Monthly / Proactive"]) {
-        await page.getByRole("button", { name, exact: true }).click();
+async function fillConstruction(page: Page, intake: IntakeFormPage) {
+    await intake.goto("/en/construction-profitability-assessment", "Revenue Band");
+    for (const [name, next] of [
+        ["$500K-$1M", "Job Costing"],
+        ["Yes, fully automated", "Cash Flow Visibility"],
+        ["Weekly / Real-time", "Estimating Accuracy"],
+        ["Highly accurate / Data-driven", "Financial Reviews"],
+        ["Monthly / Proactive", "Secure Results"],
+    ]) {
+        await page.getByRole("button", { name, exact: true }).press("Enter");
+        await intake.waitForPanel(next);
     }
-    for (const [name, value] of Object.entries({ firstName: "Audit", lastName: "Example", companyName: "Synthetic Audit LLC", email: "audit@example.invalid", phone: "5550101234" })) {
-        await page.locator(`input[name="${name}"]`).fill(value);
-    }
+    await intake.fillStep1(profile);
 }
 
 const cases = ["acknowledged", "not-acknowledged", "400", "429", "500", "invalid-json", "network", "timeout", "double-submit"] as const;
@@ -60,11 +56,13 @@ for (const form of ["strategy", "construction"] as const) {
                 if (["400", "429", "500"].includes(scenario)) return route.fulfill({ status: Number(scenario), json: { success: false } });
                 return route.fulfill({ json: { success: scenario !== "not-acknowledged" } });
             });
-            await (form === "strategy" ? fillStrategy(page) : fillConstruction(page));
+            const intake = new IntakeFormPage(page);
+            await (form === "strategy" ? fillStrategy(intake) : fillConstruction(page, intake));
             const submit = page.locator('form button[type="submit"]');
-            await submit.click();
+            await submit.press("Enter");
             if (scenario === "double-submit") {
                 await expect(submit).toBeDisabled();
+                await expect.poll(() => requests).toBe(1);
                 await submit.evaluate((button: HTMLButtonElement) => button.click());
                 expect(requests).toBe(1);
                 releaseSubmission();
@@ -76,7 +74,7 @@ for (const form of ["strategy", "construction"] as const) {
                 await expect(page.getByRole("button", { name: /retry/i })).toBeEnabled();
                 await expect(page.getByText("Assessment Received", { exact: true })).toHaveCount(0);
                 if (form === "strategy") {
-                    for (let step = 5; step > 1; step--) await page.getByRole("button", { name: "Roll Back Step" }).click();
+                    for (const heading of ["Strategic Priorities", "Financial Health", "Operating Scale", "Core Profile"]) await intake.back(heading);
                 }
                 await expect(page.locator('input[name="email"]')).toHaveValue("audit@example.invalid");
             }

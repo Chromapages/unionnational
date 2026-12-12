@@ -189,6 +189,7 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
                                             return (
                                                 <li key={service._id || service.slug?.current || href}>
                                                     <Link
+                                                        tabIndex={0}
                                                         href={href}
                                                         onClick={onClose}
                                                         aria-current={isCurrent ? "page" : undefined}
@@ -202,6 +203,7 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
                                         })}
                                         <li>
                                             <Link
+                                                tabIndex={0}
                                                 href="/services"
                                                 onClick={onClose}
                                                 aria-current={pathname === "/services" ? "page" : undefined}
@@ -217,6 +219,7 @@ export const TabletNavigationDrawer = ({ isOpen, onClose, toggleRef, modalRef, s
                                     return (
                                         <li key={link.id}>
                                             <Link
+                                                tabIndex={0}
                                                 href={link.href}
                                                 onClick={onClose}
                                                 aria-current={isActive ? "page" : undefined}

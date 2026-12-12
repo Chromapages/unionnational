@@ -26,10 +26,17 @@ async function fill(nextStep: string) {
     await next("Operating Scale");
     fireEvent.change(screen.getByLabelText("Primary Industry"), { target: { value: "Construction" } });
     fireEvent.change(screen.getByPlaceholderText("e.g. Florida"), { target: { value: "Florida" } });
-    fireEvent.click(screen.getByText("Service-Based"));
+    const model = screen.getByRole("button", { name: "Service-Based", pressed: false });
+    model.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(model).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByText("$1M-$3M"));
     await next("Financial Health");
-    for (const choice of ["S-Corp", "Yes, I have an accountant", "Books are current"]) fireEvent.click(screen.getByText(choice));
+    for (const choice of ["S-Corp", "Yes, I have an accountant"]) fireEvent.click(screen.getByText(choice));
+    const books = screen.getByRole("button", { name: "I don't know" });
+    books.focus();
+    await userEvent.keyboard(" ");
+    expect(books).toHaveAttribute("aria-pressed", "true");
     await next("Strategic Priorities");
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Forecasting cash flow" } });
     await userEvent.click(screen.getByRole("checkbox", { name: /Fractional CFO Strategy/ }));
@@ -49,7 +56,7 @@ describe("strategy intake", () => {
             contact: { first_name: "Synthetic", last_name: "Client", email: "fixture@example.test", phone: "5551234567" },
             business: expect.objectContaining({ business_name: "Fixture Business", industry: "CONSTRUCTION", entity_type: "S_CORP" }),
             intent: expect.objectContaining({ pain_points: ["Forecasting cash flow"], services_of_interest: ["Fractional CFO Strategy"] }),
-            answers: expect.objectContaining({ interested_in_scorp: false, books_status: "Books are current" }),
+            answers: expect.objectContaining({ interested_in_scorp: false, books_status: "I don&apos;t know" }),
         }));
         expect(mocks.push).not.toHaveBeenCalled();
         await userEvent.click(screen.getByRole("button", { name: "Schedule Strategy Call Now" }));

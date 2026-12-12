@@ -18,6 +18,9 @@ for (const { locale, width, height, linkName } of [
         await expect(link).toHaveAttribute("href", `/${locale}/book?returnTo=%2F%23how-it-works`);
         await expect(link).toHaveAttribute("data-analytics", "strategy_call_cta");
 
+        // A fragment load can put the browser's tab cursor at the end of
+        // the document. Start at the skip link, then use the real tab order.
+        await page.locator('a[href="#main-content"]').focus();
         for (let i = 0; i < 80; i++) {
             await page.keyboard.press("Tab");
             if (await link.evaluate((element) => element === document.activeElement)) break;

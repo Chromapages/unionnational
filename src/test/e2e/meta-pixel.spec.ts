@@ -48,6 +48,7 @@ async function expectNoMeta(page: Page) {
 
 for (const locale of ["en", "es"]) {
     test(`${locale}: homepage, contact and booking send only a canonical page view`, async ({ page, baseURL }) => {
+        test.slow(); // The isolated dev server compiles three routes on the first visit.
         const requests = await observeMeta(page, false);
         const pixel = "https://www.facebook.com/tr";
         const events: { url: URL; referrer?: string; hiddenImage: boolean }[] = [];
@@ -335,8 +336,15 @@ for (const timing of ["loaded", "pending"] as const) {
         expect(await page.evaluate(() => JSON.parse(localStorage.getItem("unt-meta-consent") || "null").allowed)).toBe(true);
         expect(navigations).toEqual([]);
         await page.keyboard.press("Escape");
+        // The blog opens in a clean document. Preserve the old SDK log up to pagehide.
+        await page.evaluate(() => window.addEventListener("pagehide", () => {
+            sessionStorage.setItem("fixture-last-commands", JSON.stringify((window as SdkWindow).__metaFixtureCommands ?? []));
+        }, { once: true }));
         await visitBlog(page);
-        if (!localSdkFile || timing === "loaded") expect(await metaCommands(page)).toEqual(after);
+        await expectNoMeta(page);
+        if (!localSdkFile || timing === "loaded") {
+            expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("fixture-last-commands") ?? "null"))).toEqual(after);
+        }
         if (!localSdkFile) expect(requests).toEqual([metaSdk]);
     });
 }

@@ -13,12 +13,6 @@ const destinations = [
     ["resources", "/resources"], ["about", "/about"], ["shop", "/shop"],
 ] as const;
 
-test.beforeEach(async ({ context }) => {
-    await context.route("https://cdn.sanity.io/images/p1x9y3wz/**", route =>
-        ["GET", "HEAD"].includes(route.request().method()) && route.request().resourceType() === "image"
-            ? route.continue() : route.abort("blockedbyclient"));
-});
-
 async function settleHeader(page: Page) {
     await page.evaluate(() => document.fonts.ready);
     await expect.poll(() => page.locator("header img").evaluateAll(images =>
@@ -226,10 +220,10 @@ for (const locale of ["en", "es"] as const) {
             await services.focus();
             await page.keyboard.press("Tab");
             await expect(drawer.getByRole("link", { name: t.industries, exact: true })).toBeFocused();
-            await services.click();
+            await services.press("Enter");
             await page.keyboard.press("Tab");
             await expect(drawer.locator("#tablet-services-list a").first()).toBeFocused();
-            await services.click();
+            await services.press("Space");
             await page.keyboard.press("Tab");
             await expect(drawer.getByRole("link", { name: t.industries, exact: true })).toBeFocused();
 

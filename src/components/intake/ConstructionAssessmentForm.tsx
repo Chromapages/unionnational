@@ -252,12 +252,13 @@ export const ConstructionAssessmentForm = () => {
                                         <Button unstyled
                                             key={range}
                                             type="button"
+                                            aria-pressed={values.revenueRange === range}
                                             onClick={() => {
                                                 setValue("revenueRange", range as FormData['revenueRange'], { shouldValidate: true });
                                                 advanceStep();
                                             }}
                                             className={cn(
-                                                "p-6 rounded-2xl border-2 transition-all text-left group",
+                                                "p-6 rounded-2xl border-2 transition-all text-left group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                 values.revenueRange === range ? "border-gold-500 bg-gold-50" : "border-slate-50 bg-slate-50 hover:border-gold-200"
                                             )}
                                         >
@@ -277,16 +278,17 @@ export const ConstructionAssessmentForm = () => {
                                         <Button unstyled
                                             key={opt}
                                             type="button"
+                                            aria-pressed={values.jobCosting === opt}
                                             onClick={() => {
                                                 setValue("jobCosting", opt as FormData['jobCosting'], { shouldValidate: true });
                                                 advanceStep();
                                             }}
                                             className={cn(
-                                                "w-full p-6 rounded-2xl border-2 transition-all text-left flex items-center justify-between group",
+                                                "w-full p-6 rounded-2xl border-2 transition-all text-left flex items-center justify-between group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                 values.jobCosting === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 hover:border-gold-200"
                                             )}
                                         >
-                                            <span className="font-bold text-sm">{opt}</span>
+                                            <span className="font-bold text-sm">{opt.replace("&apos;", "'")}</span>
                                             <CheckCircle2 className={cn("w-6 h-6", values.jobCosting === opt ? "text-gold-500" : "text-slate-200")} />
                                         </Button>
                                     ))}
@@ -300,12 +302,13 @@ export const ConstructionAssessmentForm = () => {
                                         <Button unstyled
                                             key={opt}
                                             type="button"
+                                            aria-pressed={values.cashFlow === opt}
                                             onClick={() => {
                                                 setValue("cashFlow", opt as FormData['cashFlow'], { shouldValidate: true });
                                                 advanceStep();
                                             }}
                                             className={cn(
-                                                "w-full p-6 rounded-2xl border-2 transition-all text-left flex items-center justify-between group",
+                                                "w-full p-6 rounded-2xl border-2 transition-all text-left flex items-center justify-between group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                 values.cashFlow === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 hover:border-gold-200"
                                             )}
                                         >
@@ -323,12 +326,13 @@ export const ConstructionAssessmentForm = () => {
                                         <Button unstyled
                                             key={opt}
                                             type="button"
+                                            aria-pressed={values.estimating === opt}
                                             onClick={() => {
                                                 setValue("estimating", opt as FormData['estimating'], { shouldValidate: true });
                                                 advanceStep();
                                             }}
                                             className={cn(
-                                                "w-full p-6 rounded-2xl border-2 transition-all text-left flex items-center justify-between group",
+                                                "w-full p-6 rounded-2xl border-2 transition-all text-left flex items-center justify-between group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                 values.estimating === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 hover:border-gold-200"
                                             )}
                                         >
@@ -346,12 +350,13 @@ export const ConstructionAssessmentForm = () => {
                                         <Button unstyled
                                             key={opt}
                                             type="button"
+                                            aria-pressed={values.reviews === opt}
                                             onClick={() => {
                                                 setValue("reviews", opt as FormData['reviews'], { shouldValidate: true });
                                                 advanceStep();
                                             }}
                                             className={cn(
-                                                "w-full p-6 rounded-2xl border-2 transition-all text-left flex items-center justify-between group",
+                                                "w-full p-6 rounded-2xl border-2 transition-all text-left flex items-center justify-between group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                 values.reviews === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 hover:border-gold-200"
                                             )}
                                         >

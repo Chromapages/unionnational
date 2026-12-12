@@ -105,7 +105,7 @@ describe("SEO resource links", () => {
         }));
         const user = userEvent.setup();
         render(<NextIntlClientProvider locale="es" timeZone="UTC" messages={es}>
-            <ResourcesDesktopExperience blogPosts={blogPosts} playbooks={[]} showBlogPosts showPlaybooks={false} />
+            <ResourcesDesktopExperience officeEmail="updates@example.test" blogPosts={blogPosts} playbooks={[]} showBlogPosts showPlaybooks={false} />
         </NextIntlClientProvider>);
         const catalog = within(screen.getByRole("region", { name: "Todos los recursos" }));
         expect(catalog.getAllByRole("link")).toHaveLength(6);
@@ -123,7 +123,7 @@ describe("SEO resource links", () => {
         }));
         const user = userEvent.setup();
         render(<NextIntlClientProvider locale="es" timeZone="UTC" messages={es}>
-            <ResourcesDesktopExperience blogPosts={blogPosts} playbooks={[]} showBlogPosts showPlaybooks={false} />
+            <ResourcesDesktopExperience officeEmail="updates@example.test" blogPosts={blogPosts} playbooks={[]} showBlogPosts showPlaybooks={false} />
         </NextIntlClientProvider>);
         const catalog = within(screen.getByRole("region", { name: "Todos los recursos" }));
         const trigger = catalog.getByRole("button", { name: "Ordenar" });

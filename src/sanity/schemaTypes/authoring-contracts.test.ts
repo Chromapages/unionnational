@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-vi.mock("sanity", () => ({ defineField: (value: unknown) => value, defineType: (value: unknown) => value }));
+vi.mock("sanity", () => ({
+    defineArrayMember: (value: unknown) => value,
+    defineField: (value: unknown) => value,
+    defineType: (value: unknown) => value,
+}));
 import { schema } from "./index";
 
 type Validator = (value: unknown, context: { parent?: Record<string, unknown>; document?: Record<string, unknown> }) => unknown;

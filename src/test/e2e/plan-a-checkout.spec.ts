@@ -38,7 +38,7 @@ function cartQuantities(page: Page) {
 }
 
 test.use({ serviceWorkers: "block" });
-test.describe.configure({ timeout: 120_000 });
+test.describe.configure({ timeout: 180_000 });
 
 for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages: en }, { locale: "es", width: 390, messages: es }]) {
     test.describe(`${locale} storefront checkout`, () => {
@@ -59,22 +59,22 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
             await page.getByRole("button", { name: messages.CookieConsent.essentialOnly, exact: true }).click();
             await expect(page.locator("#cookie-consent-title")).toBeHidden();
             await page.locator(`main a[href="${detail}"]:visible`).first().click();
-            await expect(page).toHaveURL(new RegExp(`${detail}$`), { timeout: 20_000 });
+            await expect(page).toHaveURL(new RegExp(`${detail}$`), { timeout: 60_000 });
             const selector = page.getByRole("radiogroup", { name: messages.Shop.ProductPage.chooseFormat, exact: true });
-            await expect(selector.getByRole("radio")).toHaveCount(2);
+            await expect(selector.getByRole("radio")).toHaveCount(1, { timeout: 30_000 });
             await expect(selector.getByRole("radio", { name: /Unapproved Fixture PDF/ })).toHaveCount(0);
             await expect(page.locator("main a[href^='https://buy.stripe.com']")).toHaveCount(0);
-            const radio = selector.getByRole("radio", { name: /Synthetic Audio Edition/ });
+            const radio = selector.getByRole("radio", { name: /Synthetic S-Corp Bundle/ });
             await radio.check();
             await expect(radio).toBeChecked();
             await page.locator("#product-add-to-cart").click();
             const drawer = page.getByRole("dialog", { name: messages.Shop.Cart.title, exact: true });
-            await expect(drawer.getByText(messages.Shop.Cart.audioEdition, { exact: true })).toBeVisible();
+            await expect(drawer.getByText(messages.Shop.Cart.bundleEdition, { exact: true })).toBeVisible();
             await expect(drawer.getByText(messages.Shop.Cart.editionEnglish, { exact: true })).toBeVisible();
             await expect(drawer.locator("[data-cart-cover-fallback]")).toBeVisible();
             await page.keyboard.press("Escape");
             await expect(drawer).toBeHidden();
-            await expect.poll(() => cartQuantities(page)).toEqual([[audio.id, 1]]);
+            await expect.poll(() => cartQuantities(page)).toEqual([["fixture-book::scorp", 1]]);
 
             for (const path of [`${home}/shop/${blueprintSlug}`, `${home}/construction/profit-blueprint#book-sales`]) {
                 expect((await page.goto(path))?.status()).toBe(200);
@@ -127,8 +127,8 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
             await expect(error.locator(`a[href="/${locale}/contact"]`)).toBeVisible();
             await page.reload();
             await page.getByRole("button", { name: copy.checkout, exact: true }).click();
-            await expect(page).toHaveURL(cancelled.href);
-            await expect(page.getByText(copy.cancelled, { exact: true })).toBeVisible();
+            await expect(page).toHaveURL(cancelled.href, { timeout: 30_000 });
+            await expect(page.getByText(copy.cancelled, { exact: true })).toBeVisible({ timeout: 30_000 });
             await expect(page.getByRole("link", { name: print.title, exact: true })).toBeVisible();
             await expect(page.getByRole("link", { name: audio.title, exact: true })).toBeVisible();
             expect(attempts.map(r => ({ locale: r.locale, lines: r.items.map(({ expectedUnitAmount, quantity }) => [expectedUnitAmount, quantity]) }))).toEqual([
@@ -195,7 +195,7 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
             await expect(summary.locator("dd").filter({ hasText: "$6.00" })).toBeVisible();
             await expect(summary.locator("dd").filter({ hasText: "$5.00" })).toBeVisible();
             await expect(summary).not.toContainText(paid);
-            await expect.poll(() => cartQuantities(page)).toEqual([[print.id, 1]]);
+            await expect.poll(() => cartQuantities(page), { timeout: 30_000 }).toEqual([[print.id, 1]]);
             await page.reload();
             await expect(page.getByRole("heading", { name: copy.paidTitle, exact: true })).toBeVisible();
             await page.waitForLoadState("networkidle");

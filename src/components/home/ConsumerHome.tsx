@@ -263,7 +263,7 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
             </section>
 
             <IndustryDiscovery />
-            <HomeTaxResolutionSection />
+            <HomeTaxResolutionSection locale={locale} />
 
             <section id="client-results" aria-labelledby="reviews-heading" data-analytics="testimonials_section_view" className="scroll-mt-24 bg-[#fffefd] py-10 lg:py-12">
                 <div className={homepageContainer}>
@@ -291,7 +291,7 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
 
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#e7e4db] pt-5">
                         <p className="font-body text-base text-[#596d77]">{t("reviews.storySupport")}</p>
-                        <Button asChild variant="link" className="hidden gap-3 px-0 py-0 text-base font-semibold text-[#082421] decoration-gold-600 hover:bg-transparent xl:inline-flex">
+                        <Button asChild variant="link" className="min-h-11 gap-3 whitespace-normal px-0 py-0 text-base font-semibold text-[#082421] decoration-gold-600 hover:bg-transparent">
                             <Link href="/industries#torres-story" data-analytics="testimonials_read_more_click">
                                 {t("reviews.storyCta")}<ArrowRight className="size-5 shrink-0" aria-hidden="true" />
                             </Link>
@@ -300,7 +300,7 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
                 </div>
             </section>
 
-            {locale === "en" && <ConstructionBookFeature />}
+            {locale === "en" && <ConstructionBookFeature locale={locale} />}
             <FinalBookingCTA />
         </>
     );

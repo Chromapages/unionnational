@@ -1,11 +1,10 @@
 import Image from "next/image";
 import { ArrowRight, Calculator, ChartNoAxesCombined, ChartNoAxesColumnIncreasing, Coins, Settings, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import { ServicePageContainer } from "@/components/services/ServicePageContainer";
 import { Button } from "@/components/ui/Button";
 
-export async function ConstructionBookFeature() {
+export async function ConstructionBookFeature({ locale }: { locale: string }) {
     const t = await getTranslations("ConsumerHome.constructionBook");
 
     return (
@@ -48,9 +47,9 @@ export async function ConstructionBookFeature() {
                             ))}
                         </ul>
                         <Button asChild className="mt-6 min-h-14 w-full gap-6 rounded-full border-0 bg-brand-500 px-6 py-3 text-base font-semibold shadow-none hover:bg-brand-600 hover:text-white active:bg-brand-700 focus-visible:outline-gold-700 sm:w-auto sm:min-w-72 sm:text-lg">
-                            <Link href="/shop/the-money-making-blueprint-for-construction-companies">
+                            <a href={`/${locale}/shop/the-money-making-blueprint-for-construction-companies`}>
                                 <span>{t("cta")}</span><ArrowRight className="size-5 shrink-0" aria-hidden="true" />
-                            </Link>
+                            </a>
                         </Button>
                     </div>
                 </div>

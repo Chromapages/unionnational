@@ -13,7 +13,7 @@ const httpsMode = process.argv[3] === "--https";
 if (process.argv.length > 4 || (process.argv.length === 4 && (!httpsMode || mode === null))) {
     throw new Error("Expected --meta-pixel=<mode> [--https] or a shop test filter");
 }
-const appPort = mode === "disabled" ? "3416" : mode === "expansion" ? "3418" : "3417";
+const appPort = mode === "disabled" ? "3416" : mode === "expansion" ? "3418" : mode === null ? "3427" : "3417";
 const appOrigin = `${httpsMode ? "https" : "http"}://127.0.0.1:${appPort}`;
 const fixtureAbout = { approvedFounderTitle: "Synthetic founder" };
 const fixtureFounder = { _id: "meta-fixture-founder", name: "Fixture Founder" };
@@ -37,20 +37,21 @@ const edition = (name, key, price, format, language) => ({
 });
 const print = edition("Synthetic Print Edition", "print", 24, "physical", "en");
 const audio = edition("Synthetic Audio Edition", "audio", 10, "audio", "en");
+const scorp = edition("Synthetic S-Corp Bundle", "scorp", 29, "bundle", "en");
 const bundle = edition("Synthetic Construction Bundle", "bundle", 29, "bundle", "en");
 const product = {
     _id: "fixture-book", slug, title: "Synthetic S-Corp Book", price: 29,
     shortDescription: "Synthetic published catalog description.",
     shopDescriptions: { en: "Synthetic published catalog description.", es: "Descripción sintética publicada." },
-    format: "physical", editions: [print, audio, edition("Unapproved Fixture PDF", "pdf", 29, "digital", "es")],
+    format: "physical", editions: [print, audio, scorp, edition("Unapproved Fixture PDF", "pdf", 29, "digital", "es")],
     buyLink: "https://buy.stripe.com/synthetic-unapproved",
     hasMetaLocalizedCopy: true,
 };
 const blueprint = { ...product, _id: "fixture-blueprint", slug: blueprintSlug, title: "Synthetic Construction Book", price: 29, format: "bundle", editions: [bundle] };
 const catalog = [product, blueprint];
-const offers = [print, audio].map(({ _key, price, format, language, stripePriceId, stripeProductId }) => ({
+const offers = [print, audio, scorp].map(({ _key, price, format, language, stripePriceId, stripeProductId }) => ({
     slug, editionId: _key, unitAmount: price * 100, format, language, stripePriceId, stripeProductId,
-    ...(format === "physical" && { shipping: "included-us-ca" }),
+    ...((format === "physical" || format === "bundle") && { shipping: "included-us-ca" }),
 }));
 const copy = JSON.parse(readFileSync(resolve("src/messages/en.json"), "utf8"));
 const expansionDigests = {
@@ -60,7 +61,7 @@ const expansionDigests = {
         product: { ...product, videoFileUrl: undefined },
         promise: copy.Shop.Desktop.books.scorp.description,
         constructionOverview: null, related: [],
-        offers: [print, audio].map(edition => ({
+        offers: [scorp].map(edition => ({
             "@type": "Offer", name: edition.name, priceCurrency: "USD", price: edition.price, availability: "https://schema.org/InStock",
             url: `https://unionnationaltax.com/en/shop/${slug}`,
         })),
@@ -93,7 +94,7 @@ const mock = createServer(async (request, response) => {
     const url = new URL(request.url, "http://fixture.invalid");
     const json = (value, status = 200) => response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(value));
     if (request.method === "GET" && url.pathname.startsWith("/v1/prices/")) {
-        const price = [print, audio, bundle].find(row => url.pathname === `/v1/prices/${row.stripePriceId}`);
+        const price = [print, audio, scorp, bundle].find(row => url.pathname === `/v1/prices/${row.stripePriceId}`);
         return price
             ? json({ active: true, type: "one_time", currency: "usd", unit_amount: price.price * 100, product: price.stripeProductId })
             : json({ error: { code: "resource_missing" } }, 404);

@@ -1,4 +1,11 @@
-import { expect, test } from "./fixtures";
+import { expect, test, type Page } from "./fixtures";
+
+async function openServices(page: Page, locale: "en" | "es") {
+  await page.goto(`${process.env.SERVICES_TEST_ORIGIN ?? ""}/${locale}/services`);
+  const essentialOnly = page.getByRole("button", { name: /^(Essential Only|Solo Esenciales)$/i });
+  await essentialOnly.press("Enter");
+  await expect(essentialOnly).toBeHidden();
+}
 
 const firstSteps = [
   { slug: "tax-planning", en: "Plan ahead for taxes", es: "Planificar mis impuestos", heading: /filing|presentar impuestos/i },
@@ -18,17 +25,11 @@ for (const locale of ["en", "es"] as const) {
   for (const width of [390, 1280]) {
     test(`Services supports quick paths and keeps all recommendations: ${locale}, ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`${process.env.SERVICES_TEST_ORIGIN || "http://localhost:3000"}/${locale}/services`);
+      await openServices(page, locale);
       const experience = page.getByTestId("services-experience");
       const chooser = experience.locator("#construction-services");
       const tabs = chooser.getByRole("tab");
       const panel = chooser.getByRole("tabpanel");
-      const essentialOnly = page.getByRole("button", { name: /^(Essential Only|Solo Esenciales)$/i });
-      await essentialOnly.waitFor({ timeout: 4_000 }).catch(() => {});
-      if (await essentialOnly.isVisible()) {
-        await essentialOnly.press("Enter");
-        await expect(essentialOnly).toBeHidden();
-      }
       await expect(tabs).toHaveCount(5);
       for (const step of firstSteps) {
         const tab = chooser.getByRole("tab", { name: step[locale] });
@@ -75,14 +76,17 @@ for (const locale of ["en", "es"] as const) {
 }
 
 test("Services FAQ keeps a single open answer and updates its decision guide", async ({ page }) => {
-  await page.goto("/en/services");
+  await openServices(page, "en");
   const faq = page.locator("#services-common-questions");
   const questions = faq.locator("[data-slot=accordion-trigger]");
   const guide = faq.locator("#services-faq-guide ul");
   await expect(questions).toHaveCount(4);
   await expect(questions.nth(0)).toHaveAttribute("aria-expanded", "true");
   const originalGuidance = await guide.textContent();
-  await questions.nth(0).press("ArrowDown");
+  await questions.first().scrollIntoViewIfNeeded();
+  await questions.first().focus();
+  await expect(questions.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await expect(questions.nth(1)).toBeFocused();
   await questions.nth(1).press("Enter");
   await expect(questions.nth(1)).toHaveAttribute("aria-expanded", "true");

@@ -23,7 +23,7 @@ export const areaSchema = z.object({
 }).refine(area => isAreaSlug(area.locale, area.slug) && !area.nearby.includes(area.key));
 
 export type Area = z.infer<typeof areaSchema>;
-type Locale = Area["locale"];
+type Locale = "en" | "es";
 
 export function isAreaSlug(locale: Locale, slug: string) {
     return slug.startsWith(locale === "es" ? "servicios-de-impuestos-" : "tax-services-");

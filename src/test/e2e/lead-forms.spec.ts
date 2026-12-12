@@ -1,20 +1,6 @@
 import { test, expect } from "./fixtures";
 import { IntakeFormPage } from "./pages/lead-forms.pages";
 
-/**
- * Lead Forms E2E Test Suite
- *
- * Tests the primary intake/lead form submission flow:
- * - Multi-step strategy intake form (5 steps)
- * - Contact/business information collection
- * - Business profile and financial health assessment
- * - Strategic priorities and service interest selection
- * - Urgency and investment willingness capture
- * - Form submission and success state verification
- *
- * Prerequisites: The app should be running at http://localhost:3000
- */
-
 test.describe("Lead Form Submission", () => {
   let intakeFormPage: IntakeFormPage;
 
@@ -23,14 +9,10 @@ test.describe("Lead Form Submission", () => {
   });
 
   test("primary lead form submit path - complete intake and verify success", async ({ page }) => {
-    // Step 1: Navigate to intake page
     await intakeFormPage.goto();
-    await page.waitForLoadState("networkidle");
 
-    // Step 2: Verify form is visible
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Step 3: Fill Step 1 - Core Profile
     await intakeFormPage.fillStep1({
       firstName: "Alexandra",
       lastName: "Rivera",
@@ -39,16 +21,12 @@ test.describe("Lead Form Submission", () => {
       phone: "(305) 555-0147",
     });
 
-    // Verify inputs
     await expect(intakeFormPage.firstNameInput).toHaveValue("Alexandra");
     await expect(intakeFormPage.lastNameInput).toHaveValue("Rivera");
     await expect(intakeFormPage.companyNameInput).toHaveValue("Rivera Financial Group");
 
-    // Step 4: Advance to Step 2
-    await intakeFormPage.next();
-    await page.waitForTimeout(500);
+    await intakeFormPage.next("Operating Scale");
 
-    // Step 5: Fill Step 2 - Operating Scale
     await intakeFormPage.fillStep2(
       "Professional Services",  // industry
       "Florida",                 // state
@@ -56,51 +34,36 @@ test.describe("Lead Form Submission", () => {
       "$100k-$500k"             // revenueRange
     );
 
-    // Step 6: Advance to Step 3
-    await intakeFormPage.next();
-    await page.waitForTimeout(500);
+    await intakeFormPage.next("Financial Health");
 
-    // Step 7: Fill Step 3 - Financial Health
     await intakeFormPage.fillStep3(
       "LLC (Single)",           // entityType
       "Yes, I have an accountant", // hasAccountant
       "Books are current"        // booksStatus
     );
 
-    // Step 8: Advance to Step 4
-    await intakeFormPage.next();
-    await page.waitForTimeout(500);
+    await intakeFormPage.next("Strategic Priorities");
 
-    // Step 9: Fill Step 4 - Strategic Priorities
     await intakeFormPage.fillStep4(
       "I'm making great revenue but I need better tax planning to keep more of what I earn.",
       ["S-Corp Advantage", "Proactive Tax Planning"]
     );
 
-    // Step 10: Advance to Step 5
-    await intakeFormPage.next();
-    await page.waitForTimeout(500);
+    await intakeFormPage.next("Deployment Urgency");
 
-    // Step 11: Fill Step 5 - Deployment Urgency
     await intakeFormPage.fillStep5(
       "Immediate (This month)",  // urgency
       "Yes, ready to invest in strategy", // investmentWillingness
-      "Book Strategy Call Now"   // preferredNextStep
+      "Receive Email Summary"   // preferredNextStep
     );
 
-    // Step 12: Submit the form
-    await intakeFormPage.submit();
-    await page.waitForTimeout(4000); // Wait for API response
-
-    // Step 13: Verify success state
-    const isSuccess = await intakeFormPage.isSuccess();
-    expect(isSuccess).toBe(true);
-
-    // Step 14: Verify success message content
-    const successText = await intakeFormPage.getSuccessText();
-    expect(successText.toLowerCase()).toContain("assessment received");
-
-    // Step 15: Verify CTA buttons on success page
+    const payload = await intakeFormPage.submit();
+    expect(payload).toMatchObject({
+      contact: { first_name: "Alexandra", last_name: "Rivera" },
+      business: { revenue_range_label: "$100k-$500k", entity_type: "LLC_SINGLE" },
+      intent: { services_of_interest: ["S-Corp Advantage", "Proactive Tax Planning"] },
+      answers: { books_status: "Books are current" },
+    });
     await expect(intakeFormPage.scheduleCallButton).toBeVisible();
     await expect(intakeFormPage.homepageButton).toBeVisible();
   });
@@ -109,23 +72,21 @@ test.describe("Lead Form Submission", () => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Try to advance without filling required fields
-    await intakeFormPage.next();
-    await page.waitForTimeout(500);
+    await page.getByRole("button", { name: "Continue Path" }).click();
 
-    // Should show validation errors and remain on step 1
     await expect(intakeFormPage.firstNameInput).toBeVisible();
-    // Email field should have error styling or error message
-    const emailInput = intakeFormPage.emailInput;
-    const isInvalid = await emailInput.evaluate((el: HTMLInputElement) => el.checkValidity && !el.checkValidity());
-    expect(isInvalid).toBe(true);
+    for (const message of [
+      "First name is required", "Last name is required", "Company name is required",
+      "Valid email required", "Valid phone required",
+    ]) {
+      await expect(page.getByText(message, { exact: true })).toBeVisible();
+    }
   });
 
   test("lead form multi-step navigation - back and forth through steps", async ({ page }) => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Fill Step 1
     await intakeFormPage.fillStep1({
       firstName: "Michael",
       lastName: "Torres",
@@ -134,31 +95,26 @@ test.describe("Lead Form Submission", () => {
       phone: "(512) 555-0199",
     });
 
-    // Advance through steps
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Operating Scale");
     await intakeFormPage.fillStep2("Construction", "Texas", "Service-Based", "$500k-$1M");
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Financial Health");
     await intakeFormPage.fillStep3("LLC (Multi)", "I do it myself", "Books are current");
 
-    // Go back to Step 3
-    await intakeFormPage.back();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Strategic Priorities");
+    await expect(intakeFormPage.painPointTextarea).toBeVisible();
+    await intakeFormPage.back("Financial Health");
+    const entity = page.getByRole("button", { name: "LLC (Multi)", exact: true });
+    await expect(entity).toHaveAttribute("aria-pressed", "true");
+    await expect(entity).toHaveClass(/bg-brand-900/);
 
-    // Go back to Step 2
-    await intakeFormPage.back();
-    await page.waitForTimeout(300);
+    await intakeFormPage.back("Operating Scale");
 
-    // Verify Step 2 fields still have values
-    await expect(intakeFormPage.industrySelect).toBeVisible();
+    await expect(intakeFormPage.industrySelect).toHaveValue("Construction");
+    await expect(intakeFormPage.stateInput).toHaveValue("Texas");
 
-    // Go back to Step 1
-    await intakeFormPage.back();
-    await page.waitForTimeout(300);
+    await intakeFormPage.back("Core Profile");
 
-    // Verify Step 1 values persisted
     await expect(intakeFormPage.firstNameInput).toHaveValue("Michael");
     await expect(intakeFormPage.lastNameInput).toHaveValue("Torres");
   });
@@ -167,7 +123,6 @@ test.describe("Lead Form Submission", () => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Fill Step 1
     await intakeFormPage.fillStep1({
       firstName: "Jennifer",
       lastName: "Walsh",
@@ -176,48 +131,35 @@ test.describe("Lead Form Submission", () => {
       phone: "(415) 555-0288",
     });
 
-    // Step 2
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
-    await intakeFormPage.fillStep2("Agency", "California", "Service-Based", "$100k-$500k");
+    await intakeFormPage.next("Operating Scale");
+    await intakeFormPage.fillStep2("Other", "California", "Service-Based", "$100k-$500k");
 
-    // Step 3
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Financial Health");
     await intakeFormPage.fillStep3("Sole Proprietorship", "I have a bookkeeper only", "Somewhat behind");
 
-    // Step 4 - Service selection
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Strategic Priorities");
     await intakeFormPage.fillStep4(
       "Need help understanding my tax situation as I scale.",
       ["S-Corp Advantage", "Fractional CFO Strategy", "Strategic Visibility/Books"]
     );
 
-    // Verify checkboxes are checked
     const checkedBoxes = page.locator("input[type='checkbox']:checked");
     const count = await checkedBoxes.count();
     expect(count).toBe(3);
 
-    // Step 5
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Deployment Urgency");
     await intakeFormPage.fillStep5("1-3 Months", "Maybe, depending on ROI", "Receive Email Summary");
 
-    // Submit
-    await intakeFormPage.submit();
-    await page.waitForTimeout(4000);
-
-    // Should show success with email summary option
-    const isSuccess = await intakeFormPage.isSuccess();
-    expect(isSuccess).toBe(true);
+    const payload = await intakeFormPage.submit();
+    expect(payload.intent.services_of_interest).toEqual([
+      "S-Corp Advantage", "Fractional CFO Strategy", "Strategic Visibility/Books",
+    ]);
   });
 
-  test("lead form urgency selection - immediate vs research mode", async ({ page }) => {
+  test("lead form urgency selection - immediate booking choice", async ({ page }) => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Fill all steps with "Immediate" urgency
     await intakeFormPage.fillStep1({
       firstName: "Robert",
       lastName: "Kim",
@@ -226,44 +168,28 @@ test.describe("Lead Form Submission", () => {
       phone: "(206) 555-0334",
     });
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
-    await intakeFormPage.fillStep2("Real Estate", "Washington", "Brick & Mortar", "$1M-$5M");
+    await intakeFormPage.next("Operating Scale");
+    await intakeFormPage.fillStep2("Real Estate", "Washington", "Brick & Mortar", "$1M-$3M");
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Financial Health");
     await intakeFormPage.fillStep3("S-Corp", "Yes, I have an accountant", "Books are current");
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Strategic Priorities");
     await intakeFormPage.fillStep4("Need comprehensive tax strategy for growing real estate portfolio.", ["Proactive Tax Planning"]);
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Deployment Urgency");
 
-    // Select immediate urgency with "Book Strategy Call Now"
     await intakeFormPage.fillStep5("Immediate (This month)", "Yes, ready to invest in strategy", "Book Strategy Call Now");
 
-    await intakeFormPage.submit();
-    await page.waitForTimeout(4000);
-
-    // Should redirect to /book for high-intent leads
-    await page.waitForURL(/\/book/, { timeout: 5000 }).catch(() => {
-      // If no redirect, check success state
-    });
-
-    const currentUrl = page.url();
-    // High-intent leads should be redirected to booking page
-    if (currentUrl.includes("/book")) {
-      await expect(page.locator("h1, h2")).toBeVisible();
-    }
+    const payload = await intakeFormPage.submit("booking");
+    expect(payload.intent).toMatchObject({ urgency: "IMMEDIATE", preferred_next_step: "BOOK_STRATEGY_CALL" });
+    await expect(page.getByRole("heading", { level: 1, name: /strategy call/i })).toBeVisible();
   });
 
   test("lead form revenue range selection - all options selectable", async ({ page }) => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Fill Step 1
     await intakeFormPage.fillStep1({
       firstName: "Lisa",
       lastName: "Chang",
@@ -272,22 +198,14 @@ test.describe("Lead Form Submission", () => {
       phone: "(323) 555-0445",
     });
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Operating Scale");
 
-    // Test each revenue range option
-    const revenueRanges = ["$0-$100k", "$100k-$500k", "$500k-$1M", "$1M-$5M", "$5M+"];
-
+    const revenueRanges = ["$0-$100k", "$100k-$500k", "$500k-$1M", "$1M-$3M", "$3M-$5M", "$5M+"];
     for (const range of revenueRanges) {
-      // Navigate to step 2 if not already there
-      if (!(await intakeFormPage.stateInput.isVisible())) {
-        await intakeFormPage.next();
-        await page.waitForTimeout(300);
-      }
-
-      // Clear and fill
-      await page.locator("div").filter({ hasText: new RegExp(`^\\${range.replace("$", "\\$")}$`) }).first().click();
-      await page.waitForTimeout(100);
+      const option = page.getByRole("button", { name: range, exact: true });
+      await option.press("Enter");
+      await expect(option).toHaveClass(/bg-brand-950/);
+      await expect(option).toHaveAttribute("aria-pressed", "true");
     }
   });
 
@@ -295,7 +213,6 @@ test.describe("Lead Form Submission", () => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Fill Step 1
     await intakeFormPage.fillStep1({
       firstName: "James",
       lastName: "Wilson",
@@ -304,40 +221,27 @@ test.describe("Lead Form Submission", () => {
       phone: "(617) 555-0566",
     });
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Operating Scale");
     await intakeFormPage.fillStep2("Professional Services", "Massachusetts", "Service-Based", "$0-$100k");
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Financial Health");
 
-    // Select Sole Proprietorship
-    await page.locator("div").filter({ hasText: /^Sole Proprietorship$/ }).first().click();
-    await page.waitForTimeout(100);
+    await intakeFormPage.fillStep3("Sole Proprietorship", "I do it myself", "Books are current");
+    await intakeFormPage.next("Strategic Priorities");
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
-
-    // Fill remaining steps
     await intakeFormPage.fillStep4("Just starting out and need tax guidance.", ["S-Corp Advantage"]);
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Deployment Urgency");
     await intakeFormPage.fillStep5("Looking for next year", "Mostly looking for free advice", "Receive Email Summary");
 
-    await intakeFormPage.submit();
-    await page.waitForTimeout(4000);
-
-    // Should show success (not redirect to booking since lower urgency)
-    const isSuccess = await intakeFormPage.isSuccess();
-    expect(isSuccess).toBe(true);
+    const payload = await intakeFormPage.submit();
+    expect(payload.business.entity_type).toBe("SOLE_PROP");
   });
 
   test("lead form books status - accurate tracking", async ({ page }) => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Fill Step 1
     await intakeFormPage.fillStep1({
       firstName: "Patricia",
       lastName: "Mendez",
@@ -346,19 +250,18 @@ test.describe("Lead Form Submission", () => {
       phone: "(713) 555-0677",
     });
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Operating Scale");
     await intakeFormPage.fillStep2("Restaurant", "Texas", "Brick & Mortar", "$500k-$1M");
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Financial Health");
 
-    // Select different book status options
-    const bookStatuses = ["Books are current", "Somewhat behind", "Major cleanup needed", "I don&apos;t know"];
+    const bookStatuses = ["Books are current", "Somewhat behind", "Major cleanup needed", "I don't know"];
 
     for (const status of bookStatuses) {
-      await page.locator("div").filter({ hasText: new RegExp(`^${status.replace(/'/g, "")}`) }).first().click();
-      await page.waitForTimeout(100);
+      const option = page.getByRole("button", { name: status, exact: true });
+      await option.press("Enter");
+      await expect(option).toHaveClass(/bg-brand-900/);
+      await expect(option).toHaveAttribute("aria-pressed", "true");
     }
   });
 
@@ -366,7 +269,6 @@ test.describe("Lead Form Submission", () => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Test "Mostly looking for free advice" path
     await intakeFormPage.fillStep1({
       firstName: "Thomas",
       lastName: "Brown",
@@ -375,35 +277,27 @@ test.describe("Lead Form Submission", () => {
       phone: "(404) 555-0788",
     });
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Operating Scale");
     await intakeFormPage.fillStep2("E-commerce", "Georgia", "Product/E-commerce", "$100k-$500k");
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Financial Health");
     await intakeFormPage.fillStep3("LLC (Single)", "I do it myself", "Somewhat behind");
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Strategic Priorities");
     await intakeFormPage.fillStep4("Need help organizing my business finances.", ["Strategic Visibility/Books"]);
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Deployment Urgency");
     await intakeFormPage.fillStep5("Just researching", "Mostly looking for free advice", "Receive Email Summary");
 
-    await intakeFormPage.submit();
-    await page.waitForTimeout(4000);
-
-    // Should show success state (email summary, not booking redirect)
-    const isSuccess = await intakeFormPage.isSuccess();
-    expect(isSuccess).toBe(true);
+    const payload = await intakeFormPage.submit();
+    expect(payload.answers.investment_willingness).toBe("Mostly looking for free advice");
+    expect(payload.intent).toMatchObject({ urgency: "JUST_CURIOUS", preferred_next_step: "EMAIL_SUMMARY_REQUESTED" });
   });
 
   test("lead form pain point textarea - accepts free text", async ({ page }) => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Fill Step 1
     await intakeFormPage.fillStep1({
       firstName: "Sophia",
       lastName: "Lee",
@@ -412,18 +306,14 @@ test.describe("Lead Form Submission", () => {
       phone: "(213) 555-0899",
     });
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
-    await intakeFormPage.fillStep2("Agency", "California", "Service-Based", "$100k-$500k");
+    await intakeFormPage.next("Operating Scale");
+    await intakeFormPage.fillStep2("Other", "California", "Service-Based", "$100k-$500k");
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Financial Health");
     await intakeFormPage.fillStep3("LLC (Single)", "Yes, I have an accountant", "Books are current");
 
-    await intakeFormPage.next();
-    await page.waitForTimeout(300);
+    await intakeFormPage.next("Strategic Priorities");
 
-    // Fill long-form pain point text
     const longPainText = "I am experiencing significant cash flow issues despite having strong revenue. " +
       "I believe my estimated tax payments are wrong and I may be overpaying. " +
       "My current CPA has not been proactive and I need a second opinion on my tax strategy. " +
@@ -431,7 +321,6 @@ test.describe("Lead Form Submission", () => {
 
     await intakeFormPage.fillStep4(longPainText, ["Proactive Tax Planning"]);
 
-    // Verify textarea has the content
     const textareaValue = await intakeFormPage.painPointTextarea.inputValue();
     expect(textareaValue).toContain("cash flow issues");
     expect(textareaValue).toContain("estimated tax payments");
@@ -440,25 +329,16 @@ test.describe("Lead Form Submission", () => {
   test("lead form page load performance - form renders within acceptable time", async ({ page }) => {
     const startTime = Date.now();
     await intakeFormPage.goto();
-    await page.waitForLoadState("networkidle");
 
-    const loadTime = Date.now() - startTime;
-
-    // Form should be visible within 5 seconds
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 5000 });
 
-    // Log performance (useful for CI reports)
-    console.log(`Intake form loaded in ${loadTime}ms`);
-
-    // Should load in reasonable time for UX
-    expect(loadTime).toBeLessThan(10000);
+    expect(Date.now() - startTime).toBeLessThan(10000);
   });
 
-  test("lead form localStorage persistence - draft saves", async ({ page }) => {
+  test("lead form reload - form remains available", async ({ page }) => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Fill partial form
     await intakeFormPage.fillStep1({
       firstName: "Daniel",
       lastName: "Park",
@@ -467,14 +347,8 @@ test.describe("Lead Form Submission", () => {
       phone: "(312) 555-0900",
     });
 
-    // Wait for auto-save (if implemented)
-    await page.waitForTimeout(1000);
-
-    // Reload page
     await page.reload();
-    await page.waitForLoadState("networkidle");
 
-    // Form should be visible but may or may not have persisted values depending on implementation
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 5000 });
   });
 
@@ -482,11 +356,8 @@ test.describe("Lead Form Submission", () => {
     await intakeFormPage.goto();
     await expect(intakeFormPage.firstNameInput).toBeVisible({ timeout: 10000 });
 
-    // Step 1 should be active (progress dots: first is wide/gold)
-    let currentStep = await intakeFormPage.getCurrentStep();
-    expect(currentStep).toBe(1);
+    await intakeFormPage.expectStep(1);
 
-    // Advance to Step 2
     await intakeFormPage.fillStep1({
       firstName: "Emily",
       lastName: "Watson",
@@ -494,34 +365,23 @@ test.describe("Lead Form Submission", () => {
       email: "emily@watsonstudios.com",
       phone: "(503) 555-0111",
     });
-    await intakeFormPage.next();
-    await page.waitForTimeout(500);
+    await intakeFormPage.next("Operating Scale");
 
-    currentStep = await intakeFormPage.getCurrentStep();
-    expect(currentStep).toBe(2);
+    await intakeFormPage.expectStep(2);
 
-    // Advance to Step 3
     await intakeFormPage.fillStep2("E-commerce", "Oregon", "Product/E-commerce", "$500k-$1M");
-    await intakeFormPage.next();
-    await page.waitForTimeout(500);
+    await intakeFormPage.next("Financial Health");
 
-    currentStep = await intakeFormPage.getCurrentStep();
-    expect(currentStep).toBe(3);
+    await intakeFormPage.expectStep(3);
 
-    // Advance to Step 4
     await intakeFormPage.fillStep3("LLC (Multi)", "I have a bookkeeper only", "Somewhat behind");
-    await intakeFormPage.next();
-    await page.waitForTimeout(500);
+    await intakeFormPage.next("Strategic Priorities");
 
-    currentStep = await intakeFormPage.getCurrentStep();
-    expect(currentStep).toBe(4);
+    await intakeFormPage.expectStep(4);
 
-    // Advance to Step 5
     await intakeFormPage.fillStep4("Need better financial visibility.", ["Fractional CFO Strategy"]);
-    await intakeFormPage.next();
-    await page.waitForTimeout(500);
+    await intakeFormPage.next("Deployment Urgency");
 
-    currentStep = await intakeFormPage.getCurrentStep();
-    expect(currentStep).toBe(5);
+    await intakeFormPage.expectStep(5);
   });
 });

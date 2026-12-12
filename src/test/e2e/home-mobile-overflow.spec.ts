@@ -8,15 +8,24 @@ test.describe("homepage mobile viewport", () => {
     for (const width of mobileWidths) {
         test(`does not overflow horizontally at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 844 });
-            await page.goto(process.env.HOMEPAGE_URL ?? "http://localhost:3000/en", { waitUntil: "domcontentloaded" });
+            await page.goto(process.env.HOMEPAGE_URL ?? "/en", { waitUntil: "domcontentloaded" });
             await page.getByRole("heading", { level: 1 }).waitFor();
 
+            await page.evaluate(() => document.fonts.ready);
+            const logos = page.locator("#home-client-logos button");
+            if (await logos.count()) {
+                await expect(logos).toHaveCSS("overflow-x", "hidden");
+                expect(await logos.evaluate(button => button.clientWidth)).toBeLessThanOrEqual(width);
+            }
             const overflowingElements = await page.evaluate(() => {
                 const viewportWidth = document.documentElement.clientWidth;
 
                 return [...document.querySelectorAll<HTMLElement>("*")]
                     .filter((element) => {
+                        // The logo marquee and decorative circles intentionally extend inside clipped containers.
+                        if (element.closest("#home-client-logo-names, #home-client-logos button, #back-taxes-irs-tax-resolution > [aria-hidden=true]")) return false;
                         const overflowX = window.getComputedStyle(element).overflowX;
+                        if (element.id === "back-taxes-irs-tax-resolution" && overflowX === "hidden") return false;
                         return element.scrollWidth > viewportWidth && !["auto", "scroll"].includes(overflowX);
                     })
                     .map((element) => ({
@@ -33,9 +42,8 @@ test.describe("homepage mobile viewport", () => {
                 const selectors = [
                     "#hero-heading",
                     "#hero-heading + p",
-                    'section[aria-labelledby="hero-heading"] a[href$="/scorp-estimator"]',
-                    'section[aria-labelledby="hero-heading"] a[href="#services"]',
-                    'section[aria-labelledby="hero-heading"] [aria-label="Firm credentials"]',
+                    'section[aria-labelledby="hero-heading"] a[data-analytics="strategy_call_cta"]',
+                    '#hero-heading ~ p:last-child',
                     "header button",
                 ];
 

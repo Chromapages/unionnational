@@ -311,16 +311,18 @@ export const StrategyIntakeForm = () => {
                                         <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Model Type</label>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                             {['Service-Based', 'Product/E-commerce', 'Brick & Mortar', 'High-Growth Tech'].map((type) => (
-                                                <div 
+                                                <Button unstyled
                                                     key={type}
+                                                    type="button"
+                                                    aria-pressed={currentBusType === type}
                                                     onClick={() => setValue("businessType", type as IntakeData['businessType'])}
                                                     className={cn(
-                                                        "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold text-center text-xs tracking-tighter",
+                                                        "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold text-center text-xs tracking-tighter w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                         currentBusType === type ? "border-gold-500 bg-gold-500/5 text-brand-900 shadow-sm" : "border-slate-100 bg-white text-slate-400 hover:border-gold-500/30"
                                                     )}
                                                 >
                                                     {type}
-                                                </div>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -329,16 +331,18 @@ export const StrategyIntakeForm = () => {
                                         <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1 block mb-6">Gross Annual Revenue (High Fit Signal)</label>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                             {['$0-$100k', '$100k-$500k', '$500k-$1M', '$1M-$3M', '$3M-$5M', '$5M+'].map((range) => (
-                                                <div 
+                                                <Button unstyled
                                                     key={range}
+                                                    type="button"
+                                                    aria-pressed={currentRevenue === range}
                                                     onClick={() => setValue("revenueRange", range as IntakeData['revenueRange'])}
                                                     className={cn(
-                                                        "p-5 rounded-2xl border-2 transition-all cursor-pointer font-black text-center text-sm",
+                                                        "p-5 rounded-2xl border-2 transition-all cursor-pointer font-black text-center text-sm w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                         currentRevenue === range ? "border-brand-950 bg-brand-950 text-gold-500 shadow-xl" : "border-slate-100 bg-slate-50 text-slate-400 hover:border-gold-500/30"
                                                     )}
                                                 >
                                                     {range}
-                                                </div>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -358,16 +362,18 @@ export const StrategyIntakeForm = () => {
                                             <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Current Entity Selection</label>
                                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                                 {['Sole Proprietorship', 'LLC (Single)', 'LLC (Multi)', 'S-Corp', 'C-Corp', 'Other'].map((entity) => (
-                                                    <div 
+                                                    <Button unstyled
                                                         key={entity}
+                                                        type="button"
+                                                        aria-pressed={currentEntity === entity}
                                                         onClick={() => setValue("entityType", entity as IntakeData['entityType'])}
                                                         className={cn(
-                                                            "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold text-center text-[11px] leading-tight",
+                                                            "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold text-center text-[11px] leading-tight w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                             currentEntity === entity ? "border-brand-900 bg-brand-900 text-white shadow-lg" : "border-slate-100 bg-slate-50 text-slate-400 hover:border-gold-500/30"
                                                         )}
                                                     >
                                                         {entity}
-                                                    </div>
+                                                    </Button>
                                                 ))}
                                             </div>
                                         </div>
@@ -377,17 +383,19 @@ export const StrategyIntakeForm = () => {
                                                 <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Accounting Support</label>
                                                 <div className="space-y-2">
                                                     {['Yes, I have an accountant', 'I do it myself', 'I have a bookkeeper only', 'No professional help'].map(opt => (
-                                                        <div 
+                                                        <Button unstyled
                                                             key={opt}
+                                                            type="button"
+                                                            aria-pressed={currentAccountant === opt}
                                                             onClick={() => setValue("hasAccountant", opt as IntakeData['hasAccountant'])}
                                                             className={cn(
-                                                                "px-6 py-3 rounded-xl border-2 transition-all cursor-pointer text-sm font-bold flex justify-between items-center group",
+                                                                "px-6 py-3 rounded-xl border-2 transition-all cursor-pointer text-sm font-bold flex justify-between items-center group w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                                 currentAccountant === opt ? "border-gold-500 bg-gold-50 text-brand-900" : "border-slate-50 bg-slate-50 text-slate-400 hover:border-gold-500/20"
                                                             )}
                                                         >
                                                             {opt}
-                                                            <div className={cn("w-2 h-2 rounded-full", currentAccountant === opt ? "bg-gold-500" : "bg-slate-200")} />
-                                                        </div>
+                                                            <span className={cn("w-2 h-2 rounded-full", currentAccountant === opt ? "bg-gold-500" : "bg-slate-200")} />
+                                                        </Button>
                                                     ))}
                                                 </div>
                                             </div>
@@ -395,17 +403,19 @@ export const StrategyIntakeForm = () => {
                                                 <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Current Book Accuracy</label>
                                                 <div className="space-y-2">
                                                     {['Books are current', 'Somewhat behind', 'Major cleanup needed', 'I don&apos;t know'].map(opt => (
-                                                        <div 
+                                                        <Button unstyled
                                                             key={opt}
+                                                            type="button"
+                                                            aria-pressed={currentBooks === opt}
                                                             onClick={() => setValue("booksStatus", opt as IntakeData['booksStatus'])}
                                                             className={cn(
-                                                                "px-6 py-3 rounded-xl border-2 transition-all cursor-pointer text-sm font-bold flex justify-between items-center",
+                                                                "px-6 py-3 rounded-xl border-2 transition-all cursor-pointer text-sm font-bold flex justify-between items-center w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                                 currentBooks === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 text-slate-400 hover:border-gold-500/20"
                                                             )}
                                                         >
-                                                            {opt}
-                                                            <div className={cn("w-2 h-2 rounded-full", currentBooks === opt ? "bg-gold-500 shadow-[0_0_8px_gold]" : "bg-slate-200")} />
-                                                        </div>
+                                                            {opt.replace("&apos;", "'")}
+                                                            <span className={cn("w-2 h-2 rounded-full", currentBooks === opt ? "bg-gold-500 shadow-[0_0_8px_gold]" : "bg-slate-200")} />
+                                                        </Button>
                                                     ))}
                                                 </div>
                                             </div>
@@ -478,17 +488,19 @@ export const StrategyIntakeForm = () => {
                                                 <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Timeline</label>
                                                 <div className="space-y-2">
                                                     {['Immediate (This month)', '1-3 Months', 'Looking for next year', 'Just researching'].map(t => (
-                                                        <div 
+                                                        <Button unstyled
                                                             key={t}
+                                                            type="button"
+                                                            aria-pressed={currentUrgency === t}
                                                             onClick={() => setValue("urgency", t as IntakeData['urgency'])}
                                                             className={cn(
-                                                                "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold flex justify-between items-center text-sm",
+                                                                "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold flex justify-between items-center text-sm w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                                 currentUrgency === t ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 text-slate-400 hover:border-gold-500/30"
                                                             )}
                                                         >
                                                             {t}
                                                             <CheckCircle2 className={cn("w-5 h-5", currentUrgency === t ? "text-gold-500" : "text-transparent")} />
-                                                        </div>
+                                                        </Button>
                                                     ))}
                                                 </div>
                                             </div>
@@ -496,17 +508,19 @@ export const StrategyIntakeForm = () => {
                                                 <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Investment Readiness</label>
                                                 <div className="space-y-2">
                                                     {['Yes, ready to invest in strategy', 'Maybe, depending on ROI', 'Mostly looking for free advice'].map(opt => (
-                                                        <div 
+                                                        <Button unstyled
                                                             key={opt}
+                                                            type="button"
+                                                            aria-pressed={currentInvest === opt}
                                                             onClick={() => setValue("investmentWillingness", opt as IntakeData['investmentWillingness'])}
                                                             className={cn(
-                                                                "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold flex justify-between items-center text-sm",
+                                                                "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold flex justify-between items-center text-sm w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                                 currentInvest === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 text-slate-400 hover:border-gold-500/30"
                                                             )}
                                                         >
                                                             {opt}
                                                             <Zap className={cn("w-5 h-5", currentInvest === opt ? "text-gold-500" : "text-transparent")} />
-                                                        </div>
+                                                        </Button>
                                                     ))}
                                                 </div>
                                             </div>
@@ -521,20 +535,22 @@ export const StrategyIntakeForm = () => {
                                                         { id: 'Receive Email Summary', icon: Search, desc: 'Get a strategy profile delivered to your inbox first.' },
                                                         { id: 'Wait for callback', icon: Users, desc: 'Have an advisor reach out to you via phone.' }
                                                     ].map(opt => (
-                                                        <div 
+                                                        <Button unstyled
                                                             key={opt.id}
+                                                            type="button"
+                                                            aria-pressed={currentNextStep === opt.id}
                                                             onClick={() => setValue("preferredNextStep", opt.id as IntakeData['preferredNextStep'])}
                                                             className={cn(
-                                                                "p-6 rounded-2xl border-2 transition-all cursor-pointer flex flex-col gap-2 group relative overflow-hidden",
+                                                                "p-6 rounded-2xl border-2 transition-all cursor-pointer flex flex-col gap-2 group relative overflow-hidden w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
                                                                 currentNextStep === opt.id ? "border-gold-500 bg-gold-500/5 text-brand-900" : "border-slate-50 bg-slate-50 text-slate-400 hover:border-gold-500/20"
                                                             )}
                                                         >
-                                                            <div className="flex justify-between items-center">
+                                                            <span className="flex justify-between items-center">
                                                                 <span className="font-black uppercase tracking-widest text-[11px]">{opt.id}</span>
                                                                 <opt.icon className={cn("w-5 h-5 transition-transform group-hover:scale-110", currentNextStep === opt.id ? "text-gold-600" : "text-slate-300")} />
-                                                            </div>
-                                                            <p className={cn("text-[10px] leading-relaxed italic", currentNextStep === opt.id ? "text-slate-600" : "text-slate-400")}>{opt.desc}</p>
-                                                        </div>
+                                                            </span>
+                                                            <span className={cn("text-[10px] leading-relaxed italic", currentNextStep === opt.id ? "text-slate-600" : "text-slate-400")}>{opt.desc}</span>
+                                                        </Button>
                                                     ))}
                                                 </div>
                                             </div>

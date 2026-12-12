@@ -4,12 +4,6 @@ import es from "../../messages/es.json";
 
 test.setTimeout(120_000);
 
-test.beforeEach(async ({ context }) => {
-    await context.route("https://cdn.sanity.io/images/p1x9y3wz/**", route =>
-        ["GET", "HEAD"].includes(route.request().method()) && route.request().resourceType() === "image"
-            ? route.continue() : route.abort("blockedbyclient"));
-});
-
 for (const locale of ["en", "es"] as const) {
     for (const width of [390, 1920]) {
         test(`construction copy and offers remain consistent in ${locale} at ${width}px`, async ({ page }, info) => {
@@ -53,14 +47,15 @@ for (const width of [320, 390]) {
     test(`assessment retains one selected zero option with keyboard navigation at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto("/en/health-check");
-        await page.getByRole("button", { name: "Start Diagnostic", exact: true }).click();
-        await page.getByRole("group").getByRole("button", { name: /^S-Corp/ }).click();
-        await page.locator("#health-question-2").waitFor();
+        await page.getByRole("button", { name: "Start Diagnostic", exact: true }).press("Enter");
+        await expect(page.locator("#health-question-1")).toBeFocused();
+        await page.getByRole("group").getByRole("button", { name: /^S-Corp/ }).press("Enter");
+        await expect(page.locator("#health-question-2")).toBeFocused();
         const unsure = page.getByRole("button", { name: "Not sure", exact: true });
         await unsure.focus();
         await page.keyboard.press("Enter");
-        await page.locator("#health-question-3").waitFor();
-        await page.getByRole("button", { name: "Previous Question", exact: true }).click();
+        await expect(page.locator("#health-question-3")).toBeFocused();
+        await page.getByRole("button", { name: "Previous Question", exact: true }).press("Enter");
         await expect(page.locator("#health-question-2")).toBeFocused();
         await expect(unsure).toHaveAttribute("aria-pressed", "true");
         await expect(page.getByRole("button", { name: "Missing 1-2 returns", exact: true })).toHaveAttribute("aria-pressed", "false");
@@ -76,7 +71,10 @@ async function completeAssessment(page: Page, locale: "en" | "es" = "en") {
         await page.locator(`#health-question-${step}`).waitFor();
         await page.getByRole("group").getByRole("button").first().click();
     }
-    await page.getByLabel(copy.capture.firstName, { exact: true }).fill("Preview");
+    await expect(page.getByRole("heading", { name: copy.capture.title, exact: true })).toBeFocused();
+    const firstName = page.getByLabel(copy.capture.firstName, { exact: true });
+    await firstName.fill("Preview");
+    await expect(firstName).toHaveValue("Preview");
     await page.getByLabel(copy.capture.lastName, { exact: true }).fill("Fixture");
     await page.getByLabel(copy.capture.email, { exact: true }).fill("preview@example.test");
     await page.getByLabel(copy.capture.phone, { exact: true }).fill("5550101234");

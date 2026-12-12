@@ -1,10 +1,9 @@
 import { ArrowRight, Coins, FileText, LockKeyhole } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import { ServicePageContainer } from "@/components/services/ServicePageContainer";
 import { Button } from "@/components/ui/Button";
 
-export async function HomeTaxResolutionSection() {
+export async function HomeTaxResolutionSection({ locale }: { locale: string }) {
     const t = await getTranslations("ConsumerHome.taxResolution");
 
     return (
@@ -20,9 +19,9 @@ export async function HomeTaxResolutionSection() {
                         </h2>
                         <p className="mt-5 max-w-[58ch] font-body text-base leading-relaxed text-slate-700 sm:text-lg xl:text-xl">{t("intro")}</p>
                         <Button asChild variant="accent" className="mt-6 min-h-14 max-w-full gap-4 rounded-full px-6 py-3 text-base active:bg-gold-300 sm:px-8 sm:text-lg">
-                            <Link href="/back-taxes-irs-tax-resolution">
+                            <a href={`/${locale}/back-taxes-irs-tax-resolution`}>
                                 <span>{t("cta")}</span><ArrowRight aria-hidden="true" className="size-5 shrink-0" />
-                            </Link>
+                            </a>
                         </Button>
                         <p className="mt-6 flex max-w-2xl items-center gap-4 rounded-lg bg-brand-50/60 px-4 py-3 font-body text-sm leading-relaxed text-slate-700">
                             <LockKeyhole aria-hidden="true" className="size-5 shrink-0 text-brand-500" />

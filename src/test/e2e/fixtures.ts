@@ -2,16 +2,31 @@ import { test as base, expect } from "@playwright/test";
 
 // Every browser test is read-only unless a test installs a local mock afterward.
 export const test = base.extend<{ safeNetwork: void; hydrationCheck: void }>({
-    safeNetwork: [async ({ context, baseURL }, use) => {
+    safeNetwork: [async ({ context, baseURL, browserName }, use) => {
         if (!baseURL || !["localhost", "127.0.0.1", "[::1]"].includes(new URL(baseURL).hostname)) {
             throw new Error("Browser regression tests require a local preview URL.");
         }
         const origin = new URL(baseURL).origin;
-        await context.route("**/*", (route) => {
+        await context.route("**/*", async (route) => {
             const request = route.request();
-            return new URL(request.url()).origin === origin && ["GET", "HEAD"].includes(request.method())
-                ? route.continue()
-                : route.abort("blockedbyclient");
+            // An idle CMS feed delivers no changes. Aborting this stream instead
+            // makes Sanity reconnect and refresh the route during interactions.
+            if (!process.env.PLAYWRIGHT_META_FIXTURE_MODE && request.method() === "GET"
+                && /^https:\/\/[a-z0-9-]+\.api\.sanity\.io\/v[^/]+\/data\/live\/events\//.test(request.url())) return;
+            if (new URL(request.url()).origin !== origin || !["GET", "HEAD"].includes(request.method())) {
+                return route.abort("blockedbyclient");
+            }
+            // WebKit upgrades even loopback assets to HTTPS. The local Next server
+            // serves HTTP only. Keep all source restrictions and nonces intact.
+            if (browserName === "webkit" && origin.startsWith("http:") && request.resourceType() === "document") {
+                const response = await route.fetch({ maxRedirects: 0 });
+                if (response.status() >= 300 && response.status() < 400) return route.continue();
+                const headers = response.headers();
+                const policy = headers["content-security-policy"];
+                if (policy) headers["content-security-policy"] = policy.replace(/;\s*upgrade-insecure-requests\b/, "");
+                return route.fulfill({ response, headers });
+            }
+            return route.continue();
         });
         await use();
     }, { auto: true }],

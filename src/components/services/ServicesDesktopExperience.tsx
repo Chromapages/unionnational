@@ -105,7 +105,7 @@ export function ServicesDesktopExperience({ services, tiers, faqItems }: Service
                 <p className="mt-4 font-semibold text-brand-950">{t("challenge.firstConversation")}</p>
                 <p className="mt-1 max-w-[65ch] text-base leading-relaxed text-slate-700">{t(`challenge.options.${active.key}.firstStep.conversation`)}</p>
               </div>
-              <Button asChild unstyled><Link href={active.firstStep} className="inline-flex min-h-12 w-full scroll-mb-20 items-center justify-center gap-3 rounded-lg bg-gold-500 px-5 py-3 text-center font-heading font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 @min-[48rem]:w-auto">
+              <Button asChild unstyled><Link tabIndex={0} href={active.firstStep} className="inline-flex min-h-12 w-full scroll-mb-20 items-center justify-center gap-3 rounded-lg bg-gold-500 px-5 py-3 text-center font-heading font-bold text-brand-950 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 @min-[48rem]:w-auto">
                 <span className="min-w-0">{t(`challenge.options.${active.key}.firstStep.action`)}</span>
                 <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
               </Link></Button>

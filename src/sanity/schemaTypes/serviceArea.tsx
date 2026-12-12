@@ -3,18 +3,18 @@ import { defineArrayMember, defineField, defineType, set, unset, useFormValue, t
 import { areaSnapshot, isAreaApproved } from "../../lib/areaApproval";
 import { areaSchema } from "../../lib/areas";
 
-function ApprovalInput({ value, onChange, readOnly, elementProps }: TextInputProps) {
+function ApprovalInput({ value, onChange, readOnly, elementProps: { id, ref, onFocus, onBlur, "aria-describedby": description } }: TextInputProps) {
     const area = areaSchema.safeParse(useFormValue([]));
     if (!area.success && !value) return <p>Complete the area before recording approval.</p>;
     const stale = value && (!area.success || !isAreaApproved(area.data, value));
     return (
         <Button
             type="button"
-            id={elementProps.id}
-            ref={elementProps.ref}
-            onFocus={elementProps.onFocus}
-            onBlur={elementProps.onBlur}
-            aria-describedby={elementProps["aria-describedby"]}
+            id={id}
+            ref={ref}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            aria-describedby={description}
             disabled={readOnly}
             tone={value ? "caution" : "primary"}
             text={stale ? "Remove outdated approval" : value ? "Remove recorded approval" : "Record Jason’s approval for this version"}

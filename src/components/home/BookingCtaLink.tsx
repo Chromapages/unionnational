@@ -97,6 +97,16 @@ export function BookingCtaLink({ href, label, mobileLabel, openingLabel, externa
         >
             <Link
                 href={destination}
+                tabIndex={0}
+                onFocus={event => {
+                    const link = event.currentTarget;
+                    if (placement === "homepage_strategy_brief" && link.matches(":focus-visible")) {
+                        // WebKit can scroll the focused link underneath the cookie banner.
+                        requestAnimationFrame(() => {
+                            if (document.activeElement === link) link.scrollIntoView({ block: "center", behavior: "instant" });
+                        });
+                    }
+                }}
                 data-analytics="strategy_call_cta"
                 target={isExternal ? "_blank" : undefined}
                 rel={isExternal ? "noopener noreferrer" : undefined}

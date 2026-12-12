@@ -168,13 +168,14 @@ export const VaultNavbar = ({ siteSettings, services }: FloatingNavbarProps) => 
                         {/* ── Left: Logo ── */}
                         <Link
                             ref={logoLinkRef}
+                            tabIndex={0}
                             href="/"
                             aria-label={t("logoHomeAria", {
                                 company: companyName,
                             })}
                             className="strategy-logo-link flex min-h-11 shrink-0 items-center rounded-sm touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300"
                         >
-                            <div className="strategy-dock-logo relative flex h-[42px] w-[144px] items-center justify-center min-[360px]:w-[172px]">
+                            <div className="strategy-dock-logo relative flex h-[42px] w-[128px] items-center justify-center min-[360px]:w-[172px]">
                                 {brandLogo}
                             </div>
                         </Link>

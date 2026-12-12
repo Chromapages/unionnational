@@ -4,6 +4,7 @@ import sitemap from "@/app/sitemap";
 import { client } from "@/sanity/lib/client";
 import { sanityFetch } from "@/sanity/lib/live";
 
+vi.mock("@/sanity/lib/serviceAreas", () => ({ publishedAreas: async () => [] }));
 vi.mock("@/sanity/lib/client", () => ({ client: { fetch: vi.fn() } }));
 vi.mock("@/sanity/lib/live", () => ({ sanityFetch: vi.fn() }));
 vi.mock("@/sanity/lib/image", () => ({ urlFor: vi.fn() }));

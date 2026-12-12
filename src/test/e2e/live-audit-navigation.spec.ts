@@ -2,12 +2,6 @@ import { test, expect } from "./fixtures";
 
 test.setTimeout(120_000);
 
-test.beforeEach(async ({ context }) => {
-    await context.route("https://cdn.sanity.io/images/p1x9y3wz/**", route =>
-        ["GET", "HEAD"].includes(route.request().method()) && route.request().resourceType() === "image"
-            ? route.continue() : route.abort("blockedbyclient"));
-});
-
 for (const width of [320, 390, 1920]) {
     for (const source of ["/en", "/en/services", "/es", "/es/services"]) {
         test(`${source} Torres story reaches the existing target at ${width}px`, async ({ page }, testInfo) => {
@@ -35,7 +29,7 @@ for (const width of [320, 390, 1920]) {
 
 test("intake copy and independent assessment entry remain distinct", async ({ page }) => {
     await page.goto("/en/intake");
-    await expect(page.getByText("Complete this brief profile and uncover hidden tax savings that traditional accountants might miss.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByText("Complete this brief profile and uncover hidden tax savings that traditional accountants might miss.", { exact: true })).toBeVisible();
     await page.goto("/en/health-check");
     await page.getByRole("button", { name: "Start Diagnostic", exact: true }).click();
     await expect(page.getByText("What type of business entity do you operate?", { exact: true })).toBeVisible();
@@ -122,7 +116,20 @@ for (const width of [390, 1920]) {
         for (const question of await questions.all()) await expect(question).toHaveAttribute("aria-expanded", "true");
         await expect.poll(() => page.locator('link[rel="canonical"]').evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))), { timeout: 15000 })
             .toEqual(["https://unionnationaltax.com/en/shop/the-money-making-blueprint-for-construction-companies"]);
-        await expect(page.getByRole("button", { name: "Add to cart", exact: true }).first()).toBeVisible();
+        await expect(page.getByRole("heading", { name: /The Blueprint .*\$29 .*Full Bundle/ })).toBeVisible();
+        const inquiry = page.getByRole("link", { name: "Ask about the bundle", exact: true });
+        await expect(inquiry).toBeVisible();
+        await expect(inquiry).toHaveAttribute("href", "/en/contact");
+        const buy = page.getByRole("button", { name: /Buy the bundle/ });
+        if (await buy.count()) {
+            await expect(buy).toHaveAccessibleName(/Buy the bundle .*\$29 USD/);
+            await expect(buy).toBeEnabled();
+            await expect(page.getByText(/Standard shipping to the U.S. and Canada is included/)).toBeVisible();
+        } else {
+            await expect(page.getByText(/Online ordering is not available for this bundle/)).toBeVisible();
+            await expect(page.getByText("+ $5 shipping", { exact: true })).toBeVisible();
+        }
+        await expect(page.getByRole("button", { name: "Add to cart", exact: true })).toHaveCount(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
 }

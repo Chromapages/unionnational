@@ -4,9 +4,9 @@ test.setTimeout(120_000);
 
 for (const locale of ["en", "es"]) {
     for (const width of [320, 1280]) {
-        test(`${locale} core pages retain nonce, keyboard target and viewport at ${width}px`, async ({ page }) => {
-            await page.setViewportSize({ width, height: 900 });
-            for (const path of ["", "/services", "/resources", "/shop", "/book", "/shop/cart"]) {
+        for (const path of ["", "/services", "/resources", "/shop", "/book", "/shop/cart"]) {
+            test(`/${locale}${path} retains nonce, keyboard target and viewport at ${width}px`, async ({ page }) => {
+                await page.setViewportSize({ width, height: 900 });
                 const errors: string[] = [];
                 const onError = (error: Error) => errors.push(error.message);
                 page.on("pageerror", onError);
@@ -24,9 +24,8 @@ for (const locale of ["en", "es"]) {
                 await page.keyboard.press("Enter");
                 expect(await page.evaluate(() => document.activeElement?.id)).toBe("main-content");
                 expect(errors).toEqual([]);
-                page.off("pageerror", onError);
-            }
-        });
+            });
+        }
     }
 }
 

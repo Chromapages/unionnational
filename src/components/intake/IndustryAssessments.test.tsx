@@ -38,7 +38,7 @@ function fillContact(kind: "construction" | "restaurant") {
     }));
 }
 const construction = [
-    ["No, we don&apos;t track job-by-job", "Never / We just check bank balance", "Guesswork / Based on intuition", "Never / Only at tax time"],
+    ["No, we don't track job-by-job", "Never / We just check bank balance", "Guesswork / Based on intuition", "Never / Only at tax time"],
     ["Partially / Inconsistent", "Monthly / Quarterly", "Mostly accurate, but we miss things", "Annually / Semi-annually"],
     ["Yes, fully automated", "Weekly / Real-time", "Highly accurate / Data-driven", "Monthly / Proactive"],
 ];
@@ -66,6 +66,7 @@ describe("construction assessment journey", () => {
         const payload: GhlPayload = mocks.submit.mock.calls[0][0];
         expect(payload).toMatchObject({
             event_type: "CONSTRUCTION_ASSESSMENT_SUBMITTED",
+            answers: { job_costing: band === 0 ? "No, we don&apos;t track job-by-job" : construction[band][0] },
             contact: { first_name: "Synthetic", last_name: "Client", email: "fixture@example.test", phone: "5551234567" },
             business: { business_name: "Fixture Business", industry: "CONSTRUCTION" },
             results: { fit_score: score, assessment_label: label },
