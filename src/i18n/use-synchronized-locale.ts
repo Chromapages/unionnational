@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useTransition } from "react";
+import { AreaTranslation } from "@/components/areas/AreaLanguage";
+import { useContext, useCallback, useEffect, useRef, useTransition } from "react";
 import { useLocale } from "next-intl";
 import { getPathname, usePathname } from "@/i18n/navigation";
 import { useContactDraftNavigation } from "@/components/contact/ContactDraftNavigation";
@@ -39,16 +40,17 @@ export function buildLocaleNavigationHref(pathname: string, search = "", hash = 
   return `${pathname}${normalizedSearch}${normalizedHash}`;
 }
 
-function replaceLocaleDocument(pathname: string, locale: SupportedLocale) {
+function replaceLocaleDocument(pathname: string, locale: SupportedLocale, translation?: string | null) {
   // Changing the locale replaces the root layout. Its server-inserted styles
   // need the new document's CSP nonce, rather than the current document's nonce.
-  const localizedPath = getPathname({ href: pathname, locale });
+  const localizedPath = translation ?? getPathname({ href: pathname, locale });
   window.location.replace(buildLocaleNavigationHref(localizedPath, window.location.search, window.location.hash));
 }
 
 export function useSynchronizedLocale() {
   const locale = useLocale() as SupportedLocale;
   const pathname = usePathname();
+  const translation = useContext(AreaTranslation);
   const getContactProtection = useContactDraftNavigation()?.getProtection;
   const localeRef = useRef<SupportedLocale>(locale);
   const channelRef = useRef<BroadcastChannel | null>(null);
@@ -61,6 +63,7 @@ export function useSynchronizedLocale() {
 
   const applyLocale = useCallback(
     (nextLocale: SupportedLocale) => {
+      if (translation === null) return;
       if (getContactProtection && (getContactProtection().kind !== "clear" || document.querySelector("dialog[open], [data-privacy-preferences-dialog]"))) return;
       setLocaleCookie(nextLocale);
       setDocumentLanguage(nextLocale);
@@ -70,10 +73,10 @@ export function useSynchronizedLocale() {
       }
 
       startTransition(() => {
-        replaceLocaleDocument(pathname, nextLocale);
+        replaceLocaleDocument(pathname, nextLocale, translation);
       });
     },
-    [pathname, startTransition, getContactProtection]
+    [pathname, startTransition, getContactProtection, translation]
   );
 
   useEffect(() => {
@@ -122,15 +125,16 @@ export function useSynchronizedLocale() {
 
   const syncLocale = useCallback(
     (nextLocale: SupportedLocale, mode: "shared" | "document-only" = "shared") => {
+      if (translation === null) return;
       if (mode === "document-only") {
-        replaceLocaleDocument(pathname, nextLocale);
+        replaceLocaleDocument(pathname, nextLocale, translation);
         return;
       }
       setLocaleCookie(nextLocale);
       setDocumentLanguage(nextLocale);
 
       startTransition(() => {
-        replaceLocaleDocument(pathname, nextLocale);
+        replaceLocaleDocument(pathname, nextLocale, translation);
       });
 
       if (typeof window !== "undefined") {
@@ -148,12 +152,13 @@ export function useSynchronizedLocale() {
         }
       }
     },
-    [pathname, startTransition]
+    [pathname, startTransition, translation]
   );
 
   return {
     locale,
     isPending,
     syncLocale,
+    unavailable: translation === null,
   };
 }

@@ -1,0 +1,144 @@
+import Link from "next/link";
+import { ArrowRight, MapPin } from "lucide-react";
+import { ServiceHero } from "@/components/services/ServiceHero";
+import { ServicePageContainer } from "@/components/services/ServicePageContainer";
+import { Button } from "@/components/ui/Button";
+import { FAQAccordion } from "@/components/ui/FAQAccordion";
+import { areaOffice, areaPath, directoryPath, type Area } from "@/lib/areas";
+import { BOOKING_ROUTE } from "@/lib/booking";
+
+const services = [
+    ["tax-planning", "Tax planning", "Planificación fiscal", "Plan for taxes before year-end.", "Planifica tus impuestos antes del cierre del año."],
+    ["strategic-bookkeeping", "Bookkeeping", "Contabilidad", "Keep income and expenses up to date.", "Mant\u00e9n al día tus ingresos y gastos."],
+    ["fractional-cfo", "Fractional CFO", "Dirección financiera externa", "Forecast cash flow and compare budgets.", "Proyecta el flujo de efectivo y compara presupuestos."],
+    ["tax-preparation-and-filing", "Tax preparation and filing", "Preparación y presentación de impuestos", "Get your records ready to file.", "Organiza tus documentos para presentar tu declaración."],
+];
+
+const heading = "font-heading text-2xl font-bold tracking-tight text-brand-900 sm:text-3xl";
+const textLink = "inline-flex min-h-11 items-center font-semibold text-brand-500 underline decoration-gold-600 underline-offset-4 hover:decoration-brand-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900";
+
+function AreaLinks({ areas }: { areas: Area[] }) {
+    return (
+        <ul className="flex flex-wrap gap-x-6">
+            {areas.map(area => (
+                <li key={area.key}>
+                    <Link className={textLink} href={areaPath(area)}>{area.name}</Link>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+export function AreaDirectory({ locale, areas }: { locale: Area["locale"]; areas: Area[] }) {
+    const es = locale === "es";
+    const counties = new Map<string, Area[]>();
+    for (const area of areas) {
+        const group = counties.get(area.county) ?? [];
+        group.push(area);
+        counties.set(area.county, group);
+    }
+    return (
+        <>
+            <section className="bg-brand-500 py-12 text-white sm:py-16">
+                <ServicePageContainer>
+                    <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-6xl">
+                        {es ? "Áreas de servicio en Utah" : "Areas we serve in Utah"}
+                    </h1>
+                    <p className="mt-5 max-w-2xl text-lg leading-relaxed text-brand-50">
+                        {es
+                            ? "Desde nuestra única oficina en Orem, ayudamos a dueños de negocios en Utah. Elige tu ciudad o condado para conocer los servicios fiscales disponibles."
+                            : "We help Utah business owners from our only office in Orem. Choose your county or city to explore tax services for your business."}
+                    </p>
+                </ServicePageContainer>
+            </section>
+            <ServicePageContainer className="divide-y divide-brand-100 py-6">
+                {Array.from(counties, ([county, members]) => (
+                    <section key={county} className="grid gap-3 py-8 md:grid-cols-[1fr_2fr]">
+                        <h2 className={heading}>{county}</h2>
+                        <AreaLinks areas={members} />
+                    </section>
+                ))}
+            </ServicePageContainer>
+        </>
+    );
+}
+
+export function AreaDetail({ area, areas }: { area: Area; areas: Area[] }) {
+    const es = area.locale === "es";
+    const book = es ? "Reserva una llamada de estrategia" : "Book a strategy call";
+    const nearby = areas.filter(other => other.key !== area.key && area.nearby.includes(other.key));
+    return (
+        <>
+            <ServiceHero
+                id="area"
+                eyebrow={area.name}
+                headline={area.heading}
+                subheadline={area.intro}
+                primaryCta={{ href: BOOKING_ROUTE, label: book }}
+                primaryCtaId="area-book"
+                reviewItems={[]}
+                reviewSummary={{ title: area.localHeading, detail: area.localText }}
+            />
+            <ServicePageContainer className="py-12 sm:py-16">
+                <h2 className={heading}>{es ? "Servicios para tu negocio" : "Services for your business"}</h2>
+                <ul className="mt-6 grid gap-4 md:grid-cols-2">
+                    {services.map(([path, enLabel, esLabel, enText, esText]) => (
+                        <li key={path}>
+                            <Link href={`/${area.locale}/${path}`} className="flex h-full items-center justify-between gap-4 rounded-xl border border-brand-100 p-4 sm:p-6 text-brand-900 hover:border-gold-600 hover:bg-gold-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900">
+                                <span>
+                                    <span className="block font-heading text-xl font-bold">{es ? esLabel : enLabel}</span>
+                                    <span className="mt-1 block text-slate-700">{es ? esText : enText}</span>
+                                </span>
+                                <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-gold-700" />
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+                {(area.industry || area.resource) && (
+                    <div className="mt-5 flex flex-wrap gap-x-6">
+                        {area.industry && <Link href={`/${area.locale}${area.industry.path}`} className={textLink}>{area.industry.label}</Link>}
+                        {area.resource && <a href={area.resource.url} className={textLink}>{area.resource.label}</a>}
+                    </div>
+                )}
+                {area.cities.length > 0 && (
+                    <section className="mt-10">
+                        <h2 className={heading}>{es ? "Ciudades que atendemos" : "Cities we serve"}</h2>
+                        <p className="mt-3 leading-relaxed text-slate-700">{area.cities.join(", ")}</p>
+                    </section>
+                )}
+            </ServicePageContainer>
+            <FAQAccordion className="bg-slate-50" title={es ? "Preguntas frecuentes" : "Frequently asked questions"} items={area.faqs} />
+            <ServicePageContainer className="space-y-6 py-10">
+                {nearby.length > 0 && (
+                    <section>
+                        <h2 className={heading}>{es ? "Áreas cercanas" : "Nearby areas"}</h2>
+                        <AreaLinks areas={nearby} />
+                    </section>
+                )}
+                <Link href={directoryPath(area.locale)} className={textLink}>
+                    {es ? "Ver todas las áreas de servicio" : "View all areas we serve"}
+                    <ArrowRight aria-hidden="true" className="ml-2 size-4" />
+                </Link>
+            </ServicePageContainer>
+            <section className="bg-brand-500 py-12 text-white">
+                <ServicePageContainer className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+                    <div>
+                        <h2 className="flex items-center gap-2 font-heading text-2xl font-bold">
+                            <MapPin aria-hidden="true" className="size-6 shrink-0 text-gold-400" />
+                            {es ? "Nuestra única oficina está en Orem" : "Our only office is in Orem"}
+                        </h2>
+                        <address className="mt-4 not-italic leading-relaxed text-brand-50">
+                            Union National Tax<br />
+                            {areaOffice.address}<br />
+                            <a href={areaOffice.phoneHref} className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2">{areaOffice.phone}</a>
+                        </address>
+                        <p>{es ? "Lunes a viernes, de 10 a. m. a 5 p. m." : "Monday through Friday, 10 a.m. to 5 p.m."}</p>
+                    </div>
+                    <Button asChild variant="accent" size="lg" className="focus-visible:outline-gold-300">
+                        <Link href={`/${area.locale}${BOOKING_ROUTE}`}>{book}<ArrowRight aria-hidden="true" className="size-5 shrink-0" /></Link>
+                    </Button>
+                </ServicePageContainer>
+            </section>
+        </>
+    );
+}

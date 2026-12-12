@@ -1,3 +1,5 @@
+import { getAreas } from "@/sanity/lib/serviceAreas";
+import { directorySlug } from "@/lib/areas";
 import Image from "next/image";
 import { unstable_cache } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -50,9 +52,10 @@ export async function Footer({ bookingCta = false, compact = false, bookingLabel
     const locale = (await getLocale()) as SanityLocale;
     const tFooter = await getTranslations({ locale, namespace: "Footer" });
     const tHeader = await getTranslations({ locale, namespace: "Header" });
-    const [siteSettings, legalPages] = await Promise.all([
+    const [siteSettings, legalPages, areas] = await Promise.all([
         getCachedFooterSettings(locale).catch(() => null),
         getCachedLegalPages(locale).catch(() => []),
+        compact ? [] : getAreas().catch(() => []),
     ]);
     const termsSlug = legalPages?.find((page) => page.pageType === "terms")?.slug;
 
@@ -220,6 +223,19 @@ export async function Footer({ bookingCta = false, compact = false, bookingLabel
                         />
                     </div>
                 </div>
+
+                {areas.some(a => a.locale === locale) && (
+                    <nav aria-label={locale === "es" ? "Áreas de servicio" : "Areas we serve"} className="mt-10 border-t border-white/10 pt-5">
+                        <Link href={`/${directorySlug(locale)}`} className="inline-flex min-h-11 items-center font-heading font-bold text-gold-300 hover:underline">
+                            {locale === "es" ? "Áreas de servicio" : "Areas we serve"}
+                        </Link>
+                        <ul className="flex flex-wrap gap-x-6 text-sm">
+                            {areas.filter(a => a.locale === locale).map(a => (
+                                <li key={a.key}><Link href={`/${a.slug}`} className="inline-flex min-h-11 items-center hover:underline">{a.name}</Link></li>
+                            ))}
+                        </ul>
+                    </nav>
+                )}
 
                 {/* 2. Bottom Legal Bar & Copyright */}
                 <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 font-sans text-xs text-slate-400 sm:mt-16 sm:flex-row sm:pt-8">

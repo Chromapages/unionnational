@@ -19,7 +19,7 @@ type LocaleSwitcherProps = {
 
 export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, onLocaleChange, closeDrawerForLocale }: LocaleSwitcherProps) {
   const t = useTranslations("Header");
-  const { locale, isPending, syncLocale } = useSynchronizedLocale();
+  const { locale, isPending, syncLocale, unavailable } = useSynchronizedLocale();
   const contactNavigation = useContactDraftNavigation();
   const [isOpen, setIsOpen] = useState(false);
   const changingLocale = useRef(false);
@@ -43,6 +43,8 @@ export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, 
     onLocaleChange?.();
     syncLocale(next);
   }
+
+  if (unavailable) return null;
 
   if (dock && !mobileDrawer) {
     return (

@@ -1,3 +1,5 @@
+import { publishedAreas } from "@/sanity/lib/serviceAreas";
+import { areaLanguages } from "@/lib/areas";
 import type { MetadataRoute } from "next";
 import { groq } from "next-sanity";
 import { client } from "@/sanity/lib/client";
@@ -138,6 +140,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (record.noIndex || seen.has(path)) continue;
         seen.add(path);
         routes.push(...entries(path, record._updatedAt, availableLocales));
+    }
+    const areas = await publishedAreas();
+    for (const key of new Set([undefined, ...areas.map(a => a.key)])) {
+        const languages = Object.fromEntries(Object.entries(areaLanguages(areas, key))
+            .map(([locale, path]) => [locale, baseUrl + path]));
+        for (const url of Object.values(languages)) {
+            routes.push({ url, alternates: { languages } });
+        }
     }
     return routes;
 }

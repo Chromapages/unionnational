@@ -7,6 +7,7 @@ export const structure: StructureResolver = (S) =>
     .items([
       S.documentTypeListItem('service').title('Services'),
       S.documentTypeListItem('servicePage').title('Service Pages'),
+      S.documentTypeListItem('serviceArea').title('Areas We Serve'),
       S.documentTypeListItem('testimonial').title('Testimonials'),
       S.documentTypeListItem('faq').title('FAQs'),
       S.documentTypeListItem('caseStudy').title('Case Studies'),
@@ -133,7 +134,7 @@ export const structure: StructureResolver = (S) =>
         
         const hiddenTypes = [
           'teamPage', 'teamMember', 'blogPost', 'blogCategory', 'blogSettings', 
-          'service', 'servicePage', 'product', 'shopSettings', 'siteSettings', 'testimonial', 
+          'service', 'servicePage', 'serviceArea', 'product', 'shopSettings', 'siteSettings', 'testimonial',
           'faq', 'homePage', 'aboutPage', 'servicesPage', 'contactSettings', 
           'caseStudy', 'pricingTier', 'pricingPage', 'legalPage', 'playbook', 'playbookChapter',
           'industryVertical', 'comparisonTable', 'stripeWebhookIdempotency'

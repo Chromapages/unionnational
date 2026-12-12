@@ -1,11 +1,30 @@
 import { describe, expect, it, vi } from "vitest";
+import { publishedAreas } from "@/sanity/lib/serviceAreas";
+import { areaDrafts } from "@/data/areaDrafts";
 import { client } from "@/sanity/lib/client";
 import sitemap, { revalidate } from "./sitemap";
 import { evaluate, parse } from "groq-js";
 
+vi.mock("server-only", () => ({}));
+vi.mock("@/sanity/lib/serviceAreas", () => ({ publishedAreas: vi.fn(async () => []) }));
 vi.mock("@/sanity/lib/client", () => ({ client: { fetch: vi.fn() } }));
 
 describe("sitemap", () => {
+    it("lists only published areas and pairs exact translated URLs", async () => {
+        vi.mocked(client.fetch).mockResolvedValue({} as never);
+        const pilot = areaDrafts.filter(a => a.key === "salt-lake-county");
+        vi.mocked(publishedAreas).mockResolvedValueOnce(pilot);
+        const pages = (await sitemap()).filter(entry => entry.url.endsWith("-salt-lake-county"));
+        expect(pages).toHaveLength(2);
+        for (const page of pages) {
+            expect(page.alternates?.languages).toEqual({
+                en: expect.stringMatching(/\/en\/tax-services-salt-lake-county$/),
+                es: expect.stringMatching(/\/es\/servicios-de-impuestos-salt-lake-county$/),
+            });
+        }
+        expect((await sitemap()).some(entry => entry.url.endsWith("/areas-we-serve"))).toBe(false);
+    });
+
     it("includes the tax-resolution canonical route in both languages without a duplicate services alias", async () => {
         vi.mocked(client.fetch).mockResolvedValue({ services: [{ slug: "back-taxes-irs-tax-resolution" }] } as never);
         const urls = (await sitemap()).map(entry => entry.url);

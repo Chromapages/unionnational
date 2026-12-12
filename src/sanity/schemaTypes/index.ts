@@ -6,6 +6,7 @@ import { blogCategory } from './blogCategory'
 import { blogSettings } from './blogSettings'
 import { service } from './service'
 import { servicePage } from './servicePage'
+import { serviceArea } from './serviceArea'
 import { product } from './product'
 import { shopSettings } from './shopSettings'
 import { siteSettings } from './siteSettings'
@@ -41,6 +42,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     blogSettings,
     service,
     servicePage,
+    serviceArea,
     product,
     shopSettings,
     siteSettings,
