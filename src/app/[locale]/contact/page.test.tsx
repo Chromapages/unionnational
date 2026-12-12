@@ -49,10 +49,10 @@ it.each(["en", "es"])("uses owner-approved contact details and matching JSON-LD 
     for (const link of screen.getAllByRole("link", { name: /385/ })) expect(link).toHaveAttribute("href", "tel:+13854255410");
     expect(screen.getAllByRole("link", { name: /hello@unionnationaltax.com/ })).toHaveLength(2);
     for (const link of screen.getAllByRole("link", { name: /hello@unionnationaltax.com/ })) expect(link).toHaveAttribute("href", "mailto:hello@unionnationaltax.com");
-    expect(screen.getByText("287 E 950 S, Orem, UT 84058")).toBeInTheDocument();
+    expect(screen.getByText("285 E 950 S, Orem, UT 84058")).toBeInTheDocument();
     expect(JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!)).toMatchObject({
         "@type": "AccountingService", telephone: "+13854255410", email: "hello@unionnationaltax.com",
-        address: { streetAddress: "287 E 950 S", addressLocality: "Orem", addressRegion: "UT", postalCode: "84058" },
+        address: { streetAddress: "285 E 950 S", addressLocality: "Orem", addressRegion: "UT", postalCode: "84058" },
     });
     expect(container.innerHTML).not.toMatch(/555-5555|123-4567|New York|wrong@example.test|2 hours/);
 });

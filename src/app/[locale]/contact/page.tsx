@@ -21,7 +21,7 @@ import { portalPublicLink } from "@/lib/client-intake/config";
 const contactPhone = "(385) 425-5410";
 const contactPhoneHref = "tel:+13854255410";
 const contactEmail = "hello@unionnationaltax.com";
-const officeAddress = { street: "287 E 950 S", city: "Orem", state: "UT", zip: "84058" };
+const officeAddress = { street: "285 E 950 S", city: "Orem", state: "UT", zip: "84058" };
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await props.params;
