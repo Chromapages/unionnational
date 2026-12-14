@@ -28,6 +28,7 @@ export async function POST(request: Request) {
     if (!z.string().uuid().safeParse(form.get("submissionId")).success) return Response.json({ acknowledged: false }, { status: 400, headers });
     const result = await submitContactForm(null, form);
     if (result.status === "success" && result.acknowledged) {
+        if (result.independent) return Response.json({ acknowledged: true }, { headers });
         if (request.headers.has(META_FORM_GRANT_HEADER)) {
             // Require both grants for this transport. Never issue an SDK receipt alongside it.
             const grant = result.newlyAccepted && readMetaRequestGrant(request, META_LEAD_COOKIE, META_LEAD_GRANT_HEADER);

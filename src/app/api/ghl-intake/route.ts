@@ -1,5 +1,6 @@
 // src/app/api/ghl-intake/route.ts
 import { publicLeadHeaders } from "@/lib/analytics/server/meta-public-lead";
+import { independentAttempt } from "@/lib/analytics/server/independent-lead";
 import { z } from "zod";
 import { calculateFitScore, calculateSCorpSavings, isHighIntent } from "@/lib/scorp-advantage/calculator";
 import { getEnv } from "@/lib/config/env";
@@ -173,8 +174,11 @@ export async function POST(request: Request) {
   }
 
   try {
+    // This endpoint accepts the saved contact step. The calculation-only endpoint stays excluded.
+    const eligible = payload.meta.locale === "en" && input.eventType === payload.eventType && input.sourcePage === payload.sourcePage;
+    const attempt = independentAttempt(request, eligible ? "/scorp-estimator" : []);
     const ghlResponse = await withLatencyAsync("ghl_intake_forward_ms", async () => {
-      return forwardToGhl(payload, undefined, input.meta?.submissionId, handler.traceId);
+      return forwardToGhl(payload, undefined, input.meta?.submissionId, handler.traceId, attempt);
     }, { source: "ghl-intake" });
 
     if (!ghlResponse.ok) {
@@ -190,7 +194,7 @@ export async function POST(request: Request) {
 
     handler.log.info("GHL intake accepted", { eventType: payload.eventType, sourcePage: payload.sourcePage });
     incrementCounter("ghl_intake_success", { source: "ghl-intake" });
-    return handler.json({ success: true }, { headers: publicLeadHeaders(request, ghlResponse) });
+    return handler.json({ success: true }, { headers: attempt ? undefined : publicLeadHeaders(request, ghlResponse) });
   } catch (err) {
     handler.error("GHL intake error", err);
     incrementCounter("ghl_intake_error", { source: "ghl-intake" });

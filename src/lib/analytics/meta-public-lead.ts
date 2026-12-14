@@ -1,5 +1,8 @@
-import { getMetaFormGrant } from "./meta-consent";
-import { META_FORM_GRANT_HEADER, META_FORM_PIXEL_HEADER } from "./meta-lead-grant";
+import { isPublicLeadPage } from "./meta-lead-pages";
+import { isMetaContactPath } from "./meta-page-policy";
+import { beginIndependentClaim } from "./meta-independent-claim";
+import { getMetaFormGrant, getMetaLeadGrant } from "./meta-consent";
+import { META_FORM_GRANT_HEADER, META_FORM_PIXEL_HEADER, META_LEAD_GRANT_HEADER } from "./meta-lead-grant";
 import { sendMetaImage } from "./meta-browser-events";
 import type { MetaClientConfig } from "./meta-config";
 
@@ -11,39 +14,40 @@ export function registerPublicForms(config: MetaClientConfig | null) {
     return () => { if (active === config) active = null; };
 }
 
-// A new CMS slug or funnel needs a privacy decision before it can report a Lead.
-const publicForms = new Set([
-    "contact", "industries/construction", "industries/restaurants",
-    "construction/apply", "restaurants/apply", "construction/profit-blueprint",
-    "construction/profitability-assessment", "construction-profitability-assessment",
-    "restaurants/profit-leak-assessment", "health-check", "proactive-cfo-assessment", "intake",
-    "tax-savings-analysis/real-estate", "tax-savings-analysis/hospitality", "tax-savings-analysis/contractors",
-    "books/the-3m-s-to-freedom", "books/the-proactive-cfo-solution", "books/the-restaurant-profit-blueprint",
-    "books/the-s-corp-playbook", "books/why-the-rich-dont-pay-taxes",
-]);
+export { isPublicLeadPage } from "./meta-lead-pages";
 
-export function isPublicLeadPage(path: string) {
-    return path === "/scorp-estimator" ||
-        ((path.startsWith("/en/") || path.startsWith("/es/")) && publicForms.has(path.slice(4)));
-}
-
-export function beginPublicLead() {
+export function beginPublicLead(contactGrant?: string) {
     const config = active;
     if (!config || window.location.origin !== config.origin || !isPublicLeadPage(window.location.pathname)) return;
     const path = window.location.pathname;
     const grant = getMetaFormGrant();
     if (!grant) return;
+
+    const contact = isMetaContactPath(path);
+    const independent = config.independentLeads === "all" || (contact && config.independentLeads === "contact");
+    const eligible = () => config === active && window.location.origin === config.origin &&
+        window.location.pathname === path && grant === getMetaFormGrant() &&
+        (!contactGrant || contactGrant === getMetaLeadGrant());
     let sent = false;
+    const dispatch = (pixelId: string | null) => {
+        if (sent || pixelId !== config.pixelId || !eligible()) return;
+        sent = true;
+        try {
+            // Never disclose assessment topic, query, fragment, form data or receipt.
+            sendMetaImage(pixelId, config.origin + "/", { name: "Lead" });
+        } catch { /* Tracking never changes the submission result. */ }
+    };
+
+    const claim = independent && (!contact || (contactGrant && config.contactLeadEnabled))
+        ? beginIndependentClaim(path, {
+            [META_FORM_GRANT_HEADER]: grant,
+            ...(contactGrant && { [META_LEAD_GRANT_HEADER]: contactGrant }),
+        }, eligible, ({ pixelId }) => dispatch(pixelId ?? null))
+        : undefined;
     return {
-        grant,
+        grant, claim, independent,
         accepted(pixelId: string | null) {
-            if (sent || config !== active || pixelId !== config.pixelId || window.location.origin !== config.origin ||
-                window.location.pathname !== path || grant !== getMetaFormGrant()) return;
-            sent = true;
-            try {
-                // Never disclose the assessment topic, query, fragment, form data or receipt.
-                sendMetaImage(config.pixelId, config.origin + "/", { name: "Lead" });
-            } catch { /* Tracking never changes the submission result. */ }
+            if (!independent) dispatch(pixelId);
         },
     };
 }
@@ -56,7 +60,14 @@ export async function fetchPublicLead(endpoint: LeadEndpoint, init: RequestInit)
     if (!lead) return fetch(endpoint, init);
     const headers = new Headers(init.headers);
     headers.set(META_FORM_GRANT_HEADER, lead.grant);
+    if (lead.claim) {
+        for (const [key, value] of Object.entries(lead.claim.headers)) headers.set(key, value);
+    }
     const response = await fetch(endpoint, { ...init, headers, redirect: "error" });
+    if (lead.independent) {
+        lead.claim?.observeStatus(response.status);
+        return response;
+    }
     // Only the server's fresh delivery acknowledgement can set this header.
     // Dispatch before the caller navigates to the confirmation screen.
     const pixel = response.headers.get(META_FORM_PIXEL_HEADER);

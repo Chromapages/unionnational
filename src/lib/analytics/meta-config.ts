@@ -13,6 +13,7 @@ import {
 export type MetaClientConfig = MetaPagePolicy & {
     pixelId: string;
     contactLeadEnabled?: true;
+    independentLeads?: "contact" | "all";
     publicFormLeads?: true;
     bookViews?: true;
     bookCart?: true;
@@ -109,6 +110,9 @@ export function getMetaClientConfig(env: MetaEnvironment = process.env): MetaCli
     if (!client) return null;
     if (contactLeadSettings(client, env)) {
         client.contactLeadEnabled = true;
+        if (env.META_INDEPENDENT_LEADS === "contact" || env.META_INDEPENDENT_LEADS === "all") {
+            client.independentLeads = env.META_INDEPENDENT_LEADS;
+        }
         if (env.META_PUBLIC_FORM_LEADS_ENABLED === "true") client.publicFormLeads = true;
         if (env.META_CONTACT_CLICKS_ENABLED === "true") client.contactClicks = true;
     }

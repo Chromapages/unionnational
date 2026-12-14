@@ -19,7 +19,7 @@ import { Alert, AlertDescription } from "@/components/ui/Alert";
 import { beginPublicLead } from "@/lib/analytics/meta-public-lead";
 import { getMetaLeadGrant } from "@/lib/analytics/meta-consent";
 import { META_FORM_GRANT_HEADER, META_FORM_PIXEL_HEADER, META_LEAD_GRANT_HEADER } from "@/lib/analytics/meta-lead-grant";
-import { reportMetaContactLead } from "@/lib/analytics/meta-contact-lead-client";
+import { beginContactClaim, reportMetaContactLead } from "@/lib/analytics/meta-contact-lead-client";
 import { useMetaConfig } from "@/components/seo/MetaReviewedBoundary";
 
 const consultationGoal = z.enum(["tax-reduction", "audit-defense", "restructure", "partnership", "industry-inquiry"]);
@@ -177,6 +177,9 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                 form.append("industry", industry);
                 const lead = beginPublicLead();
                 if (lead) form.set(META_FORM_GRANT_HEADER, lead.grant);
+                if (lead?.claim) {
+                    for (const [key, value] of Object.entries(lead.claim.headers)) form.set(key, value);
+                }
                 const result = await submitContactForm(null, form);
                 if (result.status === "success" && result.newlyAccepted) lead?.accepted(result.formPixel ?? null);
                 setSubmission({ status: result.status === "success" ? "success" : "error" });
@@ -191,8 +194,10 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
             // A fragment or client-side arrival can leave a URL/referrer the SDK cannot use.
             // Select one transport before submission. Never retry an uncertain SDK dispatch.
             const formLead = grant && meta && window.location.pathname === path &&
-                (window.location.href !== meta.origin + path || document.referrer !== "")
-                ? beginPublicLead() : undefined;
+                (meta.independentLeads || window.location.href !== meta.origin + path || document.referrer !== "")
+                ? beginPublicLead(grant) : undefined;
+            const claim = formLead ? formLead.claim
+                : grant && meta?.independentLeads ? beginContactClaim(meta, path, grant) : undefined;
             try {
                 const response = await fetch("/api/contact", {
                     method: "POST",
@@ -201,17 +206,19 @@ export function MultiStepContactForm({ title, subtitle, industry, calendarUrl, o
                         "Content-Type": "application/json",
                         ...(grant && { [META_LEAD_GRANT_HEADER]: grant }),
                         ...(formLead && { [META_FORM_GRANT_HEADER]: formLead.grant }),
+                        ...claim?.headers,
                     },
                     body: JSON.stringify(fields),
                     signal: controller.signal,
                 });
+                claim?.observeStatus(response.status);
                 const receipt = response.ok ? await response.json() : null;
                 if (receipt?.acknowledged === true) {
                     retryData.current = null;
                     reset();
                     setSubmission({ status: "idle" });
                     changeSchedule("calendar");
-                    if (!controller.signal.aborted) {
+                    if (!controller.signal.aborted && !meta?.independentLeads) {
                         if (formLead) {
                             if (grant === getMetaLeadGrant()) formLead.accepted(response.headers.get(META_FORM_PIXEL_HEADER));
                         } else void reportMetaContactLead(receipt.measurementReceipt, grant, meta, path);

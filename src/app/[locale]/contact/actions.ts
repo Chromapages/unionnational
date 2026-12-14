@@ -6,7 +6,8 @@ import { normalizePhone, forwardToGhl, leadFailureStatus } from "@/lib/intake/sh
 import { checkLeadIngress, checkLeadContact } from "@/lib/security/lead-ingress"
 import { headers } from "next/headers"
 import { getEnv } from "@/lib/config/env"
-import { META_FORM_GRANT_HEADER } from "@/lib/analytics/meta-lead-grant"
+import { independentAttempt } from "@/lib/analytics/server/independent-lead"
+import { META_ATTEMPT_HEADER, META_FORM_GRANT_HEADER, META_PATH_HEADER } from "@/lib/analytics/meta-lead-grant"
 import { publicLeadPixel } from "@/lib/analytics/server/meta-public-lead"
 
 const ContactFormSchema = z.object({
@@ -24,7 +25,7 @@ const ContactFormSchema = z.object({
     privacy: z.literal(true, { message: "You must agree to the privacy policy" }),
 }).refine((data) => data.industry ? data.goal === "industry-inquiry" : data.goal !== "industry-inquiry")
 
-export type ContactFormState = { status: "idle" } | { status: "success"; acknowledged?: true; newlyAccepted?: true; formPixel?: string } | { status: "error"; message: string; unconfirmed?: true; conflict?: true }
+export type ContactFormState = { status: "idle" } | { status: "success"; acknowledged?: true; independent?: true; newlyAccepted?: true; formPixel?: string } | { status: "error"; message: string; unconfirmed?: true; conflict?: true }
 
 function contactIngressUrl(baseUrl: string, requestHeaders: Headers): string {
     const origin = requestHeaders.get("origin")
@@ -125,7 +126,22 @@ export async function submitContactForm(
     }
 
     try {
-        const ghl = await forwardToGhl(payload, undefined, d.submissionId)
+        // The Contact API carries these headers directly. Industry server actions
+        // pass them as separate fields, never as part of the delivery payload.
+        if (d.industry) {
+            const grant = formData.get(META_FORM_GRANT_HEADER)
+            const token = formData.get(META_ATTEMPT_HEADER)
+            const path = formData.get(META_PATH_HEADER)
+            request.headers.delete(META_FORM_GRANT_HEADER)
+            request.headers.delete(META_ATTEMPT_HEADER)
+            request.headers.delete(META_PATH_HEADER)
+            if (typeof grant === "string" && /^[\da-f-]{36}\.\d{13}$/.test(grant)) request.headers.set(META_FORM_GRANT_HEADER, grant)
+            // A malformed attempt must suppress the legacy pixel too.
+            if (token !== null) request.headers.set(META_ATTEMPT_HEADER, typeof token === "string" && z.uuidv4().safeParse(token).success ? token : "")
+            if (path === payload.sourcePage) request.headers.set(META_PATH_HEADER, path)
+        }
+        const attempt = independentAttempt(request, payload.sourcePage)
+        const ghl = await forwardToGhl(payload, undefined, d.submissionId, undefined, attempt)
         if (!ghl.ok) {
             logger.error("GHL forward failed for contact form", null, { status: ghl.status })
             return { status: "error", message: "Submission failed. Please try again." }
@@ -138,11 +154,11 @@ export async function submitContactForm(
             delivery: duplicate ? "duplicate" : !recorded ? "unrecorded" : confirmed ? "confirmed" : "transport-only",
             newlyAccepted,
         })
+        if (attempt) {
+            return d.industry ? { status: "success" } : { status: "success", acknowledged: true, independent: true }
+        }
         if (d.industry) {
-            // Server actions carry the grant separately from the CRM payload.
-            const grant = formData.get(META_FORM_GRANT_HEADER)
-            if (newlyAccepted && typeof grant === "string" && /^[\da-f-]{36}\.\d{13}$/.test(grant)) {
-                request.headers.set(META_FORM_GRANT_HEADER, grant)
+            if (newlyAccepted && request.headers.has(META_FORM_GRANT_HEADER)) {
                 const formPixel = publicLeadPixel(request)
                 if (formPixel) return { status: "success", newlyAccepted: true, formPixel }
             }

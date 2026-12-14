@@ -138,7 +138,10 @@ async function receiverAccepted(response: Response): Promise<"confirmed" | "tran
 }
 
 /** Reserve before sending. Ambiguous responses are held until an authorized operator proves an outcome. */
-export async function deliverLead(payload: unknown, configuredUrl: string, submissionId?: string, traceId?: string): Promise<Response> {
+export async function deliverLead(
+    payload: unknown, configuredUrl: string, submissionId?: string, traceId?: string,
+    onFirst?: (key: string) => Promise<void>,
+): Promise<Response> {
     const url = destination(configuredUrl);
     const payloadHash = hash(JSON.stringify(stablePayload(payload)));
     const identity = submissionId && z.string().uuid().safeParse(submissionId).success ? submissionId : payloadHash;
@@ -151,6 +154,9 @@ export async function deliverLead(payload: unknown, configuredUrl: string, submi
     try {
         if (submissionId) await reserveIdentity(`lead-identity:v1:${hash(namespace + ":" + identity)}`, payloadHash);
         const existing = await reserve(key, record);
+        // reserve returns the original object only on a fresh insert. Operator
+        // retries may take ownership but never create another measurement.
+        if (existing !== record) onFirst = undefined;
         if (existing.payloadHash !== payloadHash) throw new LeadDeliveryError(409, "Submission identity was already used for different answers");
         if (existing.state === "accepted") return new Response(null, { status: 202, headers: { "X-Lead-Receipt": key, "X-Lead-Duplicate": "true" } });
         if (existing.owner !== record.owner) {
@@ -162,6 +168,11 @@ export async function deliverLead(payload: unknown, configuredUrl: string, submi
         if (error instanceof LeadDeliveryError) throw error;
         throw new LeadDeliveryError(503, "Lead delivery storage is unavailable");
     }
+    // The observer has its own short storage deadline. Start delivery without
+    // awaiting it and keep the request alive until both local operations settle.
+    const observer = onFirst && Promise.resolve().then(() => onFirst?.(key)).catch(() => {
+        logger.warn("Lead measurement unavailable");
+    });
     try {
         const response = await fetch(url, {
             method: "POST", redirect: "error",
@@ -183,6 +194,8 @@ export async function deliverLead(payload: unknown, configuredUrl: string, submi
         if (error instanceof LeadDeliveryError) throw error;
         const timeout = !!error && typeof error === "object" && "name" in error && error.name === "TimeoutError";
         throw new LeadDeliveryError(timeout ? 504 : 502, "Submission is awaiting delivery review");
+    } finally {
+        await observer;
     }
 }
 

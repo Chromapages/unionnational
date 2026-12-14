@@ -63,14 +63,20 @@ export async function readLeadJson(request: Request): Promise<
     }
 }
 
-export async function forwardToGhl(payload: unknown, webhookUrl?: string, submissionId?: string, traceId?: string): Promise<Response> {
+export async function forwardToGhl(
+    payload: unknown,
+    webhookUrl?: string,
+    submissionId?: string,
+    traceId?: string,
+    onFirst?: (key: string) => Promise<void>,
+): Promise<Response> {
     const url = webhookUrl ?? getEnv("GHL_WEBHOOK_URL");
 
     if (!url) {
         throw new Error("GHL_WEBHOOK_URL is not configured");
     }
 
-    return deliverLead(payload, url, submissionId, traceId);
+    return deliverLead(payload, url, submissionId, traceId, onFirst);
 }
 
 export function isLeadTimeout(error: unknown): boolean {

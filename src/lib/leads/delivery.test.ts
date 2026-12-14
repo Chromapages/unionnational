@@ -39,6 +39,18 @@ beforeEach(() => { state.records.clear(); state.counters.clear(); state.failRese
 afterEach(() => vi.unstubAllGlobals());
 
 describe("durable lead dispatch", () => {
+    it("isolates a failed measurement write and never reauthorizes an operator retry", async () => {
+        const measure = vi.fn().mockRejectedValue(new Error("synthetic storage failure"));
+        const submit = () => deliverLead(body, receiver, identity, undefined, measure);
+        fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }))
+            .mockResolvedValueOnce(new Response(null, { status: 202 }));
+        await expect(submit()).rejects.toMatchObject({ status: 502 });
+        expect(await reconcileLeadDelivery(receiptKey(), "not_delivered", "synthetic absence proof")).toBe(true);
+        expect((await submit()).ok).toBe(true);
+        expect((await submit()).headers.has("X-Lead-Duplicate")).toBe(true);
+        expect(measure).toHaveBeenCalledOnce();
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
     it("warns when existing capacity accounting starts above eighty percent", async () => {
         state.counters.set("lead-capacity:v1:delivery", 9000);
         fetchMock.mockResolvedValue(new Response(null, { status: 202 }));

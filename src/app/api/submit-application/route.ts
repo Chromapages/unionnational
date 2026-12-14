@@ -1,4 +1,5 @@
 import { publicLeadHeaders } from "@/lib/analytics/server/meta-public-lead";
+import { independentAttempt } from "@/lib/analytics/server/independent-lead";
 import { NextResponse } from "next/server";
 import { checkLeadIngress, checkLeadContact } from "@/lib/security/lead-ingress";
 import { getEnv } from "@/lib/config/env";
@@ -32,13 +33,15 @@ export async function POST(request: Request) {
     if (!ghlWebhookUrl) return NextResponse.json({ success: false, error: "Application capture unavailable" }, { status: 503 });
 
     try {
-        const response = await forwardToGhl({ ...data, source_page: `/${data.locale}/construction/apply`, annual_revenue_band: data.revenue }, ghlWebhookUrl, data.submissionId);
+        const source_page = `/${data.locale}/construction/apply`;
+        const attempt = independentAttempt(request, source_page);
+        const response = await forwardToGhl({ ...data, source_page, annual_revenue_band: data.revenue }, ghlWebhookUrl, data.submissionId, undefined, attempt);
         if (!response.ok) {
             logger.warn("Construction application webhook rejected", { traceId, status: response.status });
             return NextResponse.json({ success: false, error: "Application delivery failed" }, { status: 502 });
         }
         logger.info("Construction application accepted", { traceId });
-        return NextResponse.json({ success: true }, { headers: publicLeadHeaders(request, response) });
+        return NextResponse.json({ success: true }, { headers: attempt ? undefined : publicLeadHeaders(request, response) });
     } catch (error) {
         logger.error("Construction application delivery unavailable", undefined, { traceId, reason: error instanceof Error ? error.name : "unknown" });
         return NextResponse.json({ success: false, error: "Application delivery unavailable" }, { status: leadFailureStatus(error) });
