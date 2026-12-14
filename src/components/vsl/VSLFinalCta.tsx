@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useLocale } from "next-intl";
-import { APPLICATION_URL, applicationLabel } from "@/lib/application-link";
+import { applicationUrl, applicationLabel } from "@/lib/application-link";
 import { motion } from "framer-motion";
 import { ChevronRight, ShieldCheck, Clock, Calendar } from "lucide-react";
 import Link from "next/link";
@@ -26,7 +26,7 @@ export function VSLFinalCta({ headline, subtext, industry, primaryAction }: VSLF
   };
 
   const defaultHeadline = !primaryAction ? (spanish ? "¿Quieres enviar una solicitud?" : "Ready to apply?") : `Ready to Resolve Your ${industryMap[industry] || "IRS Tax Debt"} Once and For All?`;
-  const defaultSubtext = !primaryAction ? (spanish ? "Completa el formulario en inglés. Hay asistencia en español." : "Complete the application form to tell us about your business.") : "The first step is a 30-minute strategy call. We analyze your situation and tell you exactly what we can achieve. No pressure — just a plan.";
+  const defaultSubtext = !primaryAction ? (spanish ? "Completa la solicitud en español para contarnos sobre tu negocio." : "Complete the application form to tell us about your business.") : "The first step is a 30-minute strategy call. We analyze your situation and tell you exactly what we can achieve. No pressure — just a plan.";
 
   return (
     <section className="py-24 md:py-40 bg-[#050A14] relative overflow-hidden border-t border-white/5">
@@ -54,7 +54,7 @@ export function VSLFinalCta({ headline, subtext, industry, primaryAction }: VSLF
           {/* CTA Button */}
           <div className="mb-20">
             <Link
-              href={primaryAction?.href ?? APPLICATION_URL}
+              href={primaryAction?.href ?? applicationUrl(locale)}
               referrerPolicy={primaryAction ? undefined : "no-referrer"}
               className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white inline-flex items-center gap-3 px-12 py-7 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xl rounded-2xl shadow-[0_0_40px_rgba(34,197,94,0.3)] transition-all hover:translate-y-[-4px] group"
             >

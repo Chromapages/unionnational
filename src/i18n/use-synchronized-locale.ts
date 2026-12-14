@@ -1,6 +1,6 @@
 "use client";
 
-import { AreaTranslation } from "@/components/areas/AreaLanguage";
+import { AreaTranslation, type AreaDestination } from "@/components/areas/AreaLanguage";
 import { useContext, useCallback, useEffect, useRef, useTransition } from "react";
 import { useLocale } from "next-intl";
 import { getPathname, usePathname } from "@/i18n/navigation";
@@ -40,11 +40,11 @@ export function buildLocaleNavigationHref(pathname: string, search = "", hash = 
   return `${pathname}${normalizedSearch}${normalizedHash}`;
 }
 
-function replaceLocaleDocument(pathname: string, locale: SupportedLocale, translation?: string | null) {
+function replaceLocaleDocument(pathname: string, locale: SupportedLocale, translation?: AreaDestination | null) {
   // Changing the locale replaces the root layout. Its server-inserted styles
   // need the new document's CSP nonce, rather than the current document's nonce.
-  const localizedPath = translation ?? getPathname({ href: pathname, locale });
-  window.location.replace(buildLocaleNavigationHref(localizedPath, window.location.search, window.location.hash));
+  const localizedPath = translation?.href ?? getPathname({ href: pathname, locale });
+  window.location.replace(buildLocaleNavigationHref(localizedPath, window.location.search, translation?.directoryFallback ? "" : window.location.hash));
 }
 
 export function useSynchronizedLocale() {
@@ -160,5 +160,6 @@ export function useSynchronizedLocale() {
     isPending,
     syncLocale,
     unavailable: translation === null,
+    directoryFallback: translation?.directoryFallback,
   };
 }

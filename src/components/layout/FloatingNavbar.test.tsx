@@ -95,6 +95,14 @@ function DrawerHarness({ initiallyInert = false }: { initiallyInert?: boolean })
 }
 
 describe("navbar navigation and responsive controls", () => {
+  it.each([["en", "Apply", "application-page"], ["es", "Solicitar", "application-es"]])("offers the %s application outside the menu", (locale, label, path) => {
+    fixture.locale = locale;
+    render(<VaultNavbar />);
+    const link = screen.getByRole("link", { name: label });
+    expect(link).toHaveAttribute("href", `https://unionnationaltaxsolution.com/${path}`);
+    expect(link).toHaveAttribute("referrerpolicy", "no-referrer");
+  });
+
   it("opens the mobile drawer from its accessible trigger and restores focus on Escape", async () => {
     const user = userEvent.setup();
     render(<VaultNavbar />);

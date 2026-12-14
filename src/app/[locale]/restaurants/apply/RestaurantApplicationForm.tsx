@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, NativeSelect } from "@/components/ui/FormControls";
@@ -15,11 +15,11 @@ import { Spinner } from "@/components/ui/Spinner";
 
 // Form Schema
 const formSchema = z.object({
-    firstName: z.string().min(1, "First name is required"),
-    lastName: z.string().min(1, "Last name is required"),
-    email: z.string().email("Invalid email address"),
-    phone: z.string().min(10, "Valid phone number is required"),
-    companyName: z.string().min(1, "Restaurant name is required"),
+    firstName: z.string().min(1),
+    lastName: z.string().min(1),
+    email: z.string().email(),
+    phone: z.string().min(10),
+    companyName: z.string().min(1),
     revenue: z.enum(["UNDER_100K", "100K_500K", "500K_1M", "1M_3M", "3M_5M", "5M_PLUS"]),
 });
 
@@ -28,6 +28,7 @@ type FormData = z.infer<typeof formSchema>;
 export default function RestaurantApplicationForm() {
     const router = useRouter();
     const locale = useLocale();
+    const t = useTranslations("IndustryFlow");
     const submissionId = useRef(crypto.randomUUID());
     const inFlight = useRef(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -69,7 +70,7 @@ export default function RestaurantApplicationForm() {
                 router.push(`/${locale}/restaurants/booking`);
             }
         } catch {
-            setSubmitError('There was an error submitting your application. Please try again.');
+            setSubmitError(t("failed"));
         } finally {
             inFlight.current = false;
             setIsSubmitting(false);
@@ -83,7 +84,7 @@ export default function RestaurantApplicationForm() {
                 {/* First Name */}
                 <div className="space-y-2">
                     <label htmlFor="firstName" className="block text-sm font-medium text-brand-100 font-sans">
-                        First Name
+                        {t("firstName")}
                     </label>
                     <Input unstyled
                         {...register("firstName")}
@@ -95,14 +96,14 @@ export default function RestaurantApplicationForm() {
                         placeholder="John"
                     />
                     {errors.firstName && (
-                        <p id="firstName-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{errors.firstName.message}</p>
+                        <p id="firstName-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{t("firstNameError")}</p>
                     )}
                 </div>
 
                 {/* Last Name */}
                 <div className="space-y-2">
                     <label htmlFor="lastName" className="block text-sm font-medium text-brand-100 font-sans">
-                        Last Name
+                        {t("lastName")}
                     </label>
                     <Input unstyled
                         {...register("lastName")}
@@ -114,7 +115,7 @@ export default function RestaurantApplicationForm() {
                         placeholder="Doe"
                     />
                     {errors.lastName && (
-                        <p id="lastName-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{errors.lastName.message}</p>
+                        <p id="lastName-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{t("lastNameError")}</p>
                     )}
                 </div>
             </div>
@@ -124,7 +125,7 @@ export default function RestaurantApplicationForm() {
                 {/* Email */}
                 <div className="space-y-2">
                     <label htmlFor="email" className="block text-sm font-medium text-brand-100 font-sans">
-                        Email Address
+                        {t("email")}
                     </label>
                     <Input unstyled
                         {...register("email")}
@@ -133,17 +134,17 @@ export default function RestaurantApplicationForm() {
                         aria-describedby={errors.email ? "email-error" : undefined}
                         type="email"
                         className="w-full px-4 py-3 rounded-xl bg-brand-800 border border-brand-700 text-white placeholder:text-brand-500/50 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all font-sans"
-                        placeholder="john@restaurant.com"
+                        placeholder={t("emailExample")}
                     />
                     {errors.email && (
-                        <p id="email-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{errors.email.message}</p>
+                        <p id="email-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{t("emailError")}</p>
                     )}
                 </div>
 
                 {/* Phone */}
                 <div className="space-y-2">
                     <label htmlFor="phone" className="block text-sm font-medium text-brand-100 font-sans">
-                        Phone Number
+                        {t("phone")}
                     </label>
                     <Input unstyled
                         {...register("phone")}
@@ -155,7 +156,7 @@ export default function RestaurantApplicationForm() {
                         placeholder="(555) 123-4567"
                     />
                     {errors.phone && (
-                        <p id="phone-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{errors.phone.message}</p>
+                        <p id="phone-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{t("phoneError")}</p>
                     )}
                 </div>
             </div>
@@ -163,7 +164,7 @@ export default function RestaurantApplicationForm() {
             {/* Restaurant Name */}
             <div className="space-y-2">
                 <label htmlFor="companyName" className="block text-sm font-medium text-brand-100 font-sans">
-                    Restaurant Name
+                    {t("restaurantName")}
                 </label>
                 <Input unstyled
                     {...register("companyName")}
@@ -172,17 +173,17 @@ export default function RestaurantApplicationForm() {
                     aria-describedby={errors.companyName ? "companyName-error" : undefined}
                     type="text"
                     className="w-full px-4 py-3 rounded-xl bg-brand-800 border border-brand-700 text-white placeholder:text-brand-500/50 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all font-sans"
-                    placeholder="The Golden Fork"
+                    placeholder={t("restaurantExample")}
                 />
                 {errors.companyName && (
-                    <p id="companyName-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{errors.companyName.message}</p>
+                    <p id="companyName-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{t("restaurantNameError")}</p>
                 )}
             </div>
 
             {/* Revenue Dropdown (Gatekeeper) */}
             <div className="space-y-2 pt-2">
                 <label htmlFor="revenue" className="block text-sm font-bold text-white font-sans">
-                    What is your current annual revenue? <span className="text-orange-500">*</span>
+                    {t("revenue")} <span className="text-orange-500">*</span>
                 </label>
                 <NativeSelect unstyled
                     {...register("revenue")}
@@ -193,8 +194,8 @@ export default function RestaurantApplicationForm() {
                     iconClassName="text-white/70"
                     className="w-full px-4 py-4 rounded-xl bg-brand-800 border border-brand-700 text-white outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 focus-visible:outline-gold-300 transition-all font-sans cursor-pointer hover:border-brand-600"
                 >
-                    <option value="" disabled>Select Revenue Range...</option>
-                    <option value="UNDER_100K">Under $100k</option>
+                    <option value="" disabled>{t("chooseRevenue")}</option>
+                    <option value="UNDER_100K">{t("under")}</option>
                     <option value="100K_500K">$100k - $500k</option>
                     <option value="500K_1M">$500k - $1M</option>
                     <option value="1M_3M">$1M - $3M</option>
@@ -202,7 +203,7 @@ export default function RestaurantApplicationForm() {
                     <option value="5M_PLUS">$5M+</option>
                 </NativeSelect>
                 {errors.revenue && (
-                    <p id="revenue-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{errors.revenue.message}</p>
+                    <p id="revenue-error" className="text-red-400 text-xs font-sans mt-1 pl-1">{t("revenueError")}</p>
                 )}
             </div>
 
@@ -216,11 +217,11 @@ export default function RestaurantApplicationForm() {
                 {isSubmitting ? (
                     <>
                         <Spinner className="size-5" />
-                        Processing...
+                        {t("processing")}
                     </>
                 ) : (
                     <>
-                        {submitError ? "Retry Application" : "Continue"}
+                        {submitError ? t("retry") : t("continue")}
                         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </>
                 )}
@@ -228,7 +229,7 @@ export default function RestaurantApplicationForm() {
 
             <p className="text-center text-xs text-brand-400 font-sans mt-4">
                 <CheckCircle2 className="w-3 h-3 inline-block mr-1 text-orange-500" />
-                Your information is secure and encrypted.
+                {t("secure")}
             </p>
         </form>
     );

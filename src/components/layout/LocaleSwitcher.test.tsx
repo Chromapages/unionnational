@@ -3,10 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 
-const fixture = vi.hoisted(() => ({ locale: "en", pending: false, sync: vi.fn() }));
-vi.mock("@/i18n/use-synchronized-locale", () => ({ useSynchronizedLocale: () => ({ locale: fixture.locale, isPending: fixture.pending, syncLocale: fixture.sync }) }));
+const fixture = vi.hoisted(() => ({ locale: "en", pending: false, directoryFallback: false, sync: vi.fn() }));
+vi.mock("@/i18n/use-synchronized-locale", () => ({ useSynchronizedLocale: () => ({ locale: fixture.locale, isPending: fixture.pending, directoryFallback: fixture.directoryFallback, syncLocale: fixture.sync }) }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => ({ language: "Language", switchToSpanish: "Switch to Spanish", switchToEnglish: "Switch to English" })[key as "language"] || key }));
-beforeEach(() => { fixture.locale = "en"; fixture.pending = false; fixture.sync.mockReset(); });
+beforeEach(() => { fixture.locale = "en"; fixture.pending = false; fixture.directoryFallback = false; fixture.sync.mockReset(); });
 
 describe("language switcher controls", () => {
   it("opens keyboard-reachable dock choices and changes only a different selected language", async () => {
@@ -70,6 +70,17 @@ describe("language switcher controls", () => {
     await user.click(button);
     expect(changed).toHaveBeenCalledOnce();
     expect(fixture.sync).toHaveBeenCalledWith("en");
+  });
+
+  it.each([true, false])("labels a directory fallback on the language control (mobile=%s)", async mobile => {
+    fixture.directoryFallback = true;
+    const user = userEvent.setup();
+    render(<LocaleSwitcher dock={!mobile} mobileDrawer={mobile} />);
+    if (!mobile) await user.click(screen.getByRole("button", { name: "Language: EN" }));
+    const item = screen.getByRole("button", { name: /Español · Áreas de servicio/ });
+    expect(item).toHaveTextContent("Español · Áreas de servicio");
+    await user.click(item);
+    expect(fixture.sync).toHaveBeenCalledWith("es");
   });
 
   it("blocks additional language selections while navigation is pending", async () => {

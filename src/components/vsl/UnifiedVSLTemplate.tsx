@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useLocale } from "next-intl";
-import { APPLICATION_URL, applicationLabel, isGenericApplication } from "@/lib/application-link";
+import { applicationUrl, applicationLabel, isGenericApplication } from "@/lib/application-link";
 import { VSLHero } from "./VSLHero";
 import { VSLMetricsBar } from "./VSLMetricsBar";
 import { VSLProblemStatement } from "./VSLProblemStatement";
@@ -56,9 +56,10 @@ interface UnifiedVSLTemplateProps {
 }
 
 export function UnifiedVSLTemplate({ data, industry, primaryAction }: UnifiedVSLTemplateProps) {
-  const applyLabel = applicationLabel(useLocale());
+  const locale = useLocale();
+  const applyLabel = applicationLabel(locale);
   const generic = isGenericApplication(data?.heroCtaUrl, data?.heroCtaText);
-  const heroUrl = primaryAction?.href ?? (generic ? APPLICATION_URL : data?.heroCtaUrl);
+  const heroUrl = primaryAction?.href ?? (generic ? applicationUrl(locale) : data?.heroCtaUrl);
   const heroLabel = primaryAction?.label ?? (generic ? applyLabel : data?.heroCtaText);
 
   // Ensure we have current month for dynamic elements
@@ -108,8 +109,8 @@ export function UnifiedVSLTemplate({ data, industry, primaryAction }: UnifiedVSL
 
       {/* 10. Footer Mobile Sticky CTA */}
       <VSLMobileStickyBar
-        ctaText={heroUrl ? heroLabel || "Get Started" : applyLabel}
-        ctaUrl={heroUrl || APPLICATION_URL}
+        ctaText={heroUrl ? heroLabel || (locale === "es" ? "Comenzar" : "Get Started") : applyLabel}
+        ctaUrl={heroUrl || applicationUrl(locale)}
       />
     </div>
   );

@@ -7,6 +7,7 @@ import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import type { Office } from "@/lib/office";
 import { areaPath, directoryPath, type Area } from "@/lib/areas";
 import { BOOKING_ROUTE } from "@/lib/booking";
+import { AreaCredentials } from "./AreaCredentials";
 import { ServiceAreaMap } from "./ServiceAreaMap";
 
 const services = [
@@ -91,6 +92,7 @@ export function AreaDetail({ area, areas, office }: { area: Area; areas: Area[];
                 reviewItems={[]}
                 reviewSummary={{ title: area.localHeading, detail: area.localText }}
             />
+            <AreaCredentials locale={area.locale} />
             <ServicePageContainer className="py-12 sm:py-16">
                 <h2 className={heading}>{es ? "Servicios para tu negocio" : "Services for your business"}</h2>
                 <ul className="mt-6 grid gap-4 md:grid-cols-2">

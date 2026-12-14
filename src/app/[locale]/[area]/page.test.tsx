@@ -19,7 +19,7 @@ vi.mock("@/i18n/navigation", () => ({ Link: "a" }));
 vi.mock("@/components/layout/Footer", () => ({ Footer: () => null }));
 vi.mock("@/components/layout/HeaderWrapper", () => ({
     HeaderWrapper: () => <AreaTranslation.Consumer>{url =>
-        url === null ? null : <a href={url}>Translation</a>
+        url && <a href={url.href}>{url.directoryFallback ? "Area directory" : "Translation"}</a>
     }</AreaTranslation.Consumer>,
 }));
 
@@ -54,9 +54,14 @@ describe("localized service areas", () => {
         });
         const { container } = render(await AreaPage(request));
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(area.heading);
+        expect(screen.getByRole("heading", { name: spanish ? "Conoce a Jason Astwood, EA" : "Meet Jason Astwood, EA" })).toBeVisible();
+        expect(screen.getByRole("img", { name: "Jason Astwood" })).toHaveAttribute("src", expect.stringContaining("a04e33f"));
+        expect(screen.getByRole("link", { name: /Evergreen Awards.*2025/ })).toHaveAttribute("href", expect.stringContaining("evergreenawards.com/awards/"));
+        expect(screen.getByRole("link", { name: /Google.*100/ })).toHaveAttribute("href", expect.stringContaining("query_place_id="));
         expect(screen.getByText("Translation")).toHaveAttribute("href", spanish ? languages.en : languages.es);
         expect(container.querySelector(`a[href="/${area.locale}/book"]`)).toHaveTextContent(spanish ? "Reserva una llamada de estrategia" : "Book a strategy call");
         expect(container.querySelector('a[href="/en/tax-services-provo"]') !== null).toBe(!spanish);
+        expect(screen.queryByText("USA News")).not.toBeInTheDocument();
         const office = defaultOffice(area.locale);
         expect(container.querySelector("address")).toHaveTextContent(office.address);
         expect(screen.getByText(office.phone)).toHaveAttribute("href", office.phoneHref);
@@ -67,12 +72,32 @@ describe("localized service areas", () => {
         });
     });
 
+    it.each(["lehi", "herriman", "eagle-mountain", "highland-alpine"])(
+        "offers the Spanish directory without a false translation for %s", async key => {
+            const slug = "tax-services-" + key;
+            source.getAreas.mockResolvedValue([{ ...en, key, slug }, { ...es, key: "west-jordan", slug: "servicios-de-impuestos-west-jordan" }]);
+            const request = props("en", slug);
+            expect((await generateMetadata(request)).alternates?.languages).toEqual({ en: "/en/" + slug });
+            render(await AreaPage(request));
+            expect(screen.getByText("Area directory")).toHaveAttribute("href", "/es/areas-de-servicio");
+            expect(screen.queryByText("Translation")).toBeNull();
+        }
+    );
+
+    it("omits the fallback when there are no published destination pages", async () => {
+        source.getAreas.mockResolvedValue([en]);
+        render(await AreaPage(props("en", en.slug)));
+        expect(screen.queryByText("Area directory")).toBeNull();
+        expect(screen.queryByText("Translation")).toBeNull();
+    });
+
     it("removes withdrawn links and alternate metadata even when another English page remains", async () => {
         source.getAreas.mockResolvedValue([es, provo]);
         const request = props("es", es.slug);
         expect((await generateMetadata(request)).alternates?.languages).toEqual({ es: languages.es });
         render(await AreaPage(request));
         expect(screen.queryByText("Translation")).toBeNull();
+        expect(screen.getByText("Area directory")).toHaveAttribute("href", "/en/areas-we-serve");
         expect(screen.queryByText("Provo")).toBeNull();
         await expect(AreaPage(props("en", en.slug))).rejects.toThrow("404");
         await expect(generateMetadata(props("en", en.slug))).rejects.toThrow("404");
@@ -142,6 +167,8 @@ describe("localized service areas", () => {
         expect(metadata.alternates).toBeUndefined();
         render(await AreaPage(request));
         expect(screen.getByText(area.locale === "es" ? /Vista previa privada/ : /Private preview/)).toBeInTheDocument();
+        expect(screen.getByText(area.locale === "es" ? "Como aparece en" : "As featured in")).toBeVisible();
+        expect(screen.getByText("USA News")).toBeVisible();
         expect(screen.getByText(defaultOffice(area.locale).hours)).toBeInTheDocument();
     });
 });

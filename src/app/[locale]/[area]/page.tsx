@@ -5,7 +5,7 @@ import { AreaDetail, AreaDirectory } from "@/components/areas/AreaViews";
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { areaLanguages, directorySlug, isAreaSlug } from "@/lib/areas";
+import { areaLanguages, directoryPath, directorySlug, isAreaSlug } from "@/lib/areas";
 import { getOffice } from "@/sanity/lib/getOffice";
 import { getAreas, previewAreas } from "@/sanity/lib/serviceAreas";
 
@@ -21,7 +21,15 @@ async function resolveArea(params: Props["params"]) {
     const areas = all.filter(a => a.locale === locale);
     const area = areas.find(a => a.slug === slug);
     if (!areas.length || (!directory && !area)) notFound();
-    return { locale: locale as "en" | "es", areas, area, languages: areaLanguages(all, area?.key) };
+    const languages = areaLanguages(all, area?.key);
+    const target = locale === "en" ? "es" : "en";
+    // A directory is a navigation fallback, never a translated page for search engines.
+    const alternate = languages[target]
+        ? { href: languages[target], directoryFallback: false }
+        : all.some(a => a.locale === target)
+            ? { href: directoryPath(target), directoryFallback: true }
+            : null;
+    return { locale: locale as "en" | "es", areas, area, languages, alternate };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -41,14 +49,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AreaPage({ params }: Props) {
-    const { locale, areas, area, languages } = await resolveArea(params);
+    const { locale, areas, area, alternate } = await resolveArea(params);
     const office = await getOffice(locale);
-    const alternate = languages[locale === "en" ? "es" : "en"];
     return (
         <>
             {area && <JsonLd siteSettings={{ areaServed: [area.name] }}
                 contactSettings={{ officeAddress: office.officeAddress, contactPhone: office.phoneHref.slice(4), contactEmail: office.email, seo: { metaDescription: area.description } }} />}
-            <AreaLanguage alternate={alternate ?? null}><HeaderWrapper /></AreaLanguage>
+            <AreaLanguage alternate={alternate}><HeaderWrapper /></AreaLanguage>
             <main id="main-content" tabIndex={-1}>
                 {previewAreas && <p className="bg-amber-100 px-5 py-3 text-center font-semibold text-brand-900">
                     {locale === "es" ? "Vista previa privada. Texto pendiente de aprobación." : "Private preview. Copy pending approval."}

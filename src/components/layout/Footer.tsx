@@ -136,7 +136,7 @@ export async function Footer({ bookingCta = false, compact = false, bookingLabel
 
     const rawCopyright = siteSettings?.copyrightText || tFooter("copyrightTextFallback");
     const copyrightCompany = rawCopyright.replace(/^(?:©\s*(?:\{year\}|\d{4})\s*)+/i, "").trim();
-    const copyrightYear = 2027;
+    const copyrightYear = new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "America/Denver" }).format(new Date());
 
     if (compact) return <footer id="site-footer" className="border-t border-white/10 bg-[#071d1a] text-slate-200">
         <FooterAnalytics />

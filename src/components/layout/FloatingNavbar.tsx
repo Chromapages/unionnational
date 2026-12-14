@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useEffect, useRef, type MouseEvent } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { applicationUrl } from "@/lib/application-link";
 import { ArrowRight, Phone, Menu as MenuIcon, X as CloseIcon } from "lucide-react";
 import { ServicesDropdown } from "./ServicesDropdown";
 import { MobileSidebar } from "@/components/ui/MobileSidebar";
@@ -103,6 +104,7 @@ export const VaultNavbar = ({ siteSettings, services }: FloatingNavbarProps) => 
     const logoUrl = siteSettings?.logo?.asset?.url || siteSettings?.logoAlt?.asset?.url;
     const companyName = siteSettings?.companyName || t("defaultCompanyName");
     const isScorp = pathname === "/s-corp-tax-advantage";
+    const locale = useLocale();
     const ctaText = t("requestCall");
     useEffect(() => setLogoFailed(false), [logoUrl]);
     const brandLogo = !logoUrl || logoFailed ? (
@@ -175,7 +177,7 @@ export const VaultNavbar = ({ siteSettings, services }: FloatingNavbarProps) => 
                             })}
                             className="strategy-logo-link flex min-h-11 shrink-0 items-center rounded-sm touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300"
                         >
-                            <div className="strategy-dock-logo relative flex h-[42px] w-[128px] items-center justify-center min-[360px]:w-[172px]">
+                            <div className="strategy-dock-logo relative flex h-[42px] w-[100px] items-center justify-center min-[360px]:w-[136px] min-[400px]:w-[160px]">
                                 {brandLogo}
                             </div>
                         </Link>
@@ -217,12 +219,18 @@ export const VaultNavbar = ({ siteSettings, services }: FloatingNavbarProps) => 
                         </nav>
 
                         {/* ── Right: Utilities + CTA ── */}
-                        <div className="strategy-utilities flex items-center gap-3">
+                        <div className="strategy-utilities flex items-center gap-1 sm:gap-3">
                             {/* Subtle divider before utilities */}
                             <div className="hidden h-6 w-px bg-white/20 xl:block" aria-hidden="true" />
 
                             {/* Language toggle */}
                             <div className="strategy-locale hidden xl:block"><LocaleSwitcher dock /></div>
+
+                            <Button asChild variant="accent" className="strategy-apply-cta shrink-0 rounded-full px-3 text-sm focus-visible:outline-gold-300 md:min-h-12 md:px-5">
+                                <a href={applicationUrl(locale)} referrerPolicy="no-referrer">
+                                    {locale === "es" ? "Solicitar" : "Apply"}
+                                </a>
+                            </Button>
 
                             {/* Mobile conversion CTA — compact to preserve logo and menu touch targets. */}
                             {pathname !== "/contact" && <Tooltip>
@@ -230,17 +238,16 @@ export const VaultNavbar = ({ siteSettings, services }: FloatingNavbarProps) => 
                                     <Button asChild variant="ghost" size="sm" className="h-12 shrink-0 touch-manipulation gap-1.5 px-2 py-0 font-sans text-gold-300 hover:bg-white/10 hover:text-gold-200 active:scale-[0.96] active:bg-white/15 focus-visible:outline-offset-2 focus-visible:outline-gold-300 motion-safe:transition-[background-color,color,transform] md:hidden">
                                         <Link href="/contact" onClick={handleBookingClick} aria-label={ctaText}>
                                             <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
-                                            <span className="text-xs font-bold">{t("requestShort")}</span>
                                         </Link>
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="bottom">{ctaText}</TooltipContent>
                             </Tooltip>}
 
-                            {/* Primary CTA — always visible, sticky in fixed header */}
-                            <Button asChild variant="accent" className="strategy-booking-cta hidden min-h-12 whitespace-nowrap rounded-full px-6 py-3 focus-visible:outline-offset-2 focus-visible:outline-gold-300 motion-safe:duration-200 md:inline-flex">
-                                <Link href="/contact" onClick={handleBookingClick}>
-                                    {ctaText}
+                            {/* Keep consultation separate from the application. */}
+                            <Button asChild variant="ghost" className="strategy-booking-cta hidden min-h-12 whitespace-nowrap rounded-full px-2 py-3 text-white hover:bg-white/10 focus-visible:outline-offset-2 focus-visible:outline-gold-300 motion-safe:duration-200 md:inline-flex">
+                                <Link href="/contact" onClick={handleBookingClick} aria-label={ctaText}>
+                                    {locale === "es" ? "Solicitar una llamada" : ctaText}
                                     <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 </Link>
                             </Button>

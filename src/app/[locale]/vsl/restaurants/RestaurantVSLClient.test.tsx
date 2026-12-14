@@ -66,8 +66,16 @@ describe("shared VSL compatibility", () => {
     const links = screen.getAllByRole("link", { name: locale === "es" ? "Solicitar ahora" : "Apply now" });
     expect(links).toHaveLength(3);
     for (const link of links) {
-      expect(link).toHaveAttribute("href", applicationUrl);
+      expect(link).toHaveAttribute("href", locale === "es" ? "https://unionnationaltaxsolution.com/application-es" : applicationUrl);
       expect(link).toHaveAttribute("referrerpolicy", "no-referrer");
+    }
+  });
+
+  it("localizes an English application supplied in Spanish campaign content", () => {
+    render(<UnifiedVSLTemplate industry="construction" data={{ heroCtaUrl: applicationUrl }} />, "es");
+    expect(screen.queryByText(/en ingl\u00e9s/i)).toBeNull();
+    for (const link of screen.getAllByRole("link", { name: "Solicitar ahora" })) {
+      expect(link).toHaveAttribute("href", "https://unionnationaltaxsolution.com/application-es");
     }
   });
 

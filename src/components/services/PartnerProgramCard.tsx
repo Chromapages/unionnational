@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale } from "next-intl";
-import { APPLICATION_URL, applicationLabel } from "@/lib/application-link";
+import { applicationUrl, applicationLabel } from "@/lib/application-link";
 import { ArrowRight, Check } from "lucide-react";
 import * as Icons from "lucide-react";
 import { AnimatedStat } from "@/components/ui/AnimatedStat";
@@ -161,7 +161,7 @@ export function PartnerProgramCard({
                     </div>
 
                     <div className="mt-auto">
-                        <a href={APPLICATION_URL} referrerPolicy="no-referrer" className={cn(
+                        <a href={applicationUrl(locale)} referrerPolicy="no-referrer" className={cn(
                             "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white relative z-10 w-full py-4 rounded-xl border font-bold uppercase tracking-widest text-sm flex items-center justify-center group-hover:text-white transition-all duration-300",
                             theme.buttonBg,
                             theme.border,

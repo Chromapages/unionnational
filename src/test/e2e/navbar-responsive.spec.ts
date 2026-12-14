@@ -51,7 +51,7 @@ async function checkFullNavigation(page: Page, locale: "en" | "es") {
     const geometry = await header.evaluate(element => {
         const bounds = element.getBoundingClientRect();
         const controls = Array.from(element.querySelectorAll<HTMLElement>(
-            '.strategy-nav-entry > a, .strategy-services-trigger, .strategy-booking-cta, .strategy-locale-button, a[aria-label]',
+            '.strategy-nav-entry > a, .strategy-services-trigger, .strategy-booking-cta, .strategy-apply-cta, .strategy-locale-button, a[aria-label]',
         )).filter(control => control.getClientRects().length > 0).map(control => {
             const box = control.getBoundingClientRect();
             return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
@@ -75,6 +75,9 @@ for (const locale of ["en", "es"] as const) {
             await page.setViewportSize({ width, height: 900 });
             await page.goto(`/${locale}/pricing`, { waitUntil: "load" });
             await settleHeader(page);
+            const apply = page.locator("header.site-header .strategy-apply-cta");
+            await expect(apply).toBeVisible();
+            await expect(apply).toHaveAttribute("href", locale === "es" ? "https://unionnationaltaxsolution.com/application-es" : "https://unionnationaltaxsolution.com/application-page");
             const request = page.locator("header.site-header").getByRole("link", { name: messages[locale].requestCall, exact: true });
             await expect(request).toBeVisible();
             await expect(request).toHaveAttribute("href", `/${locale}/contact`);

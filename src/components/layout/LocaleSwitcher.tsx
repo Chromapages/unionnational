@@ -19,14 +19,15 @@ type LocaleSwitcherProps = {
 
 export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, onLocaleChange, closeDrawerForLocale }: LocaleSwitcherProps) {
   const t = useTranslations("Header");
-  const { locale, isPending, syncLocale, unavailable } = useSynchronizedLocale();
+  const { locale, isPending, syncLocale, unavailable, directoryFallback } = useSynchronizedLocale();
   const contactNavigation = useContactDraftNavigation();
   const [isOpen, setIsOpen] = useState(false);
   const changingLocale = useRef(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const nextLocale = locale === "es" ? "en" : "es";
-  const targetLabel = nextLocale === "es" ? t("switchToSpanish") : t("switchToEnglish");
+  const directoryLabel = nextLocale === "es" ? "Español · Áreas de servicio" : "English · Service areas";
+  const targetLabel = directoryFallback ? directoryLabel : nextLocale === "es" ? t("switchToSpanish") : t("switchToEnglish");
 
   function requestLocale(next: typeof locale) {
     if (next === locale || isPending) return;
@@ -65,7 +66,7 @@ export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, 
           portal={false}
           align={closeDrawerForLocale ? "center" : "end"}
           aria-label={t("language")}
-          className="w-36 rounded-xl border-gold-600/60 bg-brand-900 p-1.5 text-white shadow-xl"
+          className={cn("rounded-xl border-gold-600/60 bg-brand-900 p-1.5 text-white shadow-xl", directoryFallback ? "w-56" : "w-36")}
           onCloseAutoFocus={(event) => {
             // A locale transition or the Contact warning owns focus after a changed choice.
             if (changingLocale.current) event.preventDefault();
@@ -85,7 +86,7 @@ export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, 
               }}
               className={cn("flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300", locale === option && "bg-gold-500/15 text-gold-200")}
             >
-              {option === "en" ? "English" : "Español"}
+              {directoryFallback && option === nextLocale ? directoryLabel : option === "en" ? "English" : "Español"}
             </Button>
           ))}
         </PopoverContent>
@@ -108,7 +109,9 @@ export function LocaleSwitcher({ className, dock = false, mobileDrawer = false, 
         className
       )}
     >
-      {mobileDrawer ? (
+      {directoryFallback ? (
+        <span lang={nextLocale} className="text-sm font-medium text-gold-300">{directoryLabel}</span>
+      ) : mobileDrawer ? (
         <>
           <span className="text-sm font-medium text-slate-100">
             {locale === "en" ? "English" : "Español"}

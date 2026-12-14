@@ -2,9 +2,10 @@
 
 import { createContext, type ReactNode } from "react";
 
-// Undefined keeps normal site routing. Null means this area has no translation.
-export const AreaTranslation = createContext<string | null | undefined>(undefined);
+// Undefined keeps normal site routing. Null means no destination is published.
+export type AreaDestination = { href: string; directoryFallback: boolean };
+export const AreaTranslation = createContext<AreaDestination | null | undefined>(undefined);
 
-export function AreaLanguage({ alternate, children }: { alternate: string | null; children: ReactNode }) {
+export function AreaLanguage({ alternate, children }: { alternate: AreaDestination | null; children: ReactNode }) {
     return <AreaTranslation.Provider value={alternate}>{children}</AreaTranslation.Provider>;
 }

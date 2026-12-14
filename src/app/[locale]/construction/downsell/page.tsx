@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Check, X } from "lucide-react";
 import type { Metadata } from "next";
@@ -5,7 +6,9 @@ import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default async function ConstructionDownsellPage() {
+export default async function ConstructionDownsellPage(props: { params: Promise<{ locale: string }> }) {
+    const { locale } = await props.params;
+    const t = await getTranslations({ locale, namespace: "IndustryFlow" });
     return (
         <div className="min-h-screen bg-slate-950 font-sans selection:bg-cyan-500 selection:text-slate-900 flex flex-col relative overflow-hidden">
 
@@ -14,13 +17,13 @@ export default async function ConstructionDownsellPage() {
 
             {/* Header - Simplified */}
             <div className="w-full h-20 flex items-center justify-between px-6 border-b border-slate-900 relative z-20 bg-slate-950/50 backdrop-blur-sm">
-                <span className="font-heading font-bold text-white text-lg tracking-wide opacity-80">
-                    Union National Tax <span className="text-cyan-500">Construction</span>
+                <span className="font-heading font-bold text-white text-sm sm:text-lg tracking-wide opacity-80">
+                    Union National Tax <span className="text-cyan-500">{t("construction")}</span>
                 </span>
                 <Button asChild unstyled><Link
-                    href="/vsl/construction"
-                    className="p-2 rounded-full hover:bg-slate-900 text-slate-500 hover:text-white transition-colors"
-                    aria-label="Close and return to VSL"
+                    href={`/${locale}/vsl/construction`}
+                    className="shrink-0 p-2 rounded-full hover:bg-slate-900 text-slate-500 hover:text-white transition-colors"
+                    aria-label={t("close")}
                 >
                     <X className="w-6 h-6" />
                 </Link></Button>
@@ -33,10 +36,10 @@ export default async function ConstructionDownsellPage() {
                     {/* Headline Group */}
                     <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
                         <h1 className="text-4xl md:text-5xl font-bold text-white font-heading leading-tight">
-                            You might not need a CFO just yet...
+                            {t("cfo")}
                         </h1>
                         <p className="text-cyan-400 text-xl md:text-2xl font-medium">
-                            ...but you still need to stop overpaying the IRS.
+                            {t("irs")}
                         </p>
                     </div>
 
@@ -49,23 +52,23 @@ export default async function ConstructionDownsellPage() {
                         <div className="space-y-8 relative z-10">
                             <div>
                                 <h2 className="text-2xl font-bold text-white font-heading mb-2">
-                                    The Construction Tax Saver Bundle
+                                    {t("constructionBundle")}
                                 </h2>
                                 <p className="text-slate-400 text-sm">
-                                    Everything you need to stay compliant and maximize deductions without the CFO price tag.
+                                    {t("constructionBundleIntro")}
                                 </p>
                             </div>
 
                             <div className="flex items-end justify-center gap-2 pb-4 border-b border-slate-800">
                                 <span className="text-5xl font-bold text-white tracking-tight">$497</span>
-                                <span className="text-slate-500 text-lg mb-1 font-medium">/ year</span>
+                                <span className="text-slate-500 text-lg mb-1 font-medium">{t("year")}</span>
                             </div>
 
                             <ul className="space-y-4 text-left mx-auto max-w-xs">
                                 {[
-                                    "Annual S-Corp Filing",
-                                    "Quarterly Tax Estimates",
-                                    "Audit Guard Protection"
+                                    t("constructionAnnual"),
+                                    t("quarterly"),
+                                    t("guard")
                                 ].map((feature, i) => (
                                     <li key={i} className="flex items-center gap-3 text-slate-200">
                                         <div className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
@@ -77,17 +80,17 @@ export default async function ConstructionDownsellPage() {
                             </ul>
 
                             <Link
-                                href="/contact?package=construction-tax-saver"
+                                href={`/${locale}/contact?package=construction-tax-saver`}
                                 className="block w-full py-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-lg shadow-lg shadow-cyan-900/20 hover:shadow-cyan-500/20 transition-all transform hover:-translate-y-1"
                             >
-                                Get Started with Tax Prep
+                                {t("start")}
                             </Link>
                         </div>
                     </div>
 
                     {/* Micro-Copy */}
                     <p className="text-slate-500 text-sm animate-in fade-in duration-1000 delay-500">
-                        When you hit $1M in revenue, come back and we&apos;ll upgrade you to the CFO package.
+                        {t("constructionUpgrade")}
                     </p>
 
                 </div>

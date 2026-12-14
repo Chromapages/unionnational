@@ -39,6 +39,17 @@ describe("Service area footer", () => {
         vi.mocked(getAreas).mockResolvedValue(areaDrafts.filter(area => area.key === "salt-lake-county"));
     });
 
+    it.each([false, true])("shows the Utah year when UTC has rolled over (compact=%s)", async compact => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        try {
+            vi.setSystemTime(new Date("2027-01-01T04:00:00Z"));
+            await showFooter(compact ? "es" : "en", { compact });
+            expect(screen.getByText(/^© 2026 Union National Tax/)).toBeVisible();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it.each([
         ["en", "Areas we serve", "/en/areas-we-serve", "/en/tax-services-salt-lake-county"],
         ["es", "Áreas de servicio", "/es/areas-de-servicio", "/es/servicios-de-impuestos-salt-lake-county"],

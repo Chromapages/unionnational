@@ -1,6 +1,6 @@
 import React from "react";
 import { Phone } from "lucide-react";
-import { APPLICATION_URL } from "@/lib/application-link";
+import { isGenericApplication } from "@/lib/application-link";
 import { safeHref } from "@/lib/security/content-urls";
 
 interface VSLMobileStickyBarProps {
@@ -21,7 +21,7 @@ export function VSLMobileStickyBar({ ctaText, ctaUrl }: VSLMobileStickyBarProps)
         </a>
         <a
           href={safeHref(ctaUrl) || "/contact"}
-          referrerPolicy={ctaUrl === APPLICATION_URL ? "no-referrer" : undefined}
+          referrerPolicy={isGenericApplication(ctaUrl) ? "no-referrer" : undefined}
           className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white inline-flex h-12 w-full items-center justify-center rounded-xl bg-emerald-500 px-4 text-[13px] font-black text-black shadow-[0_0_20px_rgba(34,197,94,0.2)] active:scale-95 transition-transform uppercase tracking-wider"
         >
           {ctaText}

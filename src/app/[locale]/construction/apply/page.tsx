@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import ApplicationForm from "./ApplicationForm";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -7,32 +8,34 @@ import { Button } from "@/components/ui/Button";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: "IndustryFlow" });
     return {
-        title: "Apply: Construction Partner Program | Union National Tax",
-        description: "Application for the Hybrid CFO + COO Partnership.",
+        title: t("constructionApplyTitle"),
+        description: t("constructionApplyDescription"),
         alternates: localizedAlternates(locale, "/construction/apply"),
     };
 }
 
 export default async function ConstructionApplicationPage(props: { params: Promise<{ locale: string }> }) {
-    await props.params;
+    const { locale } = await props.params;
+    const t = await getTranslations({ locale, namespace: "IndustryFlow" });
     return (
         <div className="min-h-screen bg-brand-900 font-sans selection:bg-emerald-500 selection:text-white flex flex-col">
 
             {/* Simple Header for Funnel Focus */}
             <div className="w-full border-b border-brand-800 bg-brand-900/90 backdrop-blur-sm fixed top-0 z-50">
-                <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-                    <span className="font-heading font-bold text-white text-lg tracking-wide">
-                        Union National Tax <span className="text-emerald-500">Construction</span>
+                <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-16 flex items-center justify-between gap-2">
+                    <span className="font-heading font-bold text-white text-sm sm:text-lg tracking-wide">
+                        Union National Tax <span className="text-emerald-500">{t("construction")}</span>
                     </span>
-                    <div className="flex items-center gap-4">
-                        <span className="text-xs font-bold uppercase tracking-widest text-brand-400">
-                            Step 2 of 3: Application
+                    <div className="flex items-center gap-2 sm:gap-4">
+                        <span className="text-xs font-bold uppercase sm:tracking-widest text-brand-300">
+                            {t("stepApply")}
                         </span>
                         <Button asChild unstyled><Link
-                            href="/vsl/construction"
-                            className="p-2 rounded-full hover:bg-brand-800 text-brand-400 hover:text-white transition-colors"
-                            aria-label="Close application and return to VSL"
+                            href={`/${locale}/vsl/construction`}
+                            className="shrink-0 p-2 rounded-full hover:bg-brand-800 text-brand-400 hover:text-white transition-colors"
+                            aria-label={t("close")}
                         >
                             <X className="w-5 h-5" />
                         </Link></Button>
@@ -56,10 +59,10 @@ export default async function ConstructionApplicationPage(props: { params: Promi
                         {/* Header Section */}
                         <div className="bg-slate-900/80 border-b border-slate-800 p-8 sm:p-10 text-center">
                             <h1 className="text-2xl sm:text-3xl font-bold text-white font-heading mb-3">
-                                See If Your Business Qualifies
+                                {t("constructionQualify")}
                             </h1>
                             <p className="text-brand-200 text-lg">
-                                We accept 5 new construction partners per month.
+                                {t("constructionCapacity")}
                             </p>
                         </div>
 
@@ -78,7 +81,7 @@ export default async function ConstructionApplicationPage(props: { params: Promi
 
             {/* Simplified Footer */}
             <footer className="py-8 text-center text-brand-500 text-xs border-t border-brand-800 bg-brand-900 relative z-10">
-                <p>&copy; {new Date().getFullYear()} Union National Tax. All Rights Reserved.</p>
+                <p>&copy; {new Date().getFullYear()} Union National Tax. {t("rights")}</p>
             </footer>
         </div>
     );

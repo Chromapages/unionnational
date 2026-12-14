@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { AreaTranslation } from "@/components/areas/AreaLanguage";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildLocaleNavigationHref, useSynchronizedLocale } from "./use-synchronized-locale";
@@ -62,6 +64,21 @@ describe("buildLocaleNavigationHref", () => {
 });
 
 describe("synchronized language selection", () => {
+  it.each([
+    ["/es/areas-de-servicio", true, ""],
+    ["/es/servicios-de-impuestos-west-jordan", false, "#details"],
+  ] as const)("uses the server-selected path %s without guessing the translated slug", (href, directoryFallback, hash) => {
+    fixture.pathname = "/tax-services-west-jordan";
+    window.history.replaceState({}, "", "/en/tax-services-west-jordan?src=fixture#details");
+    const { result } = renderHook(() => useSynchronizedLocale(), {
+      wrapper: ({ children }) => createElement(AreaTranslation.Provider, { value: { href, directoryFallback } }, children),
+    });
+    expect(result.current.directoryFallback).toBe(directoryFallback);
+    act(() => result.current.syncLocale("es"));
+    expect(fixture.getPathname).not.toHaveBeenCalled();
+    expect(fixture.documentReplace).toHaveBeenCalledExactlyOnceWith(href + "?src=fixture" + hash);
+  });
+
   it("updates cookie and document language while preserving query/hash navigation and notifying other tabs", () => {
     const { result } = renderHook(() => useSynchronizedLocale());
     act(() => result.current.syncLocale("es"));

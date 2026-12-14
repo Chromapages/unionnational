@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useLocale } from "next-intl";
-import { APPLICATION_URL, applicationLabel } from "@/lib/application-link";
+import { applicationUrl, applicationLabel } from "@/lib/application-link";
 
 interface VSLResultsProps {
   stats?: { value: string; label: string }[];
@@ -80,7 +80,7 @@ export function VSLResults({ stats, title, subheadline }: VSLResultsProps) {
           className="flex justify-center"
         >
           <a
-            href={APPLICATION_URL}
+            href={applicationUrl(locale)}
             referrerPolicy="no-referrer"
             className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white group px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-xl border border-white/20 transition-all flex items-center gap-3 text-lg font-bold"
           >

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 
 import { Metadata } from "next";
 import Link from "next/link";
@@ -9,32 +10,34 @@ import { Badge } from "@/components/ui/Badge";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: "IndustryFlow" });
     return {
-        title: "VIP Booking: Restaurant Partner Program | Union National Tax",
-        description: "Schedule your Discovery Call to secure your Kitchen Command Center Partnership.",
+        title: t("restaurantBookingTitle"),
+        description: t("restaurantBookingDescription"),
         alternates: localizedAlternates(locale, "/restaurants/booking"),
     };
 }
 
 export default async function RestaurantBookingPage(props: { params: Promise<{ locale: string }> }) {
-    await props.params;
+    const { locale } = await props.params;
+    const t = await getTranslations({ locale, namespace: "IndustryFlow" });
     return (
         <div className="min-h-screen bg-brand-900 font-sans selection:bg-orange-500 selection:text-white flex flex-col">
 
             {/* Header */}
             <div className="w-full border-b border-brand-800 bg-brand-900/90 backdrop-blur-sm fixed top-0 z-50">
-                <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-                    <span className="font-heading font-bold text-white text-lg tracking-wide">
-                        Union National Tax <span className="text-orange-500">Restaurant</span>
+                <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-16 flex items-center justify-between gap-2">
+                    <span className="font-heading font-bold text-white text-sm sm:text-lg tracking-wide">
+                        Union National Tax <span className="text-orange-500">{t("restaurant")}</span>
                     </span>
-                    <div className="flex items-center gap-4">
-                        <span className="text-xs font-bold uppercase tracking-widest text-brand-400">
-                            Step 3 of 3: Booking
+                    <div className="flex items-center gap-2 sm:gap-4">
+                        <span className="text-xs font-bold uppercase sm:tracking-widest text-brand-300">
+                            {t("stepBooking")}
                         </span>
                         <Button asChild unstyled><Link
-                            href="/vsl/restaurants"
-                            className="p-2 rounded-full hover:bg-brand-800 text-brand-400 hover:text-white transition-colors"
-                            aria-label="Close booking and return to VSL"
+                            href={`/${locale}/vsl/restaurants`}
+                            className="shrink-0 p-2 rounded-full hover:bg-brand-800 text-brand-400 hover:text-white transition-colors"
+                            aria-label={t("close")}
                         >
                             <X className="w-5 h-5" />
                         </Link></Button>
@@ -58,15 +61,15 @@ export default async function RestaurantBookingPage(props: { params: Promise<{ l
                         {/* Approval Badge */}
                         <Badge variant="inverse" className="gap-2 border-orange-400/40 px-4 py-2 text-sm font-bold uppercase tracking-wider text-orange-300">
                             <CheckCircle2 aria-hidden="true" />
-                            Application Approved
+                            {t("approved")}
                         </Badge>
 
                         <div className="space-y-4">
                             <h1 className="text-4xl md:text-5xl font-bold text-white font-heading leading-tight">
-                                Your <span className="text-orange-500">Priority Access</span> has been Unlocked.
+                                {t.rich("unlocked", { highlight: text => <span className="text-orange-500">{text}</span> })}
                             </h1>
                             <p className="text-brand-200 text-lg leading-relaxed">
-                                Jason has opened his personal calendar for a Discovery Call. We are currently accepting <strong>2 more partners</strong> this month.
+                                {t.rich("discovery", { strong: text => <strong>{text}</strong> })}
                             </p>
                         </div>
 
@@ -80,7 +83,7 @@ export default async function RestaurantBookingPage(props: { params: Promise<{ l
 
                                 {/* Badge */}
                                 <Badge variant="accent" className="mb-4 border-gold-400 bg-gold-400 px-3 py-1 font-bold uppercase tracking-wider text-brand-950">
-                                    Fast Action Bonus
+                                    {t("bonus")}
                                 </Badge>
 
                                 <div className="flex items-start gap-4 mb-4">
@@ -89,16 +92,16 @@ export default async function RestaurantBookingPage(props: { params: Promise<{ l
                                     </div>
                                     <div>
                                         <h3 className="text-xl font-bold text-white font-heading mb-1">
-                                            Complimentary 5-Day Luxury Stay
+                                            {t("stay")}
                                         </h3>
                                         <p className="text-sm text-brand-300">
-                                            Hawaii, Mexico, or Thailand
+                                            {t("destinations")}
                                         </p>
                                     </div>
                                 </div>
 
                                 <p className="text-brand-200 text-sm leading-relaxed border-t border-brand-800 pt-4 mt-2">
-                                    Book your call today to lock in this incentive using our corporate travel partnerships. <span className="text-gold-400 italic">Valid for new Kitchen Command Clients only.</span>
+                                    {t("incentive")} <span className="text-gold-400 italic">{t("restaurantEligibility")}</span>
                                 </p>
                             </div>
                         </div>
@@ -106,12 +109,12 @@ export default async function RestaurantBookingPage(props: { params: Promise<{ l
                         {/* Checklist */}
                         <div className="space-y-3 pt-4">
                             <p className="text-xs font-bold uppercase tracking-widest text-brand-400 mb-2">
-                                What happens next:
+                                {t("next")}
                             </p>
                             {[
-                                "Deep dive into your food costs & labor margins",
-                                "Roadmap to increase profitability immediately",
-                                "Approval for the Kitchen Command Center program"
+                                t("restaurantStep1"),
+                                t("restaurantStep2"),
+                                t("restaurantStep3")
                             ].map((item, i) => (
                                 <div key={i} className="flex items-start gap-3">
                                     <div className="w-5 h-5 rounded-full bg-brand-800 flex items-center justify-center shrink-0 mt-0.5 border border-brand-700">
@@ -133,7 +136,7 @@ export default async function RestaurantBookingPage(props: { params: Promise<{ l
                             <div className="bg-brand-800/80 p-4 border-b border-brand-700 flex items-center justify-between">
                                 <span className="text-sm font-bold text-white flex items-center gap-2">
                                     <Calendar className="w-4 h-4 text-orange-500" />
-                                    Jason Astwood&apos;s Calendar
+                                    {t("calendar")}
                                 </span>
                                 <div className="flex gap-1">
                                     <span className="w-2 h-2 rounded-full bg-red-500"></span>
@@ -155,7 +158,7 @@ export default async function RestaurantBookingPage(props: { params: Promise<{ l
 
             {/* Simplified Footer */}
             <footer className="py-8 text-center text-brand-500 text-xs border-t border-brand-800 bg-brand-900 relative z-10">
-                <p>&copy; {new Date().getFullYear()} Union National Tax. All Rights Reserved.</p>
+                <p>&copy; {new Date().getFullYear()} Union National Tax. {t("rights")}</p>
             </footer>
         </div>
     );
