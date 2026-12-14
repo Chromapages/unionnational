@@ -15,6 +15,17 @@ for (const path of [
 ]) industryCopyHash.update(readFileSync(path, "utf8").replaceAll("\r\n", "\n")).update("\0");
 
 const nextConfig: NextConfig = {
+  webpack(config, { dev }) {
+    // React only exports captureOwnerStack in development. Sanity 7.0.0
+    // references it in its optional listener diagnostics even in production.
+    if (!dev) {
+      config.module.rules.push({
+        test: /[\\/]sanity[\\/]lib[\\/]listenerCountWarning-[^\\/]+\.js$/,
+        loader: require.resolve("./scripts/sanity-production-diagnostics.cjs"),
+      });
+    }
+    return config;
+  },
   env: { NEXT_PUBLIC_META_INDUSTRY_COPY_HASH: industryCopyHash.digest("hex") },
   // Allow concurrent local dev servers to use isolated build output directories.
   distDir: process.env.NEXT_DIST_DIR || ".next",

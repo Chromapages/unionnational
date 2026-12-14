@@ -6,7 +6,8 @@ import { testimonial } from "./testimonial";
 const source = "https://www.google.com/maps?place_id=ChIJ2-O-k5KaTYcRGjTyVDLXczw";
 
 function fieldValidator(name: string) {
-    const field = testimonial.fields.find(field => field.name === name)!;
+    const field = testimonial.fields.find(field => field.name === name);
+    if (!field || !("validation" in field)) throw new Error(`Missing validator for ${name}`);
     const custom = vi.fn();
     (field.validation as (rule: unknown) => unknown)({ custom });
     return custom.mock.calls[0][0];

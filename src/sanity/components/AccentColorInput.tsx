@@ -13,7 +13,7 @@ export const ACCENT_COLORS = [
 
 export function AccentColorInput({ onChange, value, readOnly }: StringInputProps) {
     return (
-        <Stack space={3}>
+        <Stack gap={3}>
             <Flex gap={2} wrap="wrap">
                 {ACCENT_COLORS.map((color) => {
                     const selected = value === color.value;

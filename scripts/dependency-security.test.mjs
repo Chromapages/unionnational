@@ -19,9 +19,9 @@ test('every source-map-js copy is patched and normal PostCSS maps round-trip', a
   const locations = Object.keys(lock.packages).filter(location => /(?:^|\/)node_modules\/source-map-js$/.test(location));
   assert.ok(locations.length > 0);
   for (const location of locations) {
-    assert.equal(lock.packages[location].version, '1.2.2');
+    assert.equal(lock.packages[location].version, '1.3.0');
     const dependency = JSON.parse(await readFile(path.join(projectRoot, location, 'package.json'), 'utf8'));
-    assert.equal(dependency.version, '1.2.2');
+    assert.equal(dependency.version, '1.3.0');
   }
   const postcss = require('postcss');
   const result = await postcss([{
