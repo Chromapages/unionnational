@@ -30,14 +30,22 @@ function sign(receipt: string, grant: string, { meta, signingKey }: Config) {
 }
 
 export function issueMetaContactReceipt(request: Request, locale: FormDataEntryValue | null) {
+    // Fixed categories only. Never include request data, grants or signed values.
+    function suppressed(outcome: "configuration" | "aborted" | "page-context" | "contact-grant") {
+        logger.info("Contact measurement", { route: "sdk", outcome });
+        return undefined;
+    }
     const config = getMetaContactLeadConfig();
-    if (!config || request.signal.aborted) return;
+    if (!config) return suppressed("configuration");
+    if (request.signal.aborted) return suppressed("aborted");
     const path = contactPath.safeParse(`/${locale}/contact`);
-    if (!path.success || !matchesContact(request, path.data, config)) return;
+    if (!path.success || !matchesContact(request, path.data, config)) return suppressed("page-context");
     const grant = getGrant(request);
-    if (!grant) return;
+    if (!grant) return suppressed("contact-grant");
     const receipt = Buffer.from(JSON.stringify({ id: randomUUID(), path: path.data, expiresAt: Date.now() + receiptLifetime })).toString("base64url");
-    return `${receipt}.${sign(receipt, grant, config).toString("base64url")}`;
+    const signed = `${receipt}.${sign(receipt, grant, config).toString("base64url")}`;
+    logger.info("Contact measurement", { route: "sdk", outcome: "issued" });
+    return signed;
 }
 
 function verifyReceipt(receipt: string, grant: string, config: Config) {

@@ -130,9 +130,14 @@ export async function submitContactForm(
             logger.error("GHL forward failed for contact form", null, { status: ghl.status })
             return { status: "error", message: "Submission failed. Please try again." }
         }
-        logger.info("Contact form submitted")
-        const newlyAccepted = Boolean(d.submissionId && ghl.headers.get("X-Lead-Receipt"))
-            && (process.env.META_PUBLIC_FORM_LEADS_ENABLED !== "true" || ghl.headers.get("X-Lead-Confirmed") === "1") && !ghl.headers.has("X-Lead-Duplicate")
+        const recorded = Boolean(d.submissionId && ghl.headers.get("X-Lead-Receipt"))
+        const confirmed = ghl.headers.get("X-Lead-Confirmed") === "1"
+        const duplicate = ghl.headers.has("X-Lead-Duplicate")
+        const newlyAccepted = recorded && (process.env.META_PUBLIC_FORM_LEADS_ENABLED !== "true" || confirmed) && !duplicate
+        logger.info("Contact form submitted", {
+            delivery: duplicate ? "duplicate" : !recorded ? "unrecorded" : confirmed ? "confirmed" : "transport-only",
+            newlyAccepted,
+        })
         if (d.industry) {
             // Server actions carry the grant separately from the CRM payload.
             const grant = formData.get(META_FORM_GRANT_HEADER)

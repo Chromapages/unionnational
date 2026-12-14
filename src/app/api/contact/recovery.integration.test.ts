@@ -4,6 +4,7 @@ import { META_FORM_COOKIE, META_FORM_GRANT_HEADER, META_FORM_PIXEL_HEADER } from
 
 // Real API -> action -> ingress -> delivery; only configuration, quota and receiver are synthetic.
 const fixture = vi.hoisted(() => ({
+    info: vi.fn(),
     headers: new Headers({ origin: "https://contact.example.test", "content-type": "application/json" }),
     rate: vi.fn(), receiver: vi.fn(), warn: vi.fn(), claim: vi.fn(),
 }));
@@ -17,13 +18,14 @@ vi.mock("@/lib/security/rate-limiter", () => ({
     contactRateLimitKey: (email: string) => `synthetic:${email}`,
     checkRateLimit: fixture.rate,
 }));
-vi.mock("@/lib/observability/logger", () => ({ logger: { info: vi.fn(), error: vi.fn(), warn: fixture.warn } }));
+vi.mock("@/lib/observability/logger", () => ({ logger: { info: fixture.info, error: vi.fn(), warn: fixture.warn } }));
 
 beforeEach(() => {
     vi.resetModules();
     fixture.rate.mockReset().mockResolvedValue({ success: true, resetTime: Date.now() + 60_000 });
     fixture.receiver.mockReset().mockResolvedValue(new Response(null, { status: 202 }));
     fixture.warn.mockClear();
+    fixture.info.mockClear();
     fixture.claim.mockReset();
     vi.stubGlobal("fetch", fixture.receiver);
 });
@@ -143,6 +145,37 @@ describe("Browser Lead claim after new Contact delivery", () => {
         expect(fixture.receiver).toHaveBeenCalledOnce();
     });
 
+    it.each(["en", "es"])("distinguishes empty 200 and duplicate on %s without counting either", async locale => {
+        setup();
+        vi.stubEnv("META_PUBLIC_FORM_LEADS_ENABLED", "true");
+        const form = { ...answers(), goal: "partnership", locale };
+        const headers = browser(locale);
+        fixture.receiver.mockResolvedValueOnce(new Response(null, { status: 200 }));
+        for (const delivery of ["transport-only", "duplicate"]) {
+            fixture.info.mockClear();
+            expect(await (await post(form, headers)).json()).toEqual({ acknowledged: true });
+            expect(fixture.info.mock.calls.filter(([message]) =>
+                message === "Contact form submitted" || message === "Contact measurement")).toEqual([
+                ["Contact form submitted", { delivery, newlyAccepted: false }],
+                ["Contact measurement", { route: "sdk", outcome: "delivery-suppressed" }],
+            ]);
+        }
+        expect(fixture.receiver).toHaveBeenCalledOnce();
+    });
+
+    it.each(["contact-grant", "page-context", "issued"])("identifies SDK outcome %s after confirmation", async outcome => {
+        setup();
+        vi.stubEnv("META_PUBLIC_FORM_LEADS_ENABLED", "true");
+        fixture.receiver.mockResolvedValueOnce(Response.json({ accepted: true }));
+        const headers = browser();
+        if (outcome === "contact-grant") headers.delete("cookie");
+        if (outcome === "page-context") headers.set("referer", origin + "/");
+        const response = await post(answers(), headers);
+        expect(Boolean((await response.json()).measurementReceipt)).toBe(outcome === "issued");
+        expect(fixture.info).toHaveBeenCalledWith("Contact form submitted", { delivery: "confirmed", newlyAccepted: true });
+        expect(fixture.info).toHaveBeenCalledWith("Contact measurement", { route: "sdk", outcome });
+    });
+
     it.each(["default", "denied", "expired", "referrer", "query", "disabled", "one locale", "honeypot", "invalid", "crm failure"])(
         "issues no receipt for %s", async condition => {
             setup();
@@ -173,9 +206,11 @@ describe("Browser Lead claim after new Contact delivery", () => {
         const data = { ...answers(), locale };
         const first = await post(data, headers);
         expect(first.headers.get(META_FORM_PIXEL_HEADER)).toBe("1234");
+        expect(fixture.info).toHaveBeenCalledWith("Contact measurement", { route: "pixel", outcome: "issued" });
         expect(await first.json()).toEqual({ acknowledged: true });
         const retry = await post(data, headers);
         expect(retry.headers.has(META_FORM_PIXEL_HEADER)).toBe(false);
+        expect(fixture.info).toHaveBeenCalledWith("Contact measurement", { route: "pixel", outcome: "delivery-suppressed" });
         expect(await retry.json()).toEqual({ acknowledged: true });
         expect(fixture.receiver).toHaveBeenCalledOnce();
         expect(fixture.receiver.mock.calls[0][1].body).not.toContain(grant);
@@ -183,11 +218,13 @@ describe("Browser Lead claim after new Contact delivery", () => {
 
     it("withholds both transports when a requested expanded grant is missing its cookie", async () => {
         setup();
+        fixture.receiver.mockResolvedValueOnce(Response.json({ accepted: true }));
         vi.stubEnv("META_PUBLIC_FORM_LEADS_ENABLED", "true");
         const headers = browser();
         headers.set(META_FORM_GRANT_HEADER, crypto.randomUUID() + "." + (Date.now() + 60_000));
         const response = await post(answers(), headers);
         expect(response.headers.has(META_FORM_PIXEL_HEADER)).toBe(false);
+        expect(fixture.info).toHaveBeenCalledWith("Contact measurement", { route: "pixel", outcome: "public-gate" });
         expect(await response.json()).toEqual({ acknowledged: true });
     });
 
