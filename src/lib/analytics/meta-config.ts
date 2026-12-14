@@ -13,6 +13,7 @@ import {
 export type MetaClientConfig = MetaPagePolicy & {
     pixelId: string;
     contactLeadEnabled?: true;
+    publicFormLeads?: true;
     bookViews?: true;
     bookCart?: true;
     bookPurchase?: true;
@@ -108,12 +109,16 @@ export function getMetaClientConfig(env: MetaEnvironment = process.env): MetaCli
     if (!client) return null;
     if (contactLeadSettings(client, env)) {
         client.contactLeadEnabled = true;
+        if (env.META_PUBLIC_FORM_LEADS_ENABLED === "true") client.publicFormLeads = true;
         if (env.META_CONTACT_CLICKS_ENABLED === "true") client.contactClicks = true;
     }
     return client;
 }
 
 function contactLeadSettings(meta: MetaClientConfig, env: MetaEnvironment) {
+    // Fail closed for inquiry tracking if the production dataset changes.
+    if ((env.NODE_ENV === "production" || meta.origin === "https://unionnationaltax.com") &&
+        meta.pixelId !== "1320632069943065") return null;
     const signingKey = env.META_CONTACT_SDK_SIGNING_KEY;
     const redisUrl = env.UPSTASH_REDIS_REST_URL;
     const redisToken = env.UPSTASH_REDIS_REST_TOKEN;

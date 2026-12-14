@@ -5,6 +5,7 @@ import { getStripe } from "@/lib/stripe";
 import { getEnv } from "@/lib/config/env";
 import { createApiHandler } from "@/lib/observability/api-handler";
 import { withLatencyAsync } from "@/lib/observability/request-metrics";
+import { verifiedBundleOrder } from "@/lib/shop/bundle-order";
 import { getPaymentStorage } from "@/lib/shop/payment-storage";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
 import { isCheckoutSessionId, purchaseReference, readWebhookBody, shopOrderHash } from "@/lib/shop/payment-security";
@@ -14,7 +15,7 @@ import { leadRequesterKey } from "@/lib/security/lead-ingress";
 
 const STALE_MS = 10 * 60 * 1000;
 type Status = "pending" | "processing" | "processed" | "failed" | "pending_manual" | "pending_review";
-type OrderRecord = { _id: string; _rev: string; status: Status; updatedAt: string; attempt?: number };
+type OrderRecord = { _id: string; _rev: string; status: Status; updatedAt: string; attempt?: number; quoteSignature?: string; buyerHash?: string };
 async function setStatus(storage: ReturnType<typeof getPaymentStorage>, record: OrderRecord, status: Status, extra: Record<string, string | number> = {}) {
     return storage.patch(record._id).ifRevisionId(record._rev).set({
         status, updatedAt: new Date().toISOString(), ...extra,
@@ -71,6 +72,15 @@ export async function POST(req: NextRequest) {
     if (session.id !== eventSession.id) return handler.jsonError("Invalid checkout session", 400);
     if (session.payment_status !== "paid") return handler.json({ received: true, pendingPayment: true });
     if (session.metadata?.order_source !== "unt_bookstore") return handler.json({ received: true, ignored: true });
+    let lines: Stripe.ApiList<Stripe.LineItem>;
+    try { lines = await stripe.checkout.sessions.listLineItems(session.id, { limit: 100 }); } catch {
+        return handler.jsonError("Verified order items unavailable", 503);
+    }
+    const items = validOrderMetadataSignature(session.metadata, endpointSecret)
+        ? verifiedOrderItems(session.metadata, lines, session.currency) : null;
+    // Keep historical signed purchases recoverable without granting new entitlements.
+    const hasQuote = items?.some(item => ["policy", "unit", "ship", "sp", "owner", "lang", "editionLang"].some(key => key in item));
+    const bundle = items && hasQuote ? verifiedBundleOrder(session, items, lines, event.livemode, endpointSecret) : null;
     let storage: ReturnType<typeof getPaymentStorage>;
     try { storage = getPaymentStorage(); } catch { return handler.jsonError("Private order storage unavailable", 503); }
 
@@ -79,6 +89,9 @@ export async function POST(req: NextRequest) {
         const id = `stripeWebhookIdempotency.${shopOrderHash(session.id)}`;
         record = await storage.createIfNotExists({
             _id: id, _type: "stripeWebhookIdempotency", stripeEventId: event.id,
+            // Invalid orders have only an audit marker. The verified order and its
+            // single print task share one atomic key, including on concurrent retries.
+            ...(bundle ? { ...bundle, quoteSignature: session.metadata.items_signature } : {}),
             status: "pending", attempt: 0, updatedAt: new Date().toISOString(),
         }) as OrderRecord;
     } catch (error) {
@@ -110,6 +123,19 @@ export async function POST(req: NextRequest) {
             }
         }
         return handler.jsonError("Order processing in progress", 503);
+    }
+    if (!items || (hasQuote && !bundle)
+        || (bundle && record.buyerHash !== bundle.buyerHash)
+        || ((bundle || record.quoteSignature) && record.quoteSignature !== session.metadata.items_signature)) {
+        try {
+            await setStatus(storage, record, "pending_review", {
+                lastError: "invalid_order_items", lastErrorAt: new Date().toISOString(),
+            });
+            return handler.json({ received: true, pendingReview: true });
+        } catch (error) {
+            handler.error("Missing-items status update failed", error, { orderReference: purchaseReference(session.id, endpointSecret) });
+            return handler.jsonError("Order storage unavailable", 503);
+        }
     }
     // Old deployments had no deterministic record; Stripe metadata prevents replay of known deliveries.
     if (session.metadata?.fulfillment_status === "fulfilled") {
@@ -163,23 +189,6 @@ export async function POST(req: NextRequest) {
         return handler.jsonError("Fulfillment is not configured", 503);
     }
 
-    let lines: Stripe.ApiList<Stripe.LineItem>;
-    try { lines = await stripe.checkout.sessions.listLineItems(session.id, { limit: 100 }); } catch {
-        try { await setStatus(storage, record, "failed", { lastError: "line_items_unavailable", lastErrorAt: new Date().toISOString() }); } catch { /* A stale claim remains visible for reconciliation. */ }
-        return handler.jsonError("Verified order items unavailable", 503);
-    }
-    const items = validOrderMetadataSignature(session.metadata, endpointSecret) ? verifiedOrderItems(session.metadata, lines, session.currency) : null;
-    if (!items) {
-        try {
-            await setStatus(storage, record, "pending_review", {
-                lastError: "invalid_order_items", lastErrorAt: new Date().toISOString(),
-            });
-            return handler.json({ received: true, pendingReview: true });
-        } catch (error) {
-            handler.error("Missing-items status update failed", error, { orderReference: purchaseReference(session.id, endpointSecret) });
-            return handler.jsonError("Order storage unavailable", 503);
-        }
-    }
     if (process.env.META_BOOK_PURCHASE_ENABLED === "true" && session.mode === "payment" && session.status === "complete") {
         const order = { id: session.id, amount_total: session.amount_total, currency: session.currency, livemode: session.livemode };
         after(() => recordVerifiedMetaBookPayment(order, items.map(item => item.s ?? ""), event.created));
@@ -199,6 +208,10 @@ export async function POST(req: NextRequest) {
     const payload = JSON.stringify({
         version: "1", event: "shop_purchase_completed", email: session.customer_details?.email,
         name: session.customer_details?.name, items, shippingDetails: shippingDetails ?? null,
+        ...(bundle ? {
+            printTask: { id: bundle.printTaskId, owner: bundle.printOwner, quantity: bundle.printQuantity },
+            digitalFormats: bundle.digitalFormats, editionLanguage: bundle.language,
+        } : {}),
         hasDigital: items.some(item => ["digital", "audio", "bundle"].includes(item.t || "")), hasPhysical,
         total: session.amount_total, currency: session.currency, sessionId: session.id,
     });

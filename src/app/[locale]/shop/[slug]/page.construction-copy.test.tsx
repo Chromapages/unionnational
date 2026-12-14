@@ -74,7 +74,7 @@ describe.each(["en", "es"] as const)("construction manuscript copy (%s)", locale
         expect(html).not.toMatch(/Section 179|1099|Old tax planning/);
         expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({
             id: product._id, slug, title: product.title, subtitle: description,
-            image: product.imageUrl, author: product.author, editions: [], blueprintCheckout: undefined,
+            image: product.imageUrl, author: product.author, editions: [], bundleCheckout: undefined,
         }));
         await expect(mocks.live.mock.results[0].value).resolves.toEqual({ data: product });
     });

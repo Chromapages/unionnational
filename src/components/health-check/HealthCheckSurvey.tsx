@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchPublicLead } from "@/lib/analytics/meta-public-lead";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
@@ -141,7 +142,7 @@ export function HealthCheckSurvey() {
             setSubmitError(null);
 
             try {
-                const response = await fetch("/api/survey", {
+                const response = await fetchPublicLead("/api/survey", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     signal: AbortSignal.timeout(12_000),

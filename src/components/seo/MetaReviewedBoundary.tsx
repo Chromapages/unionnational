@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useLocale } from "next-intl";
+import { registerPublicForms } from "@/lib/analytics/meta-public-lead";
 import { getMetaConsentStatus } from "@/lib/analytics/meta-consent";
 import type { MetaClientConfig } from "@/lib/analytics/meta-config";
 import { isMetaContactPath, isMetaExpansionPageView, isMetaPageViewOnly, isMetaScriptFreeExpansion, isMetaShopPath, resolveMetaLocation } from "@/lib/analytics/meta-page-policy";
@@ -12,6 +13,7 @@ import { MetaPublicInteractions } from "./MetaPublicInteractions";
 const Config = createContext<MetaClientConfig | null>(null);
 
 export function MetaTrackingProvider({ config, children }: { config: MetaClientConfig | null; children: ReactNode }) {
+    useEffect(() => registerPublicForms(config), [config]);
     return <Config.Provider value={config}>{children}</Config.Provider>;
 }
 

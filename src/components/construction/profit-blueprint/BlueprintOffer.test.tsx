@@ -29,7 +29,7 @@ describe("construction blueprint offer", () => {
         fireEvent.click(screen.getByRole("button", { name: "offerBuy" }));
         fireEvent.click(screen.getByRole("button", { name: "offerCheckoutStarting" }));
         expect(mocks.checkout).toHaveBeenCalledTimes(1);
-        expect(mocks.checkout).toHaveBeenCalledWith([expect.objectContaining({ productId: "blueprint", editionId: "print-en", quantity: 1, expectedUnitAmount: 2900 })]);
+        expect(mocks.checkout).toHaveBeenCalledWith([expect.objectContaining({ productId: "blueprint", editionId: "print-en", quantity: 1, expectedUnitAmount: 2900 })], "en");
         await act(async () => resolve({ ok: true, code: "STRIPE_CHECKOUT_SESSION_CREATED", redirectUrl: "https://checkout.stripe.com/fixture" }));
         expect(assign).toHaveBeenCalledWith("https://checkout.stripe.com/fixture");
     });

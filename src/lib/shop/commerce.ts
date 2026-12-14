@@ -11,7 +11,9 @@ export interface CommerceEditionLike {
 }
 
 export const CONSTRUCTION_BLUEPRINT_SLUG = "the-money-making-blueprint-for-construction-companies";
-export const CONSTRUCTION_BLUEPRINT_PRICE = 29;
+export const SCORP_PLAYBOOK_SLUG = "the-s-corp-playbook";
+export const BOOK_BUNDLE_PRICE = 29;
+export const CONSTRUCTION_BLUEPRINT_PRICE = BOOK_BUNDLE_PRICE;
 export const BOOK_BUNDLE_SHIPPING = 5;
 
 export function publicBookBundlePrice(product: { format?: string | null; price?: number | null }) {

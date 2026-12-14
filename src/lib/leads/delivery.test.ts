@@ -104,6 +104,24 @@ describe("durable lead dispatch", () => {
         expect(JSON.stringify([...state.records.values()])).not.toContain(body.contact.email);
     });
 
+    it("counts a health survey once across retries and reloads but accepts changed answers as a new submission", async () => {
+        fetchMock.mockResolvedValue(new Response(null, { status: 202 }));
+        const survey = {
+            customData: { source: "Financial Health Check Survey", submitted_at: "2026-10-05T00:00:00.000Z", raw_answers: "[1]" },
+        };
+        const retry = { customData: { ...survey.customData, submitted_at: "2026-10-05T00:01:00.000Z" } };
+        const first = await deliverLead(survey, receiver, identity);
+        expect(first.headers.has("X-Lead-Duplicate")).toBe(false);
+        for (const id of [identity, crypto.randomUUID()]) {
+            const repeated = await deliverLead(retry, receiver, id);
+            expect(repeated.headers.get("X-Lead-Receipt")).toBe(first.headers.get("X-Lead-Receipt"));
+            expect(repeated.headers.get("X-Lead-Duplicate")).toBe("true");
+        }
+        const changed = await deliverLead({ customData: { ...retry.customData, raw_answers: "[2]" } }, receiver, crypto.randomUUID());
+        expect(changed.headers.has("X-Lead-Duplicate")).toBe(false);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
     it("ignores regenerated transport timestamps but retains answer timestamps", async () => {
         fetchMock.mockResolvedValue(new Response(null, { status: 202 }));
         const first = { ...body, tracking: { clientTimestamp: "2026-10-05T00:00:00.000Z", client_timestamp: "first" }, answers: { timestamp: "answer-one" } };

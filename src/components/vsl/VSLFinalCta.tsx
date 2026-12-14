@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { useLocale } from "next-intl";
+import { APPLICATION_URL, applicationLabel } from "@/lib/application-link";
 import { motion } from "framer-motion";
 import { ChevronRight, ShieldCheck, Clock, Calendar } from "lucide-react";
 import Link from "next/link";
@@ -14,6 +16,8 @@ interface VSLFinalCtaProps {
 }
 
 export function VSLFinalCta({ headline, subtext, industry, primaryAction }: VSLFinalCtaProps) {
+  const locale = useLocale();
+  const spanish = locale === "es";
   const industryMap: Record<string, string> = {
     construction: "Construction Profitability",
     restaurants: "Restaurant Operations",
@@ -21,8 +25,8 @@ export function VSLFinalCta({ headline, subtext, industry, primaryAction }: VSLF
     "tax-resolution": "Tax Debt Struggle"
   };
 
-  const defaultHeadline = `Ready to Resolve Your ${industryMap[industry] || "IRS Tax Debt"} Once and For All?`;
-  const defaultSubtext = "The first step is a 30-minute strategy call. We analyze your situation and tell you exactly what we can achieve. No pressure — just a plan.";
+  const defaultHeadline = !primaryAction ? (spanish ? "¿Quieres enviar una solicitud?" : "Ready to apply?") : `Ready to Resolve Your ${industryMap[industry] || "IRS Tax Debt"} Once and For All?`;
+  const defaultSubtext = !primaryAction ? (spanish ? "Completa el formulario en inglés. Hay asistencia en español." : "Complete the application form to tell us about your business.") : "The first step is a 30-minute strategy call. We analyze your situation and tell you exactly what we can achieve. No pressure — just a plan.";
 
   return (
     <section className="py-24 md:py-40 bg-[#050A14] relative overflow-hidden border-t border-white/5">
@@ -38,7 +42,7 @@ export function VSLFinalCta({ headline, subtext, industry, primaryAction }: VSLF
           viewport={{ once: true }}
         >
           <div className="font-body text-[11px] font-bold text-emerald-500 tracking-[0.2em] uppercase mb-8">
-            Final Step
+            {spanish ? "Último paso" : "Final step"}
           </div>
           <h2 className="text-4xl md:text-7xl font-black text-white font-heading mb-8 leading-[1.05] tracking-tighter">
             {headline || defaultHeadline}
@@ -50,14 +54,15 @@ export function VSLFinalCta({ headline, subtext, industry, primaryAction }: VSLF
           {/* CTA Button */}
           <div className="mb-20">
             <Link
-              href={primaryAction?.href ?? "/apply"}
-              className="inline-flex items-center gap-3 px-12 py-7 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xl rounded-2xl shadow-[0_0_40px_rgba(34,197,94,0.3)] transition-all hover:translate-y-[-4px] group"
+              href={primaryAction?.href ?? APPLICATION_URL}
+              referrerPolicy={primaryAction ? undefined : "no-referrer"}
+              className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white inline-flex items-center gap-3 px-12 py-7 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xl rounded-2xl shadow-[0_0_40px_rgba(34,197,94,0.3)] transition-all hover:translate-y-[-4px] group"
             >
-              {primaryAction?.label ?? "Book Your Free Strategy Call"}
+              {primaryAction?.label ?? applicationLabel(locale)}
               <ChevronRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
             </Link>
 
-            <div className="mt-12 flex flex-col md:flex-row items-center justify-center gap-8 text-slate-500 font-bold text-sm tracking-widest">
+            {primaryAction && <div className="mt-12 flex flex-col md:flex-row items-center justify-center gap-8 text-slate-500 font-bold text-sm tracking-widest">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-emerald-500/60" />
                 NO OBLIGATION
@@ -70,7 +75,7 @@ export function VSLFinalCta({ headline, subtext, industry, primaryAction }: VSLF
                 <Calendar className="w-5 h-5 text-emerald-500/60" />
                 SPOTS LIMITED
               </div>
-            </div>
+            </div>}
           </div>
 
         </motion.div>

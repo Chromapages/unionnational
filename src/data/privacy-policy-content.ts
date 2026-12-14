@@ -142,7 +142,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "We use personal information to provide and administer tax resolution and accounting services. We also use limited website activity for Meta advertising measurement: visits to approved public pages and, if you explicitly allow it, a count when we accept a new inquiry on our Contact page. See section 4.C. Our tax and accounting uses include:"
+                    text: "We use personal information to provide and administer tax resolution and accounting services. We also use limited website activity for Meta advertising measurement: visits to approved public pages and, if you explicitly allow it, a count when we accept a new inquiry through an eligible public form. See section 4.C. Our tax and accounting uses include:"
                 }
             ]
         },
@@ -312,7 +312,7 @@ export const PRIVACY_POLICY_DATA = {
             children: [
                 {
                     _type: "span",
-                    text: "We disclose personal information as described below. This includes limited information about visits to approved public pages and, with your explicit permission, accepted Contact inquiries for Meta advertising measurement. Section 4.C explains what Meta may receive, when measurement is paused, and how to change your choice."
+                    text: "We disclose personal information as described below. This includes limited information about visits to approved public pages and, with your explicit permission, accepted public form inquiries for Meta advertising measurement. Section 4.C explains what Meta may receive, when measurement is paused, and how to change your choice."
                 }
             ]
         },
@@ -437,7 +437,7 @@ export const PRIVACY_POLICY_DATA = {
             _key: "metaContactLead",
             _type: "block",
             style: "normal",
-            children: [{ _type: "span", text: "On the Contact page, when inquiry measurement is enabled, we load Meta’s script only after you explicitly allow it in Privacy preferences. After our system accepts a new inquiry, Meta may receive a Lead event as a count for advertising measurement. We don’t send your name, email address, phone number, answers, message, or reason for contacting us in that event. Meta may receive the standard page address, event time, browser or device information, IP address, and cookie or similar identifiers. Depending on Meta’s settings, Meta may use this information to measure ads and help target or deliver them." }]
+            children: [{ _type: "span", text: "On the Contact page, when inquiry measurement is enabled, we load Meta’s script only after you explicitly allow it in Privacy preferences. After our system accepts a new inquiry, Meta may receive a Lead event as a count for advertising measurement. We don’t send your name, email address, phone number, answers, message, or reason for contacting us in that event. Meta may receive the standard page address, event time, browser or device information, IP address, and cookie or similar identifiers. For other eligible public forms, including assessments, we count a new inquiry only if you opt in to that measurement. We use the site address without the form path, referring page or answers. We do not load Meta’s script for this count. Depending on Meta’s settings, Meta may use this information to measure ads and help target or deliver them." }]
         },
         {
             _key: "metaBookAndOffice",

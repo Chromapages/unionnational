@@ -1,3 +1,4 @@
+import { publicLeadHeaders } from "@/lib/analytics/server/meta-public-lead";
 import { NextResponse } from "next/server";
 import { GhlPayloadSchema, type GhlPayload } from "@/lib/ghl/contract";
 import { getTraceId, logger } from "@/lib/observability/logger";
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ success: false, error: "Lead delivery failed" }, { status: 502 });
         }
 
-        return NextResponse.json({ success: true, message: "Lead accepted by CRM" });
+        return NextResponse.json({ success: true, message: "Lead accepted by CRM" }, { headers: publicLeadHeaders(request, ghlResponse) });
     } catch (error) {
         logger.error("GHL intake error", undefined, { traceId, reason: error instanceof Error ? error.name : "unknown" });
         return NextResponse.json(

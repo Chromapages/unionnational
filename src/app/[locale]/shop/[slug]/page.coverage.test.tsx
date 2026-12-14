@@ -85,7 +85,7 @@ describe("published product route contracts", () => {
         expect(mocks.cards.mock.calls[0][0]).toMatchObject({ bundlePrice: 29, layout: "related", category: "Shop.Desktop.books.scorp.category" });
         expect(mocks.cards.mock.calls[1][0]).toMatchObject({ bundlePrice: undefined, shortDescription: "Valid related description" });
     });
-    it("publishes only approved bundle offers and escapes structured-data markup", async () => {
+    it("hides legacy offers and escapes structured-data markup", async () => {
         const slug = "the-3m-s-to-freedom";
         approve(slug);
         const editions = [{ name: "Hardcover", format: "physical", price: 49 }, pdf, bundle, { name: "Invalid", format: "digital", price: NaN }];
@@ -93,8 +93,8 @@ describe("published product route contracts", () => {
         const html = renderToStaticMarkup(await Page(params(slug, "es")));
         const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
         expect(json).not.toContain("</script>");
-        expect(JSON.parse(json!).offers).toEqual([expect.objectContaining({ url: `https://unionnationaltax.com/es/shop/${slug}`, price: 29 })]);
+        expect(JSON.parse(json!).offers).toBeUndefined();
         expect(mocks.overview).toHaveBeenCalledWith(expect.objectContaining({ growthGuide: true, summaryBullets: ["Shop.ProductPage.growthBullets.0", "Shop.ProductPage.growthBullets.1", "Shop.ProductPage.growthBullets.2"] }));
-        expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({ editions: [expect.objectContaining({ id: "bundle", language: "en" })], author: { name: "Approved author" }, videoUrl: "https://video.example.test/watch" }));
+        expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({ editions: [], author: { name: "Approved author" }, videoUrl: "https://video.example.test/watch" }));
     });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchPublicLead } from "@/lib/analytics/meta-public-lead";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,6 +28,7 @@ interface BlueprintMoreInfoFormProps {
 
 export function BlueprintMoreInfoForm({ className, locale = "en" }: BlueprintMoreInfoFormProps) {
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submissionId] = useState(() => crypto.randomUUID());
     const [isSuccess, setIsSuccess] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -71,6 +73,7 @@ export function BlueprintMoreInfoForm({ className, locale = "en" }: BlueprintMor
                 industry: "CONSTRUCTION",
             },
             meta: {
+                submission_id: submissionId,
                 version: "1.0",
                 submitted_at: new Date().toISOString(),
                 locale: locale,
@@ -78,13 +81,13 @@ export function BlueprintMoreInfoForm({ className, locale = "en" }: BlueprintMor
         };
 
         try {
-            const response = await fetch("/api/ghl/intake", {
+            const response = await fetchPublicLead("/api/ghl/intake", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
 
-            if (!response.ok) throw new Error("Failed to submit");
+            if (!response.ok || (await response.json()).success !== true) throw new Error("Failed to submit");
 
             setIsSuccess(true);
             reset();

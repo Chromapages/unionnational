@@ -1,3 +1,4 @@
+import { fetchPublicLead } from "@/lib/analytics/meta-public-lead";
 import type { GhlPayload } from "./contract";
 
 type SubmissionResult = { success: true } | { success: false; message: string };
@@ -6,7 +7,7 @@ const retryMessage = "We couldn't send your assessment. Your answers are still h
 
 export async function submitGhlLead(payload: GhlPayload): Promise<SubmissionResult> {
     try {
-        const response = await fetch("/api/ghl/intake", {
+        const response = await fetchPublicLead("/api/ghl/intake", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),

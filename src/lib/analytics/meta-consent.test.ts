@@ -31,6 +31,25 @@ afterEach(() => {
 });
 
 describe("independent Meta consent", () => {
+    it("requires a new grant for public forms and does not silently add book tracking", () => {
+        const cookies = new Map<string, string>();
+        vi.spyOn(document, "cookie", "get").mockImplementation(() => [...cookies.values()].join("; "));
+        vi.spyOn(document, "cookie", "set").mockImplementation(value => {
+            const pair = value.split(";")[0];
+            cookies.set(pair.split("=")[0], pair);
+        });
+        for (const expansion of [false, true]) {
+            expect(consent.setMetaConsent(true, true, expansion)).toBe("saved");
+            expect(consent.getMetaFormGrant()).toBeNull();
+        }
+        const oldContact = consent.getMetaLeadGrant();
+        expect(consent.setMetaConsent(true, true, false, true)).toBe("saved");
+        expect(consent.getMetaFormGrant()).toBeTruthy();
+        expect(consent.getMetaLeadGrant()).toBe(oldContact);
+        expect(consent.getMetaExpansionGrant()).toBeNull();
+        consent.setMetaConsent(false);
+        expect(consent.getMetaFormGrant()).toBeNull();
+    });
     it("has no choice on the server", () => {
         vi.stubGlobal("window", undefined);
         expect(consent.getMetaConsentStatus()).toBe("undecided");

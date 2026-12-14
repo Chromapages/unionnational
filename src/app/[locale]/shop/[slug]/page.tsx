@@ -13,9 +13,8 @@ import { BookOverview } from "@/components/shop/BookOverview";
 import { Link } from "@/i18n/navigation";
 import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
-import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, hasPublishedProductDescription, publicBookBundlePrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
-import { blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
-import { approvedShopOffers, verifiedBookEditions } from "@/lib/shop/verified-offers";
+import { BOOK_BUNDLE_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, SCORP_PLAYBOOK_SLUG, hasPublishedProductDescription, publicBookBundlePrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
+import { bundleCheckoutOffer } from "@/lib/shop/blueprint-checkout";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
 import { Button } from "@/components/ui/Button";
 
@@ -84,16 +83,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ).filter((book: RelatedProductCardData, index: number, books: RelatedProductCardData[]) =>
         books.findIndex(other => other._id === book._id) === index,
     ).slice(0, 2);
-    const isBlueprint = slug === CONSTRUCTION_BLUEPRINT_SLUG;
-    const blueprintCheckout = isBlueprint ? blueprintCheckoutOffer(product, locale) : undefined;
-    const blueprint = isBlueprint ? await getTranslations({ locale, namespace: "ConstructionBlueprint" }) : null;
-    const approvals = approvedShopOffers();
-    const editions = isBlueprint ? [] : verifiedBookEditions(product, locale, approvals).filter(edition => edition.format === "bundle");
-    const offers = isBlueprint && blueprint ? [{
-        "@type": "Offer", name: blueprint("offerFormat"), priceCurrency: "USD", price: CONSTRUCTION_BLUEPRINT_PRICE,
-        availability: blueprintCheckout ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    const isBundle = slug === CONSTRUCTION_BLUEPRINT_SLUG || slug === SCORP_PLAYBOOK_SLUG;
+    const bundleCheckout = isBundle && product.slug === slug ? await bundleCheckoutOffer(product, locale) : undefined;
+    const bundle = isBundle ? await getTranslations({ locale, namespace: "ConstructionBlueprint" }) : null;
+    const offers = bundle ? [{
+        "@type": "Offer", name: bundle("offerFormat"), priceCurrency: "USD", price: BOOK_BUNDLE_PRICE,
+        availability: bundleCheckout ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
         url: "https://unionnationaltax.com/" + locale + "/shop/" + slug,
-    }] : editions.map(edition => ({ "@type": "Offer", name: edition.name, priceCurrency: "USD", price: edition.price, availability: "https://schema.org/InStock", url: "https://unionnationaltax.com/" + locale + "/shop/" + slug }));
+    }] : [];
     const productJsonLd = {
         "@context": "https://schema.org", "@type": "Product",
         name: product.title, description: promise, image: product.imageUrl, sku: product._id,
@@ -111,8 +108,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <ProductHero key={product._id} id={product._id} slug={product.slug} title={product.title} subtitle={promise}
                 image={product.imageUrl} imageMetadata={product.imageMetadata} samplePages={product.samplePages || []}
                 category={key ? catalog("books." + key + ".category") : product.category}
-                author={product.author} editions={editions} bundlePrice={publicBookBundlePrice(product)}
-                blueprintCheckout={blueprintCheckout}
+                author={product.author} editions={[]} bundlePrice={publicBookBundlePrice(product)}
+                bundleCheckout={bundleCheckout}
                 videoUrl={product.videoUrl} videoFileUrl={product.videoFileUrl} videoThumbnail={product.videoThumbnail} />
             <BookOverview growthGuide={slug === "the-3m-s-to-freedom"} features={constructionOverview?.features ?? product.features} learningObjectives={constructionOverview?.learningObjectives ?? product.learningObjectives}
                 summaryBullets={slug === "the-3m-s-to-freedom" ? [0, 1, 2].map(index => copy("growthBullets." + index)) : undefined} />

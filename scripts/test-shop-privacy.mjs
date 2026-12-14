@@ -2,7 +2,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { createHash, createHmac, randomBytes, X509Certificate } from "node:crypto";
 import { once } from "node:events";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 
@@ -29,7 +29,9 @@ const metaDigests = {
     [`/en/blog/${changedArticle}`]: digest({ ...fixtureArticle, title: "Original editorial fixture" }),
 };
 
-const scratch = mkdtempSync(resolve(".next-shop-privacy-"));
+const workspace = mkdtempSync(resolve(".next-shop-privacy-"));
+const scratch = join(workspace, "app");
+const privateBooks = join(workspace, "books");
 const slug = "the-s-corp-playbook";
 const blueprintSlug = "the-money-making-blueprint-for-construction-companies";
 const edition = (name, key, price, format, language) => ({
@@ -62,7 +64,7 @@ const expansionDigests = {
         promise: copy.Shop.Desktop.books.scorp.description,
         constructionOverview: null, related: [],
         offers: [scorp].map(edition => ({
-            "@type": "Offer", name: edition.name, priceCurrency: "USD", price: edition.price, availability: "https://schema.org/InStock",
+            "@type": "Offer", name: copy.ConstructionBlueprint.offerFormat, priceCurrency: "USD", price: edition.price, availability: "https://schema.org/InStock",
             url: `https://unionnationaltax.com/en/shop/${slug}`,
         })),
     }),
@@ -96,7 +98,7 @@ const mock = createServer(async (request, response) => {
     if (request.method === "GET" && url.pathname.startsWith("/v1/prices/")) {
         const price = [print, audio, scorp, bundle].find(row => url.pathname === `/v1/prices/${row.stripePriceId}`);
         return price
-            ? json({ active: true, type: "one_time", currency: "usd", unit_amount: price.price * 100, product: price.stripeProductId })
+            ? json({ id: price.stripePriceId, active: true, type: "one_time", currency: "usd", unit_amount: price.price * 100, tax_behavior: "exclusive", product: { id: price.stripeProductId, active: true } })
             : json({ error: { code: "resource_missing" } }, 404);
     }
     if (request.method === "POST" && url.pathname === "/v1/checkout/sessions") {
@@ -143,6 +145,12 @@ const mock = createServer(async (request, response) => {
 
 let app;
 try {
+    for (const [book, edition] of [[slug, scorp], [blueprintSlug, bundle]]) {
+        const dir = join(privateBooks, book, edition._key, edition.language);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "book.pdf"), "%PDF-fixture");
+        writeFileSync(join(dir, "book.mp3"), "ID3-fixture");
+    }
     for (const file of ["src", "public", "package.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs", "playwright.config.ts"]) {
         cpSync(resolve(file), join(scratch, file), { recursive: true });
     }
@@ -221,7 +229,10 @@ for (const transport of [http, https]) {
             NEXT_PUBLIC_SANITY_PROJECT_ID: "fixture", NEXT_PUBLIC_SANITY_DATASET: "production", NEXT_PUBLIC_BASE_URL: "https://fixture.test",
             SHOP_PAYMENTS_ENABLED: "true", STRIPE_SECRET_KEY: `sk_test_${randomBytes(20).toString("hex")}`, STRIPE_WEBHOOK_SECRET: webhookKey, SHOP_RECEIPT_SIGNING_SECRET: receiptKey,
             SHOP_VERIFIED_OFFERS: JSON.stringify(offers), BLUEPRINT_CHECKOUT_PRICE_ID: bundle.stripePriceId,
-            BLUEPRINT_CHECKOUT_PRODUCT_ID: bundle.stripeProductId, BLUEPRINT_CHECKOUT_SHIPPING: "included-us-ca",
+            BLUEPRINT_CHECKOUT_PRODUCT_ID: bundle.stripeProductId, BLUEPRINT_CHECKOUT_SHIPPING: "flat-5-us-ca",
+            BLUEPRINT_CHECKOUT_ENABLED: "true", SCORP_CHECKOUT_ENABLED: "true", SHOP_PRINT_OWNER: "fixture",
+            SHOP_PRIVATE_BOOK_ROOT: privateBooks, SCORP_CHECKOUT_SHIPPING: "flat-5-us-ca",
+            SCORP_CHECKOUT_PRICE_ID: scorp.stripePriceId, SCORP_CHECKOUT_PRODUCT_ID: scorp.stripeProductId,
             SANITY_PAYMENT_PROJECT_ID: "fixture", SANITY_PAYMENT_DATASET: "localfixture", SANITY_PAYMENT_AUTH_TOKEN: "localfixture", SANITY_PAYMENT_PRIVATE_CONFIRMED: "true",
             SANITY_PAYMENT_MIGRATION_CONFIRMED: "true", GHL_SHOP_PURCHASE_WEBHOOK_URL: "https://receiver.invalid/order",
             GHL_SHOP_FULFILLMENT_ALLOWED_HOSTS: "receiver.invalid", GHL_SHOP_FULFILLMENT_SECRET: "fixture-not-a-provider-credential",
@@ -272,5 +283,5 @@ for (const transport of [http, https]) {
         mock.closeAllConnections();
         await closed;
     }
-    rmSync(scratch, { force: true, recursive: true, maxRetries: 5, retryDelay: 200 });
+    rmSync(workspace, { force: true, recursive: true, maxRetries: 5, retryDelay: 200 });
 }

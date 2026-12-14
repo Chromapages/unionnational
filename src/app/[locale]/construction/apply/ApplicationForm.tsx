@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchPublicLead } from "@/lib/analytics/meta-public-lead";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -48,7 +49,7 @@ export default function ApplicationForm() {
 
         try {
             // Submit to API endpoint (which forwards to GHL webhook)
-            const response = await fetch('/api/submit-application', {
+            const response = await fetchPublicLead('/api/submit-application', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

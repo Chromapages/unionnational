@@ -1,6 +1,7 @@
 // src/components/SCorp/EstimatorPageClient.tsx
 "use client";
 
+import { fetchPublicLead } from "@/lib/analytics/meta-public-lead";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { SavingsEstimatorForm, SCorpEstimatorFormData } from "@/components/scorp/SavingsEstimatorForm";
@@ -29,7 +30,7 @@ export function EstimatorPageClient() {
         const highIntentFlag = isHighIntent(data);
 
         try {
-            const response = await fetch("/api/ghl-intake", {
+            const response = await fetchPublicLead("/api/ghl-intake", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({

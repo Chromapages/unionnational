@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import VideoEmbed from "@/components/ui/VideoEmbed";
+import { APPLICATION_URL } from "@/lib/application-link";
 import { safeHref } from "@/lib/security/content-urls";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -33,7 +34,7 @@ export function VSLHero({
     month
 }: VSLHeroProps) {
     const t = useTranslations("VSL.hero");
-    const CtaLink = /^\/(?:en|es)(?:[/?#]|$)/.test(ctaUrl || "") ? NextLink : Link;
+    const CtaLink = ctaUrl === APPLICATION_URL || /^\/(?:en|es)(?:[/?#]|$)/.test(ctaUrl || "") ? NextLink : Link;
     return (
         <section className="relative overflow-hidden bg-[#050A14] pt-20 pb-24 md:pt-32 md:pb-40 px-4">
             {/* Fintech Grid & Gradient Background */}
@@ -110,7 +111,8 @@ export function VSLHero({
                 >
                     <CtaLink
                         href={safeHref(ctaUrl) || "#cta"}
-                        className="w-full md:w-auto px-12 py-5 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-lg rounded-xl shadow-[0_0_30px_rgba(34,197,94,0.3)] transition-all hover:translate-y-[-2px] flex items-center justify-center gap-2 group"
+                        referrerPolicy={ctaUrl === APPLICATION_URL ? "no-referrer" : undefined}
+                        className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white w-full md:w-auto px-12 py-5 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-lg rounded-xl shadow-[0_0_30px_rgba(34,197,94,0.3)] transition-all hover:translate-y-[-2px] flex items-center justify-center gap-2 group"
                     >
                         {ctaText || t("book")}
                         <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

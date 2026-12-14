@@ -22,6 +22,7 @@ vi.mock("@/sanity/lib/client", () => ({
 const mockStripeCheckoutSessionsCreate = vi.fn();
 const mockStripePriceRetrieve = vi.fn();
 const mockQuota = vi.fn();
+vi.mock("@/lib/shop/bundle-assets", () => ({ bundleAssetsReady: async () => true }));
 vi.mock("@/lib/shop/payment-storage", () => ({ getPaymentStorage: () => ({}) }));
 vi.mock("@/lib/security/lead-ingress", () => ({ leadRequesterKey: () => "fixture-requester" }));
 vi.mock("@/lib/security/rate-limiter", () => ({ checkRateLimit: mockQuota }));
@@ -89,6 +90,8 @@ function buildCheckoutRequest(body: Record<string, unknown>): Request {
 describe("POST /api/shop/checkout", () => {
     beforeEach(() => {
         vi.stubEnv("SHOP_PAYMENTS_ENABLED", "true");
+        vi.stubEnv("SCORP_CHECKOUT_ENABLED", "");
+        vi.stubEnv("BLUEPRINT_CHECKOUT_ENABLED", "");
         vi.stubEnv("SANITY_PAYMENT_PROJECT_ID", "private-fixture");
         vi.clearAllMocks();
         mockSanityFetch.mockReset();
@@ -178,11 +181,8 @@ describe("POST /api/shop/checkout", () => {
         mockStripeCheckoutSessionsCreate.mockResolvedValueOnce({ url: "https://checkout.stripe.com/test-session" });
         const { POST } = await import("@/app/api/shop/checkout/route");
         const res = await POST(buildCheckoutRequest({ items: [{ productId, slug, editionId: "current-digital-key", expectedUnitAmount: 2900, editionName: "Audiobook", format: "physical", stripePriceId: "price_forged", requiresShipping: true, quantity: 1 }] }) as NextRequest);
-        expect(res.status).toBe(200);
-        const createCall = mockStripeCheckoutSessionsCreate.mock.calls[0][0];
-        expect(createCall.line_items).toEqual([{ price: "price_fixturePdf", quantity: 1 }]);
-        expect(createCall.metadata).toMatchObject({ has_digital: "true", has_physical: "false", items_version: "1" });
-        expect(createCall.shipping_address_collection).toBeUndefined();
+        expect(res.status).toBe(409);
+        expect(mockStripeCheckoutSessionsCreate).not.toHaveBeenCalled();
     });
 
     it.each(["digital", "hardcover", "audio", "digital-print-bundle"])("blocks Blueprint checkout for %s before CMS or Stripe", async (editionId) => {
@@ -201,13 +201,15 @@ describe("POST /api/shop/checkout", () => {
 
     describe("approved Blueprint bundle", () => {
         const slug = "the-money-making-blueprint-for-construction-companies";
-        const edition = { _key: "full-bundle", name: "Paquete: PDF y audio", price: 29, format: "bundle", stripePriceId: "price_BlueprintFixture", stripeProductId: "prod_BlueprintFixture" };
+        const edition = { _key: "full-bundle", language: "en", name: "Paquete: PDF y audio", price: 29, format: "bundle", stripePriceId: "price_BlueprintFixture", stripeProductId: "prod_BlueprintFixture" };
         const product = { _id: "fixture-blueprint", title: "Blueprint", slug, editions: [edition] };
         const line = { productId: product._id, slug, editionId: edition._key, quantity: 1, expectedUnitAmount: 2900 };
-        const stripePrice = { id: edition.stripePriceId, active: true, type: "one_time", currency: "usd", product: edition.stripeProductId, unit_amount: 2900 };
+        const stripePrice = { id: edition.stripePriceId, active: true, type: "one_time", currency: "usd", product: { id: edition.stripeProductId, active: true }, tax_behavior: "exclusive", unit_amount: 2900 };
 
         beforeEach(() => {
-            vi.stubEnv("BLUEPRINT_CHECKOUT_SHIPPING", "included-us-ca");
+            vi.stubEnv("BLUEPRINT_CHECKOUT_SHIPPING", "flat-5-us-ca");
+            vi.stubEnv("BLUEPRINT_CHECKOUT_ENABLED", "true");
+            vi.stubEnv("SHOP_PRINT_OWNER", "fixture-operator");
             vi.stubEnv("BLUEPRINT_CHECKOUT_PRICE_ID", edition.stripePriceId);
             vi.stubEnv("BLUEPRINT_CHECKOUT_PRODUCT_ID", edition.stripeProductId);
             vi.stubEnv("SANITY_PAYMENT_DATASET", "fixture-payments");
@@ -219,18 +221,18 @@ describe("POST /api/shop/checkout", () => {
             mockStripeCheckoutSessionsCreate.mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/cs_test_fixture" });
         });
 
-        it.each(["en", "es"])("opens one $29 USD bundle with included shipping and mailing address in %s", async (locale) => {
+        it.each(["en", "es"])("opens one $29 USD bundle with $5 shipping and mailing address in %s", async (locale) => {
             const { POST } = await import("@/app/api/shop/checkout/route");
             const response = await POST(buildCheckoutRequest({ locale, items: [line] }) as NextRequest);
             expect(response.status).toBe(200);
             expect(await response.json()).toMatchObject({ ok: true, code: "STRIPE_CHECKOUT_SESSION_CREATED" });
-            expect(mockStripePriceRetrieve).toHaveBeenCalledExactlyOnceWith(edition.stripePriceId);
+            expect(mockStripePriceRetrieve).toHaveBeenCalledExactlyOnceWith(edition.stripePriceId, { expand: ["product"] });
             const [session] = mockStripeCheckoutSessionsCreate.mock.calls[0];
             expect(session).toMatchObject({
                 mode: "payment", locale, adaptive_pricing: { enabled: false },
                 line_items: [{ price: edition.stripePriceId, quantity: 1 }],
                 shipping_address_collection: { allowed_countries: ["US", "CA"] },
-                shipping_options: [{ shipping_rate_data: { type: "fixed_amount", fixed_amount: { amount: 0, currency: "usd" } } }],
+                shipping_options: [{ shipping_rate_data: { type: "fixed_amount", fixed_amount: { amount: 500, currency: "usd" } } }],
                 cancel_url: `https://example.com/${locale}/construction/profit-blueprint#book-sales`,
                 metadata: { order_source: "unt_bookstore", fulfillment_status: "pending", has_physical: "true", has_digital: "true" },
             });
@@ -568,7 +570,7 @@ describe("POST /api/shop/checkout", () => {
         expect(mockStripeCheckoutSessionsCreate).not.toHaveBeenCalled();
     });
 
-    it("passes shipping metadata when item requires shipping", async () => {
+    it("blocks the old standalone print offer even with a valid shipping flag", async () => {
         const mockProduct = {
             _id: "prod-shipping",
             title: "Physical Book",
@@ -596,15 +598,11 @@ describe("POST /api/shop/checkout", () => {
         const { POST } = await import("@/app/api/shop/checkout/route");
         const res = await POST(req as unknown as NextRequest);
 
-        expect(res.status).toBe(200);
-        expect(mockStripeCheckoutSessionsCreate).toHaveBeenCalled();
-
-        const createCall = mockStripeCheckoutSessionsCreate.mock.calls[0][0];
-        expect(createCall.shipping_address_collection).toBeDefined();
-        expect(createCall.metadata.has_physical).toBe("true");
+        expect(res.status).toBe(409);
+        expect(mockStripeCheckoutSessionsCreate).not.toHaveBeenCalled();
     });
 
-    it("returns CART_TOO_LARGE when approved lines exceed the complete metadata budget", async () => {
+    it("blocks large legacy carts before any order is created", async () => {
         const slug = "the-s-corp-playbook";
         const productId = "p".repeat(181);
         const editions = Array.from({ length: 45 }, (_, index) => ({
@@ -621,9 +619,9 @@ describe("POST /api/shop/checkout", () => {
         const { POST } = await import("@/app/api/shop/checkout/route");
         const res = await POST(req as unknown as NextRequest);
 
-        expect(res.status).toBe(400);
+        expect(res.status).toBe(409);
         const body = await res.json();
-        expect(body.code).toBe("CART_TOO_LARGE");
+        expect(body.code).toBe("OFFER_UNAVAILABLE");
     });
 
     it("returns 429 when rate limit is exceeded", async () => {

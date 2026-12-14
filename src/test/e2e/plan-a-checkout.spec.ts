@@ -43,11 +43,11 @@ test.describe.configure({ timeout: 180_000 });
 for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages: en }, { locale: "es", width: 390, messages: es }]) {
     test.describe(`${locale} storefront checkout`, () => {
         test.use({ viewport: { width, height: 900 } });
-        test("adds only an approved edition and keeps both Blueprint entry points on the same offer", async ({ page, baseURL }) => {
+        test("opens the S-Corp bundle and both Blueprint entry points with one quoted total", async ({ page, baseURL }) => {
             const home = `/${locale}`;
             const detail = `${home}/shop/${print.slug}`;
             const blueprintSlug = "the-money-making-blueprint-for-construction-companies";
-            const buy = messages.ConstructionBlueprint.offerBuy.replace("{price}", "29");
+            const buy = messages.ConstructionBlueprint.offerBuy.replace("{price}", "34");
             const blueprintRequests: CheckoutRequest[] = [];
             await page.context().route(new URL("/api/shop/checkout", baseURL).href, async route => {
                 if (route.request().method() !== "POST") return route.abort("blockedbyclient");
@@ -60,23 +60,14 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
             await expect(page.locator("#cookie-consent-title")).toBeHidden();
             await page.locator(`main a[href="${detail}"]:visible`).first().click();
             await expect(page).toHaveURL(new RegExp(`${detail}$`), { timeout: 60_000 });
-            const selector = page.getByRole("radiogroup", { name: messages.Shop.ProductPage.chooseFormat, exact: true });
-            await expect(selector.getByRole("radio")).toHaveCount(1, { timeout: 30_000 });
-            await expect(selector.getByRole("radio", { name: /Unapproved Fixture PDF/ })).toHaveCount(0);
             await expect(page.locator("main a[href^='https://buy.stripe.com']")).toHaveCount(0);
-            const radio = selector.getByRole("radio", { name: /Synthetic S-Corp Bundle/ });
-            await radio.check();
-            await expect(radio).toBeChecked();
-            await page.locator("#product-add-to-cart").click();
-            const drawer = page.getByRole("dialog", { name: messages.Shop.Cart.title, exact: true });
-            await expect(drawer.getByText(messages.Shop.Cart.bundleEdition, { exact: true })).toBeVisible();
-            await expect(drawer.getByText(messages.Shop.Cart.editionEnglish, { exact: true })).toBeVisible();
-            await expect(drawer.locator("[data-cart-cover-fallback]")).toBeVisible();
-            await page.keyboard.press("Escape");
-            await expect(drawer).toBeHidden();
-            await expect.poll(() => cartQuantities(page)).toEqual([["fixture-book::scorp", 1]]);
+        await page.getByRole("button", { name: buy, exact: true }).click();
+        await expect(page.getByRole("alert").filter({ hasText: messages.ConstructionBlueprint.offerCheckoutError })).toBeVisible();
+        expect(blueprintRequests.shift()).toMatchObject({ locale, items: [
+            { productId: "fixture-book", editionId: "scorp", slug: print.slug, quantity: 1, expectedUnitAmount: 2900 },
+        ] });
 
-            for (const path of [`${home}/shop/${blueprintSlug}`, `${home}/construction/profit-blueprint#book-sales`]) {
+        for (const path of [`${home}/shop/${blueprintSlug}`, `${home}/construction/profit-blueprint#book-sales`]) {
                 expect((await page.goto(path))?.status()).toBe(200);
                 await page.getByRole("button", { name: buy, exact: true }).click();
                 await expect(page.getByRole("alert").filter({ hasText: messages.ConstructionBlueprint.offerCheckoutError })).toBeVisible();
@@ -90,7 +81,7 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
             const cartUrl = new URL(`/${locale}/shop/cart`, baseURL);
             const checkoutUrl = new URL("/api/shop/checkout", cartUrl);
             const copy = messages.Shop.Cart;
-            await seedCart(page, [print, audio]);
+            await seedCart(page, [{ ...print, id: "fixture-book::scorp", editionId: "scorp", format: "bundle", fulfillmentType: "bundle", quantity: 1 }]);
             const attempts: CheckoutRequest[] = [];
             const statuses: number[] = [];
             await page.context().route(checkoutUrl.href, async route => {
@@ -108,16 +99,14 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
 
             expect((await page.goto(cartUrl.href))?.status()).toBe(200);
             await expect(page.getByRole("link", { name: print.title, exact: true })).toBeVisible();
-            await expect(page.getByRole("link", { name: audio.title, exact: true })).toBeVisible();
-            await expect(page.locator("main [data-cart-cover-fallback]")).toHaveCount(2);
-            await expect(page.getByText(copy.editionEnglish, { exact: true })).toHaveCount(2);
+            await expect(page.locator("main [data-cart-cover-fallback]")).toHaveCount(1);
+            await expect(page.getByText(copy.editionEnglish, { exact: true })).toHaveCount(1);
             await expect(page.getByText(copy.shipping, { exact: true }).locator("..")).toContainText(copy.shippingAtCheckout);
             await page.getByRole("button", { name: copy.checkout, exact: true }).click();
             const review = page.getByRole("status").filter({ hasText: copy.quoteReview });
             await expect(review).toBeVisible({ timeout: 20_000 }); // The first POST compiles the checkout route.
             await expect(review).toContainText("$19.00");
-            await expect(review).toContainText("$24.00");
-            await expect(review).toContainText("$58.00");
+            await expect(review).toContainText("$29.00");
             expect(attempts).toHaveLength(1);
             await expect(page).toHaveURL(cartUrl.href);
 
@@ -130,9 +119,8 @@ for (const { locale, width, messages } of [{ locale: "en", width: 1440, messages
             await expect(page).toHaveURL(cancelled.href, { timeout: 30_000 });
             await expect(page.getByText(copy.cancelled, { exact: true })).toBeVisible({ timeout: 30_000 });
             await expect(page.getByRole("link", { name: print.title, exact: true })).toBeVisible();
-            await expect(page.getByRole("link", { name: audio.title, exact: true })).toBeVisible();
             expect(attempts.map(r => ({ locale: r.locale, lines: r.items.map(({ expectedUnitAmount, quantity }) => [expectedUnitAmount, quantity]) }))).toEqual([
-                { locale, lines: [[1900, 2], [1000, 1]] }, { locale, lines: [[2400, 2], [1000, 1]] }, { locale, lines: [[2400, 2], [1000, 1]] },
+                { locale, lines: [[1900, 1]] }, { locale, lines: [[2900, 1]] }, { locale, lines: [[2900, 1]] },
             ]);
             expect(statuses).toEqual([409, 200, 200]);
             expect(attempts[1].requestId).not.toBe(attempts[0].requestId);

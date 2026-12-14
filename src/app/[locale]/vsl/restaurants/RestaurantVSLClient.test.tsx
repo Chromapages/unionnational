@@ -1,6 +1,7 @@
 import { cleanup, render as renderWithRTL, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import en from "@/messages/en.json";
+import es from "@/messages/es.json";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { UnifiedVSLTemplate } from "@/components/vsl/UnifiedVSLTemplate";
 import RestaurantVSLClient from "./RestaurantVSLClient";
@@ -18,8 +19,8 @@ vi.mock("@/components/vsl/VSLFaq", () => ({ VSLFaq: () => null }));
 
 afterEach(cleanup);
 
-function render(view: React.ReactElement) {
-  return renderWithRTL(view, { wrapper: ({ children }) => <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">{children}</NextIntlClientProvider> });
+function render(view: React.ReactElement, locale = "en") {
+  return renderWithRTL(view, { wrapper: ({ children }) => <NextIntlClientProvider locale={locale} messages={locale === "es" ? es : en} timeZone="UTC">{children}</NextIntlClientProvider> });
 }
 
 describe("legacy restaurant primary action", () => {
@@ -58,17 +59,36 @@ describe("legacy restaurant primary action", () => {
 });
 
 describe("shared VSL compatibility", () => {
+  const applicationUrl = "https://unionnationaltaxsolution.com/application-page";
+
+  it.each(["en", "es"])("uses only the fixed application URL for %s generic actions", (locale) => {
+    render(<UnifiedVSLTemplate industry="construction" data={{ heroCtaUrl: `/${locale}/apply?source=fixture#unused` }} />, locale);
+    const links = screen.getAllByRole("link", { name: locale === "es" ? "Solicitar ahora" : "Apply now" });
+    expect(links).toHaveLength(3);
+    for (const link of links) {
+      expect(link).toHaveAttribute("href", applicationUrl);
+      expect(link).toHaveAttribute("referrerpolicy", "no-referrer");
+    }
+  });
+
+  it.each(["/en/construction/apply", "/es/restaurants/apply", "/en/book", "/es/contact"])("keeps %s intact", (href) => {
+    render(<UnifiedVSLTemplate industry="construction" data={{ heroCtaUrl: href, heroCtaText: "Existing action" }} />);
+    const links = screen.getAllByRole("link", { name: "Existing action" });
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(link).toHaveAttribute("href", href);
+  });
   it.each(["construction", "real-estate", "tax-resolution"] as const)("preserves %s CMS actions and defaults without an override", (industry) => {
     const { rerender } = render(<UnifiedVSLTemplate industry={industry} data={{ heroCtaUrl: "/existing-campaign", heroCtaText: "Existing action" }} />);
     expect(screen.getAllByRole("link", { name: "Existing action" })).toHaveLength(2);
     for (const link of screen.getAllByRole("link", { name: "Existing action" })) {
       expect(link).toHaveAttribute("href", "/existing-campaign");
     }
-    expect(screen.getByRole("link", { name: "Book Your Free Strategy Call" })).toHaveAttribute("href", "/apply");
+    expect(screen.getByRole("link", { name: "Apply now" })).toHaveAttribute("href", applicationUrl);
 
     rerender(<UnifiedVSLTemplate industry={industry} data={{}} />);
     expect(screen.getByRole("link", { name: "Book Strategy Call" })).toHaveAttribute("href", "#cta");
-    expect(screen.getByRole("link", { name: "Get Started" })).toHaveAttribute("href", "/apply");
-    expect(screen.getByRole("link", { name: "Book Your Free Strategy Call" })).toHaveAttribute("href", "/apply");
+    const links = screen.getAllByRole("link", { name: "Apply now" });
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(link).toHaveAttribute("href", applicationUrl);
   });
 });

@@ -1,4 +1,4 @@
-type MetaBrowserEvent = { name: "PageView" }
+type MetaBrowserEvent = { name: "PageView" | "Lead" }
     | { name: "ViewContent"; book: string }
     | { name: "Purchase"; amount: number; currency: "USD" };
 

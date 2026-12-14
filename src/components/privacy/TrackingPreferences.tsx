@@ -126,6 +126,13 @@ export function TrackingPreferences({ locale = "en" }: { locale?: string }) {
                 layerClassName="pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
                 className="max-h-[calc(100dvh-2rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overscroll-contain text-left"
                 onInteractOutside={event => event.preventDefault()}
+                onFocusCapture={({ currentTarget, target }) => {
+                    // The dialog wraps Tab with preventScroll. Keep the focused choice visible.
+                    const panel = currentTarget.getBoundingClientRect();
+                    const item = target.getBoundingClientRect();
+                    if (item.top < panel.top + 6) currentTarget.scrollTop -= panel.top + 6 - item.top;
+                    else if (item.bottom > panel.bottom - 6) currentTarget.scrollTop += item.bottom - panel.bottom + 6;
+                }}
                 onCloseAutoFocus={event => {
                     event.preventDefault();
                     openerRef.current?.focus({ preventScroll: true });

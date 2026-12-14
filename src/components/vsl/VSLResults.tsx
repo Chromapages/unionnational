@@ -3,7 +3,8 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { useLocale } from "next-intl";
+import { APPLICATION_URL, applicationLabel } from "@/lib/application-link";
 
 interface VSLResultsProps {
   stats?: { value: string; label: string }[];
@@ -12,6 +13,7 @@ interface VSLResultsProps {
 }
 
 export function VSLResults({ stats, title, subheadline }: VSLResultsProps) {
+  const locale = useLocale();
   const defaultStats = [
     { value: "340%", label: "Avg. Revenue Growth" },
     { value: "$2.1M", label: "Tax Penalties Abated" },
@@ -77,13 +79,14 @@ export function VSLResults({ stats, title, subheadline }: VSLResultsProps) {
           whileInView={{ opacity: 1, y: 0 }}
           className="flex justify-center"
         >
-          <Link
-            href="/apply"
-            className="group px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-xl border border-white/20 transition-all flex items-center gap-3 text-lg font-bold"
+          <a
+            href={APPLICATION_URL}
+            referrerPolicy="no-referrer"
+            className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white group px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-xl border border-white/20 transition-all flex items-center gap-3 text-lg font-bold"
           >
-            See More Success Stories
+            {applicationLabel(locale)}
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </Link>
+          </a>
         </motion.div>
       </div>
     </section>

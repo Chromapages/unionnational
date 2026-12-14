@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { NextRequest } from "next/server";
+import { Readable } from "node:stream";
+import { issueReceiptCookie, purchaseReference, receiptCookieName } from "@/lib/shop/payment-security";
+import { NextRequest } from "next/server";
 import { buildCheckoutItemsMetadata } from "@/lib/shop/order-metadata";
 import { orderMetadataSignature } from "@/lib/shop/fulfillment";
 vi.mock("@/lib/security/rate-limiter", () => ({ getClientIdentifier: () => "fixture", checkRateLimit: async () => ({ success: true }) }));
@@ -12,6 +14,7 @@ let failProcessedCommit = false;
 let session: Record<string, unknown>;
 const constructEvent = vi.fn();
 const retrieveSession = vi.fn();
+const listLineItems = vi.fn();
 const updateSession = vi.fn();
 const fetchLegacy = vi.fn();
 const settings: Record<string, string | undefined> = {};
@@ -19,7 +22,7 @@ const settings: Record<string, string | undefined> = {};
 vi.mock("@/lib/stripe", () => ({
     getStripe: () => ({
         webhooks: { constructEvent },
-        checkout: { sessions: { retrieve: retrieveSession, update: updateSession, listLineItems: async () => ({ has_more: false, data: [{ currency: "usd", price: { id: "price_test" }, quantity: 1 }] }) } },
+        checkout: { sessions: { retrieve: retrieveSession, update: updateSession, listLineItems } },
     }),
 }));
 vi.mock("@/lib/config/env", () => ({ getEnv: (key: string) => settings[key] }));
@@ -59,8 +62,10 @@ const patch = vi.fn((id: string) => {
     };
     return chain;
 });
-vi.mock("@/lib/shop/payment-storage", () => ({ getPaymentStorage: () => ({ createIfNotExists: reserve, patch, fetch: fetchLegacy }) }));
+vi.mock("@/lib/shop/payment-storage", () => ({ getPaymentStorage: () => ({ createIfNotExists: reserve, patch, fetch: fetchLegacy, getDocument: async (id: string) => records.get(id) }) }));
 
+const openAsset = vi.fn();
+vi.mock("@/lib/shop/bundle-assets", () => ({ openBundleAsset: openAsset }));
 const event = {
     id: "evt_paid", type: "checkout.session.completed",
     data: { object: { id: "cs_test_paid" } },
@@ -90,6 +95,7 @@ describe("paid shop webhook ownership and recovery", () => {
                 fulfillment_status: "pending", order_source: "unt_bookstore",
             },
         };
+        listLineItems.mockResolvedValue({ has_more: false, data: [{ currency: "usd", price: { id: "price_test" }, quantity: 1 }] });
         constructEvent.mockReturnValue(event);
         fetchLegacy.mockResolvedValue(null);
         retrieveSession.mockImplementation(async () => session);
@@ -100,6 +106,128 @@ describe("paid shop webhook ownership and recovery", () => {
         vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("ok", { status: 200, headers: { "X-UNT-Acknowledgement": "durably-accepted-v1" } })));
     });
     afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+
+    function bundle(slug: string, language: string) {
+        const items = [{
+            p: "fictional-book", s: slug, e: "edition", ce: "edition", f: "bundle", t: "bundle", sh: true,
+            pr: "price_test", q: 1, policy: "bundle-flat5-v1", lang: language, editionLang: language,
+            sp: "prod_fixture", owner: "fictional-operator", unit: 2900, ship: 500,
+        }];
+        session = {
+            ...session, mode: "payment", locale: language, livemode: false, amount_subtotal: 2900, amount_total: 3600,
+            total_details: { amount_discount: 0, amount_tax: 200 }, shipping_cost: { amount_subtotal: 500 },
+            automatic_tax: { enabled: true, status: "complete" },
+            collected_information: { shipping_details: { name: "Test Recipient", address: {
+                line1: "1 Fiction Lane", city: "Example", state: "UT", postal_code: "00000", country: "US",
+            } } },
+            metadata: { order_source: "unt_bookstore", ...buildCheckoutItemsMetadata(items), items_signature: orderMetadataSignature(items, "whsec_test") },
+        };
+        listLineItems.mockResolvedValue({ has_more: false, data: [{
+            quantity: 1, currency: "usd", amount_subtotal: 2900,
+            price: { id: "price_test", currency: "usd", product: "prod_fixture", unit_amount: 2900, type: "one_time", tax_behavior: "exclusive", livemode: false },
+        }] });
+        constructEvent.mockReturnValue({ ...event, livemode: false });
+    }
+
+    for (const slug of ["the-money-making-blueprint-for-construction-companies", "the-s-corp-playbook"]) {
+        it.each(["en", "es"])("delivers one " + slug + " order and one print task after delayed payment in %s", async language => {
+            bundle(slug, language);
+            const { POST } = await import("@/app/api/shop/webhook/route");
+            session.payment_status = "unpaid";
+            await POST(request());
+            expect(records.size).toBe(0);
+            session.payment_status = "paid";
+            constructEvent.mockReturnValueOnce({ ...event, livemode: false, id: "evt_delayed", type: "checkout.session.async_payment_succeeded" });
+            await POST(request());
+            await POST(request());
+            expect(records.size).toBe(1);
+            const [record] = records.values();
+            expect(record).toMatchObject({
+                paidVerified: true, bookSlug: slug, editionId: "edition", language, digitalFormats: ["pdf", "audio"],
+                status: "processed", unitCents: 2900, shippingCents: 500, taxCents: 200, totalCents: 3600,
+                printOwner: "fictional-operator", printQuantity: 1, printTaskId: expect.stringMatching(/^print_[a-f0-9]{64}$/),
+            });
+            expect(JSON.stringify(record)).not.toMatch(/buyer@example|Fiction Lane|cs_test_paid/);
+            expect(global.fetch).toHaveBeenCalledTimes(1);
+            const payload = JSON.parse(String(vi.mocked(global.fetch).mock.calls[0][1]?.body));
+            expect(payload.printTask).toEqual({ id: record.printTaskId, owner: record.printOwner, quantity: 1 });
+        });
+    }
+
+    for (const slug of ["the-money-making-blueprint-for-construction-companies", "the-s-corp-playbook"]) {
+        it.each(["en", "es"])("binds private files to one paid receipt for " + slug + " in %s", async language => {
+            const key = "fictional-receipt-key-for-local-fixtures-only";
+            vi.stubEnv("SHOP_RECEIPT_SIGNING_SECRET", key);
+            vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_test");
+            bundle(slug, language);
+            const { POST } = await import("@/app/api/shop/webhook/route");
+            const { POST: download } = await import("@/app/api/shop/download/route");
+            const receipt = purchaseReference("cs_test_paid", key);
+            const read = (format: string, id = "cs_test_paid") => download(new NextRequest("https://example.test/api/shop/download", {
+                method: "POST", body: new URLSearchParams({ receipt, format }).toString(),
+                headers: { "content-type": "application/x-www-form-urlencoded", "sec-fetch-site": "same-origin",
+                    cookie: receiptCookieName(receipt) + "=" + issueReceiptCookie(id, key) },
+            }));
+            const charge = { paid: true, captured: true, refunded: false, disputed: false, amount_refunded: 0, amount_captured: 3600, currency: "usd" };
+            session.payment_intent = { status: "succeeded", latest_charge: charge };
+            session.line_items = await listLineItems();
+            expect((await read("pdf")).status).toBe(404);
+            await POST(request());
+            expect((await read("pdf", "cs_test_other")).status).toBe(404);
+            expect((await read("../audio")).status).toBe(404);
+            expect(openAsset).not.toHaveBeenCalled();
+            openAsset.mockImplementation(async () => ({ size: 4, file: { createReadStream: () => Readable.from([Buffer.from("demo")]) } }));
+            for (const format of ["pdf", "audio"]) {
+                const response = await read(format);
+                expect(await response.text()).toBe("demo");
+                expect(openAsset).toHaveBeenLastCalledWith(slug, "edition", language, format);
+            }
+            charge.refunded = true;
+            expect((await read("pdf")).status).toBe(404);
+            charge.refunded = false;
+            session.customer_details = { email: "other@example.test" };
+            expect((await read("audio")).status).toBe(404);
+            expect(openAsset).toHaveBeenCalledTimes(2);
+            expect(global.fetch).toHaveBeenCalledOnce();
+        });
+    }
+
+    it.each([
+        { status: "expired" }, { amount_total: 3400 }, { shipping_cost: { amount_subtotal: 0 } },
+        { collected_information: null }, { mode: "subscription" }, { livemode: true }, { customer_details: null },
+    ])("withholds all entitlements on an invalid bundle %j", async override => {
+        bundle("the-s-corp-playbook", "en");
+        Object.assign(session, override);
+        const { POST } = await import("@/app/api/shop/webhook/route");
+        await POST(request());
+        expect(global.fetch).not.toHaveBeenCalled();
+        expect(status()).toBe("pending_review");
+        const [audit] = records.values();
+        expect(audit.paidVerified).toBeUndefined();
+        expect(audit.printTaskId).toBeUndefined();
+    });
+
+    it("withholds the signed order when Stripe returns a different price", async () => {
+        bundle("the-s-corp-playbook", "en");
+        listLineItems.mockResolvedValueOnce({ has_more: false, data: [{
+            currency: "usd", quantity: 1, price: { id: "price_different" },
+        }] });
+        const { POST } = await import("@/app/api/shop/webhook/route");
+        await POST(request());
+        expect(global.fetch).not.toHaveBeenCalled();
+        expect(status()).toBe("pending_review");
+        expect([...records.values()][0].paidVerified).toBeUndefined();
+    });
+
+    it("keeps the paid order and freezes uncertain handoffs across retries", async () => {
+        bundle("the-s-corp-playbook", "es");
+        vi.mocked(global.fetch).mockRejectedValueOnce(new Error("uncertain delivery"));
+        const { POST } = await import("@/app/api/shop/webhook/route");
+        await POST(request());
+        await POST(request());
+        expect([...records.values()]).toMatchObject([{ status: "pending_review", paidVerified: true, lastError: "delivery_uncertain" }]);
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
 
     it("requires a signed, paid session before any fulfillment", async () => {
         const { POST } = await import("@/app/api/shop/webhook/route");

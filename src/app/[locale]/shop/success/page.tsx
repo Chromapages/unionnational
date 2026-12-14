@@ -251,6 +251,21 @@ export default async function ShopSuccessPage({ searchParams, params }: SuccessP
                             <p className="text-sm text-slate-500 leading-relaxed">
                                 {t("digitalBody")}
                             </p>
+                            {metadataItems.length === 1 && metadataItems[0].policy === "bundle-flat5-v1" && (
+                                <form method="post" action="/api/shop/download" className="mt-4 flex flex-wrap gap-3">
+                                    <input type="hidden" name="receipt" value={reference} />
+                                    <p className="w-full text-sm text-slate-700">{locale === "es"
+                                        ? "Descarga en este navegador durante las 24 horas posteriores al inicio del pago. Si aún se procesa, vuelve a intentarlo más tarde."
+                                        : "Download in this browser within 24 hours of starting checkout. If processing is pending, try again later."}</p>
+                                    {(["pdf", "audio"] as const).map(format => (
+                                        <button key={format} type="submit" name="format" value={format}
+                                            className="min-h-12 rounded-xl bg-brand-900 px-4 text-white focus-visible:outline-2 focus-visible:outline-offset-4">
+                                            {format === "pdf" ? (locale === "es" ? "Descargar PDF" : "Download PDF")
+                                                : (locale === "es" ? "Descargar audiolibro" : "Download audiobook")}
+                                        </button>
+                                    ))}
+                                </form>
+                            )}
                         </div>
                     ) : hasPhysical ? (
                         <div className="p-8 bg-white rounded-3xl border border-slate-100 shadow-sm text-left group hover:border-gold-500/20 transition-all">

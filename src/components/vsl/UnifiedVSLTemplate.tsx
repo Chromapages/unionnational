@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { useLocale } from "next-intl";
+import { APPLICATION_URL, applicationLabel, isGenericApplication } from "@/lib/application-link";
 import { VSLHero } from "./VSLHero";
 import { VSLMetricsBar } from "./VSLMetricsBar";
 import { VSLProblemStatement } from "./VSLProblemStatement";
@@ -54,6 +56,11 @@ interface UnifiedVSLTemplateProps {
 }
 
 export function UnifiedVSLTemplate({ data, industry, primaryAction }: UnifiedVSLTemplateProps) {
+  const applyLabel = applicationLabel(useLocale());
+  const generic = isGenericApplication(data?.heroCtaUrl, data?.heroCtaText);
+  const heroUrl = primaryAction?.href ?? (generic ? APPLICATION_URL : data?.heroCtaUrl);
+  const heroLabel = primaryAction?.label ?? (generic ? applyLabel : data?.heroCtaText);
+
   // Ensure we have current month for dynamic elements
   const [currentMonth, setCurrentMonth] = React.useState("This Month");
   React.useEffect(() => {
@@ -68,8 +75,8 @@ export function UnifiedVSLTemplate({ data, industry, primaryAction }: UnifiedVSL
         headline={data?.heroHeadline}
         subheadline={data?.heroSubheadline}
         videoUrl={data?.videoFile?.asset?.url}
-        ctaText={primaryAction?.label ?? data?.heroCtaText}
-        ctaUrl={primaryAction?.href ?? data?.heroCtaUrl}
+        ctaText={heroLabel}
+        ctaUrl={heroUrl}
         month={currentMonth}
       />
 
@@ -101,8 +108,8 @@ export function UnifiedVSLTemplate({ data, industry, primaryAction }: UnifiedVSL
 
       {/* 10. Footer Mobile Sticky CTA */}
       <VSLMobileStickyBar
-        ctaText={primaryAction?.label ?? (data?.heroCtaText || "Get Started")}
-        ctaUrl={primaryAction?.href ?? (data?.heroCtaUrl || "/apply")}
+        ctaText={heroUrl ? heroLabel || "Get Started" : applyLabel}
+        ctaUrl={heroUrl || APPLICATION_URL}
       />
     </div>
   );

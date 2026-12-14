@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CookieConsentBanner } from "./CookieConsentBanner";
 import { MetaConsentControls } from "./MetaConsentControls";
 const mocks = vi.hoisted(() => ({
-    choice: null as boolean | null, path: "/", config: true as boolean | { contactLeadEnabled: true }, draft: false,
+    choice: null as boolean | null, path: "/", config: true as boolean | { contactLeadEnabled: true; publicFormLeads?: true }, draft: false,
     tracking: vi.fn(), metaStatus: "undecided", metaSave: vi.fn(), loaded: false, isolate: vi.fn(),
 }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
@@ -12,7 +12,7 @@ vi.mock("@/i18n/navigation", () => ({ usePathname: () => mocks.path, Link: (prop
 vi.mock("@/components/seo/MetaReviewedBoundary", () => ({ useMetaConfig: () => mocks.config }));
 vi.mock("@/components/contact/ContactDraftNavigation", () => ({ useContactDraftNavigation: () => ({ getProtection: () => ({ kind: mocks.draft ? "draft" : "none" }) }) }));
 vi.mock("@/lib/analytics/privacy", () => ({ getTrackingChoice: () => mocks.choice, subscribeTrackingChoice: () => () => {}, setTrackingChoice: mocks.tracking }));
-vi.mock("@/lib/analytics/meta-consent", () => ({ getMetaConsentStatus: () => mocks.metaStatus, getMetaLeadGrant: () => null, getMetaExpansionGrant: () => null, subscribeMetaConsent: () => () => {}, setMetaConsent: mocks.metaSave }));
+vi.mock("@/lib/analytics/meta-consent", () => ({ getMetaConsentStatus: () => mocks.metaStatus, getMetaLeadGrant: () => null, getMetaFormGrant: () => null, getMetaExpansionGrant: () => null, subscribeMetaConsent: () => () => {}, setMetaConsent: mocks.metaSave }));
 vi.mock("@/components/seo/MetaPixel", () => ({ getMetaLoadedPath: () => mocks.loaded ? "/" : null, isolateMetaDocument: mocks.isolate }));
 beforeEach(() => {
     mocks.choice = null; mocks.path = "/"; mocks.config = true; mocks.draft = false;
@@ -21,6 +21,15 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 describe("tracking choices", () => {
+    it("discloses public forms and requests separate permission even with existing consent", () => {
+        mocks.config = { contactLeadEnabled: true, publicFormLeads: true };
+        mocks.metaStatus = "granted";
+        render(<MetaConsentControls />);
+        expect(screen.getByText("formsDescription")).toBeVisible();
+        expect(screen.getByRole("status")).toHaveTextContent("formsOff");
+        fireEvent.click(screen.getByRole("button", { name: "allow" }));
+        expect(mocks.metaSave).toHaveBeenCalledWith(true, true, false, true);
+    });
     it("opts out of Meta only for Essential Only, never opts in from the banner", () => {
         render(<CookieConsentBanner />);
         expect(screen.queryByText(/metaDefault/)).not.toBeInTheDocument();

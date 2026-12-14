@@ -13,15 +13,13 @@ import { getPaymentStorage } from "@/lib/shop/payment-storage";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
 import { issueReceiptCookie, oldReceiptCookieNames, purchaseReference, receiptCookieName, receiptSigningSecrets, RECEIPT_TTL_SECONDS } from "@/lib/shop/payment-security";
 import { orderMetadataSignature, fulfillmentConfiguration } from "@/lib/shop/fulfillment";
-import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, requiresShippingForFulfillment } from "@/lib/shop/commerce";
-import { blueprintCheckoutConfiguration, blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
-import { approvedShopOffers, verifiedBookEditions, type VerifiedBookEdition } from "@/lib/shop/verified-offers";
+import { BOOK_BUNDLE_PRICE, BOOK_BUNDLE_SHIPPING, CONSTRUCTION_BLUEPRINT_SLUG } from "@/lib/shop/commerce";
+import { bundleCheckoutConfiguration, bundleCheckoutOffer } from "@/lib/shop/blueprint-checkout";
 import {
     CHECKOUT_PRODUCTS_QUERY,
     validateCartItem,
     type CheckoutCartItemPayload,
     type ProductCheckoutRecord,
-    type ResolvedCheckoutItem,
 } from "@/lib/shop/checkout";
 
 const CHECKOUT_RATE_LIMIT_MAX = 30;
@@ -111,70 +109,26 @@ export async function POST(request: NextRequest) {
             }
         }
 
-        const quantities = new Map<string, number>();
-        let totalQuantity = 0;
-        for (const item of items) {
-            if (item.productId.length > 200 || item.slug.length > 200 || (item.editionId?.length ?? 0) > 200) return handler.json({ ok: false, code: "INVALID_CART_ITEM", message: "Invalid cart item." }, { status: 400 });
-            totalQuantity += item.quantity;
-        }
-        if (totalQuantity > 200) return handler.json({ ok: false, code: "CART_TOO_LARGE", message: "Please reduce the quantities in your cart." }, { status: 400 });
-        const unavailable = (item: CheckoutCartItemPayload) => handler.json({
+        const item = items[0];
+        const unavailable = () => handler.json({
             ok: false, code: "OFFER_UNAVAILABLE", message: "This offer is unavailable.", item: itemReference(item),
         }, { status: 409, headers: { "Cache-Control": "private, no-store" } });
-        const approvals = approvedShopOffers();
-        const hasBlueprint = items.some(item => item.slug === CONSTRUCTION_BLUEPRINT_SLUG);
-        const blueprint = hasBlueprint ? blueprintCheckoutConfiguration() : undefined;
-        if (hasBlueprint && (!blueprint || items.length !== 1 || items[0].quantity !== 1)) {
-            return unavailable(items.find(item => item.slug === CONSTRUCTION_BLUEPRINT_SLUG)!);
-        }
-        if (!hasBlueprint && !approvals.size) return unavailable(items[0]);
-        const slugs = [...new Set(items.map((item) => item.slug))];
-
+        if (items.length !== 1 || item.quantity !== 1 || !item.editionId
+            || item.productId.length > 200 || item.slug.length > 200 || item.editionId.length > 200) return unavailable();
+        // Never let legacy offer approvals or saved carts bypass a title's release gate.
+        const config = bundleCheckoutConfiguration(item.slug);
+        if (!config) return unavailable();
         const products = await withLatencyAsync("shop_checkout_fetch_products_ms", async () => {
             return client.withConfig({ useCdn: false, perspective: "published" })
-                .fetch<ProductCheckoutRecord[]>(CHECKOUT_PRODUCTS_QUERY, { slugs, locale }, { cache: "no-store" });
+                .fetch<ProductCheckoutRecord[]>(CHECKOUT_PRODUCTS_QUERY, { slugs: [item.slug], locale }, { cache: "no-store" });
         });
-
-        const productMap = new Map<string, ProductCheckoutRecord | null>();
-        for (const product of products) productMap.set(product.slug, productMap.has(product.slug) ? null : product);
-        const editionsBySlug = new Map<string, VerifiedBookEdition[]>();
-
-        const lineItems: { price: string; quantity: number }[] = [];
-        const resolvedItems: ResolvedCheckoutItem[] = [];
-
-        for (const item of items) {
-            const product = productMap.get(item.slug);
-            if (!product || product._id !== item.productId || !item.editionId) return unavailable(item);
-            const blueprintOffer = blueprint && blueprintCheckoutOffer(product, locale, blueprint);
-            let editions = editionsBySlug.get(product.slug);
-            if (!blueprint && !editions) {
-                editions = verifiedBookEditions(product, locale, approvals);
-                editionsBySlug.set(product.slug, editions);
-            }
-            const offer = blueprintOffer?.editionId === item.editionId && blueprint ? {
-                id: blueprintOffer.editionId, name: "The Blueprint", format: "bundle" as const,
-                stripePriceId: blueprint.priceId, stripeProductId: blueprint.productId, unitAmount: CONSTRUCTION_BLUEPRINT_PRICE * 100,
-            } : editions?.find(edition => edition.id === item.editionId);
-            if (!offer) return unavailable(item);
-            const resolvedItem: ResolvedCheckoutItem = {
-                productId: product._id, slug: product.slug, title: product.title,
-                editionId: offer.id, editionName: offer.name, format: offer.format, fulfillmentType: offer.format,
-                requiresShipping: requiresShippingForFulfillment(offer.format),
-                stripePriceId: offer.stripePriceId, stripeProductId: offer.stripeProductId,
-                expectedAmount: offer.unitAmount, quantity: item.quantity,
-            };
-
-            const canonicalKey = `${resolvedItem.productId}:${resolvedItem.editionId}`;
-            const quantity = (quantities.get(canonicalKey) ?? 0) + item.quantity;
-            if (quantity > 99) return handler.json({ ok: false, code: "INVALID_CART_ITEM", message: "This quantity is unavailable." }, { status: 400 });
-            quantities.set(canonicalKey, quantity);
-            lineItems.push({ price: resolvedItem.stripePriceId, quantity: item.quantity });
-            resolvedItems.push(resolvedItem);
-        }
-
+        if (products.length !== 1 || products[0]._id !== item.productId) return unavailable();
+        const offer = await bundleCheckoutOffer(products[0], locale, config);
+        if (!offer || offer.editionId !== item.editionId) return unavailable();
+        const isBlueprint = item.slug === CONSTRUCTION_BLUEPRINT_SLUG;
+        const unit = BOOK_BUNDLE_PRICE * 100;
+        const ship = BOOK_BUNDLE_SHIPPING * 100;
         const baseUrl = publicEnv.baseUrl;
-        const requiresShipping = resolvedItems.some((item) => item.requiresShipping);
-
         const webhookSecret = getEnv("STRIPE_WEBHOOK_SECRET");
         const [receiptSecret] = receiptSigningSecrets();
         try {
@@ -184,18 +138,13 @@ export async function POST(request: NextRequest) {
         } catch {
             return handler.json({ ok: false, code: "CHECKOUT_UNAVAILABLE", message: "Checkout is temporarily unavailable. Please contact us." }, { status: 503 });
         }
-        const metadataItems = resolvedItems.map((item, index) => ({
-            p: item.productId,
-            s: item.slug,
-            e: item.editionId,
-            ce: items[index].editionId ?? null,
-            n: item.editionName?.slice(0, 200),
-            f: item.format?.slice(0, 200),
-            t: item.fulfillmentType,
-            sh: item.requiresShipping,
-            pr: item.stripePriceId,
-            q: item.quantity,
-        }));
+        const metadataItems = [{
+            p: offer.productId, s: config.slug, e: offer.editionId, ce: offer.editionId,
+            n: isBlueprint ? "The Blueprint" : "The S-Corp Playbook",
+            f: "bundle", t: "bundle", sh: true, pr: config.priceId, sp: config.productId, q: 1,
+            lang: locale, editionLang: offer.editionLanguage, policy: "bundle-flat5-v1", owner: config.owner,
+            unit, ship,
+        }];
         const orderItemsMetadata = buildCheckoutItemsMetadata(metadataItems);
 
         if (!orderItemsMetadata) {
@@ -208,48 +157,40 @@ export async function POST(request: NextRequest) {
 
 
         const stripe = getStripe();
-        const prices = new Map(await Promise.all([...new Set(resolvedItems.map(item => item.stripePriceId))].map(async id => [id, await stripe.prices.retrieve(id)] as const)));
-        for (const [index, item] of resolvedItems.entries()) {
-            const price = prices.get(item.stripePriceId)!;
-            if (!price.active || price.type !== "one_time" || price.currency !== "usd"
-                || price.unit_amount !== item.expectedAmount || (typeof price.product === "string" ? price.product : price.product.id) !== item.stripeProductId) {
-                return unavailable(items[index]);
-            }
-        }
-        if (resolvedItems.some((item, index) => item.expectedAmount !== items[index].expectedUnitAmount)) {
+        const price = await stripe.prices.retrieve(config.priceId, { expand: ["product"] });
+        if (price.id !== config.priceId || !price.active || price.type !== "one_time" || price.currency !== "usd"
+            || price.unit_amount !== unit || price.tax_behavior !== "exclusive" || price.transform_quantity || price.custom_unit_amount
+            || typeof price.product === "string" || price.product.deleted || !price.product.active
+            || price.product.id !== config.productId) return unavailable();
+
+        if (item.expectedUnitAmount !== unit) {
             return handler.json({
-                ok: false, code: "CART_REQUOTE",
-                quote: { currency: "USD", items: resolvedItems.map((item, index) => ({
-                    ...itemReference(items[index]), quantity: item.quantity, unitAmount: item.expectedAmount,
-                })) },
+                ok: false, code: "CART_REQUOTE", quote: {
+                    currency: "USD", items: [{ ...itemReference(item), quantity: 1, unitAmount: unit }],
+                },
             }, { status: 409, headers: { "Cache-Control": "private, no-store" } });
         }
 
         const session = await withLatencyAsync("shop_checkout_create_session_ms", async () => {
             return stripe.checkout.sessions.create({
                 payment_method_types: ["card"],
-                line_items: lineItems,
+                line_items: [{ price: config.priceId, quantity: 1 }],
+                automatic_tax: { enabled: true },
                 mode: "payment",
                 success_url: `${baseUrl}/${locale}/shop/success?session_id={CHECKOUT_SESSION_ID}`,
-                cancel_url: blueprint ? `${baseUrl}/${locale}/construction/profit-blueprint#book-sales` : `${baseUrl}/${locale}/shop/cart?checkout=cancelled`,
+                cancel_url: isBlueprint ? `${baseUrl}/${locale}/construction/profit-blueprint#book-sales` : `${baseUrl}/${locale}/shop/${config.slug}#product-purchase`,
                 locale,
                 adaptive_pricing: { enabled: false },
-                ...(requiresShipping ? {
-                    shipping_options: [{ shipping_rate_data: {
-                        type: "fixed_amount",
-                        fixed_amount: { amount: 0, currency: "usd" },
-                        display_name: locale === "es" ? "Envío estándar incluido" : "Standard shipping included",
-                    } }],
-                    shipping_address_collection: {
-                        allowed_countries: ["US", "CA"],
-                    },
-                } : {}),
+                shipping_options: [{ shipping_rate_data: {
+                    type: "fixed_amount", tax_behavior: "exclusive",
+                    fixed_amount: { amount: ship, currency: "usd" },
+                    display_name: locale === "es" ? "Envío estándar" : "Standard shipping",
+                } }],
+                shipping_address_collection: { allowed_countries: ["US", "CA"] },
                 metadata: {
                     order_source: "unt_bookstore",
                     fulfillment_status: "pending",
-                    has_physical: String(requiresShipping),
-                    has_digital: String(resolvedItems.some((item) => item.fulfillmentType === "digital" || item.fulfillmentType === "audio" || item.fulfillmentType === "bundle")),
-                    item_count: String(resolvedItems.reduce((count, item) => count + item.quantity, 0)),
+                    has_physical: "true", has_digital: "true", item_count: "1",
                     ...orderItemsMetadata,
                     items_signature: orderMetadataSignature(metadataItems, webhookSecret),
                 },
@@ -267,7 +208,7 @@ export async function POST(request: NextRequest) {
             { headers: handler.rateLimitHeaders(rateLimit.remaining, rateLimit.resetAt) }
         );
         const name = receiptCookieName(purchaseReference(session.id, receiptSecret))!;
-        const metaConsent = readBookPurchaseConsent(request, resolvedItems.map(item => item.slug));
+        const metaConsent = readBookPurchaseConsent(request, [config.slug]);
         const cookie = issueReceiptCookie(session.id, receiptSecret, undefined, metaConsent);
         for (const stale of oldReceiptCookieNames(request.headers.get("cookie"), name)) response.headers.append("Set-Cookie", `${stale}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
         response.headers.append("Set-Cookie", `${name}=${cookie}; Path=/; Max-Age=${RECEIPT_TTL_SECONDS}; HttpOnly; Secure; SameSite=Lax`);

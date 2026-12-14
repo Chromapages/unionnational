@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { META_LEAD_COOKIE, META_EXPANSION_COOKIE, META_CONSENT_TTL_MS } from "./meta-lead-grant";
+import { META_FORM_COOKIE, META_LEAD_COOKIE, META_EXPANSION_COOKIE, META_CONSENT_TTL_MS } from "./meta-lead-grant";
 
 export const META_CONSENT_KEY = "unt-meta-consent";
 export const META_CONSENT_DENIAL_KEY = "unt-meta-consent-denied";
@@ -18,10 +18,15 @@ const consentSchema = z.discriminatedUnion("version", [
         ...consentFields, version: z.literal(5), allowed: z.literal(true), grantId: z.uuid(),
         contactLead: z.strictObject({ id: z.uuid(), expiresAt: z.number().int().nonnegative() }).optional(),
     }),
+    z.strictObject({
+        ...consentFields, version: z.literal(6), allowed: z.literal(true), grantId: z.uuid(),
+        publicForms: z.literal(true), expansion: z.boolean(),
+        contactLead: z.strictObject({ id: z.uuid(), expiresAt: z.number().int().nonnegative() }).optional(),
+    }),
 ]);
 
 type ConsentStatus = "default" | "undecided" | "granted" | "denied" | "unavailable";
-type SaveResult = "saved" | "protected" | "unsaved" | "lead-unsaved" | "expansion-unsaved";
+type SaveResult = "saved" | "protected" | "unsaved" | "forms-unsaved" | "lead-unsaved" | "expansion-unsaved";
 type Store = "localStorage" | "sessionStorage";
 let documentPause: "denying" | "paused" | "unavailable" | null = null;
 
@@ -92,15 +97,16 @@ function grantCookie(name: string, grant = "", maxAge = 0) {
     }
 }
 
-function getGrant(purpose: "lead" | "expansion"): string | null {
+function getGrant(purpose: "lead" | "expansion" | "forms"): string | null {
     if (getMetaConsentStatus() !== "granted") return null;
     const raw = readItem("localStorage", META_CONSENT_KEY);
     const record = raw && parseConsent(raw);
-    if (!record || record.version === 1 || (purpose === "lead"
-        ? record.version !== 4 && !(record.version === 5 && record.contactLead)
-        : record.version !== 5)) return null;
-    const name = purpose === "lead" ? META_LEAD_COOKIE : META_EXPANSION_COOKIE;
-    const lead = purpose === "lead" && record.version === 5 ? record.contactLead : undefined;
+    if (!record || record.version === 1) return null;
+    const lead = purpose === "lead" && (record.version === 5 || record.version === 6) ? record.contactLead : undefined;
+    if (purpose === "lead" && record.version !== 4 && !lead) return null;
+    if (purpose === "expansion" && record.version !== 5 && !(record.version === 6 && record.expansion)) return null;
+    if (purpose === "forms" && record.version !== 6) return null;
+    const name = purpose === "lead" ? META_LEAD_COOKIE : purpose === "forms" ? META_FORM_COOKIE : META_EXPANSION_COOKIE;
     if (lead && lead.expiresAt <= Date.now()) return null;
     const grant = `${lead?.id ?? record.grantId}.${lead?.expiresAt ?? record.expiresAt}`;
     try {
@@ -113,18 +119,21 @@ function getGrant(purpose: "lead" | "expansion"): string | null {
 export const getMetaLeadGrant = () => getGrant("lead");
 export const getMetaExpansionGrant = () => getGrant("expansion");
 
-export function setMetaConsent(allowed: boolean, includesContactLead = false, includesExpansion = false): SaveResult {
+export const getMetaFormGrant = () => getGrant("forms");
+
+export function setMetaConsent(allowed: boolean, includesContactLead = false, includesExpansion = false, includesForms = false): SaveResult {
     if (typeof window === "undefined") return "unsaved";
     const wasPaused = documentPause !== null;
-    const currentLeadGrant = allowed && includesContactLead && includesExpansion ? getMetaLeadGrant() : null;
+    const currentLeadGrant = allowed && includesContactLead && (includesExpansion || includesForms) ? getMetaLeadGrant() : null;
     documentPause = allowed ? "unavailable" : "denying";
     const grantedAt = Date.now(), expiresAt = grantedAt + META_CONSENT_TTL_MS;
     const record = { version: 1, purpose: "meta_advertising", allowed, grantedAt, expiresAt };
-    const grantId = allowed && (includesContactLead || includesExpansion) ? globalThis.crypto?.randomUUID?.() : undefined;
+    const grantId = allowed && (includesContactLead || includesExpansion || includesForms) ? globalThis.crypto?.randomUUID?.() : undefined;
     const [leadId, leadExpiry] = currentLeadGrant?.split(".") ?? [];
     const contactLead = includesContactLead ? { id: leadId ?? grantId, expiresAt: leadExpiry ? Number(leadExpiry) : expiresAt } : undefined;
     const raw = JSON.stringify(grantId
-        ? includesExpansion ? { ...record, version: 5, grantId, contactLead } : { ...record, version: 4, grantId }
+        ? includesForms ? { ...record, version: 6, grantId, contactLead, publicForms: true, expansion: includesExpansion }
+        : includesExpansion ? { ...record, version: 5, grantId, contactLead } : { ...record, version: 4, grantId }
         : record);
     let result: SaveResult = "unsaved";
 
@@ -161,8 +170,10 @@ export function setMetaConsent(allowed: boolean, includesContactLead = false, in
         ? grantCookie(META_LEAD_COOKIE, `${contactLead.id}.${contactLead.expiresAt}`, Math.ceil((contactLead.expiresAt - grantedAt) / 1_000))
         : grantCookie(META_LEAD_COOKIE);
     const expansionSaved = includesExpansion && grant ? grantCookie(META_EXPANSION_COOKIE, grant, age) : grantCookie(META_EXPANSION_COOKIE);
+    const formsSaved = includesForms && grant ? grantCookie(META_FORM_COOKIE, grant, age) : grantCookie(META_FORM_COOKIE);
     if (result === "saved" && allowed) {
-        if (includesContactLead && (!grant || !leadSaved)) result = "lead-unsaved";
+        if (includesForms && (!grant || !formsSaved)) result = "forms-unsaved";
+        else if (includesContactLead && (!grant || !leadSaved)) result = "lead-unsaved";
         else if (includesExpansion && (!grant || !expansionSaved)) result = "expansion-unsaved";
     }
     window.dispatchEvent(new Event(CHOICE_EVENT));

@@ -9,7 +9,7 @@ import { StickyBuyBar } from "@/components/ui/StickyBuyBar";
 import { ProductOfferSelector } from "./ProductOfferSelector";
 import { BookBundlePrice } from "./BookBundlePrice";
 import { Link } from "@/i18n/navigation";
-import { CONSTRUCTION_BLUEPRINT_SLUG, normalizeProductEdition, getDefaultProductEdition, formatProductPrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
+import { CONSTRUCTION_BLUEPRINT_SLUG, SCORP_PLAYBOOK_SLUG, normalizeProductEdition, getDefaultProductEdition, formatProductPrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
 import { extractString, cn } from "@/lib/utils";
 import { buildCartItemKey } from "@/lib/shop/types";
 import { useCartStore } from "@/store/useCartStore";
@@ -48,7 +48,7 @@ interface ProductHeroProps {
     videoUrl?: string;
     videoFileUrl?: string;
     videoThumbnail?: { url?: string; alt?: string };
-    blueprintCheckout?: { productId: string; editionId: string; editionLanguage?: "en" | "es" };
+    bundleCheckout?: { productId: string; editionId: string; editionLanguage?: "en" | "es" };
 }
 
 const formatOrder = { digital: 0, audio: 1, physical: 2, bundle: 3, service: 4, unknown: 5 };
@@ -65,7 +65,7 @@ const bookHighlightIcons: Record<string, LucideIcon[]> = {
 export function ProductHero({
     id, slug, title, subtitle, image, imageMetadata, samplePages = [], category, author,
     editions: initialEditions = [], bundlePrice, videoUrl, videoFileUrl, videoThumbnail,
-    blueprintCheckout,
+    bundleCheckout,
 }: ProductHeroProps) {
     const locale = useLocale();
     const t = useTranslations("Shop.ProductHero");
@@ -143,7 +143,7 @@ export function ProductHero({
                 {subtitle && <p className="mt-5 text-lg leading-[1.45] text-slate-700 sm:text-xl">{subtitle}</p>}
                 {author?.name && <p className="mt-4 text-sm text-slate-700">{t("author")}: {author.name}</p>}
                 <div id="product-purchase" className="mt-6 scroll-mt-28 border-t border-slate-200 pt-5">
-                    {isBlueprint ? <ConstructionBookSalesSection checkout={blueprintCheckout} /> : <>
+                    {isBlueprint || slug === SCORP_PLAYBOOK_SLUG ? <ConstructionBookSalesSection slug={slug} checkout={bundleCheckout} /> : <>
                     {!selectedEdition && bundlePrice !== undefined && <div className="space-y-2">
                         <BookBundlePrice price={bundlePrice} className="font-data text-2xl font-bold tabular-nums text-brand-900 sm:text-3xl" />
                         <p className="text-sm leading-relaxed text-slate-700">{bundle("contents")}</p>

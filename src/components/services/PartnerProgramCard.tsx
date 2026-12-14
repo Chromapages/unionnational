@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale } from "next-intl";
+import { APPLICATION_URL, applicationLabel } from "@/lib/application-link";
 import { ArrowRight, Check } from "lucide-react";
 import * as Icons from "lucide-react";
 import { AnimatedStat } from "@/components/ui/AnimatedStat";
@@ -48,6 +50,7 @@ export function PartnerProgramCard({
     isFeatured = false,
 }: PartnerProgramCardProps) {
     
+    const locale = useLocale();
     // Theme configurations
     const theme = {
         emerald: {
@@ -79,7 +82,7 @@ export function PartnerProgramCard({
     }[colorTheme];
 
     return (
-        <Link href={safeHref(ctaUrl) || "/contact"} className="block group h-full">
+        <div className="group h-full">
             <Card className={cn(
                 "relative h-full rounded-[2.5rem] bg-brand-900 p-8 sm:p-10 border overflow-hidden transition-all duration-500 flex flex-col group-hover:-translate-y-1 hover:shadow-2xl",
                 theme.border,
@@ -118,7 +121,7 @@ export function PartnerProgramCard({
                             "text-2xl sm:text-3xl font-bold text-white font-heading transition-colors",
                             colorTheme === 'emerald' ? "group-hover:text-emerald-400" : "group-hover:text-orange-400"
                         )}>
-                            {title}
+                            <Link href={safeHref(ctaUrl) || "/contact"} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white hover:underline after:absolute after:inset-0">{title}</Link>
                         </h3>
                     </div>
 
@@ -158,18 +161,18 @@ export function PartnerProgramCard({
                     </div>
 
                     <div className="mt-auto">
-                        <div className={cn(
-                            "w-full py-4 rounded-xl border font-bold uppercase tracking-widest text-sm flex items-center justify-center group-hover:text-white transition-all duration-300",
+                        <a href={APPLICATION_URL} referrerPolicy="no-referrer" className={cn(
+                            "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white relative z-10 w-full py-4 rounded-xl border font-bold uppercase tracking-widest text-sm flex items-center justify-center group-hover:text-white transition-all duration-300",
                             theme.buttonBg,
                             theme.border,
                             theme.buttonText,
                             theme.buttonHoverBg
                         )}>
-                            Apply Now <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-                        </div>
+                            {applicationLabel(locale)} <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                        </a>
                     </div>
                 </div>
             </Card>
-        </Link>
+        </div>
     );
 }

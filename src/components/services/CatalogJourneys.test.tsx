@@ -129,6 +129,7 @@ describe("partner program selection", () => {
     });
     it("falls back to Contact for an unsafe program destination", () => {
         render(<PartnerProgramCard title="Fixture" description="Program" icon="MissingIcon" colorTheme="orange" stats={[]} features={[]} ctaUrl="javascript:alert(1)" />);
-        expect(screen.getByRole("link")).toHaveAttribute("href", "/contact");
+        expect(screen.getByRole("link", { name: "Fixture" })).toHaveAttribute("href", "/contact");
+        expect(screen.getByRole("link", { name: "Apply now" })).toHaveAttribute("href", "https://unionnationaltaxsolution.com/application-page");
     });
 });

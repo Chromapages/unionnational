@@ -1,3 +1,4 @@
+import { publicLeadHeaders } from "@/lib/analytics/server/meta-public-lead";
 import { NextResponse } from "next/server";
 import { checkLeadIngress, checkLeadContact } from "@/lib/security/lead-ingress";
 import { getEnv } from "@/lib/config/env";
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ success: false, error: "Application delivery failed" }, { status: 502 });
         }
         logger.info("Restaurant application accepted", { traceId });
-        return NextResponse.json({ success: true });
+        return NextResponse.json({ success: true }, { headers: publicLeadHeaders(request, response) });
     } catch (error) {
         logger.error("Restaurant application delivery unavailable", undefined, { traceId, reason: error instanceof Error ? error.name : "unknown" });
         return NextResponse.json({ success: false, error: "Application delivery unavailable" }, { status: leadFailureStatus(error) });

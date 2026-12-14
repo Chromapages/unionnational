@@ -7,7 +7,7 @@ export function verifiedOrderItems(metadata: Stripe.Metadata | null, lines: Stri
     if (metadata?.items_version !== "1" || !currency || !/^[a-z]{3}$/.test(currency) || lines.has_more || !lines.data.length) return null;
     const items = parseCheckoutItemsMetadata(metadata);
     if (!items.length || items.length > 100) return null;
-    const allowed = new Set(["p", "s", "e", "ce", "n", "f", "t", "sh", "pr", "q"]);
+    const allowed = new Set(["p", "s", "e", "ce", "n", "f", "t", "sh", "pr", "q", "sp", "lang", "editionLang", "owner", "policy", "unit", "ship"]);
     const expected = new Map<string, number>();
     const editions = new Map<string, number>();
     let quantity = 0;

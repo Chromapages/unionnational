@@ -6,6 +6,8 @@ import { normalizePhone, forwardToGhl, leadFailureStatus } from "@/lib/intake/sh
 import { checkLeadIngress, checkLeadContact } from "@/lib/security/lead-ingress"
 import { headers } from "next/headers"
 import { getEnv } from "@/lib/config/env"
+import { META_FORM_GRANT_HEADER } from "@/lib/analytics/meta-lead-grant"
+import { publicLeadPixel } from "@/lib/analytics/server/meta-public-lead"
 
 const ContactFormSchema = z.object({
     _hpt: z.string().max(200).optional(),
@@ -22,7 +24,7 @@ const ContactFormSchema = z.object({
     privacy: z.literal(true, { message: "You must agree to the privacy policy" }),
 }).refine((data) => data.industry ? data.goal === "industry-inquiry" : data.goal !== "industry-inquiry")
 
-export type ContactFormState = { status: "idle" } | { status: "success"; acknowledged?: true; newlyAccepted?: true } | { status: "error"; message: string; unconfirmed?: true; conflict?: true }
+export type ContactFormState = { status: "idle" } | { status: "success"; acknowledged?: true; newlyAccepted?: true; formPixel?: string } | { status: "error"; message: string; unconfirmed?: true; conflict?: true }
 
 function contactIngressUrl(baseUrl: string, requestHeaders: Headers): string {
     const origin = requestHeaders.get("origin")
@@ -42,7 +44,8 @@ export async function submitContactForm(
 ): Promise<ContactFormState> {
     const requestHeaders = await headers()
     const baseUrl = getEnv("NEXT_PUBLIC_BASE_URL") || "http://localhost"
-    const ingress = await checkLeadIngress(new Request(contactIngressUrl(baseUrl, requestHeaders), { headers: requestHeaders }))
+    const request = new Request(contactIngressUrl(baseUrl, requestHeaders), { method: "POST", headers: requestHeaders })
+    const ingress = await checkLeadIngress(request)
     if (!ingress.ok) {
         logger.warn("Contact ingress rejected", { status: ingress.status })
         return { status: "error", message: ingress.error }
@@ -127,9 +130,19 @@ export async function submitContactForm(
             logger.error("GHL forward failed for contact form", null, { status: ghl.status })
             return { status: "error", message: "Submission failed. Please try again." }
         }
-        logger.info("Contact form submitted", { goal: d.goal })
-        if (d.industry) return { status: "success" }
-        const newlyAccepted = ghl.headers.has("X-Lead-Receipt") && !ghl.headers.has("X-Lead-Duplicate")
+        logger.info("Contact form submitted")
+        const newlyAccepted = Boolean(d.submissionId && ghl.headers.get("X-Lead-Receipt"))
+            && (process.env.META_PUBLIC_FORM_LEADS_ENABLED !== "true" || ghl.headers.get("X-Lead-Confirmed") === "1") && !ghl.headers.has("X-Lead-Duplicate")
+        if (d.industry) {
+            // Server actions carry the grant separately from the CRM payload.
+            const grant = formData.get(META_FORM_GRANT_HEADER)
+            if (newlyAccepted && typeof grant === "string" && /^[\da-f-]{36}\.\d{13}$/.test(grant)) {
+                request.headers.set(META_FORM_GRANT_HEADER, grant)
+                const formPixel = publicLeadPixel(request)
+                if (formPixel) return { status: "success", newlyAccepted: true, formPixel }
+            }
+            return { status: "success", ...(newlyAccepted && { newlyAccepted: true }) }
+        }
         return { status: "success", acknowledged: true, ...(newlyAccepted && { newlyAccepted: true }) }
     } catch (err) {
         const status = leadFailureStatus(err)

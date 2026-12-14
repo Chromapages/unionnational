@@ -35,7 +35,9 @@ function stablePayload(value: unknown, path: string[] = []): unknown {
     const location = path.join(".");
     const transportFields = location === "" ? ["submitted_at", "submittedAt", "timestamp", "last_assessment_date", "submission_id", "submissionId"]
         : location === "meta" ? ["submitted_at", "submittedAt", "user_agent", "userAgent", "submission_id", "submissionId"]
-        : location === "tracking" ? ["clientTimestamp", "client_timestamp"] : [];
+        : location === "tracking" ? ["clientTimestamp", "client_timestamp"]
+        // The survey route regenerates this field on every delivery attempt.
+        : location === "customData" && "source" in value && value.source === "Financial Health Check Survey" ? ["submitted_at"] : [];
     return Object.fromEntries(Object.entries(value).filter(([key]) => !transportFields.includes(key)).sort(([a], [b]) => a.localeCompare(b)).map(([key, child]) => [key, stablePayload(child, [...path, key])]));
 }
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -98,6 +100,43 @@ function destination(input: string): string {
     return url.href;
 }
 
+// Empty acknowledgements are valid. An explicit JSON failure must override HTTP 2xx.
+// Bound untrusted reply bytes and rely on the existing fetch deadline for stream reads.
+async function receiverAccepted(response: Response): Promise<"confirmed" | "transport" | false> {
+    if (!response.ok || !response.body || !/[/+]json\s*(?:;|$)/i.test(response.headers.get("content-type") ?? "")) {
+        void response.body?.cancel().catch(() => undefined);
+        return response.ok ? "transport" : false;
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let bytes = 0;
+    let body = "";
+    try {
+        for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            bytes += value.byteLength;
+            if (bytes > 32_768) {
+                void reader.cancel().catch(() => undefined);
+                return false;
+            }
+            body += decoder.decode(value, { stream: true });
+        }
+        body += decoder.decode();
+        if (!body.trim()) return "transport";
+        const result = JSON.parse(body);
+        if (result === false || result?.success === false || result?.accepted === false ||
+            result?.ok === false || result?.error || /^(?:error|failed|failure|rejected)$/i.test(result?.status)) return false;
+        // HTTP acceptance can prevent a repost without proving delivery for advertising.
+        if (!result || typeof result !== "object" || Array.isArray(result) ||
+            (result.status !== undefined && !["success", "accepted", "delivered"].includes(result.status)) ||
+            result.errors || ["ok", "success", "accepted"].some(key => key in result && result[key] !== true)) return "transport";
+        return result.success === true || result.accepted === true || result.ok === true ? "confirmed" : "transport";
+    } finally {
+        reader.releaseLock();
+    }
+}
+
 /** Reserve before sending. Ambiguous responses are held until an authorized operator proves an outcome. */
 export async function deliverLead(payload: unknown, configuredUrl: string, submissionId?: string, traceId?: string): Promise<Response> {
     const url = destination(configuredUrl);
@@ -129,12 +168,12 @@ export async function deliverLead(payload: unknown, configuredUrl: string, submi
             headers: { "Content-Type": "application/json", "X-Submission-Id": identity, ...(traceId ? { "X-Trace-Id": traceId.slice(0, 200) } : {}) },
             body: JSON.stringify(payload), signal: AbortSignal.timeout(8_000),
         });
-        const next: RecordState = { ...record, state: response.ok ? "accepted" : "uncertain", updatedAt: new Date().toISOString() };
-        void response.body?.cancel().catch(() => undefined);
+        const accepted = await receiverAccepted(response);
+        const next: RecordState = { ...record, state: accepted ? "accepted" : "uncertain", updatedAt: new Date().toISOString() };
         if (!await update(key, record, next)) throw new LeadDeliveryError(503, "Submission is awaiting delivery review");
         record = next;
-        if (!response.ok) throw new LeadDeliveryError(502, "Submission is awaiting delivery review");
-        return new Response(null, { status: response.status, headers: { "X-Lead-Receipt": key } });
+        if (!accepted) throw new LeadDeliveryError(502, "Submission is awaiting delivery review");
+        return new Response(null, { status: response.status, headers: { "X-Lead-Receipt": key, ...(accepted === "confirmed" ? { "X-Lead-Confirmed": "1" } : {}) } });
     } catch (error) {
         // Never delete or expire a possibly accepted submission and automatically replay it.
         if (record.state === "pending") {

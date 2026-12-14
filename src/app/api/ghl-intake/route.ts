@@ -1,4 +1,5 @@
 // src/app/api/ghl-intake/route.ts
+import { publicLeadHeaders } from "@/lib/analytics/server/meta-public-lead";
 import { z } from "zod";
 import { calculateFitScore, calculateSCorpSavings, isHighIntent } from "@/lib/scorp-advantage/calculator";
 import { getEnv } from "@/lib/config/env";
@@ -189,7 +190,7 @@ export async function POST(request: Request) {
 
     handler.log.info("GHL intake accepted", { eventType: payload.eventType, sourcePage: payload.sourcePage });
     incrementCounter("ghl_intake_success", { source: "ghl-intake" });
-    return handler.json({ success: true });
+    return handler.json({ success: true }, { headers: publicLeadHeaders(request, ghlResponse) });
   } catch (err) {
     handler.error("GHL intake error", err);
     incrementCounter("ghl_intake_error", { source: "ghl-intake" });

@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchPublicLead } from "@/lib/analytics/meta-public-lead";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,7 +20,8 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
-export function ExitIntentChecklist() {
+export function ExitIntentChecklist({ locale = "en" }: { locale?: "en" | "es" }) {
+    const [submissionId] = useState(() => crypto.randomUUID());
     const [isVisible, setIsVisible] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
@@ -68,13 +70,15 @@ export function ExitIntentChecklist() {
                 industry: "CONSTRUCTION",
             },
             meta: {
+                submission_id: submissionId,
+                locale,
                 version: "1.0",
                 submitted_at: new Date().toISOString(),
             },
         };
 
         try {
-            const response = await fetch("/api/ghl/intake", {
+            const response = await fetchPublicLead("/api/ghl/intake", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),

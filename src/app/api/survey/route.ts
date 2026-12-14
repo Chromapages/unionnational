@@ -1,3 +1,4 @@
+import { publicLeadHeaders } from "@/lib/analytics/server/meta-public-lead";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { checkLeadIngress, checkLeadContact } from "@/lib/security/lead-ingress";
@@ -122,7 +123,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ success: false, error: "Survey delivery failed" }, { status: 502 });
         }
         logger.info("Survey accepted", { traceId, score, category });
-        return NextResponse.json({ success: true, score, category, categoryLabel });
+        return NextResponse.json({ success: true, score, category, categoryLabel }, { headers: publicLeadHeaders(request, response) });
     } catch (error) {
         logger.error("Survey delivery unavailable", undefined, { traceId, reason: error instanceof Error ? error.name : "unknown" });
         return NextResponse.json({ success: false, error: "Survey delivery unavailable" }, { status: leadFailureStatus(error) });

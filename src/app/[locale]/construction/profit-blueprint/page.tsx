@@ -17,7 +17,7 @@ import { PRODUCT_DETAIL_QUERY } from "@/sanity/lib/queries";
 import { sanityFetch } from "@/sanity/lib/live";
 import { BlueprintAuthorBio } from "@/components/construction/profit-blueprint/BlueprintAuthorBio";
 import { CONSTRUCTION_BLUEPRINT_PRICE, CONSTRUCTION_BLUEPRINT_SLUG } from "@/lib/shop/commerce";
-import { blueprintCheckoutOffer } from "@/lib/shop/blueprint-checkout";
+import { bundleCheckoutOffer } from "@/lib/shop/blueprint-checkout";
 import type { ClientReturn } from "next-sanity";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -109,7 +109,7 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
     } catch (err) {
         console.error("Error fetching construction book product details:", err);
     }
-    const checkout = blueprintCheckoutOffer(product, locale);
+    const checkout = product?.slug === CONSTRUCTION_BLUEPRINT_SLUG ? await bundleCheckoutOffer(product, locale) : undefined;
 
     const productData = product ? {
         ...FALLBACK_PRODUCT,
@@ -143,7 +143,7 @@ export default async function ProfitBlueprintPage(props: { params: Promise<{ loc
         <div className="min-h-screen bg-surface flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden pb-20 md:pb-0">
             <LocaleSwitcher className="fixed right-6 top-6 z-[1100] hidden min-h-11 items-center border-gold-500/50 bg-brand-900 px-4 shadow-lg shadow-brand-950/30 hover:border-gold-400 hover:bg-brand-800 md:inline-flex" />
             <main id="main-content" tabIndex={-1} className="flex-1">
-            <ExitIntentChecklist />
+            <ExitIntentChecklist locale={locale} />
 
             {/* Hero Section - Two-column: copy + video above the fold */}
             <section className="relative min-h-[80dvh] flex items-center bg-brand-900 overflow-hidden">

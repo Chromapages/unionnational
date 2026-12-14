@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { META_CONSENT_TTL_MS, META_LEAD_COOKIE, META_LEAD_GRANT_HEADER } from "@/lib/analytics/meta-lead-grant";
+import { META_FORM_COOKIE, META_FORM_GRANT_HEADER, META_FORM_PIXEL_HEADER } from "@/lib/analytics/meta-lead-grant";
 
 // Real API -> action -> ingress -> delivery; only configuration, quota and receiver are synthetic.
 const fixture = vi.hoisted(() => ({
@@ -160,6 +161,36 @@ describe("Browser Lead claim after new Contact delivery", () => {
             expect(fixture.claim).not.toHaveBeenCalled();
         });
 
+    it.each(["en", "es"])("selects only the expanded transport for a fresh %s inquiry with both grants", async locale => {
+        setup();
+        vi.stubEnv("META_PUBLIC_FORM_LEADS_ENABLED", "true");
+        fixture.receiver.mockResolvedValueOnce(Response.json({ accepted: true }));
+        const headers = browser(locale);
+        const grant = crypto.randomUUID() + "." + (Date.now() + 60_000);
+        headers.set(META_FORM_GRANT_HEADER, grant);
+        headers.set("cookie", headers.get("cookie") + "; " + META_FORM_COOKIE + "=" + grant);
+        headers.set("referer", origin + "/" + locale + "/contact?topic=synthetic");
+        const data = { ...answers(), locale };
+        const first = await post(data, headers);
+        expect(first.headers.get(META_FORM_PIXEL_HEADER)).toBe("1234");
+        expect(await first.json()).toEqual({ acknowledged: true });
+        const retry = await post(data, headers);
+        expect(retry.headers.has(META_FORM_PIXEL_HEADER)).toBe(false);
+        expect(await retry.json()).toEqual({ acknowledged: true });
+        expect(fixture.receiver).toHaveBeenCalledOnce();
+        expect(fixture.receiver.mock.calls[0][1].body).not.toContain(grant);
+    });
+
+    it("withholds both transports when a requested expanded grant is missing its cookie", async () => {
+        setup();
+        vi.stubEnv("META_PUBLIC_FORM_LEADS_ENABLED", "true");
+        const headers = browser();
+        headers.set(META_FORM_GRANT_HEADER, crypto.randomUUID() + "." + (Date.now() + 60_000));
+        const response = await post(answers(), headers);
+        expect(response.headers.has(META_FORM_PIXEL_HEADER)).toBe(false);
+        expect(await response.json()).toEqual({ acknowledged: true });
+    });
+
     it("rejects changed or withdrawn grants, tampered receipts, and expired receipts", async () => {
         setup();
         const headers = browser();
@@ -204,8 +235,11 @@ describe("Browser Lead claim after new Contact delivery", () => {
         setup();
         const { getMetaContactLeadConfig } = await import("@/lib/analytics/meta-config");
         vi.stubEnv("NODE_ENV", "production");
+        vi.stubEnv("META_PIXEL_ID", "1320632069943065");
         expect(getMetaContactLeadConfig()).toBeNull();
         vi.stubEnv("META_CONTACT_SDK_RELEASE_APPROVED", "true");
         expect(getMetaContactLeadConfig()?.meta.approvedPageKeys).toEqual(["/en/contact", "/es/contact"]);
+        vi.stubEnv("META_PIXEL_ID", "1234");
+        expect(getMetaContactLeadConfig()).toBeNull();
     });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchPublicLead } from "@/lib/analytics/meta-public-lead";
 import { useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
@@ -125,7 +126,7 @@ export function TaxHealthScore() {
         const lastName = name.trim().split(" ").slice(1).join(" ") || "";
 
         try {
-            const response = await fetch("/api/survey", {
+            const response = await fetchPublicLead("/api/survey", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({

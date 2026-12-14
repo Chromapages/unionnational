@@ -19,6 +19,7 @@ import { submitContactForm } from "./actions";
 import { logger } from "@/lib/observability/logger";
 import { POST } from "@/app/api/contact/route";
 import { LeadDeliveryError } from "@/lib/leads/delivery";
+import { META_FORM_COOKIE, META_FORM_GRANT_HEADER } from "@/lib/analytics/meta-lead-grant";
 
 function form(email = "ava@example.test") {
   const data = new FormData();
@@ -182,6 +183,40 @@ describe("contact form delivery", () => {
     expect(mocks.forward.mock.calls[0][0]).toMatchObject({ sourcePage: "/en/contact", intent: { primaryServiceInterest: "TAX_PLANNING", message: undefined } });
     expect(mocks.forward.mock.calls[0][0].contact.phone).toBeUndefined();
     expect(mocks.forward.mock.calls[0][0].business).toBeUndefined();
+  });
+
+  it("marks only a newly accepted industry inquiry for measurement", async () => {
+    const data = form();
+    data.set("industry", "construction");
+    data.set("goal", "industry-inquiry");
+    const headers = new Headers({ "X-Lead-Receipt": "internal", "X-Lead-Confirmed": "1" });
+    mocks.forward.mockResolvedValueOnce(new Response(null, { status: 202, headers }));
+    expect(await submitContactForm(null, data)).toEqual({ status: "success", newlyAccepted: true });
+    headers.set("X-Lead-Duplicate", "true");
+    mocks.forward.mockResolvedValueOnce(new Response(null, { status: 202, headers }));
+    expect(await submitContactForm(null, data)).toEqual({ status: "success" });
+  });
+
+  it("validates the industry measurement grant without sharing it with the receiver", async () => {
+    const origin = "https://example.test";
+    for (const [key, value] of Object.entries({
+      NEXT_PUBLIC_BASE_URL: origin, META_APPROVED_ORIGIN: origin, META_PIXEL_ID: "1234",
+      META_TRACKING_ENABLED: "true", META_PRIVACY_APPROVED: "true", META_PROVIDER_SETTINGS_CONFIRMED: "true",
+      META_CONTACT_SDK_ENABLED: "true", META_PUBLIC_FORM_LEADS_ENABLED: "true",
+      META_APPROVED_PAGE_KEYS: "/en/contact,/es/contact", META_CONTACT_SDK_SIGNING_KEY: "1".repeat(64),
+      UPSTASH_REDIS_REST_URL: "https://example.test", UPSTASH_REDIS_REST_TOKEN: "synthetic",
+    })) vi.stubEnv(key, value);
+    const grant = crypto.randomUUID() + "." + (Date.now() + 60_000);
+    const data = form();
+    data.set("industry", "restaurants");
+    data.set("goal", "industry-inquiry");
+    data.set(META_FORM_GRANT_HEADER, grant);
+    mocks.headers = new Headers({ origin, "sec-fetch-site": "same-origin", cookie: META_FORM_COOKIE + "=" + grant });
+    mocks.forward.mockResolvedValue(new Response(null, { status: 202, headers: { "X-Lead-Receipt": "internal", "X-Lead-Confirmed": "1" } }));
+    expect(await submitContactForm(null, data)).toEqual({ status: "success", newlyAccepted: true, formPixel: "1234" });
+    expect(JSON.stringify(mocks.forward.mock.calls)).not.toContain(grant);
+    mocks.headers.delete("cookie");
+    expect(await submitContactForm(null, data)).toEqual({ status: "success", newlyAccepted: true });
   });
 
   it.each([["restaurants", "HOSPITALITY"], ["construction", "CONSTRUCTION"]])("preserves %s context without assigning a service", async (industry, expectedIndustry) => {
