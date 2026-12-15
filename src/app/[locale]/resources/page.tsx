@@ -16,7 +16,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
     const { data: page } = await sanityFetch({ query: RESOURCES_PAGE_QUERY, params: { locale } }).catch(() => ({ data: null }));
 
     return {
-        title: "Resources Hub | Union National Tax",
+        title: locale === "es" ? "Recursos fiscales para negocios | Union National Tax" : "Resources Hub | Union National Tax",
         description: locale === "es" ? "Artículos y guías fiscales y empresariales para dueños de negocios." : "Tax and business articles and guides for business owners.",
         alternates: localizedAlternates(locale, "/resources"),
         ...(page?.seo?.noIndex ? { robots: { index: false, follow: false } } : {}),

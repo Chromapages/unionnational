@@ -10,6 +10,20 @@ vi.mock("@/sanity/lib/serviceAreas", () => ({ publishedAreas: vi.fn(async () => 
 vi.mock("@/sanity/lib/client", () => ({ client: { fetch: vi.fn() } }));
 
 describe("sitemap", () => {
+    it("lists the construction Blueprint only at its shop destination and keeps other book pages", async () => {
+        const slug = "the-money-making-blueprint-for-construction-companies";
+        vi.mocked(client.fetch).mockResolvedValueOnce({ products: [
+            { slug, shopDescriptions: { en: "Construction guide", es: "Guía de construcción" } },
+            { slug: "another-guide" },
+        ] } as never);
+        const urls = (await sitemap()).map(entry => entry.url);
+        for (const locale of ["en", "es"]) {
+            expect(urls).toContain(`https://unionnationaltax.com/${locale}/shop/${slug}`);
+            expect(urls).not.toContain(`https://unionnationaltax.com/${locale}/books/${slug}`);
+            expect(urls).toContain(`https://unionnationaltax.com/${locale}/books/another-guide`);
+        }
+    });
+
     it("lists only published areas and pairs exact translated URLs", async () => {
         vi.mocked(client.fetch).mockResolvedValue({} as never);
         const pilot = areaDrafts.filter(a => a.key === "salt-lake-county");

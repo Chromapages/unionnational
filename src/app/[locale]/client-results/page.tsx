@@ -11,7 +11,10 @@ import { Card } from "@/components/ui/Card";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     return {
-        title: "Client Results | Union National Tax",
+        title: locale === "es" ? "Resultados de clientes | Union National Tax" : "Client Results | Union National Tax",
+        description: locale === "es"
+            ? "Conozca las experiencias de dueños de negocios que trabajaron con Union National Tax y lea sus testimonios."
+            : "Read client stories and testimonials from business owners who worked with Union National Tax.",
         alternates: localizedAlternates(locale, "/client-results"),
     };
 }

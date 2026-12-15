@@ -29,7 +29,7 @@ describe.each(pages)("singleton indexing at $path", ({ path, generateMetadata, q
 
         const metadata = await generateMetadata({ params: Promise.resolve({ locale: "es" }) });
         expect(metadata.robots).toEqual({ index: false, follow: false });
-        expect(metadata.title).toBe(title);
+        expect(metadata.title).toBe(path === "/resources" ? "Recursos fiscales para negocios | Union National Tax" : title);
         expect(metadata.alternates?.canonical).toBe(`https://unionnationaltax.com/es${path}`);
         expect(sanityFetch).toHaveBeenCalledWith({ query, params: { locale: "es" } });
     });

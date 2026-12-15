@@ -39,8 +39,10 @@ export async function generateMetadata({ params, searchParams }: BlogPageProps):
         requestedPage > 1 ? getPosts(locale) : [],
     ]);
     const currentPage = resolvePage(requestedPage, posts?.length ?? 0);
+    const pageLabel = locale === "es" ? "Página" : "Page";
+    const suffix = currentPage > 1 ? ` | ${pageLabel} ${currentPage}` : "";
     return {
-        title: `${t("metaTitle")} | Union National Tax`,
+        title: `${t("metaTitle")}${suffix} | Union National Tax`,
         description: t("metaDescription"),
         alternates: localizedAlternates(locale, currentPage === 1 ? "/blog" : `/blog?page=${currentPage}`),
     };

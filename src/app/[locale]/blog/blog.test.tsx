@@ -149,7 +149,9 @@ describe.each(localeCases)("blog in $locale", ({ locale, emptyTitle, other, keyw
         expect(pagination.getByRole("link", { name: t.pagination.next })).toHaveAttribute("href", `/${locale}/blog?page=3#blog-articles`);
         expect(main.getByRole("heading", { name: `${prefix} 10` })).toBeVisible();
         expect(main.queryByRole("heading", { name: `${prefix} 1` })).not.toBeInTheDocument();
-        expect((await generateIndexMetadata(indexProps("2"))).alternates?.canonical).toBe(`https://unionnationaltax.com/${locale}/blog?page=2`);
+        const metadata = await generateIndexMetadata(indexProps("2"));
+        expect(metadata.alternates?.canonical).toBe(`https://unionnationaltax.com/${locale}/blog?page=2`);
+        expect(metadata.title).toBe(`${t.metaTitle} | ${locale === "es" ? "Página" : "Page"} 2 | Union National Tax`);
 
         await user.type(main.getByRole("searchbox", { name: t.searchLabel }), `${prefix} 19`);
         expect(main.getByRole("heading", { name: `${prefix} 19` })).toBeVisible();

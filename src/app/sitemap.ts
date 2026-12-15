@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 import { groq } from "next-sanity";
 import { client } from "@/sanity/lib/client";
 import { publicEnv } from "@/lib/config/env";
-import { hasPublishedProductDescription } from "@/lib/shop/commerce";
+import { CONSTRUCTION_BLUEPRINT_SLUG, hasPublishedProductDescription } from "@/lib/shop/commerce";
 import { BLOG_HAS_ENGLISH_CONTENT, BLOG_HAS_SPANISH_TRANSLATION, BLOG_PUBLIC_POST_FILTER } from "@/sanity/lib/queries/blog-queries";
 
 export const baseUrl = publicEnv.baseUrl.replace(/\/$/, "");
@@ -120,7 +120,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }),
         ...(content.products || []).flatMap((route): Array<[string, CmsRoute, SitemapLocale[]?]> => [
             [`/shop/${route.slug}`, route, (["en", "es"] as SitemapLocale[]).filter((locale) => hasPublishedProductDescription(route.shopDescriptions?.[locale]))],
-            [`/books/${route.slug}`, route],
+            // The Blueprint book landing page permanently redirects to the shop.
+            [`/books/${route.slug}`, route, route.slug === CONSTRUCTION_BLUEPRINT_SLUG ? [] : undefined],
         ]),
         ...(content.legals || []).map((route): [string, CmsRoute] => [`/legal/${route.slug}`, route]),
         ...(content.industries || []).map((route): [string, CmsRoute] => [`/hub/industries/${route.slug}`, route]),
