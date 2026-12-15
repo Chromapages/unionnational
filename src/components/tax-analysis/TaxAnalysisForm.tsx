@@ -30,6 +30,7 @@ interface TaxAnalysisFormProps {
 
 export function TaxAnalysisForm({ industry, source }: TaxAnalysisFormProps) {
     const locale = useLocale();
+    const es = locale === "es";
     const [submissionId] = useState(() => crypto.randomUUID());
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
@@ -79,85 +80,78 @@ export function TaxAnalysisForm({ industry, source }: TaxAnalysisFormProps) {
 
         const result = await submitGhlLead(payload);
         if (result.success) setIsSuccess(true);
-        else setSubmitError(result.message);
+        else setSubmitError(es ? "No pudimos enviar tu solicitud. Revisa tus datos, espera un minuto y vuelve a intentarlo." : result.message);
         setIsSubmitting(false);
     };
 
-    // Success State
     if (isSuccess) {
         return (
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10 text-center">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle2 className="w-8 h-8 text-green-700" />
-                </div>
-                <h3 className="text-2xl font-heading font-bold text-brand-900 mb-3">
-                    Request Received
-                </h3>
-                <p className="text-slate-600 mb-6">
-                    We received your request for a tax analysis. Email delivery has not been confirmed.
+            <div role="status" className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10 text-center">
+                <CheckCircle2 aria-hidden="true" className="size-12 text-green-700 mx-auto mb-5" />
+                <h2 className="text-2xl font-heading font-bold text-brand-900 mb-3">
+                    {es ? "Solicitud recibida" : "Request Received"}
+                </h2>
+                <p className="text-slate-700">
+                    {es
+                        ? "Recibimos tu solicitud de análisis fiscal. Aún no se ha confirmado la entrega por correo electrónico."
+                        : "We received your request for a tax analysis. Email delivery has not been confirmed."}
                 </p>
-                <div className="bg-slate-50 rounded-xl p-6 text-left space-y-3">
-                    <p className="text-sm text-slate-600 font-medium">What happens next:</p>
-                    <div className="space-y-3">
-                        <div className="flex items-start gap-3">
-                            <div className="w-6 h-6 bg-gold-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                                <span className="text-brand-900 text-xs font-bold">1</span>
-                            </div>
-                            <p className="text-sm text-slate-700">Analysis segmented to your specific business type.</p>
-                        </div>
-                        <div className="flex items-start gap-3">
-                            <div className="w-6 h-6 bg-gold-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                                <span className="text-brand-900 text-xs font-bold">2</span>
-                            </div>
-                            <p className="text-sm text-slate-700">3–5 specific deduction categories identified.</p>
-                        </div>
-                    </div>
-                </div>
             </div>
         );
     }
 
+    const fields = [
+        { key: "name", type: "text", label: es ? "Nombre completo" : "Full Name", error: "Escribe tu nombre completo." },
+        { key: "email", type: "email", label: es ? "Correo electrónico" : "Email Address", error: "Escribe un correo electrónico válido." },
+        { key: "phone", type: "tel", label: es ? "Teléfono" : "Phone Number", error: "Escribe un número de teléfono válido." },
+    ] as const;
+
     return (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="bg-brand-500 p-6 sm:p-8 text-center">
-                <h3 className="text-xl sm:text-2xl font-heading font-bold text-white mb-2">Get Your Free Tax Savings Analysis</h3>
-                <p className="text-brand-100 text-sm">{locale === "es" ? "Comparte los datos de tu negocio para solicitar un análisis de ahorro fiscal." : "Share your business details to request a tax savings analysis."}</p>
+            <div className="bg-brand-900 p-6 sm:p-8 text-center">
+                <h2 className="text-xl sm:text-2xl font-heading font-bold text-white mb-2">
+                    {es ? "Solicita tu análisis fiscal gratuito" : "Get Your Free Tax Savings Analysis"}
+                </h2>
+                <p className="text-brand-100 text-sm">{es ? "Comparte los datos de tu negocio para solicitar un análisis de ahorro fiscal." : "Share your business details to request a tax savings analysis."}</p>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="p-6 sm:p-8 space-y-5">
-                <Input {...register("name")} placeholder="Full Name" className="border-slate-300 py-3.5" />
-                {errors.name && <p className="text-feedback-error text-xs">{errors.name.message}</p>}
-                
-                <Input {...register("email")} type="email" placeholder="Email Address" className="border-slate-300 py-3.5" />
-                {errors.email && <p className="text-feedback-error text-xs">{errors.email.message}</p>}
-                
-                <Input {...register("phone")} type="tel" placeholder="Phone Number" className="border-slate-300 py-3.5" />
-                {errors.phone && <p className="text-feedback-error text-xs">{errors.phone.message}</p>}
-
-                <NativeSelect {...register("businessType")} aria-label={locale === "es" ? "Tipo de negocio" : "Business type"} className="border-slate-300 py-3.5">
-                    <option value="construction">Construction / Contractor</option>
-                    <option value="real-estate">Real Estate</option>
-                    <option value="hospitality">Hospitality</option>
-                    <option value="other">Other</option>
-                </NativeSelect>
-
-                <NativeSelect {...register("revenueRange")} aria-label={locale === "es" ? "Rango de ingresos" : "Revenue range"} className="border-slate-300 py-3.5">
-                    <option value="under_100k">Under $100,000</option>
-                    <option value="100k_500k">$100,000 – $500,000</option>
-                    <option value="500k_1m">$500,000 – $1,000,000</option>
-                    <option value="1m_3m">$1,000,000 – $3,000,000</option>
-                    <option value="3m_5m">$3,000,000 – $5,000,000</option>
-                    <option value="5m_plus">$5,000,000+</option>
-                </NativeSelect>
-
+            <form noValidate onSubmit={handleSubmit(onSubmit)} className="p-5 sm:p-8 space-y-5 text-brand-950">
+                {fields.map(({ key, type, label, error }) => (
+                    <div key={key}>
+                        <label htmlFor={`analysis-${key}`} className="block mb-1 text-sm font-semibold">{label}</label>
+                        <Input {...register(key)} id={`analysis-${key}`} type={type} required
+                            autoComplete={key === "phone" ? "tel" : key} placeholder={label}
+                            aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `analysis-${key}-error` : undefined} />
+                        {errors[key] && <p id={`analysis-${key}-error`} role="alert" className="text-rose-800 text-sm">{es ? error : errors[key]?.message}</p>}
+                    </div>
+                ))}
+                <div>
+                    <label htmlFor="analysis-business" className="block mb-1 text-sm font-semibold">{es ? "Tipo de negocio" : "Business type"}</label>
+                    <NativeSelect {...register("businessType")} id="analysis-business">
+                        <option value="construction">{es ? "Construcción y contratistas" : "Construction / Contractor"}</option>
+                        <option value="real-estate">{es ? "Bienes raíces" : "Real Estate"}</option>
+                        <option value="hospitality">{es ? "Hoteles y restaurantes" : "Hospitality"}</option>
+                        <option value="other">{es ? "Otro" : "Other"}</option>
+                    </NativeSelect>
+                </div>
+                <div>
+                    <label htmlFor="analysis-revenue" className="block mb-1 text-sm font-semibold">{es ? "Rango de ingresos anuales" : "Annual revenue range"}</label>
+                    <NativeSelect {...register("revenueRange")} id="analysis-revenue">
+                        <option value="under_100k">{es ? "Menos de $100,000" : "Under $100,000"}</option>
+                        <option value="100k_500k">$100,000 – $500,000</option>
+                        <option value="500k_1m">$500,000 – $1,000,000</option>
+                        <option value="1m_3m">$1,000,000 – $3,000,000</option>
+                        <option value="3m_5m">$3,000,000 – $5,000,000</option>
+                        <option value="5m_plus">$5,000,000+</option>
+                    </NativeSelect>
+                </div>
                 {submitError && <Alert variant="destructive"><AlertDescription>{submitError}</AlertDescription></Alert>}
-                <Button unstyled type="submit" disabled={isSubmitting} className="w-full py-4 rounded-lg bg-gold-500 text-brand-900 font-bold">
-                    {isSubmitting ? "Submitting..." : submitError ? "Retry Request" : "Request My Free Analysis"}
+                <Button unstyled type="submit" disabled={isSubmitting} className="w-full px-3 py-4 rounded-lg bg-gold-500 text-brand-950 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900">
+                    {isSubmitting ? (es ? "Enviando…" : "Submitting...") : submitError ? (es ? "Volver a intentar" : "Retry Request") : (es ? "Solicitar mi análisis gratuito" : "Request My Free Analysis")}
                 </Button>
-
                 <div className="flex items-start gap-2 pt-1">
-                    <ShieldCheck className="w-4 h-4 text-slate-400 flex-shrink-0" />
-                    <p className="text-[10px] text-slate-500 leading-tight">Your information is used to respond to your request.</p>
+                    <ShieldCheck aria-hidden="true" className="size-4 text-slate-600 shrink-0" />
+                    <p className="text-sm text-slate-700">{es ? "Usamos tus datos para responder a tu solicitud." : "Your information is used to respond to your request."}</p>
                 </div>
             </form>
         </div>

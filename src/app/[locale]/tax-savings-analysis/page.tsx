@@ -24,7 +24,7 @@ export default async function TaxSavingsAnalysisHub(props: { params: Promise<{ l
     {
         id: "contractors",
         title: isEs ? "Construcción y contratistas" : "Construction & Contractors",
-        description: isEs ? "Identifica entre $20,000 y $80,000 en deducciones no reclamadas relacionadas con costos por proyecto, equipos y optimización de una S-Corp." : "Identify $20k–$80k in unclaimed deductions specific to job costing, equipment, and S-Corp optimization.",
+        description: isEs ? "Revisa los costos por obra, la compra de equipo y los pagos a subcontratistas." : "Review job costs, equipment purchases and subcontractor payments.",
         icon: Hammer,
         href: "/tax-savings-analysis/contractors",
         color: "gold",
@@ -72,7 +72,7 @@ const features = [
             <main id="main-content" tabIndex={-1} className="flex-1">
                 {/* Hero Section */}
                 <section className="px-6 py-20 lg:py-32 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-10" />
+                    <div className="absolute inset-0 bg-[linear-gradient(white_1px,transparent_1px),linear-gradient(to_right,white_1px,transparent_1px)] bg-size-[48px_48px] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-10" />
                     <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gold-500/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2" />
                     
                     <div className="max-w-7xl mx-auto relative z-10">
@@ -88,7 +88,7 @@ const features = [
                                     <span className="text-gold-500 italic">{isEs ? "ahorro fiscal." : "Analyses."}</span>
                                 </h1>
                                 <p className="text-xl text-slate-400 mb-12 leading-relaxed font-light max-w-xl">
-                                    {isEs ? "La mayoría de los dueños de negocios pagan de más al IRS porque carecen de una estrategia segmentada. Selecciona tu industria para recibir un análisis profesional de las oportunidades fiscales que no has aprovechado." : "Most business owners are overpaying the IRS because they lack a segmented strategy. Select your industry to receive a professional analysis of your unclaimed tax opportunities."}
+                                    {isEs ? "Elige tu sector para solicitar un análisis gratuito de las deducciones y los créditos que podrían corresponder a tu negocio." : "Choose your industry to request a free review of the deductions and credits that may apply to your business."}
                                 </p>
                             </RevealOnScroll>
                         </div>

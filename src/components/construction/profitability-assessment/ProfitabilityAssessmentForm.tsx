@@ -1,5 +1,7 @@
 "use client";
 
+import { constructionLabel, constructionError } from "./constructionLabels";
+
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -195,6 +197,7 @@ function getTopLeakAreas(data: FormData): { label: string; icon: React.ElementTy
 
 export function ProfitabilityAssessmentForm() {
     const locale = useLocale();
+    const es = locale === "es";
     const submissionId = useRef(crypto.randomUUID());
     const [step, setStep] = useState(0);
     const [direction, setDirection] = useState(0);
@@ -316,7 +319,7 @@ export function ProfitabilityAssessmentForm() {
         if (result.success) {
             setFinalResults({ score, band, leaks, highIntent });
             setIsComplete(true);
-        } else setSubmitError(result.message);
+        } else setSubmitError(constructionError(locale, result.message));
         setIsSubmitting(false);
     };
 
@@ -342,10 +345,10 @@ export function ProfitabilityAssessmentForm() {
         <div className="max-w-4xl mx-auto">
             <div className="bg-white rounded-[2.5rem] shadow-[0_32px_80px_rgba(0,0,0,0.06)] border border-slate-100 overflow-hidden">
                 {/* Progress */}
-                <div className="bg-slate-50/50 border-b border-slate-100 px-8 py-6">
+                <div className="bg-slate-50/50 border-b border-slate-100 px-4 sm:px-8 py-6">
                     <div className="flex justify-between items-center mb-4">
-                        <span className="text-[10px] font-black text-brand-900/40 uppercase tracking-[0.3em]">
-                            Assessment: Step {step + 1}/{SECTIONS.length}
+                        <span className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.3em]">
+                            {es ? "Paso" : "Assessment: Step"} {step + 1}/{SECTIONS.length}
                         </span>
                         <div className="flex gap-1.5">
                             {SECTIONS.map((_, i) => (
@@ -360,13 +363,13 @@ export function ProfitabilityAssessmentForm() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <span className="text-sm font-bold text-brand-900 font-heading">{SECTIONS[step]?.title}</span>
+                        <span className="text-sm font-bold text-brand-900 font-heading">{constructionLabel(locale, SECTIONS[step].title)}</span>
                         <span className="text-slate-400 text-sm">—</span>
-                        <span className="text-slate-500 text-sm">{SECTIONS[step]?.description}</span>
+                        <span className="text-slate-500 text-sm">{es ? ["Describa su empresa y sus retos.", "Responda seis preguntas sobre sus operaciones.", "Ingrese sus datos para ver los resultados."][step] : SECTIONS[step].description}</span>
                     </div>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="p-8 lg:p-12">
+                <form onSubmit={handleSubmit(onSubmit)} className="p-4 sm:p-8 lg:p-12">
                     <AnimatePresence mode="wait" custom={direction}>
                         <motion.div
                             key={step}
@@ -382,8 +385,8 @@ export function ProfitabilityAssessmentForm() {
                                 <div className="space-y-6">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-2">
-                                            <label htmlFor="assessment-trade-type" className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
-                                                Trade Type
+                                            <label htmlFor="assessment-trade-type" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em]">
+                                                {es ? "Especialidad" : "Trade Type"}
                                             </label>
                                             <NativeSelect unstyled
                                                 id="assessment-trade-type"
@@ -393,20 +396,20 @@ export function ProfitabilityAssessmentForm() {
                                                 value={values.tradeType || ""}
                                                 className="bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-xl px-4 py-3 transition-all text-sm"
                                             >
-                                                <option value="">Select...</option>
+                                                <option value="">{es ? "Seleccione..." : "Select..."}</option>
                                                 {tradeTypes.map((t) => (
                                                     <option key={t} value={t}>
-                                                        {t}
+                                                        {constructionLabel(locale, t)}
                                                     </option>
                                                 ))}
                                             </NativeSelect>
                                             {errors.tradeType && (
-                                                <p id="assessment-trade-type-error" className="text-rose-500 text-[10px] font-bold">{errors.tradeType.message}</p>
+                                                <p id="assessment-trade-type-error" className="text-rose-700 text-xs font-bold">{es ? "Seleccione su especialidad." : errors.tradeType.message}</p>
                                             )}
                                         </div>
                                         <div className="space-y-2">
-                                            <label htmlFor="assessment-revenue-band" className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
-                                                Annual Revenue
+                                            <label htmlFor="assessment-revenue-band" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em]">
+                                                {es ? "Ingresos anuales" : "Annual Revenue"}
                                             </label>
                                             <NativeSelect unstyled
                                                 id="assessment-revenue-band"
@@ -416,23 +419,23 @@ export function ProfitabilityAssessmentForm() {
                                                 value={values.revenueBand || ""}
                                                 className="bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-xl px-4 py-3 transition-all text-sm"
                                             >
-                                                <option value="">Select...</option>
+                                                <option value="">{es ? "Seleccione..." : "Select..."}</option>
                                                 {revenueBands.map((r) => (
                                                     <option key={r} value={r}>
-                                                        {r}
+                                                        {constructionLabel(locale, r)}
                                                     </option>
                                                 ))}
                                             </NativeSelect>
                                             {errors.revenueBand && (
-                                                <p id="assessment-revenue-band-error" className="text-rose-500 text-[10px] font-bold">{errors.revenueBand.message}</p>
+                                                <p id="assessment-revenue-band-error" className="text-rose-700 text-xs font-bold">{es ? "Seleccione el rango de ingresos." : errors.revenueBand.message}</p>
                                             )}
                                         </div>
                                     </div>
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-2">
-                                            <label htmlFor="assessment-employee-count" className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
-                                                Number of Employees
+                                            <label htmlFor="assessment-employee-count" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em]">
+                                                {es ? "Número de empleados" : "Number of Employees"}
                                             </label>
                                             <NativeSelect unstyled
                                                 id="assessment-employee-count"
@@ -442,7 +445,7 @@ export function ProfitabilityAssessmentForm() {
                                                 value={values.employeeCount || ""}
                                                 className="bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-xl px-4 py-3 transition-all text-sm"
                                             >
-                                                <option value="">Select...</option>
+                                                <option value="">{es ? "Seleccione..." : "Select..."}</option>
                                                 {employeeCounts.map((e) => (
                                                     <option key={e} value={e}>
                                                         {e}
@@ -450,12 +453,12 @@ export function ProfitabilityAssessmentForm() {
                                                 ))}
                                             </NativeSelect>
                                             {errors.employeeCount && (
-                                                <p id="assessment-employee-count-error" className="text-rose-500 text-[10px] font-bold">{errors.employeeCount.message}</p>
+                                                <p id="assessment-employee-count-error" className="text-rose-700 text-xs font-bold">{es ? "Seleccione el número de empleados." : errors.employeeCount.message}</p>
                                             )}
                                         </div>
                                         <div className="space-y-2">
-                                            <label htmlFor="assessment-challenge" className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
-                                                Biggest Challenge
+                                            <label htmlFor="assessment-challenge" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em]">
+                                                {es ? "Principal reto" : "Biggest Challenge"}
                                             </label>
                                             <NativeSelect unstyled
                                                 id="assessment-challenge"
@@ -465,15 +468,15 @@ export function ProfitabilityAssessmentForm() {
                                                 value={values.biggestChallenge || ""}
                                                 className="bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-xl px-4 py-3 transition-all text-sm"
                                             >
-                                                <option value="">Select...</option>
+                                                <option value="">{es ? "Seleccione..." : "Select..."}</option>
                                                 {biggestChallenges.map((c) => (
                                                     <option key={c} value={c}>
-                                                        {c}
+                                                        {constructionLabel(locale, c)}
                                                     </option>
                                                 ))}
                                             </NativeSelect>
                                             {errors.biggestChallenge && (
-                                                <p id="assessment-challenge-error" className="text-rose-500 text-[10px] font-bold">{errors.biggestChallenge.message}</p>
+                                                <p id="assessment-challenge-error" className="text-rose-700 text-xs font-bold">{es ? "Seleccione su principal reto." : errors.biggestChallenge.message}</p>
                                             )}
                                         </div>
                                     </div>
@@ -486,13 +489,14 @@ export function ProfitabilityAssessmentForm() {
                                     {/* Question 1: Job Costing */}
                                     <div className="space-y-3">
                                         <label className="text-sm font-bold text-brand-900">
-                                            Do you know which jobs make or lose money?
+                                            {es ? "¿Sabe qué obras generan ganancias y cuáles generan pérdidas?" : "Do you know which jobs make or lose money?"}
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                             {["Yes", "Sometimes", "No"].map((opt) => (
                                                 <Button unstyled
                                                     key={opt}
                                                     type="button"
+                                                    aria-pressed={values.jobCostingKnowsProfit === opt}
                                                     onClick={() => setValue("jobCostingKnowsProfit", opt, { shouldValidate: true })}
                                                     className={cn(
                                                         "p-4 rounded-xl border-2 transition-all text-center text-sm font-bold",
@@ -501,7 +505,7 @@ export function ProfitabilityAssessmentForm() {
                                                             : "border-slate-100 bg-slate-50 hover:border-gold-200"
                                                     )}
                                                 >
-                                                    {opt}
+                                                    {constructionLabel(locale, opt)}
                                                 </Button>
                                             ))}
                                         </div>
@@ -510,13 +514,14 @@ export function ProfitabilityAssessmentForm() {
                                     {/* Question 2: Cash Flow Forecast */}
                                     <div className="space-y-3">
                                         <label className="text-sm font-bold text-brand-900">
-                                            Do you use 90-day cash flow forecasts?
+                                            {es ? "¿Proyecta su flujo de caja a 90 días?" : "Do you use 90-day cash flow forecasts?"}
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                             {["Yes", "Sometimes", "No"].map((opt) => (
                                                 <Button unstyled
                                                     key={opt}
                                                     type="button"
+                                                    aria-pressed={values.cashFlowForecast === opt}
                                                     onClick={() => setValue("cashFlowForecast", opt, { shouldValidate: true })}
                                                     className={cn(
                                                         "p-4 rounded-xl border-2 transition-all text-center text-sm font-bold",
@@ -525,7 +530,7 @@ export function ProfitabilityAssessmentForm() {
                                                             : "border-slate-100 bg-slate-50 hover:border-gold-200"
                                                     )}
                                                 >
-                                                    {opt}
+                                                    {constructionLabel(locale, opt)}
                                                 </Button>
                                             ))}
                                         </div>
@@ -534,13 +539,14 @@ export function ProfitabilityAssessmentForm() {
                                     {/* Question 3: Change Orders */}
                                     <div className="space-y-3">
                                         <label className="text-sm font-bold text-brand-900">
-                                            Are change orders captured and approved before work continues?
+                                            {es ? "¿Se registran y aprueban las órdenes de cambio antes de continuar la obra?" : "Are change orders captured and approved before work continues?"}
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                                             {["Yes", "Usually", "Sometimes", "No"].map((opt) => (
                                                 <Button unstyled
                                                     key={opt}
                                                     type="button"
+                                                    aria-pressed={values.operationalChangeOrders === opt}
                                                     onClick={() => setValue("operationalChangeOrders", opt, { shouldValidate: true })}
                                                     className={cn(
                                                         "p-4 rounded-xl border-2 transition-all text-center text-xs font-bold",
@@ -549,7 +555,7 @@ export function ProfitabilityAssessmentForm() {
                                                             : "border-slate-100 bg-slate-50 hover:border-gold-200"
                                                     )}
                                                 >
-                                                    {opt}
+                                                    {constructionLabel(locale, opt)}
                                                 </Button>
                                             ))}
                                         </div>
@@ -558,13 +564,14 @@ export function ProfitabilityAssessmentForm() {
                                     {/* Question 4: Estimating Data */}
                                     <div className="space-y-3">
                                         <label className="text-sm font-bold text-brand-900">
-                                            Do your estimates use current labor and production data?
+                                            {es ? "¿Usa datos actuales de mano de obra y producción para preparar sus presupuestos?" : "Do your estimates use current labor and production data?"}
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                                             {["Yes", "Somewhat", "Using old data", "Starting"].map((opt) => (
                                                 <Button unstyled
                                                     key={opt}
                                                     type="button"
+                                                    aria-pressed={values.estimatingCurrentData === opt}
                                                     onClick={() => setValue("estimatingCurrentData", opt, { shouldValidate: true })}
                                                     className={cn(
                                                         "p-4 rounded-xl border-2 transition-all text-center text-xs font-bold",
@@ -573,7 +580,7 @@ export function ProfitabilityAssessmentForm() {
                                                             : "border-slate-100 bg-slate-50 hover:border-gold-200"
                                                     )}
                                                 >
-                                                    {opt}
+                                                    {constructionLabel(locale, opt)}
                                                 </Button>
                                             ))}
                                         </div>
@@ -582,13 +589,14 @@ export function ProfitabilityAssessmentForm() {
                                     {/* Question 5: Payroll Stress */}
                                     <div className="space-y-3">
                                         <label className="text-sm font-bold text-brand-900">
-                                            Do you ever struggle with payroll despite being busy?
+                                            {es ? "¿Le cuesta cubrir la nómina incluso cuando tiene mucho trabajo?" : "Do you ever struggle with payroll despite being busy?"}
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {["Yes", "No"].map((opt) => (
                                                 <Button unstyled
                                                     key={opt}
                                                     type="button"
+                                                    aria-pressed={values.cashFlowPayrollStress === opt}
                                                     onClick={() => setValue("cashFlowPayrollStress", opt, { shouldValidate: true })}
                                                     className={cn(
                                                         "p-4 rounded-xl border-2 transition-all text-center text-sm font-bold",
@@ -597,7 +605,7 @@ export function ProfitabilityAssessmentForm() {
                                                             : "border-slate-100 bg-slate-50 hover:border-gold-200"
                                                     )}
                                                 >
-                                                    {opt}
+                                                    {constructionLabel(locale, opt)}
                                                 </Button>
                                             ))}
                                         </div>
@@ -606,13 +614,14 @@ export function ProfitabilityAssessmentForm() {
                                     {/* Question 6: Sub Accountability */}
                                     <div className="space-y-3">
                                         <label className="text-sm font-bold text-brand-900">
-                                            Are subs held accountable to schedule and scope?
+                                            {es ? "¿Exige a los subcontratistas que cumplan los plazos y el alcance acordados?" : "Are subs held accountable to schedule and scope?"}
                                         </label>
                                         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                                             {["Yes", "Usually", "Sometimes", "No"].map((opt) => (
                                                 <Button unstyled
                                                     key={opt}
                                                     type="button"
+                                                    aria-pressed={values.operationalSubAccountability === opt}
                                                     onClick={() => setValue("operationalSubAccountability", opt, { shouldValidate: true })}
                                                     className={cn(
                                                         "p-4 rounded-xl border-2 transition-all text-center text-xs font-bold",
@@ -621,7 +630,7 @@ export function ProfitabilityAssessmentForm() {
                                                             : "border-slate-100 bg-slate-50 hover:border-gold-200"
                                                     )}
                                                 >
-                                                    {opt}
+                                                    {constructionLabel(locale, opt)}
                                                 </Button>
                                             ))}
                                         </div>
@@ -633,38 +642,38 @@ export function ProfitabilityAssessmentForm() {
                             {step === 2 && (
                                 <div className="space-y-6">
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
-                                            Full Name
+                                        <label htmlFor="construction-fullName" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em]">
+                                            {es ? "Nombre completo" : "Full Name"}
                                         </label>
-                                        <Input unstyled
+                                        <Input unstyled id="construction-fullName"
                                             onChange={(e) => setValue("fullName", e.target.value, { shouldValidate: true })}
                                             value={values.fullName || ""}
                                             className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all text-sm"
                                             placeholder="Jane Doe"
                                         />
                                         {errors.fullName && (
-                                            <p className="text-rose-500 text-[10px] font-bold">{errors.fullName.message}</p>
+                                            <p className="text-rose-700 text-xs font-bold">{es ? "Escriba su nombre completo." : errors.fullName.message}</p>
                                         )}
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
-                                            Business Name
+                                        <label htmlFor="construction-businessName" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em]">
+                                            {es ? "Nombre de la empresa" : "Business Name"}
                                         </label>
-                                        <Input unstyled
+                                        <Input unstyled id="construction-businessName"
                                             onChange={(e) => setValue("businessName", e.target.value, { shouldValidate: true })}
                                             value={values.businessName || ""}
                                             className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all text-sm"
                                             placeholder="Smith Builders LLC"
                                         />
                                         {errors.businessName && (
-                                            <p className="text-rose-500 text-[10px] font-bold">{errors.businessName.message}</p>
+                                            <p className="text-rose-700 text-xs font-bold">{es ? "Escriba el nombre de la empresa." : errors.businessName.message}</p>
                                         )}
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
-                                            Business Email
+                                        <label htmlFor="construction-email" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em]">
+                                            {es ? "Correo de la empresa" : "Business Email"}
                                         </label>
-                                        <Input unstyled
+                                        <Input unstyled id="construction-email"
                                             onChange={(e) => setValue("email", e.target.value, { shouldValidate: true })}
                                             value={values.email || ""}
                                             type="email"
@@ -672,14 +681,14 @@ export function ProfitabilityAssessmentForm() {
                                             placeholder="jane@smithbuilders.com"
                                         />
                                         {errors.email && (
-                                            <p className="text-rose-500 text-[10px] font-bold">{errors.email.message}</p>
+                                            <p className="text-rose-700 text-xs font-bold">{es ? "Escriba un correo válido." : errors.email.message}</p>
                                         )}
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em]">
-                                            Phone
+                                        <label htmlFor="construction-phone" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em]">
+                                            {es ? "Teléfono" : "Phone"}
                                         </label>
-                                        <Input unstyled
+                                        <Input unstyled id="construction-phone"
                                             onChange={(e) => setValue("phone", e.target.value, { shouldValidate: true })}
                                             value={values.phone || ""}
                                             type="tel"
@@ -687,7 +696,7 @@ export function ProfitabilityAssessmentForm() {
                                             placeholder="(555) 123-4567"
                                         />
                                         {errors.phone && (
-                                            <p className="text-rose-500 text-[10px] font-bold">{errors.phone.message}</p>
+                                            <p className="text-rose-700 text-xs font-bold">{es ? "Escriba un teléfono de al menos 10 dígitos." : errors.phone.message}</p>
                                         )}
                                     </div>
                                 </div>
@@ -697,14 +706,14 @@ export function ProfitabilityAssessmentForm() {
 
                     {/* Controls */}
                     {submitError && <Alert variant="destructive" className="mt-6"><AlertDescription>{submitError}</AlertDescription></Alert>}
-                    <div className="flex justify-between items-center mt-12 pt-8 border-t border-slate-100">
+                    <div className="flex flex-wrap justify-between gap-4 items-center mt-12 pt-8 border-t border-slate-100">
                         {step > 0 ? (
                             <Button unstyled
                                 type="button"
                                 onClick={handleBack}
-                                className="flex items-center gap-2 text-slate-400 font-bold hover:text-brand-900 transition-colors uppercase tracking-[0.2em] text-[10px]"
+                                className="flex items-center gap-2 text-slate-600 font-bold hover:text-brand-900 transition-colors uppercase tracking-[0.2em] text-[10px]"
                             >
-                                <ArrowLeft className="w-4 h-4" /> Back
+                                <ArrowLeft className="w-4 h-4" /> {es ? "Atrás" : "Back"}
                             </Button>
                         ) : (
                             <div />
@@ -716,16 +725,16 @@ export function ProfitabilityAssessmentForm() {
                                 onClick={handleNext}
                                 className="bg-brand-900 text-white font-black px-8 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-lg shadow-brand-900/10 group"
                             >
-                                Continue <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                {es ? "Continuar" : "Continue"} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                             </Button>
                         ) : (
                             <Button unstyled
                                 type="submit"
                                 disabled={isSubmitting}
                                 aria-label={isSubmitting ? (locale === "es" ? "Enviando…" : "Submitting…") : undefined}
-                                className="bg-brand-900 text-white font-black px-10 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-xl shadow-brand-900/20 disabled:opacity-50"
+                                className="bg-brand-900 text-white font-black px-4 sm:px-10 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-xl shadow-brand-900/20 disabled:opacity-50"
                             >
-                                {isSubmitting ? <Spinner className="size-5" /> : submitError ? "Retry Submission" : "See My Results"}
+                                {isSubmitting ? <Spinner className="size-5" /> : submitError ? (es ? "Reintentar" : "Retry Submission") : (es ? "Ver resultados" : "See My Results")}
                             </Button>
                         )}
                     </div>
@@ -745,8 +754,19 @@ interface AssessmentResultsProps {
     firstName: string;
 }
 
-function AssessmentResults({ score, band, leaks, highIntent, firstName }: AssessmentResultsProps) {
-    const bookingUrl = BOOKING_ROUTE;
+const spanishLeakDetails: Record<string, string> = {
+    "Job Costing": "Lleve un registro de costos por obra para identificar qué proyectos generan ganancias y cuáles generan pérdidas.",
+    "Cash Flow Forecasting": "Proyecte los cobros y pagos de los próximos 90 días para anticipar faltantes de efectivo.",
+    "Estimating Accuracy": "Si el margen real suele quedar por debajo del previsto, revise los datos que usa para cotizar.",
+    "Change Order Control": "Registre y apruebe cada cambio antes de continuar para evitar trabajo sin facturar.",
+    "Subcontractor Control": "Compare el trabajo de los subcontratistas con los plazos y el alcance autorizados.",
+    "Cash Flow Pressure": "Compare las fechas de cobro con las de nómina para detectar problemas de liquidez.",
+};
+
+function AssessmentResults({ score, band, leaks, highIntent }: AssessmentResultsProps) {
+    const locale = useLocale();
+    const es = locale === "es";
+    const bookingUrl = es ? `/es${BOOKING_ROUTE}` : BOOKING_ROUTE;
 
     return (
         <motion.div
@@ -754,30 +774,30 @@ function AssessmentResults({ score, band, leaks, highIntent, firstName }: Assess
             animate={{ opacity: 1, y: 0 }}
             className="max-w-4xl mx-auto space-y-8"
         >
-            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-3xl overflow-hidden text-center p-12 lg:p-20">
+            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-3xl overflow-hidden text-center p-5 sm:p-12 lg:p-20">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-6">
-                    <CheckCircle2 size={14} className="text-gold-500" /> Assessment Complete
+                    <CheckCircle2 size={14} className="text-gold-500" /> {es ? "Evaluación completa" : "Assessment Complete"}
                 </div>
 
                 <div className="relative inline-block mb-8">
                     <div className={`text-8xl md:text-9xl font-black font-heading ${band.color} tracking-tighter`}>{score}</div>
                     <div className="absolute -top-4 -right-8 bg-brand-900 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest">
-                        Score / 100
+                        {es ? "Puntos" : "Score"} / 100
                     </div>
                 </div>
 
                 <div className="mb-6">
                     <span className={`text-2xl md:text-3xl font-bold uppercase tracking-tight font-heading ${band.color}`}>
-                        {band.label}
+                        {constructionLabel(locale, band.label)}
                     </span>
                 </div>
 
                 {highIntent && (
                     <div className="mb-8 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl text-left max-w-xl mx-auto">
-                        <p className="text-emerald-900 font-bold text-sm">High Priority — You qualify for a Strategy Call</p>
+                        <p className="text-emerald-900 font-bold text-sm">{es ? "Puede solicitar una llamada de asesoría" : "High Priority — You qualify for a Strategy Call"}</p>
                         <p className="text-emerald-700 text-xs mt-1">
-                            Based on your revenue and assessment answers, you are a strong fit for the Construction CFO Partnership.
-                            Book a call to discuss your specific situation.
+                            {es ? "Según sus respuestas, le podría convenir el programa de dirección financiera para constructoras." : "Based on your revenue and assessment answers, you are a strong fit for the Construction CFO Partnership."}
+                            {es ? "Reserve una llamada para revisar su situación." : "Book a call to discuss your specific situation."}
                         </p>
                     </div>
                 )}
@@ -785,17 +805,17 @@ function AssessmentResults({ score, band, leaks, highIntent, firstName }: Assess
                 <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
                     <Button unstyled type="submit"
                         onClick={() => window.open(bookingUrl, "_blank")}
-                        className="bg-brand-900 text-white font-black px-10 py-5 rounded-2xl flex items-center justify-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all text-sm uppercase tracking-widest shadow-2xl shadow-brand-900/20 group"
+                        className="bg-brand-900 text-white font-black px-4 sm:px-10 py-5 rounded-2xl flex items-center justify-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all text-sm uppercase tracking-widest shadow-2xl shadow-brand-900/20 group"
                     >
-                        Book Your Strategy Call <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                        {es ? "Reservar una llamada" : "Book Your Strategy Call"} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </Button>
                 </div>
             </div>
 
             {leaks.length > 0 && (
-                <div className="bg-brand-950 rounded-[2rem] p-10 text-white">
+                <div className="bg-brand-950 rounded-[2rem] p-5 sm:p-10 text-white">
                     <h3 className="text-lg font-bold font-heading uppercase tracking-widest text-gold-500 mb-8 flex items-center gap-3">
-                        <TrendingDown className="w-6 h-6" /> Your Top Profit Leaks
+                        <TrendingDown className="w-6 h-6" /> {es ? "Áreas prioritarias" : "Your Top Profit Leaks"}
                     </h3>
                     <div className="space-y-4">
                         {leaks.map((leak, i) => (
@@ -804,8 +824,8 @@ function AssessmentResults({ score, band, leaks, highIntent, firstName }: Assess
                                     <leak.icon size={20} />
                                 </div>
                                 <div>
-                                    <h4 className="font-bold text-white mb-1">{leak.label}</h4>
-                                    <p className="text-slate-400 text-sm leading-relaxed">{leak.description}</p>
+                                    <h4 className="font-bold text-white mb-1">{constructionLabel(locale, leak.label)}</h4>
+                                    <p className="text-slate-400 text-sm leading-relaxed">{es ? spanishLeakDetails[leak.label] : leak.description}</p>
                                 </div>
                             </div>
                         ))}
@@ -814,7 +834,7 @@ function AssessmentResults({ score, band, leaks, highIntent, firstName }: Assess
             )}
 
             <p className="text-center text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] py-8">
-                Union National Tax — Construction Strategy Division
+                {es ? "Union National Tax · Asesoría para constructoras" : "Union National Tax — Construction Strategy Division"}
             </p>
         </motion.div>
     );

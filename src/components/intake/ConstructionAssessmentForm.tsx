@@ -1,5 +1,7 @@
 "use client";
 
+import { constructionLabel, constructionError } from "../construction/profitability-assessment/constructionLabels";
+
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -43,6 +45,15 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
+const spanishPrompts = [
+    "¿Cuáles son los ingresos anuales de su empresa?",
+    "¿Lleva un registro de la rentabilidad de cada obra?",
+    "¿Con qué frecuencia revisa su flujo de caja?",
+    "¿Qué tan precisos son sus presupuestos de obra?",
+    "¿Con qué frecuencia revisa sus resultados financieros?",
+    "Ingrese sus datos de contacto para ver su puntuación.",
+];
+
 const STEPS = [
     { id: 'revenue', title: 'Revenue Band', description: 'What is your current annual volume?' },
     { id: 'jobCosting', title: 'Job Costing', description: 'Do you track profitability on a per-project basis?' },
@@ -60,6 +71,7 @@ export const ConstructionAssessmentForm = () => {
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [finalResults, setFinalResults] = useState<{ score: number; label: string; urgency: string; highIntent: boolean } | null>(null);
     const locale = useLocale();
+    const es = locale === "es";
 
     const {
         register,
@@ -185,7 +197,7 @@ export const ConstructionAssessmentForm = () => {
 
         const result = await submitGhlLead(payload);
         if (!result.success) {
-            setSubmitError(result.message);
+            setSubmitError(constructionError(locale, result.message));
             return;
         }
 
@@ -207,9 +219,9 @@ export const ConstructionAssessmentForm = () => {
         <div className="max-w-4xl mx-auto">
             <div className="bg-white rounded-[2.5rem] shadow-[0_32px_80px_rgba(0,0,0,0.06)] border border-slate-100 overflow-hidden">
                 {/* Progress Header */}
-                <div className="bg-slate-50/50 border-b border-slate-100 px-8 py-6">
+                <div className="bg-slate-50/50 border-b border-slate-100 px-4 sm:px-8 py-6">
                     <div className="flex justify-between items-center mb-4">
-                        <span className="text-[10px] font-black text-brand-900/40 uppercase tracking-[0.3em]">Assessment Progress: Step {step}/6</span>
+                        <span className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.3em]">{es ? "Paso" : "Assessment Progress: Step"} {step}/6</span>
                         <div className="flex gap-1.5">
                             {[1, 2, 3, 4, 5, 6].map(s => (
                                 <div 
@@ -224,7 +236,7 @@ export const ConstructionAssessmentForm = () => {
                     </div>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="p-8 lg:p-12">
+                <form onSubmit={handleSubmit(onSubmit)} className="p-4 sm:p-8 lg:p-12">
                     <AnimatePresence mode="wait" custom={direction}>
                         <motion.div
                             key={step}
@@ -238,10 +250,10 @@ export const ConstructionAssessmentForm = () => {
                         >
                             <div className="space-y-3">
                                 <h2 className="text-3xl font-bold text-brand-900 font-heading tracking-tight uppercase">
-                                    {STEPS[step - 1].title}
+                                    {constructionLabel(locale, STEPS[step - 1].title)}
                                 </h2>
                                 <p className="text-brand-900/60 text-lg font-light leading-relaxed">
-                                    {STEPS[step - 1].description}
+                                    {es ? spanishPrompts[step - 1] : STEPS[step - 1].description}
                                 </p>
                             </div>
 
@@ -263,7 +275,7 @@ export const ConstructionAssessmentForm = () => {
                                             )}
                                         >
                                             <div className="flex items-center justify-between">
-                                                <span className="font-black text-brand-900 uppercase tracking-widest text-sm">{range}</span>
+                                                <span className="font-black text-brand-900 uppercase tracking-widest text-sm">{constructionLabel(locale, range)}</span>
                                                 <TrendingUp className={cn("w-5 h-5", values.revenueRange === range ? "text-gold-600" : "text-slate-300")} />
                                             </div>
                                         </Button>
@@ -288,7 +300,7 @@ export const ConstructionAssessmentForm = () => {
                                                 values.jobCosting === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 hover:border-gold-200"
                                             )}
                                         >
-                                            <span className="font-bold text-sm">{opt.replace("&apos;", "'")}</span>
+                                            <span className="font-bold text-sm">{constructionLabel(locale, opt)}</span>
                                             <CheckCircle2 className={cn("w-6 h-6", values.jobCosting === opt ? "text-gold-500" : "text-slate-200")} />
                                         </Button>
                                     ))}
@@ -312,7 +324,7 @@ export const ConstructionAssessmentForm = () => {
                                                 values.cashFlow === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 hover:border-gold-200"
                                             )}
                                         >
-                                            <span className="font-bold text-sm">{opt}</span>
+                                            <span className="font-bold text-sm">{constructionLabel(locale, opt)}</span>
                                             <Calendar className={cn("w-6 h-6", values.cashFlow === opt ? "text-gold-500" : "text-slate-200")} />
                                         </Button>
                                     ))}
@@ -336,7 +348,7 @@ export const ConstructionAssessmentForm = () => {
                                                 values.estimating === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 hover:border-gold-200"
                                             )}
                                         >
-                                            <span className="font-bold text-sm">{opt}</span>
+                                            <span className="font-bold text-sm">{constructionLabel(locale, opt)}</span>
                                             <Target className={cn("w-6 h-6", values.estimating === opt ? "text-gold-500" : "text-slate-200")} />
                                         </Button>
                                     ))}
@@ -360,7 +372,7 @@ export const ConstructionAssessmentForm = () => {
                                                 values.reviews === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 hover:border-gold-200"
                                             )}
                                         >
-                                            <span className="font-bold text-sm">{opt}</span>
+                                            <span className="font-bold text-sm">{constructionLabel(locale, opt)}</span>
                                             <BarChart3 className={cn("w-6 h-6", values.reviews === opt ? "text-gold-500" : "text-slate-200")} />
                                         </Button>
                                     ))}
@@ -372,31 +384,31 @@ export const ConstructionAssessmentForm = () => {
                                 <div className="space-y-6">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-2">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">First Name</label>
-                                            <Input unstyled {...register("firstName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="e.g. John" />
-                                            {errors.firstName && <p className="text-rose-500 text-[10px] font-bold">{errors.firstName.message}</p>}
+                                            <label htmlFor="construction-firstName" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Nombre" : "First Name"}</label>
+                                            <Input unstyled id="construction-firstName" {...register("firstName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder={es ? "Ej. Juan" : "e.g. John"} />
+                                            {errors.firstName && <p className="text-rose-700 text-xs font-bold">{es ? "Escriba su nombre." : errors.firstName.message}</p>}
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Last Name</label>
-                                            <Input unstyled {...register("lastName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="e.g. Smith" />
-                                            {errors.lastName && <p className="text-rose-500 text-[10px] font-bold">{errors.lastName.message}</p>}
+                                            <label htmlFor="construction-lastName" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Apellido" : "Last Name"}</label>
+                                            <Input unstyled id="construction-lastName" {...register("lastName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder={es ? "Ej. García" : "e.g. Smith"} />
+                                            {errors.lastName && <p className="text-rose-700 text-xs font-bold">{es ? "Escriba su apellido." : errors.lastName.message}</p>}
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Business Email</label>
-                                        <Input unstyled {...register("email")} type="email" className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="john@construction.com" />
-                                        {errors.email && <p className="text-rose-500 text-[10px] font-bold">{errors.email.message}</p>}
+                                        <label htmlFor="construction-email" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Correo de la empresa" : "Business Email"}</label>
+                                        <Input unstyled id="construction-email" {...register("email")} type="email" className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="john@construction.com" />
+                                        {errors.email && <p className="text-rose-700 text-xs font-bold">{es ? "Escriba un correo válido." : errors.email.message}</p>}
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-2">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Direct Phone</label>
-                                            <Input unstyled {...register("phone")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="(555) 000-0000" />
-                                            {errors.phone && <p className="text-rose-500 text-[10px] font-bold">{errors.phone.message}</p>}
+                                            <label htmlFor="construction-phone" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Teléfono" : "Direct Phone"}</label>
+                                            <Input unstyled id="construction-phone" {...register("phone")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic" placeholder="(555) 000-0000" />
+                                            {errors.phone && <p className="text-rose-700 text-xs font-bold">{es ? "Escriba un teléfono de al menos 10 dígitos." : errors.phone.message}</p>}
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Company Name</label>
-                                            <Input unstyled {...register("companyName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic font-bold" placeholder="Smith Builders LLC" />
-                                            {errors.companyName && <p className="text-rose-500 text-[10px] font-bold">{errors.companyName.message}</p>}
+                                            <label htmlFor="construction-companyName" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Nombre de la empresa" : "Company Name"}</label>
+                                            <Input unstyled id="construction-companyName" {...register("companyName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-xl px-4 py-3 transition-all italic font-bold" placeholder="Smith Builders LLC" />
+                                            {errors.companyName && <p className="text-rose-700 text-xs font-bold">{es ? "Escriba el nombre de la empresa." : errors.companyName.message}</p>}
                                         </div>
                                     </div>
                                 </div>
@@ -407,18 +419,18 @@ export const ConstructionAssessmentForm = () => {
                     {submitError && <Alert variant="destructive" className="mt-8"><AlertDescription>{submitError}</AlertDescription></Alert>}
 
                     {/* Controls */}
-                    <div className="flex justify-between items-center mt-12 pt-8 border-t border-slate-100">
+                    <div className="flex flex-wrap justify-between gap-4 items-center mt-12 pt-8 border-t border-slate-100">
                         {step > 1 ? (
                             <Button unstyled
                                 type="button" 
                                 onClick={handleBack}
-                                className="flex items-center gap-2 text-slate-400 font-bold hover:text-brand-900 transition-colors uppercase tracking-[0.2em] text-[10px]"
+                                className="flex items-center gap-2 text-slate-600 font-bold hover:text-brand-900 transition-colors uppercase tracking-[0.2em] text-[10px]"
                             >
-                                <ArrowLeft className="w-4 h-4" /> Back
+                                <ArrowLeft className="w-4 h-4" /> {es ? "Atrás" : "Back"}
                             </Button>
                         ) : (
-                            <div className="text-slate-300 uppercase tracking-[0.2em] text-[10px] font-bold italic flex items-center gap-2">
-                                <Briefcase size={14} /> Construction Specialization
+                            <div className="text-slate-600 uppercase tracking-[0.2em] text-[10px] font-bold italic flex items-center gap-2">
+                                <Briefcase size={14} /> {es ? "Construcción" : "Construction Specialization"}
                             </div>
                         )}
 
@@ -428,16 +440,16 @@ export const ConstructionAssessmentForm = () => {
                                 onClick={handleNext}
                                 className="bg-brand-900 text-white font-black px-8 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-lg shadow-brand-900/10 group"
                             >
-                                Continue <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                {es ? "Continuar" : "Continue"} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                             </Button>
                         ) : (
                             <Button unstyled
                                 type="submit"
                                 disabled={isSubmitting}
                                 aria-label={isSubmitting ? (locale === "es" ? "Enviando…" : "Submitting…") : undefined}
-                                className="bg-brand-900 text-white font-black px-10 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-xl shadow-brand-900/20 disabled:opacity-50 motion-safe:enabled:animate-pulse"
+                                className="bg-brand-900 text-white font-black px-4 sm:px-10 py-4 rounded-xl flex items-center gap-3 hover:bg-gold-500 hover:text-brand-900 transition-all text-xs uppercase tracking-widest shadow-xl shadow-brand-900/20 disabled:opacity-50 motion-safe:enabled:animate-pulse"
                             >
-                                {isSubmitting ? <Spinner className="size-5" /> : submitError ? "Retry Submission" : "Unlock Blueprint"}
+                                {isSubmitting ? <Spinner className="size-5" /> : submitError ? (es ? "Reintentar" : "Retry Submission") : (es ? "Ver resultados" : "Unlock Blueprint")}
                             </Button>
                         )}
                     </div>
@@ -445,12 +457,12 @@ export const ConstructionAssessmentForm = () => {
             </div>
 
             {/* Verification Footer */}
-            <div className="mt-12 flex justify-center items-center gap-8 opacity-40">
+            <div className="mt-12 flex justify-center items-center gap-4 flex-wrap">
                 <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500">
-                    <ShieldCheck size={16} className="text-gold-600" /> Secure Encryption
+                    <ShieldCheck size={16} className="text-gold-600" /> {es ? "Transmisión cifrada" : "Secure Encryption"}
                 </div>
                 <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500">
-                    <Zap size={16} className="text-gold-600" /> Instant Analysis
+                    <Zap size={16} className="text-gold-600" /> {es ? "Análisis inmediato" : "Instant Analysis"}
                 </div>
             </div>
         </div>

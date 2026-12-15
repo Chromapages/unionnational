@@ -2,17 +2,13 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { VSL_PAGE_QUERY } from "@/sanity/lib/queries";
 import TaxResolutionClient from "./TaxResolutionClient";
 import type { Metadata } from "next";
-import { localizedAlternates } from "@/lib/seo/localizedAlternates";
+import { campaignMetadata } from "@/components/vsl/campaigns";
 
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
-    return {
-        title: "Tax Resolution Program | Union National Tax",
-        description: "Get help with IRS tax problems. We negotiate settlements, reduce penalties, and resolve tax debt.",
-        alternates: localizedAlternates(locale, "/vsl/tax-resolution"),
-    };
+    return campaignMetadata("tax-resolution", locale);
 }
 
 export default async function TaxResolutionPage(props: { params: Promise<{ locale: string }> }) {

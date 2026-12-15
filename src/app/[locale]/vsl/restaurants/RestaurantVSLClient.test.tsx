@@ -4,6 +4,7 @@ import en from "@/messages/en.json";
 import es from "@/messages/es.json";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { UnifiedVSLTemplate } from "@/components/vsl/UnifiedVSLTemplate";
+import { campaignMetadata } from "@/components/vsl/campaigns";
 import RestaurantVSLClient from "./RestaurantVSLClient";
 
 vi.mock("next/link", () => ({ default: (props: React.ComponentPropsWithoutRef<"a">) => <a {...props} /> }));
@@ -59,6 +60,21 @@ describe("legacy restaurant primary action", () => {
 });
 
 describe("shared VSL compatibility", () => {
+  it.each([
+    ["construction", "obra"],
+    ["restaurants", "restaurante"],
+    ["real-estate", "alquiler"],
+    ["tax-resolution", "aviso del IRS"],
+  ] as const)("localizes %s and keeps the mobile phone consistent", (industry, topic) => {
+    const { container } = render(<UnifiedVSLTemplate industry={industry} data={{}} />, "es");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(topic);
+    expect(screen.getByRole("link", { name: "Llame ahora" })).toHaveAttribute("href", "tel:+13854255410");
+    expect(container.querySelector("#cta")).toBeInTheDocument();
+    const metadata = campaignMetadata(industry, "es");
+    expect(metadata.title).not.toBe(campaignMetadata(industry, "en").title);
+    expect(metadata.alternates?.canonical).toBe(`https://unionnationaltax.com/es/vsl/${industry}`);
+  });
+
   const applicationUrl = "https://unionnationaltaxsolution.com/application-page";
 
   it.each(["en", "es"])("uses only the fixed application URL for %s generic actions", (locale) => {

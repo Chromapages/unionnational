@@ -1,242 +1,128 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { Building, ShieldCheck, Clock, Globe, Scale, Activity } from "lucide-react";
 import { IndustryExpertise } from "@/components/industries/IndustriesDesktopExperience";
-import { 
-    CheckCircle2,
-    Zap,
-    Scale,
-    Clock,
-    Building,
-    ShieldCheck,
-    Globe,
-    Wallet,
-    PieChart,
-    Activity,
-    Lock
-} from "lucide-react";
 import { IndustryHero } from "@/components/industries/IndustryHero";
 import { IndustryBento } from "@/components/industries/IndustryBento";
 import { ComparisonTable } from "@/components/industries/ComparisonTable";
 import { FinalBookingCTA } from "@/components/home/FinalBookingCTA";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
-import Image from "next/image";
+import { Link } from "@/i18n/navigation";
 
-const FAQ_ITEMS = [
-    {
-        question: "How does cost segregation work for my properties?",
-        answer: "Cost segregation allows you to accelerate depreciation on specific components of your property (like HVAC, flooring, or landscaping) over 5, 7, or 15 years instead of the standard 27.5 or 39 years. This creates massive immediate tax deductions that can offset your rental income or even other passive gains."
-    },
-    {
-        question: "What is the 'Real Estate Professional' status (REPS)?",
-        answer: "REPS allows you to treat rental losses as non-passive, meaning you can use them to offset your W-2 or active business income. This requires meeting strict IRS hour requirements (750+ hours and more than half of your professional time). We help you document and defend this status to maximize your tax shelter."
-    },
-    {
-        question: "Can you help with 1031 exchange strategy?",
-        answer: "Absolutely. A 1031 exchange is a powerful wealth-building tool, but it has strict timelines (45/180 days). We provide the strategic oversight to ensure your exchange is executed perfectly, deferring capital gains tax indefinitely while you scale your portfolio."
-    },
-    {
-        question: "Do you work with short-term rentals (AirBnB/VRBO)?",
-        answer: "Yes. Short-term rentals have a specific 'loophole' where they can sometimes be treated as non-passive even without REPS status if the average stay is 7 days or less. We specialize in optimizing these 'STR' strategies for high-earning professionals."
-    },
-    {
-        question: "How do you handle multi-state property portfolios?",
-        answer: "Investing across state lines creates complex 'Nexus' issues. We manage your multi-state filing requirements and ensure you aren't being double-taxed while maintaining compliance in every jurisdiction where you hold title."
-    },
-    {
-        question: "Is your fee deductible for my real estate business?",
-        answer: "Yes. Strategic tax and accounting services are a deductible business expense for your real estate holdings, effectively reducing the net cost of our partnership while we grow your net worth."
-    }
-];
+const icons = [Building, ShieldCheck, Clock, Globe, Scale, Activity];
 
-const REAL_ESTATE_CHALLENGES = [
-    {
-        title: "Trapped Equity",
-        description: "Most investors use standard 27.5-year depreciation, leaving hundreds of thousands in immediate tax benefits locked in the brick and mortar.",
-        icon: Lock,
-        size: "large" as const,
-        stat: "$240k+",
-        statLabel: "Avg. Year 1 Deduction Found",
-        image: "/images/real-estate-building.jpg"
-    },
-    {
-        title: "REPS Exposure",
-        description: "Improper documentation of Real Estate Professional Status is the #1 reason for IRS audits among high-net-worth investors.",
-        icon: ShieldCheck,
-        size: "medium" as const,
-        color: "red"
-    },
-    {
-        title: "Exchange Friction",
-        description: "Missing the 45-day identification window in a 1031 exchange can trigger massive immediate capital gains liabilities.",
-        icon: Clock,
-        size: "medium" as const
-    },
-    {
-        title: "Nexus Complexity",
-        description: "Owning property across state lines creates 'silent' filing requirements that trigger penalties if not managed proactively.",
-        icon: Globe,
-        size: "small" as const
-    },
-    {
-        title: "Entity Leakage",
-        description: "Poor LLC structuring often leads to double-taxation or unnecessary self-employment tax on rental operations.",
-        icon: Scale,
-        size: "small" as const
-    },
-    {
-        title: "Passive Activity Loss",
-        description: "Unused losses that sit on your balance sheet for years instead of offsetting your highest-taxed active income.",
-        icon: Activity,
-        size: "small" as const
-    }
-];
+interface IndustryCopy {
+    title: string;
+    description: string;
+    hero: { name: string; title: string; highlight: string; subtitle: string; topics: string[] };
+    topicsHeading: string;
+    topics: [string, string][];
+    documents: [string, string, string][];
+    questionsHeading: string;
+    questions: [string, string][];
+    related: string;
+}
 
-const REAL_ESTATE_COMPARISON = [
-    { feature: "Depreciation", generic: "Straight-line (27.5y)", architect: "Institutional Cost Segregation" },
-    { feature: "1031 Exchanges", generic: "Basic calculations", architect: "Strategic Deal Oversight", architectHighlight: true },
-    { feature: "Loss Treatment", generic: "Passive / Trapped", architect: "Active Shield (REPS/STR)" },
-    { feature: "Asset Protection", generic: "Single entity/none", architect: "Multi-Tiered LLC Guard" },
-    { feature: "Strategic Growth", generic: "Tax compliance only", architect: "Portfolio Acquisition Advisory" }
-];
+export function getIndustryCopy(locale: string): IndustryCopy {
+    if (locale === "es") return {
+        title: "Impuestos para inversionistas inmobiliarios | Union National Tax",
+        description: "Revise la depreciación de sus propiedades, las pérdidas de alquiler y los requisitos de un intercambio 1031 antes de comprar o vender.",
+        hero: {
+            name: "Bienes raíces",
+            title: "Planificación fiscal para",
+            highlight: "inversiones inmobiliarias",
+            subtitle: "Antes de comprar o vender una propiedad, revise cómo la depreciación, los ingresos de alquiler y el momento de la venta pueden afectar sus impuestos.",
+            topics: [
+                "Qué costos de compra y mejoras conviene documentar.",
+                "Cómo influye su participación en el tratamiento de las pérdidas.",
+                "Qué plazos debe considerar antes de un intercambio 1031.",
+            ],
+        },
+        topicsHeading: "Decisiones fiscales para cada propiedad",
+        topics: [
+            ["Depreciación", "Revisamos el valor del terreno, el edificio y las mejoras para identificar qué costos se pueden depreciar."],
+            ["Actividad inmobiliaria", "Evaluamos los registros de horas y tareas que respaldan su participación en cada actividad."],
+            ["Intercambios 1031", "Antes de la venta, revisamos si la propiedad cumple los requisitos y qué fechas afectan la operación."],
+            ["Varios estados", "Identificamos posibles obligaciones de declaración en los estados donde se ubican sus propiedades."],
+            ["Titularidad", "Revisamos cómo declara los ingresos y gastos de las propiedades que posee directamente o mediante una entidad."],
+            ["Pérdidas de alquiler", "Comprobamos qué límites pueden aplicar y qué pérdidas pendientes debe conservar en sus registros."],
+        ],
+        documents: [
+            ["Depreciación", "Costos de compra y mejoras", "Base fiscal y fechas de puesta en servicio"],
+            ["Intercambio 1031", "Fechas de cierre previstas", "Requisitos y plazos"],
+            ["Alquileres", "Ingresos, gastos y horas de trabajo", "Tratamiento de las pérdidas"],
+            ["Titularidad", "Lista de propietarios y entidades", "Declaraciones que podrían corresponder"],
+            ["Próxima compra", "Presupuesto y alquiler previsto", "Efecto en el flujo de efectivo"],
+        ],
+        questionsHeading: "Preguntas fiscales sobre inversiones inmobiliarias",
+        questions: [
+            ["¿Qué es la segregación de costos?", "Es un análisis que separa ciertos componentes de una propiedad para determinar si pueden depreciarse en menos tiempo que el edificio. Conviene evaluar el costo del estudio frente al posible beneficio."],
+            ["¿Qué implica ser profesional de bienes raíces para el IRS?", "Se aplican requisitos de tiempo y de participación. También hay que evaluar la participación material en la actividad de alquiler antes de determinar cómo tratar una pérdida."],
+            ["¿Cuándo debo planificar un intercambio 1031?", "Antes de cerrar la venta. Un intercambio que cumpla los requisitos puede diferir el impuesto sobre la ganancia. Existen plazos estrictos para identificar y adquirir la propiedad de reemplazo."],
+            ["¿Cómo se tratan los alquileres de corta estancia?", "La duración media de las estancias, los servicios ofrecidos y su participación pueden cambiar el tratamiento fiscal. Lleve un registro de reservas y tareas."],
+            ["¿Tengo que declarar en cada estado donde tengo propiedades?", "Depende de las normas estatales, sus ingresos y su residencia. Revisamos las declaraciones y los posibles créditos por impuestos pagados en otros estados."],
+            ["¿Puedo deducir los honorarios de asesoría fiscal?", "El tratamiento depende del servicio y de su relación con la actividad de alquiler. Separe los servicios personales de los relacionados con sus propiedades."],
+        ],
+        related: "Conozca nuestros servicios de planificación fiscal",
+    };
+    return {
+        title: "Tax Planning for Real Estate Investors | Union National Tax",
+        description: "Review property depreciation, rental losses and 1031 exchange requirements with Union National Tax before buying or selling investment real estate.",
+        hero: {
+            name: "Real estate",
+            title: "Tax planning for",
+            highlight: "real estate investors",
+            subtitle: "Before buying or selling a property, see how depreciation, rental income and the timing of a sale could affect your taxes.",
+            topics: [
+                "Which purchase and improvement costs to document.",
+                "How your involvement affects the treatment of rental losses.",
+                "Which deadlines matter before a 1031 exchange.",
+            ],
+        },
+        topicsHeading: "Tax decisions for each property",
+        topics: [
+            ["Depreciation", "We review land, building and improvement costs to identify which costs can be depreciated."],
+            ["Real estate activities", "We examine time and activity records that document your involvement in each property."],
+            ["1031 exchanges", "Before closing, we review property eligibility and the deadlines that could affect your sale."],
+            ["Multiple states", "We identify potential filing requirements in the states where your properties are located."],
+            ["Ownership", "We review how you report income and expenses for properties held directly or through an entity."],
+            ["Rental losses", "We check which limits may apply and which suspended losses to track for future years."],
+        ],
+        documents: [
+            ["Depreciation", "Purchase and improvement costs", "Tax basis and dates placed in service"],
+            ["1031 exchange", "Planned closing dates", "Eligibility and deadlines"],
+            ["Rentals", "Income, expenses and hours worked", "Treatment of rental losses"],
+            ["Ownership", "List of owners and entities", "Potential filing requirements"],
+            ["Next purchase", "Budget and expected rent", "Cash flow impact"],
+        ],
+        questionsHeading: "Real estate investor tax questions",
+        questions: [
+            ["What is cost segregation?", "A study separates certain property components to determine whether they can be depreciated over a shorter period than the building. Weigh the cost of the study against the potential benefit."],
+            ["What does real estate professional status mean for tax purposes?", "Time and participation tests apply. Material participation in the rental activity also matters when determining how to treat a loss."],
+            ["When should I plan a 1031 exchange?", "Before closing the sale. A qualifying exchange can defer tax on gains. Strict deadlines apply to identifying and acquiring replacement property."],
+            ["How are short-term rentals treated?", "Average stay length, services offered and your involvement can affect the tax treatment. Keep records of bookings and work performed."],
+            ["Must I file in every state where I own property?", "State rules, income and residency all matter. We review filing obligations and potential credits for taxes paid to other states."],
+            ["Can I deduct tax advisory fees?", "The treatment depends on the service and how it relates to your rental activity. Separate personal services from property-related fees."],
+        ],
+        related: "Explore our tax planning services",
+    };
+}
 
-export default function RealEstateIndustryClient() {
-    const t = useTranslations("Header");
+export default function RealEstateIndustryClient({ locale }: { locale: string }) {
+    const copy = getIndustryCopy(locale);
     return (
-        <div className="bg-white overflow-x-hidden">
-            {/* Industry hero */}
-            <IndustryHero 
-                breadcrumb={<Breadcrumbs variant="dark" items={[
-                    { label: t("industries"), href: "/industries" },
-                    { label: t("servicesDropdownQuickRealEstateTitle"), href: "/industries/real-estate" },
-                ]} />}
-                eyebrow="Wealth Architect"
-                eyebrowIcon={Building}
-                title="Real Estate is a"
-                highlight="Tax Shield."
-                subtitle="Most investors sit on millions in trapped tax benefits. We provide the elite strategy required to unlock your equity and scale your portfolio tax-free."
-                ctaText="Get Portfolio Audit"
-                ctaUrl="/intake"
-                stats={[
-                    { label: "Depreciation Speed", value: "3.5x", icon: Zap, subValue: "Front-loaded deductions" },
-                    { label: "Equity Retained", value: "$1.2M", icon: Wallet, subValue: "Across average portfolio" },
-                    { label: "Audit Defense", value: "100%", icon: ShieldCheck, subValue: "Verified REPS Status" }
-                ]}
-            />
-
-            {/* 3. The Challenges (Bento Grid) */}
+        <div className="bg-white">
+            <IndustryHero industry="real-estate" locale={locale} {...copy.hero} />
             <IndustryExpertise industryId="real-estate" />
-
-            <IndustryBento 
-                eyebrow="The Investor's Tax Gap"
-                title="Why most portfolios"
-                highlight="bleed equity."
-                subtitle="If your CPA is only doing standard preparation, they aren't a partner—they're a bookkeeper. You need architectural tax leadership."
-                items={REAL_ESTATE_CHALLENGES}
-            />
-
-            {/* 4. Comparison (Fintech Style) */}
-            <ComparisonTable 
-                title="Architectural Strategy vs. Compliance."
-                subtitle="We don't just file returns. We engineer the tax infrastructure required for large-scale property acquisition."
-                rows={REAL_ESTATE_COMPARISON}
-            />
-
-            {/* 5. Deep Dive Section (Modern Layout) */}
-            <section className="py-32 px-6 lg:px-8 bg-brand-950 text-white relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-full bg-[url('/images/pattern-grid.svg')] bg-repeat opacity-[0.02] pointer-events-none" />
-                
-                <div className="max-w-7xl mx-auto">
-                    <div className="grid lg:grid-cols-2 gap-24 items-center">
-                        <RevealOnScroll>
-                            <div className="space-y-10">
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-400/20 text-gold-400 text-[10px] font-bold uppercase tracking-widest">
-                                    Strategic Advantage
-                                </div>
-                                <h2 className="text-4xl md:text-7xl font-bold font-heading tracking-tighter leading-[0.95]">
-                                    Equity <br />
-                                    <span className="text-gold-500 italic">Retention.</span>
-                                </h2>
-                                <p className="text-xl text-slate-300 font-light leading-relaxed">
-                                    In real estate, tax is your largest expense. By eliminating it through strategic depreciation and deferral, you effectively double your available acquisition capital.
-                                </p>
-                                
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-8">
-                                    {[
-                                        { title: "Cost Segregation", text: "Drastically increase cash flow in year 1 through accelerated depreciation schedules." },
-                                        { title: "Tax-Free Scaling", text: "Utilize 1031 exchanges to trade up portfolios without capital gains erosion." },
-                                        { title: "Status Defense", text: "Expert guidance on qualifying and defending Real Estate Professional Status (REPS)." },
-                                        { title: "Portfolio Shield", text: "Multi-entity structuring to separate liability while maintaining consolidated tax flow." }
-                                    ].map((benefit, i) => (
-                                        <div key={i} className="space-y-4 group">
-                                            <div className="flex items-center gap-3 text-gold-500 group-hover:text-white transition-colors">
-                                                <CheckCircle2 size={18} />
-                                                <span className="font-bold uppercase tracking-widest text-[10px]">{benefit.title}</span>
-                                            </div>
-                                            <p className="text-slate-400 text-sm leading-relaxed font-light">{benefit.text}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </RevealOnScroll>
-
-                        <div className="relative">
-                            <RevealOnScroll delay={300}>
-                                <div className="relative rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl group">
-                                    <Image 
-                                        src="/images/real-estate-cfo.jpg" 
-                                        alt="Portfolio Review"
-                                        width={800}
-                                        height={1000}
-                                        className="w-full aspect-[4/5] object-cover transition-transform duration-1000 group-hover:scale-105"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-brand-950 via-transparent to-transparent opacity-60" />
-                                    
-                                    <div className="absolute bottom-10 left-10 right-10 p-8 bg-brand-900/80 backdrop-blur-xl rounded-3xl border border-white/10">
-                                        <div className="flex items-center gap-4 mb-4">
-                                            <div className="w-12 h-12 rounded-xl bg-gold-500 flex items-center justify-center text-brand-950">
-                                                <PieChart size={24} />
-                                            </div>
-                                            <div>
-                                                <div className="text-white font-bold font-heading">Portfolio Efficiency</div>
-                                                <div className="text-gold-500 text-xs font-bold uppercase tracking-widest">Live Integration</div>
-                                            </div>
-                                        </div>
-                                        <div className="space-y-3">
-                                            <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                                                <div className="h-full w-[88%] bg-gold-500" />
-                                            </div>
-                                            <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                                <span>Optimization Level</span>
-                                                <span className="text-white">88%</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </RevealOnScroll>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* 6. FAQ Section */}
-            <section className="py-24 px-6 lg:px-8 bg-slate-50">
-                <div className="max-w-4xl mx-auto">
-                    <RevealOnScroll className="text-center mb-16">
-                        <h2 className="text-4xl md:text-5xl font-bold font-heading text-brand-950 tracking-tighter mb-4">
-                            Strategic FAQs
-                        </h2>
-                        <p className="text-slate-500 font-light">
-                            Common questions from elite real estate investors.
-                        </p>
-                    </RevealOnScroll>
-                    <FAQAccordion items={FAQ_ITEMS} />
-                </div>
-            </section>
-
-            {/* 7. Final CTA */}
+            <IndustryBento title={copy.topicsHeading} items={copy.topics.map(([title, description], index) => ({
+                title, description, icon: icons[index],
+            }))} />
+            <ComparisonTable locale={locale} rows={copy.documents} />
+            <div className="bg-brand-950 px-5 py-8 text-center">
+                <Link href="/tax-planning" className="inline-flex min-h-12 items-center font-bold text-gold-400 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                    {copy.related}
+                </Link>
+            </div>
+            <FAQAccordion className="bg-slate-50" title={copy.questionsHeading}
+                items={copy.questions.map(([question, answer]) => ({ question, answer }))} />
             <div className="homepage-rhythm"><FinalBookingCTA id="service-next-step" placement="real_estate_final_cta" /></div>
         </div>
     );

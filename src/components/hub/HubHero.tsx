@@ -1,9 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
-import { ArrowRight, BookOpen, Building2, Search } from "lucide-react";
+import { ArrowRight, BookOpen, Building2 } from "lucide-react";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { urlFor } from "@/sanity/lib/image";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ interface Playbook {
     title: string;
     description?: string;
     coverImage?: {
-        asset: any;
+        asset: { _ref: string; _type: "reference" } | { url: string };
         alt?: string;
     };
     isFeatured?: boolean;
@@ -29,7 +29,7 @@ interface Industry {
     title: string;
     description?: string;
     heroImage?: {
-        asset: any;
+        asset: { _ref: string; _type: "reference" } | { url: string };
         alt?: string;
     };
     painPoints?: string[];
@@ -40,6 +40,8 @@ interface HubHeroProps {
     subtitle: string;
     featuredPlaybooks?: Playbook[];
     industryVerticals?: Industry[];
+    children?: React.ReactNode;
+    industryIndex?: boolean;
 }
 
 interface PlaybookCardProps {
@@ -48,6 +50,7 @@ interface PlaybookCardProps {
 }
 
 function PlaybookCard({ playbook, className }: PlaybookCardProps) {
+    const spanish = useLocale() === "es";
     return (
         <Link
             href={playbook.slug === "s-corp-playbook" ? "/hub/s-corp-playbook" : `/hub/playbooks/${encodeURIComponent(playbook.slug)}`}
@@ -62,6 +65,7 @@ function PlaybookCard({ playbook, className }: PlaybookCardProps) {
                         src={urlFor(playbook.coverImage).url()}
                         alt={playbook.coverImage.alt || playbook.title}
                         fill
+                        sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/40 to-transparent" />
@@ -73,7 +77,7 @@ function PlaybookCard({ playbook, className }: PlaybookCardProps) {
                 {playbook.isFeatured && (
                     <Badge variant="inverse" className="mb-3 px-2.5 py-1 font-bold uppercase tracking-wider text-gold-300">
                         <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold-400" />
-                        Featured
+                        {spanish ? "Destacado" : "Featured"}
                     </Badge>
                 )}
                 <h3 className="font-heading text-xl font-bold text-white transition-colors duration-300 group-hover:text-gold-200">
@@ -86,7 +90,7 @@ function PlaybookCard({ playbook, className }: PlaybookCardProps) {
                 )}
                 {playbook.chapterCount !== undefined && (
                     <p className="mt-auto pt-4 text-xs uppercase tracking-[0.15em] text-white/50">
-                        {playbook.chapterCount} Chapters
+                        {playbook.chapterCount} {spanish ? (playbook.chapterCount === 1 ? "capítulo" : "capítulos") : (playbook.chapterCount === 1 ? "chapter" : "chapters")}
                     </p>
                 )}
             </div>
@@ -116,6 +120,7 @@ function IndustryCard({ industry, className }: IndustryCardProps) {
                             src={urlFor(industry.heroImage).url()}
                             alt={industry.heroImage.alt || industry.title}
                             fill
+                            sizes="(min-width: 1024px) 300px, (min-width: 768px) 50vw, 100vw"
                             className="object-cover transition-transform duration-700 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-brand-950 to-transparent" />
@@ -149,9 +154,10 @@ function IndustryCard({ industry, className }: IndustryCardProps) {
     );
 }
 
-export function HubHero({ title, subtitle, featuredPlaybooks = [], industryVerticals = [] }: HubHeroProps) {
+export function HubHero({ title, subtitle, featuredPlaybooks = [], industryVerticals = [], children, industryIndex = false }: HubHeroProps) {
     const t = useTranslations("Hub");
-    const hasPlaybooks = featuredPlaybooks.length > 0;
+    const spanish = useLocale() === "es";
+    const hasPlaybooks = featuredPlaybooks.some(book => book.slug === "s-corp-playbook");
 
     return (
         <section className="relative overflow-hidden bg-forest-gradient pt-32 pb-20 text-white">
@@ -162,53 +168,46 @@ export function HubHero({ title, subtitle, featuredPlaybooks = [], industryVerti
             </div>
 
             <div className="relative z-10 mx-auto max-w-7xl px-6">
-                <RevealOnScroll>
-                    <div className="space-y-6">
-                        <Badge variant="inverse" className="px-3 py-1 font-sans font-bold uppercase tracking-wider text-gold-100">
-                            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold-400" />
-                            {t("badge")}
-                        </Badge>
-                        <h1 className="text-4xl font-bold tracking-tighter text-white md:text-5xl lg:text-6xl font-heading leading-[0.9]">
-                            {title}
-                        </h1>
-                        <p className="max-w-xl text-lg text-white/70 font-sans leading-relaxed">
-                            {subtitle}
-                        </p>
-                        <div className="flex flex-wrap gap-4 pt-2">
-                            {hasPlaybooks ? (
-                                <Button asChild unstyled><Link
-                                    href="/hub/s-corp-playbook"
-                                    className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-sm font-semibold text-brand-950 transition-all hover:bg-gold-400"
-                                >
-                                    <BookOpen className="h-4 w-4" />
-                                    {t("browsePlaybooks")}
-                                </Link></Button>
-                            ) : (
-                                <Button asChild unstyled><Link href="/health-check" className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-sm font-semibold text-brand-950 transition-all hover:bg-gold-400">{t("financialHealthCheck")}</Link></Button>
-                            )}
+                <div className="space-y-6">
+                    <Badge variant="inverse" className="px-3 py-1 font-sans font-bold uppercase tracking-wider text-gold-100">
+                        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold-400" />
+                        {t("badge")}
+                    </Badge>
+                    <h1 className="text-4xl font-bold tracking-tighter text-white md:text-5xl lg:text-6xl font-heading leading-[1.1]">
+                        {title}
+                    </h1>
+                    <p className="max-w-xl text-lg text-white/70 font-sans leading-relaxed">
+                        {subtitle}
+                    </p>
+                    <div className="flex flex-wrap gap-4 pt-2">
+                        {hasPlaybooks ? (
                             <Button asChild unstyled><Link
-                                href="/hub/industries"
-                                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10"
+                                href="/hub/s-corp-playbook"
+                                className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-sm font-semibold text-brand-950 transition-all hover:bg-gold-400"
                             >
-                                <Building2 className="h-4 w-4" />
-                                {t("industryGuides")}
+                                <BookOpen className="h-4 w-4" />
+                                {t("browsePlaybooks")}
                             </Link></Button>
-                        </div>
+                        ) : (
+                            <Button asChild unstyled><Link href="/resources" className="inline-flex items-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-sm font-semibold text-brand-950 transition-all hover:bg-gold-400">{spanish ? "Ver recursos" : "Browse resources"}</Link></Button>
+                        )}
+                        <Button asChild unstyled><Link
+                            href={industryIndex ? "/industries" : "/hub/industries"}
+                            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10"
+                        >
+                            <Building2 className="h-4 w-4" />
+                            {industryIndex ? (spanish ? "Servicios por sector" : "Industry services") : t("industryGuides")}
+                        </Link></Button>
                     </div>
-                </RevealOnScroll>
+                </div>
+                {children}
 
                 {featuredPlaybooks.length > 0 && (
                     <RevealOnScroll>
                         <div className="mt-16">
                             <div className="mb-6 flex items-center justify-between">
-                                <h2 className="text-2xl font-bold text-white font-heading tracking-tighter leading-[1.1]">Featured Playbooks</h2>
-                                <Link
-                                    href="/hub/s-corp-playbook"
-                                    className="flex items-center gap-1 text-sm font-medium text-gold-200 hover:underline"
-                                >
-                                    View All
-                                    <ArrowRight className="h-4 w-4" />
-                                </Link>
+                                <h2 className="text-2xl font-bold text-white font-heading tracking-tighter leading-[1.1]">{spanish ? "Guías destacadas" : "Featured playbooks"}</h2>
+
                             </div>
                             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                                 {featuredPlaybooks.map((playbook) => (
@@ -224,13 +223,13 @@ export function HubHero({ title, subtitle, featuredPlaybooks = [], industryVerti
                         <div className="mt-16">
                             <div className="mb-6 flex items-center justify-between">
                                 <h2 className="text-2xl font-bold text-white font-heading tracking-tighter leading-[1.1]">{t("industryGuides")}</h2>
-                                <Link
+                                {!industryIndex && <Link
                                     href="/hub/industries"
                                     className="flex items-center gap-1 text-sm font-medium text-gold-200 hover:underline"
                                 >
-                                    View All
+                                    {spanish ? "Ver todas" : "View all"}
                                     <ArrowRight className="h-4 w-4" />
-                                </Link>
+                                </Link>}
                             </div>
                             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                                 {industryVerticals.map((industry) => (

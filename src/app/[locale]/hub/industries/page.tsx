@@ -1,5 +1,6 @@
 import { INDUSTRY_VERTICALS_QUERY } from "@/sanity/lib/queries";
 import { sanityFetch } from "@/sanity/lib/live";
+import { GuideDirectory } from "@/components/hub/GuideDirectory";
 import { HubHero } from "@/components/hub/HubHero";
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
@@ -9,11 +10,18 @@ import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 
 export const revalidate = 60;
 
+function guideCopy(locale: string) {
+    return locale === "es"
+        ? { title: "Planificación fiscal por sector", description: "Explore servicios fiscales y financieros para constructoras, restaurantes, inversionistas inmobiliarios y tiendas en línea." }
+        : { title: "Tax planning by industry", description: "Explore tax planning and financial services for construction companies, restaurants, real estate investors and online businesses." };
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
+    const { title, description } = guideCopy(locale);
     return {
-        title: "Industry Guides | Authority Hub",
-        description: "Industry-specific tax strategies and playbooks for construction, real estate, e-commerce, and more.",
+        title: `${title} | Union National Tax`,
+        description,
         alternates: localizedAlternates(locale, "/hub/industries"),
     };
 }
@@ -26,17 +34,19 @@ export default async function IndustriesPage(props: { params: Promise<{ locale: 
         params: { locale },
     });
 
-    const featuredPlaybooks: any[] = [];
 
+    const { title, description } = guideCopy(locale);
     const body = (
         <main id="main-content" tabIndex={-1} className="bg-surface min-h-screen">
             <HeaderWrapper />
             <HubHero
-                title="Industry Guides"
-                subtitle="Tailored tax strategies and playbooks for your specific industry. Get the insights you need to maximize deductions and minimize liability."
-                featuredPlaybooks={featuredPlaybooks}
+                title={title}
+                subtitle={description}
+                industryIndex={true}
                 industryVerticals={industries || []}
-            />
+            >
+                <GuideDirectory locale={locale} />
+            </HubHero>
             <Footer />
         </main>
     );

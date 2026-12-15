@@ -102,16 +102,23 @@ describe("construction assessment journey", () => {
         let finish!: (result: { success: boolean; message: string }) => void;
         mocks.submit.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
         render(<ConstructionAssessmentForm />);
-        await answer(["$500K-$1M", ...construction[0]]);
-        fillContact("construction");
-        await userEvent.click(screen.getByRole("button", { name: "Unlock Blueprint" }));
+        for (const value of ["$500K-$1M", "No, no llevamos un registro por obra", "Nunca, solo consultamos el saldo bancario", "Nos guiamos por la intuición", "Solo al declarar impuestos o nunca"]) {
+            await userEvent.click(await screen.findByRole("button", { name: value }));
+        }
+        await screen.findByRole("heading", { name: "Sus resultados" });
+        for (const [name, value] of [
+            ["Nombre", "Synthetic"], ["Apellido", "Client"], ["Correo de la empresa", "fixture@example.test"],
+            ["Teléfono", "5551234567"], ["Nombre de la empresa", "Fixture Business"],
+        ]) fireEvent.change(screen.getByLabelText(name), { target: { value } });
+        await userEvent.click(screen.getByRole("button", { name: "Ver resultados" }));
         expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled();
-        expect(screen.queryByText("Assessment Finalized")).not.toBeInTheDocument();
+        expect(screen.queryByText("Evaluación completa")).not.toBeInTheDocument();
         await act(async () => finish({ success: false, message: "Temporary delivery failure" }));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Temporary delivery failure");
-        expect(screen.getByPlaceholderText("john@construction.com")).toHaveValue("fixture@example.test");
-        await userEvent.click(screen.getByRole("button", { name: "Retry Submission" }));
-        await screen.findByText("Assessment Finalized");
+        expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo enviar la evaluación.");
+        expect(screen.getByLabelText("Correo de la empresa")).toHaveValue("fixture@example.test");
+        await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+        await screen.findByText("Evaluación completa");
+        expect(mocks.submit.mock.calls[1][0].answers.job_costing).toBe("No, we don&apos;t track job-by-job");
         expect(mocks.submit).toHaveBeenCalledTimes(2);
         expect(mocks.submit.mock.calls[1][0].meta.submission_id).toBe(mocks.submit.mock.calls[0][0].meta.submission_id);
         expect(mocks.submit.mock.calls[1][0].meta.locale).toBe("es");

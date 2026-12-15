@@ -1,18 +1,21 @@
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
-import EcommerceIndustryClient from "./EcommerceIndustryClient";
+import EcommerceIndustryClient, { getIndustryCopy } from "./EcommerceIndustryClient";
 import { Metadata } from "next";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await props.params;
     const baseUrl = "https://unionnationaltax.com";
+    const { title, description } = getIndustryCopy(locale);
     return {
-        title: "E-commerce Growth CFO | Union National Tax",
-        description: "Specialized tax strategy and financial leadership for high-growth e-commerce brands. Manage sales tax nexus and inventory valuation with certainty.",
+        title,
+        description,
         openGraph: {
-            images: [`${baseUrl}/images/og-ecommerce.png`],
+            title, description,
+            url: `${baseUrl}/${locale}/industries/e-commerce`,
+            images: [`${baseUrl}/images/industries/ecommerce.png`],
         },
         alternates: localizedAlternates(locale, "/industries/e-commerce"),
     };
@@ -24,7 +27,7 @@ export default async function EcommerceIndustryPage(props: { params: Promise<{ l
         <div className="min-h-screen bg-surface flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white overflow-x-hidden">
             <HeaderWrapper />
             <main id="main-content" tabIndex={-1}>
-                <EcommerceIndustryClient />
+                <EcommerceIndustryClient locale={locale} />
             </main>
             <Footer />
         </div>

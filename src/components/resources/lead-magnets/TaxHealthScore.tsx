@@ -4,7 +4,7 @@ import { fetchPublicLead } from "@/lib/analytics/meta-public-lead";
 import { useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
-import { Activity, Check, Mail, ArrowRight, ArrowLeft, Send, Download, TrendingUp, AlertTriangle, Building, DollarSign, FileText, Calendar } from "lucide-react";
+import { Check, Mail, ArrowRight, ArrowLeft, Send, TrendingUp, Building, DollarSign, FileText, Calendar } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
@@ -16,26 +16,26 @@ interface Answer {
     score: number;
 }
 
-const QUESTIONS = [
+const getQuestions = (es: boolean) => [
     {
         id: 1,
-        question: "What&apos;s your annual business revenue?",
+        question: es ? "¿Cuáles son los ingresos anuales de su negocio?" : "What's your annual business revenue?",
         options: [
-            { label: "Under $50,000", value: "under50k", score: 1 },
+            { label: es ? "Menos de $50,000" : "Under $50,000", value: "under50k", score: 1 },
             { label: "$50,000 - $150,000", value: "50k-150k", score: 2 },
             { label: "$150,000 - $500,000", value: "150k-500k", score: 3 },
             { label: "$500,000 - $1M", value: "500k-1m", score: 4 },
-            { label: "Over $1M", value: "over1m", score: 5 },
+            { label: es ? "Más de $1 millón" : "Over $1M", value: "over1m", score: 5 },
         ],
         icon: DollarSign,
     },
     {
         id: 2,
-        question: "What type of business structure do you have?",
+        question: es ? "¿Qué estructura tiene su negocio?" : "What type of business structure do you have?",
         options: [
-            { label: "Sole Proprietorship", value: "sole-prop", score: 1 },
-            { label: "LLC (Single Member)", value: "single-llc", score: 2 },
-            { label: "LLC (Multi-Member)", value: "multi-llc", score: 3 },
+            { label: es ? "Empresa individual" : "Sole Proprietorship", value: "sole-prop", score: 1 },
+            { label: es ? "LLC de un solo miembro" : "LLC (Single Member)", value: "single-llc", score: 2 },
+            { label: es ? "LLC de varios miembros" : "LLC (Multi-Member)", value: "multi-llc", score: 3 },
             { label: "S-Corp", value: "scorp", score: 4 },
             { label: "C-Corp", value: "ccorp", score: 5 },
         ],
@@ -43,34 +43,34 @@ const QUESTIONS = [
     },
     {
         id: 3,
-        question: "Do you have a written tax plan for the year?",
+        question: es ? "¿Tiene un plan fiscal por escrito para este año?" : "Do you have a written tax plan for the year?",
         options: [
-            { label: "No, I file when due", value: "no", score: 1 },
-            { label: "I think about taxes occasionally", value: "sometimes", score: 2 },
-            { label: "Yes, I review quarterly", value: "quarterly", score: 4 },
-            { label: "Yes, I have a proactive tax strategy", value: "proactive", score: 5 },
+            { label: es ? "No, solo declaro cuando vence el plazo" : "No, I file when due", value: "no", score: 1 },
+            { label: es ? "Pienso en los impuestos de vez en cuando" : "I think about taxes occasionally", value: "sometimes", score: 2 },
+            { label: es ? "Sí, lo reviso cada trimestre" : "Yes, I review quarterly", value: "quarterly", score: 4 },
+            { label: es ? "Sí, planifico mis impuestos con anticipación" : "Yes, I have a proactive tax strategy", value: "proactive", score: 5 },
         ],
         icon: FileText,
     },
     {
         id: 4,
-        question: "How often do you review your business expenses?",
+        question: es ? "¿Con qué frecuencia revisa los gastos del negocio?" : "How often do you review your business expenses?",
         options: [
-            { label: "Never", value: "never", score: 1 },
-            { label: "At tax time only", value: "tax-time", score: 2 },
-            { label: "Quarterly", value: "quarterly", score: 4 },
-            { label: "Monthly", value: "monthly", score: 5 },
+            { label: es ? "Nunca" : "Never", value: "never", score: 1 },
+            { label: es ? "Solo al preparar la declaración" : "At tax time only", value: "tax-time", score: 2 },
+            { label: es ? "Cada trimestre" : "Quarterly", value: "quarterly", score: 4 },
+            { label: es ? "Cada mes" : "Monthly", value: "monthly", score: 5 },
         ],
         icon: Calendar,
     },
     {
         id: 5,
-        question: "Are you currently maximizing business deductions?",
+        question: es ? "¿Aprovecha todas las deducciones de su negocio?" : "Are you currently maximizing business deductions?",
         options: [
-            { label: "I don&apos;t know what I can deduct", value: "no", score: 1 },
-            { label: "I take the standard deductions", value: "standard", score: 2 },
-            { label: "I track most expenses", value: "most", score: 4 },
-            { label: "Yes, I capture every legitimate deduction", value: "all", score: 5 },
+            { label: es ? "No sé qué puedo deducir" : "I don't know what I can deduct", value: "no", score: 1 },
+            { label: es ? "Aplico las deducciones habituales" : "I take the standard deductions", value: "standard", score: 2 },
+            { label: es ? "Registro la mayoría de los gastos" : "I track most expenses", value: "most", score: 4 },
+            { label: es ? "Sí, aprovecho todas las deducciones permitidas" : "Yes, I capture every legitimate deduction", value: "all", score: 5 },
         ],
         icon: TrendingUp,
     },
@@ -78,6 +78,8 @@ const QUESTIONS = [
 
 export function TaxHealthScore() {
     const locale = useLocale();
+    const es = locale === "es";
+    const questions = getQuestions(es);
     const submissionId = useRef(crypto.randomUUID());
     const inFlight = useRef(false);
     const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -90,13 +92,13 @@ export function TaxHealthScore() {
     const [showResults, setShowResults] = useState(false);
 
     const totalScore = answers.reduce((sum, a) => sum + a.score, 0);
-    const maxScore = QUESTIONS.reduce((sum, q) => sum + Math.max(...q.options.map(o => o.score)), 0);
+    const maxScore = questions.reduce((sum, q) => sum + Math.max(...q.options.map(o => o.score)), 0);
     const percentage = Math.round((totalScore / maxScore) * 100);
 
     const handleAnswer = (option: { label: string; value: string; score: number }) => {
         const newAnswers = [...answers];
         newAnswers[currentQuestion] = {
-            questionId: QUESTIONS[currentQuestion].id,
+            questionId: questions[currentQuestion].id,
             answer: option.value,
             score: option.score,
         };
@@ -104,7 +106,7 @@ export function TaxHealthScore() {
     };
 
     const handleNext = () => {
-        if (currentQuestion < QUESTIONS.length - 1) {
+        if (currentQuestion < questions.length - 1) {
             setCurrentQuestion(currentQuestion + 1);
         }
     };
@@ -147,7 +149,7 @@ export function TaxHealthScore() {
             if (!response.ok || result.success !== true) throw new Error("Survey delivery failed");
             setIsComplete(true);
         } catch {
-            setSubmitError("We couldn't send your answers. They are still here; please try again.");
+            setSubmitError(es ? "No pudimos enviar sus respuestas. Se conservan aquí. Vuelva a intentarlo." : "We couldn't send your answers. They are still here; please try again.");
         } finally {
             inFlight.current = false;
             setIsSubmitting(false);
@@ -155,14 +157,14 @@ export function TaxHealthScore() {
     };
 
     const getScoreLabel = () => {
-        if (percentage >= 80) return { label: "Excellent", color: "text-green-600", bg: "bg-green-100" };
-        if (percentage >= 60) return { label: "Good", color: "text-blue-600", bg: "bg-blue-100" };
-        if (percentage >= 40) return { label: "Needs Work", color: "text-amber-600", bg: "bg-amber-100" };
-        return { label: "Critical", color: "text-red-600", bg: "bg-red-100" };
+        if (percentage >= 80) return { label: es ? "Excelente" : "Excellent", color: "text-green-600", bg: "bg-green-100" };
+        if (percentage >= 60) return { label: es ? "Bien" : "Good", color: "text-blue-600", bg: "bg-blue-100" };
+        if (percentage >= 40) return { label: es ? "Necesita mejorar" : "Needs Work", color: "text-amber-600", bg: "bg-amber-100" };
+        return { label: es ? "Situación crítica" : "Critical", color: "text-red-600", bg: "bg-red-100" };
     };
 
     const scoreLabel = getScoreLabel();
-    const currentQ = QUESTIONS[currentQuestion];
+    const currentQ = questions[currentQuestion];
     const CurrentIcon = currentQ.icon;
 
     if (isComplete) {
@@ -172,8 +174,8 @@ export function TaxHealthScore() {
                     <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
                         <Check className="w-10 h-10 text-green-600" />
                     </div>
-                    <h2 className="text-3xl font-black text-brand-900 mb-2">Assessment Complete!</h2>
-                    <p className="text-slate-600 mb-8">Your answers were received. Email delivery has not been confirmed.</p>
+                    <h2 className="text-3xl font-black text-brand-900 mb-2">{es ? "¡Evaluación completada!" : "Assessment Complete!"}</h2>
+                    <p className="text-slate-600 mb-8">{es ? "Recibimos sus respuestas. No se ha confirmado el envío del correo." : "Your answers were received. Email delivery has not been confirmed."}</p>
 
                     <div className="bg-white rounded-2xl p-8 border border-slate-200 max-w-md mx-auto mb-8">
                         <div className={`text-5xl font-black ${scoreLabel.color} mb-2`}>{percentage}%</div>
@@ -181,12 +183,12 @@ export function TaxHealthScore() {
                             {scoreLabel.label}
                         </div>
                         <p className="text-slate-500 mt-4">
-                            Your tax health score is based on {answers.length} responses.
+                            {es ? `Su puntuación se basa en ${answers.length} respuestas.` : `Your tax health score is based on ${answers.length} responses.`}
                         </p>
                     </div>
 
-                    <Button asChild unstyled><Link href="/contact" className="inline-flex items-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-all">
-                        Discuss Your Results <ArrowRight className="w-5 h-5" />
+                    <Button asChild unstyled><Link href={es ? "/es/contact" : "/contact"} className="inline-flex items-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-all">
+                        {es ? "Comentar mis resultados" : "Discuss Your Results"} <ArrowRight className="w-5 h-5" />
                     </Link></Button>
                 </div>
             </section>
@@ -198,14 +200,14 @@ export function TaxHealthScore() {
             {/* Progress */}
             <div className="mb-8">
                 <div className="flex justify-between text-sm font-medium text-slate-500 mb-2">
-                    <span>Question {currentQuestion + 1} of {QUESTIONS.length}</span>
-                    <span>{Math.round(((currentQuestion) / QUESTIONS.length) * 100)}% complete</span>
+                    <span>{es ? "Pregunta" : "Question"} {currentQuestion + 1} {es ? "de" : "of"} {questions.length}</span>
+                    <span>{Math.round(((currentQuestion) / questions.length) * 100)}% {es ? "completado" : "complete"}</span>
                 </div>
                 <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
                     <motion.div 
                         className="h-full bg-brand-600"
                         initial={{ width: 0 }}
-                        animate={{ width: `${((currentQuestion + 1) / QUESTIONS.length) * 100}%` }}
+                        animate={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
                     />
                 </div>
             </div>
@@ -216,13 +218,13 @@ export function TaxHealthScore() {
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
-                    className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl"
+                    className="bg-white rounded-3xl p-4 sm:p-8 border border-slate-200 shadow-xl"
                 >
                     <div className="flex items-center gap-3 mb-6">
                         <div className="w-12 h-12 rounded-xl bg-brand-100 flex items-center justify-center">
                             <CurrentIcon className="w-6 h-6 text-brand-600" />
                         </div>
-                        <span className="text-slate-400 font-medium">Question {currentQuestion + 1}</span>
+                        <span className="text-slate-600 font-medium">{es ? "Pregunta" : "Question"} {currentQuestion + 1}</span>
                     </div>
 
                     <h2 className="text-2xl font-bold text-brand-900 mb-8">{currentQ.question}</h2>
@@ -231,6 +233,7 @@ export function TaxHealthScore() {
                         {currentQ.options.map((option, i) => (
                             <Button unstyled type="submit"
                                 key={i}
+                                aria-pressed={answers[currentQuestion]?.answer === option.value}
                                 onClick={() => handleAnswer(option)}
                                 className={`w-full p-4 rounded-xl border-2 text-left font-medium transition-all ${
                                     answers[currentQuestion]?.answer === option.value
@@ -243,22 +246,22 @@ export function TaxHealthScore() {
                         ))}
                     </div>
 
-                    <div className="flex justify-between">
+                    <div className="flex flex-wrap gap-3 justify-between">
                         <Button unstyled type="submit"
                             onClick={handlePrev}
                             disabled={currentQuestion === 0}
                             className="flex items-center gap-2 px-6 py-3 text-slate-500 font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:text-slate-700"
                         >
-                            <ArrowLeft className="w-4 h-4" /> Previous
+                            <ArrowLeft className="w-4 h-4" /> {es ? "Anterior" : "Previous"}
                         </Button>
 
-                        {currentQuestion === QUESTIONS.length - 1 ? (
+                        {currentQuestion === questions.length - 1 ? (
                             <Button unstyled type="submit"
                                 onClick={() => setShowResults(true)}
-                                disabled={answers.length !== QUESTIONS.length}
+                                disabled={answers.length !== questions.length}
                                 className="flex items-center gap-2 px-8 py-3 bg-gold-500 hover:bg-gold-600 text-brand-900 font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                See Results <Send className="w-4 h-4" />
+                                {es ? "Continuar" : "See Results"} <Send className="w-4 h-4" />
                             </Button>
                         ) : (
                             <Button unstyled type="submit"
@@ -266,7 +269,7 @@ export function TaxHealthScore() {
                                 disabled={!answers[currentQuestion]}
                                 className="flex items-center gap-2 px-8 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                Next <ArrowRight className="w-4 h-4" />
+                                {es ? "Siguiente" : "Next"} <ArrowRight className="w-4 h-4" />
                             </Button>
                         )}
                     </div>
@@ -285,15 +288,15 @@ export function TaxHealthScore() {
                         <motion.div
                             initial={{ scale: 0.9 }}
                             animate={{ scale: 1 }}
-                            className="bg-white rounded-3xl p-8 max-w-md w-full"
+                            className="bg-white rounded-3xl max-h-full overflow-y-auto p-5 sm:p-8 max-w-md w-full"
                         >
-                            <h3 className="text-2xl font-bold text-brand-900 mb-2">Get Your Results</h3>
-                            <p className="text-slate-600 mb-6">Enter your email to request your detailed tax health report.</p>
+                            <h3 className="text-2xl font-bold text-brand-900 mb-2">{es ? "Obtener resultados" : "Get Your Results"}</h3>
+                            <p className="text-slate-600 mb-6">{es ? "Ingrese su nombre y correo para solicitar su informe fiscal." : "Enter your email to request your detailed tax health report."}</p>
 
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-2">First Name</label>
-                                    <Input unstyled
+                                    <label htmlFor="cfo-name" className="block text-sm font-semibold text-slate-700 mb-2">{es ? "Nombre" : "First Name"}</label>
+                                    <Input unstyled id="cfo-name"
                                         type="text"
                                         required
                                         value={name}
@@ -303,8 +306,8 @@ export function TaxHealthScore() {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-2">Business Email</label>
-                                    <Input unstyled
+                                    <label htmlFor="cfo-email" className="block text-sm font-semibold text-slate-700 mb-2">{es ? "Correo de la empresa" : "Business Email"}</label>
+                                    <Input unstyled id="cfo-email"
                                         type="email"
                                         required
                                         value={email}
@@ -319,14 +322,14 @@ export function TaxHealthScore() {
                                     disabled={isSubmitting}
                                     className="w-full py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                                 >
-                                    {isSubmitting ? "Sending..." : <>{submitError ? "Retry Request" : "View Results"} <Mail className="w-4 h-4" /></>}
+                                    {isSubmitting ? (es ? "Enviando…" : "Sending...") : <>{submitError ? (es ? "Volver a intentar" : "Retry Request") : (es ? "Ver resultados" : "View Results")} <Mail className="w-4 h-4" /></>}
                                 </Button>
                             </form>
                             <Button unstyled type="submit"
                                 onClick={() => setShowResults(false)}
                                 className="w-full mt-4 text-slate-500 font-medium hover:text-slate-700"
                             >
-                                Skip for now
+                                {es ? "Ahora no" : "Skip for now"}
                             </Button>
                         </motion.div>
                     </motion.div>

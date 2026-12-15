@@ -105,17 +105,32 @@ describe("profitability assessment delivery and scoring", () => {
         let finish!: (result: { success: boolean; message: string }) => void;
         mocks.submit.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
         render(<ProfitabilityAssessmentForm />);
-        await profile("Under $100K", "Job Costing");
-        await health(["No", "No", "No", "Starting", "Yes", "No"]);
+        for (const [name, value] of [
+            ["Especialidad", "HVAC"], ["Ingresos anuales", "Under $100K"],
+            ["Número de empleados", "5–9"], ["Principal reto", "Job Costing"],
+        ]) fireEvent.change(screen.getByLabelText(name), { target: { value } });
+        await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+        await screen.findByText("Salud financiera");
+        const questions = [
+            /¿Sabe qué obras/, /¿Proyecta su flujo/, /¿Se registran y aprueban/,
+            /¿Usa datos actuales/, /¿Le cuesta cubrir/, /¿Exige a los subcontratistas/,
+        ];
+        const answers = ["No", "No", "No", "Estoy empezando", "Sí", "No"];
+        for (const [index, question] of questions.entries()) {
+            await userEvent.click(within(screen.getByText(question).parentElement!).getByRole("button", { name: answers[index] }));
+        }
+        await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+        await screen.findByText("Datos y resultados");
         contact();
-        await userEvent.click(screen.getByRole("button", { name: "See My Results" }));
+        await userEvent.click(screen.getByRole("button", { name: "Ver resultados" }));
         expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled();
-        expect(screen.queryByText("Assessment Complete")).not.toBeInTheDocument();
+        expect(screen.queryByText("Evaluación completa")).not.toBeInTheDocument();
         await act(async () => finish({ success: false, message: "Please retry" }));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Please retry");
+        expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo enviar la evaluación.");
         expect(screen.getByPlaceholderText("jane@smithbuilders.com")).toHaveValue("fixture@example.test");
-        await userEvent.click(screen.getByRole("button", { name: "Retry Submission" }));
-        await screen.findByText("Assessment Complete");
+        await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+        await screen.findByText("Evaluación completa");
+        expect(mocks.submit.mock.calls[1][0].answers.estimating_current_data).toBe("Starting");
         expect(mocks.submit.mock.calls[1][0].meta.submission_id).toBe(mocks.submit.mock.calls[0][0].meta.submission_id);
         expect(mocks.submit.mock.calls[1][0]).toMatchObject({ meta: { locale: "es" }, results: { fit_score: 0 } });
     });

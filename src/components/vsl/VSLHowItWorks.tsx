@@ -1,35 +1,17 @@
 import React from "react";
-import * as LucideIcons from "lucide-react";
-import { cn } from "@/lib/utils";
+import { CheckCircle2, Search, Shield } from "lucide-react";
+import { useLocale } from "next-intl";
 
 interface VSLHowItWorksProps {
   steps?: { title: string; description: string; icon: string }[];
 }
 
 export function VSLHowItWorks({ steps }: VSLHowItWorksProps) {
-  const defaultSteps = [
-    {
-      title: "Free Consultation & Analysis",
-      description: "We review your full IRS account transcripts, calculate your true liability, and identify every legal resolution option available.",
-      icon: "Search"
-    },
-    {
-      title: "Negotiate Directly with IRS",
-      description: "Our enrolled agents handle all communication. We file the right programs (OIC, CNC, IA) to minimize what you legally owe.",
-      icon: "Shield"
-    },
-    {
-      title: "Resolution & Clean Slate",
-      description: "You receive written confirmation from the IRS. Collections stop. You start fresh — with a clear path forward.",
-      icon: "CheckCircle2"
-    },
-  ];
-
-  const items = steps && steps.length > 0 ? steps : defaultSteps;
+  const spanish = useLocale() === "es";
+  if (!steps?.length) return null;
 
   const getIcon = (iconName: string) => {
-    const name = iconName as keyof typeof LucideIcons;
-    const Icon = (LucideIcons[name] as React.ElementType) || LucideIcons.CheckCircle2;
+    const Icon = iconName === "Search" ? Search : iconName === "Shield" ? Shield : CheckCircle2;
     return <Icon className="w-6 h-6" />;
   };
 
@@ -38,10 +20,10 @@ export function VSLHowItWorks({ steps }: VSLHowItWorksProps) {
       <div className="max-w-6xl mx-auto px-4 relative">
         <div className="text-center mb-20">
           <div className="font-body text-[11px] font-bold text-gold-500 tracking-[0.2em] uppercase mb-4 animate-fade-in">
-            The Process
+            {spanish ? "El proceso" : "The process"}
           </div>
           <h2 className="text-3xl md:text-5xl font-black text-white font-heading mb-6 tracking-tight animate-fade-in-up">
-            Three Steps to IRS Freedom
+            {spanish ? "Cómo trabajamos con usted" : "How we work with you"}
           </h2>
         </div>
 
@@ -51,7 +33,7 @@ export function VSLHowItWorks({ steps }: VSLHowItWorksProps) {
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-gold-500/20 to-transparent" />
           </div>
 
-          {items.map((step, index) => (
+          {steps.map((step, index) => (
             <div
               key={index}
               className="relative z-10 group animate-fade-in-up"

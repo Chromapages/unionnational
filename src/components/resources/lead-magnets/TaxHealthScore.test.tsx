@@ -3,18 +3,19 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TaxHealthScore } from "./TaxHealthScore";
-const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
-vi.mock("next-intl", () => ({ useLocale: () => "es" }));
+const mocks = vi.hoisted(() => ({ fetch: vi.fn(), locale: "en" }));
+vi.mock("next-intl", () => ({ useLocale: () => mocks.locale }));
 vi.mock("framer-motion", () => ({
     motion: { div: ({ children }: { children: ReactNode }) => <div>{children}</div> },
     AnimatePresence: ({ children }: { children: ReactNode }) => children,
 }));
 beforeEach(() => {
+    mocks.locale = "en";
     mocks.fetch.mockReset().mockImplementation(async () => Response.json({ success: true }));
     vi.stubGlobal("fetch", mocks.fetch);
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-const low = ["Under $50,000", "Sole Proprietorship", "No, I file when due", "Never", "I don&apos;t know what I can deduct"];
+const low = ["Under $50,000", "Sole Proprietorship", "No, I file when due", "Never", "I don't know what I can deduct"];
 async function answer(values: string[]) {
     for (let i = 0; i < values.length; i++) {
         await userEvent.click(screen.getByRole("button", { name: values[i] }));
@@ -26,6 +27,23 @@ function contact() {
     fireEvent.change(screen.getByPlaceholderText("john@business.com"), { target: { value: "fixture@example.test" } });
 }
 describe("tax health survey", () => {
+    it("shows Spanish choices but sends the same option codes and score", async () => {
+        mocks.locale = "es";
+        render(<TaxHealthScore />);
+        const choices = ["Menos de $50,000", "Empresa individual", "No, solo declaro cuando vence el plazo", "Nunca", "No sé qué puedo deducir"];
+        for (const [index, choice] of choices.entries()) {
+            await userEvent.click(screen.getByRole("button", { name: choice }));
+            await userEvent.click(screen.getByRole("button", { name: index === 4 ? "Continuar" : "Siguiente" }));
+        }
+        contact();
+        await userEvent.click(screen.getByRole("button", { name: "Ver resultados" }));
+        expect(await screen.findByText("Situación crítica")).toBeVisible();
+        const body = JSON.parse(mocks.fetch.mock.calls[0][1].body);
+        expect(body).toMatchObject({ locale: "es", score: 20 });
+        expect(body.answers.map((a: { answer: string }) => a.answer)).toEqual(["under50k", "sole-prop", "no", "never", "no"]);
+        expect(screen.getByRole("link", { name: "Comentar mis resultados" })).toHaveAttribute("href", "/es/contact");
+    });
+
     it.each([
         [low, 20, "Critical"],
         [["$50,000 - $150,000", "LLC (Single Member)", "I think about taxes occasionally", "At tax time only", "I take the standard deductions"], 40, "Needs Work"],
@@ -44,7 +62,7 @@ describe("tax health survey", () => {
         expect(screen.getByText(label)).toBeVisible();
         expect(screen.getByText(/Email delivery has not been confirmed/)).toBeVisible();
         const payload = JSON.parse(mocks.fetch.mock.calls[0][1].body);
-        expect(payload).toMatchObject({ firstName: "Synthetic", lastName: "Client", score, locale: "es", email: "fixture@example.test" });
+        expect(payload).toMatchObject({ firstName: "Synthetic", lastName: "Client", score, locale: "en", email: "fixture@example.test" });
         expect(payload.answers).toHaveLength(5);
         expect(screen.getByRole("link", { name: "Discuss Your Results" })).toHaveAttribute("href", "/contact");
     });

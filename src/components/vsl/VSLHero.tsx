@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
-import { Phone, ChevronRight, Play } from "lucide-react";
+import { Phone, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
@@ -20,7 +19,6 @@ interface VSLHeroProps {
     videoPoster?: string;
     ctaText?: string;
     ctaUrl?: string;
-    month: string;
 }
 
 export function VSLHero({
@@ -31,12 +29,11 @@ export function VSLHero({
     videoPoster,
     ctaText,
     ctaUrl,
-    month
 }: VSLHeroProps) {
     const t = useTranslations("VSL.hero");
     const CtaLink = isGenericApplication(ctaUrl) || /^\/(?:en|es)(?:[/?#]|$)/.test(ctaUrl || "") ? NextLink : Link;
     return (
-        <section className="relative overflow-hidden bg-[#050A14] pt-20 pb-24 md:pt-32 md:pb-40 px-4">
+        <section className="relative overflow-hidden bg-[#050A14] pt-12 pb-14 md:pt-24 md:pb-24 px-4">
             {/* Fintech Grid & Gradient Background */}
             <div className="absolute inset-0 pointer-events-none">
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,rgba(34,197,94,0.08)_0%,transparent_70%)]" />
@@ -54,65 +51,42 @@ export function VSLHero({
                 {/* Badge */}
                 {badge && (
                     <Badge asChild variant="inverse" className="mb-8 border-emerald-400/40 px-4 py-1.5 font-body font-bold uppercase tracking-wider text-emerald-300">
-                        <motion.span initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
+                        <span>
                             {badge}
-                        </motion.span>
+                        </span>
                     </Badge>
                 )}
 
                 {/* Headline */}
-                <motion.h1
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="text-4xl md:text-6xl lg:text-7xl font-black text-white text-center leading-[1.05] mb-8 font-heading tracking-tighter"
+                <h1
+                    className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black text-white text-center leading-[1.05] mb-8 font-heading tracking-tighter"
                 >
-                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-white/70">
+                    <span className="text-white">
                         {headline || t("headline")}
                     </span>
-                </motion.h1>
+                </h1>
 
                 {/* Subheadline */}
-                <motion.p
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
+                <p
                     className="text-lg md:text-xl text-slate-400 text-center max-w-2xl mb-12 leading-relaxed"
                 >
                     {subheadline || t("description")}
-                </motion.p>
+                </p>
 
-                {/* Video Embed */}
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.3, duration: 0.5 }}
-                    className="w-full relative rounded-2xl overflow-hidden shadow-[0_0_60px_rgba(34,197,94,0.1)] border border-white/10 mb-16 group"
-                >
-                    <div className="aspect-video bg-[#0D1526] relative">
-                        {videoUrl ? (
-                            <VideoEmbed videoUrl={videoUrl} posterImage={videoPoster} />
-                        ) : (
-                            <div role="img" aria-label={t("videoUnavailable")} className="w-full h-full flex items-center justify-center">
-                                <div className="w-24 h-24 rounded-full bg-emerald-500 flex items-center justify-center text-black shadow-[0_0_40px_rgba(34,197,94,0.4)] hover:scale-110 transition-transform cursor-pointer">
-                                    <Play className="w-10 h-10 ml-1 fill-current" />
-                                </div>
-                            </div>
-                        )}
+                {videoUrl && (
+                    <div className="w-full aspect-video rounded-2xl overflow-hidden border border-white/10 mb-10">
+                        <VideoEmbed videoUrl={videoUrl} posterImage={videoPoster} />
                     </div>
-                </motion.div>
+                )}
 
                 {/* CTA Section */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
+                <div
                     className="w-full flex flex-col md:flex-row items-center justify-center gap-4"
                 >
                     <CtaLink
                         href={safeHref(ctaUrl) || "#cta"}
                         referrerPolicy={isGenericApplication(ctaUrl) ? "no-referrer" : undefined}
-                        className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white w-full md:w-auto px-12 py-5 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-lg rounded-xl shadow-[0_0_30px_rgba(34,197,94,0.3)] transition-all hover:translate-y-[-2px] flex items-center justify-center gap-2 group"
+                        className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white w-full md:w-auto px-5 sm:px-12 py-5 text-center whitespace-normal bg-emerald-500 hover:bg-emerald-400 text-black font-black text-lg rounded-xl shadow-[0_0_30px_rgba(34,197,94,0.3)] transition-all hover:translate-y-[-2px] flex items-center justify-center gap-2 group"
                     >
                         {ctaText || t("book")}
                         <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -120,28 +94,13 @@ export function VSLHero({
 
                     <Button asChild unstyled><Link
                         href="tel:+13854255410"
-                        className="w-full md:w-auto px-12 py-5 bg-white/5 hover:bg-white/10 text-white font-bold text-lg rounded-xl border border-white/15 transition-all flex items-center justify-center gap-2"
+                        className="w-full md:w-auto px-5 sm:px-12 py-5 text-center whitespace-normal bg-white/5 hover:bg-white/10 text-white font-bold text-lg rounded-xl border border-white/15 transition-all flex items-center justify-center gap-2"
                     >
                         <Phone className="w-5 h-5" />
                         {t("call")}
                     </Link></Button>
-                </motion.div>
+                </div>
 
-                {/* Urgency Trigger */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1 }}
-                    className="mt-10 flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 border border-white/5"
-                >
-                    <span className="relative flex h-2.5 w-2.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
-                    </span>
-                    <span className="text-[13px] font-medium text-slate-400">
-                        {t("availability")} — <span className="text-red-400 font-bold">{month}</span>
-                    </span>
-                </motion.div>
             </div>
         </section>
     );

@@ -1,235 +1,128 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { Globe2, Boxes, Search, TrendingUp, CreditCard, Cpu } from "lucide-react";
 import { IndustryExpertise } from "@/components/industries/IndustriesDesktopExperience";
-import { 
-    CheckCircle2,
-    Lock,
-    Zap,
-    TrendingUp,
-    ShieldCheck,
-    Globe2,
-    Boxes,
-    Search,
-    CreditCard,
-    Cpu,
-    Layers
-} from "lucide-react";
-import Image from "next/image";
 import { IndustryHero } from "@/components/industries/IndustryHero";
 import { IndustryBento } from "@/components/industries/IndustryBento";
 import { ComparisonTable } from "@/components/industries/ComparisonTable";
 import { FinalBookingCTA } from "@/components/home/FinalBookingCTA";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
+import { Link } from "@/i18n/navigation";
 
-const FAQ_ITEMS = [
-    {
-        question: "How do you handle Sales Tax Nexus (Wayfair)?",
-        answer: "We use automated tracking to monitor your economic nexus across all 50 states. Once you hit a threshold, we manage the registration, collection oversight, and filing so you don&apos;t get hit with massive back-tax penalties and interest."
-    },
-    {
-        question: "Can you help optimize my inventory valuation?",
-        answer: "Yes. Whether you should use FIFO, LIFO, or Average Cost can have a massive impact on your taxable income, especially during periods of inflation. We analyze your supply chain to select the method that keeps the most cash in your business."
-    },
-    {
-        question: "Do you specialize in Amazon (FBA) or Shopify?",
-        answer: "We work across all major platforms. We understand the specific settlement reports, referral fees, and multi-channel inventory challenges that come with FBA, Shopify, Walmart, and TikTok Shop."
-    },
-    {
-        question: "Can e-commerce brands qualify for R&D tax credits?",
-        answer: "Many brands don&apos;t realize that developing custom Shopify themes, proprietary apps, or unique product formulations can qualify for R&D credits. We perform the analysis to see if you can claim these &apos;hidden&apos; dollar-for-dollar tax offsets."
-    },
-    {
-        question: "How do you handle international sales and VAT?",
-        answer: "Scaling globally introduces VAT, GST, and complex import duties. We provide the strategic oversight to ensure your international expansion is tax-efficient and compliant with local regulations."
-    },
-    {
-        question: "Do we need to switch our accounting software?",
-        answer: "We typically recommend QuickBooks Online or Xero integrated with A2X or Link My Books for clean settlement data. If your current setup is messy, we manage the migration to a clean, automated digital-first stack."
-    }
-];
+const icons = [Globe2, Boxes, Search, TrendingUp, CreditCard, Cpu];
 
-const ECOMMERCE_CHALLENGES = [
-    {
-        title: "Wayfair Exposure",
-        description: "Explosive sales across 50 states create a massive &apos;silent&apos; liability for Sales Tax Nexus that triggers devastating audits if ignored.",
-        icon: Globe2,
-        size: "large" as const,
-        stat: "50-State",
-        statLabel: "Nexus Tracking Deployed",
-        image: "/images/ecommerce-shipping.jpg"
-    },
-    {
-        title: "Inventory Leakage",
-        description: "Poor valuation methods (LIFO vs FIFO) often cause brands to pay taxes on profits that haven&apos;t even hit their bank account yet.",
-        icon: Boxes,
-        size: "medium" as const
-    },
-    {
-        title: "Settlement Gaps",
-        description: "Standard CPAs struggle to reconcile Amazon/Shopify settlement reports, leading to overstated income and wasted taxes.",
-        icon: Search,
-        size: "medium" as const
-    },
-    {
-        title: "Margin Blindness",
-        description: "Scaling without granular contribution margin visibility is the fastest way for a brand to go bankrupt while growing.",
-        icon: TrendingUp,
-        size: "small" as const
-    },
-    {
-        title: "Fee Erosion",
-        description: "Hidden referral, storage, and shipping fees that eat away at your ROI without appearing clearly in your P&L.",
-        icon: CreditCard,
-        size: "small" as const
-    },
-    {
-        title: "Data Silos",
-        description: "Marketing spend, COGS, and tax liability living in three different worlds instead of one unified growth engine.",
-        icon: Cpu,
-        size: "small" as const
-    }
-];
+interface IndustryCopy {
+    title: string;
+    description: string;
+    hero: { name: string; title: string; highlight: string; subtitle: string; topics: string[] };
+    topicsHeading: string;
+    topics: [string, string][];
+    documents: [string, string, string][];
+    questionsHeading: string;
+    questions: [string, string][];
+    related: string;
+}
 
-const ECOMMERCE_COMPARISON = [
-    { feature: "Sales Tax Nexus", generic: "Reactive / Missing", architect: "Proactive 50-State Guard" },
-    { feature: "Inventory Strategy", generic: "Basic year-end count", architect: "Landed-Cost Optimization", architectHighlight: true },
-    { feature: "Settlement Recon", generic: "Bank-feed only", architect: "Deep Multi-Channel Link" },
-    { feature: "Profit Visibility", generic: "Gross margin only", architect: "Granular Contribution Margin" },
-    { feature: "Exit Readiness", generic: "Not considered", architect: "Institutional-Grade Cleanliness" }
-];
+export function getIndustryCopy(locale: string): IndustryCopy {
+    if (locale === "es") return {
+        title: "Impuestos para tiendas en línea | Union National Tax",
+        description: "Revise el impuesto sobre las ventas por estado, concilie los pagos de Amazon y Shopify y calcule cuánto gana por pedido después de comisiones y envíos.",
+        hero: {
+            name: "Comercio electrónico",
+            title: "Impuestos para",
+            highlight: "tiendas en línea",
+            subtitle: "¿Sus ventas crecen pero le queda menos efectivo? Revisamos sus depósitos, costos de inventario y obligaciones fiscales en cada estado donde vende.",
+            topics: [
+                "Cuándo podría tener que cobrar impuestos sobre las ventas.",
+                "Por qué los depósitos de Amazon o Shopify difieren de las ventas.",
+                "Cuánto queda de cada pedido después de comisiones y envíos.",
+            ],
+        },
+        topicsHeading: "Cómo saber qué gana en cada canal de venta",
+        topics: [
+            ["Ventas por estado", "Comparamos sus ventas con los umbrales de cada estado y revisamos dónde almacena inventario."],
+            ["Valor del inventario", "Revisamos cómo registra el costo de la mercancía y qué método de valoración aplica a su negocio."],
+            ["Pagos de las plataformas", "Separamos ventas, devoluciones, impuestos y comisiones para explicar cada depósito bancario."],
+            ["Margen por pedido", "Calculamos cuánto queda para cubrir sus gastos fijos después de los costos variables."],
+            ["Comisiones y envíos", "Identificamos cuánto paga por almacenamiento, distribución y gestión de pedidos en cada plataforma."],
+            ["Publicidad", "Relacionamos el costo de atraer clientes con la ganancia de cada venta para orientar su presupuesto."],
+        ],
+        documents: [
+            ["Impuestos", "Ventas por estado", "Posibles obligaciones de registro y cobro"],
+            ["Inventario", "Costos de compra y transporte", "Costo de la mercancía vendida"],
+            ["Depósitos", "Informes de pagos", "Diferencias entre las ventas y el banco"],
+            ["Rentabilidad", "Gastos por canal", "Margen por producto"],
+            ["Venta del negocio", "Estados financieros", "Registros que conviene conciliar antes de vender"],
+        ],
+        questionsHeading: "Preguntas sobre impuestos en el comercio electrónico",
+        questions: [
+            ["¿Cuándo debo cobrar impuestos sobre las ventas en otro estado?", "Depende de las reglas de cada estado, su volumen de ventas y su presencia física. También revisamos qué impuestos ya recauda la plataforma por usted."],
+            ["¿Cómo afecta el inventario a mis impuestos?", "El método de valoración influye en el costo de la mercancía vendida. Revisamos los métodos permitidos y los requisitos para cambiar de método."],
+            ["¿Trabajan con Amazon FBA y Shopify?", "Sí. Comparamos los informes de cada plataforma con sus depósitos, incluidas las devoluciones y las comisiones."],
+            ["¿Puedo solicitar un crédito por investigación y desarrollo?", "Depende del trabajo técnico realizado y de los gastos documentados. Desarrollar un producto o una aplicación no garantiza el crédito."],
+            ["¿Qué cambia si vendo al extranjero?", "El país de destino, el producto y el canal de venta pueden afectar el IVA, otros impuestos al consumo y los aranceles."],
+            ["¿Debo cambiar de sistema contable?", "Primero revisamos si su sistema permite conciliar los pagos y mantener registros de inventario. Después evaluamos si necesita otra herramienta."],
+        ],
+        related: "Cómo organizar la contabilidad de su tienda",
+    };
+    return {
+        title: "E-commerce Tax Planning & Accounting | Union National Tax",
+        description: "Review sales tax obligations by state, reconcile Amazon and Shopify payouts, and see how inventory, shipping and fees affect profit per order.",
+        hero: {
+            name: "E-commerce",
+            title: "Tax planning for",
+            highlight: "online stores",
+            subtitle: "Growing sales but less cash in the bank? We review your marketplace deposits, inventory costs and sales tax obligations in each state where you sell.",
+            topics: [
+                "When you may need to collect sales tax in another state.",
+                "Why Amazon or Shopify payouts differ from reported sales.",
+                "What each order earns after fees and shipping.",
+            ],
+        },
+        topicsHeading: "Understand what each sales channel earns",
+        topics: [
+            ["Sales tax nexus", "We compare sales with each state’s thresholds and review where your business holds inventory."],
+            ["Inventory value", "We check how you record product costs and which valuation methods fit your business."],
+            ["Marketplace payouts", "We separate revenue, refunds, sales tax and fees to explain each bank deposit."],
+            ["Contribution margin", "We calculate what’s left to cover fixed costs after the variable costs of each order."],
+            ["Fees and shipping", "We break down storage, referral and fulfillment fees by platform."],
+            ["Advertising costs", "We compare the cost of acquiring a customer with what you earn from each sale."],
+        ],
+        documents: [
+            ["Sales tax", "Sales by state", "Potential registration and collection requirements"],
+            ["Inventory", "Purchase and freight costs", "Cost of goods sold"],
+            ["Deposits", "Settlement reports", "Differences between sales and bank deposits"],
+            ["Profitability", "Costs by channel", "Margin by product"],
+            ["Business sale", "Financial statements", "Records to reconcile before a sale"],
+        ],
+        questionsHeading: "E-commerce tax and accounting questions",
+        questions: [
+            ["When do I need to collect sales tax in another state?", "That depends on state rules, sales volume and physical presence. We also check which taxes your marketplace already collects for you."],
+            ["How does inventory valuation affect my taxes?", "Your valuation method affects the cost of goods sold. We review permitted methods and any requirements for making a change."],
+            ["Do you work with Amazon FBA and Shopify?", "Yes. We reconcile marketplace reports with bank deposits, including refunds and fees."],
+            ["Could my business qualify for research and development credits?", "Eligibility depends on the technical work performed and documented expenses. Developing a product or app alone does not establish eligibility."],
+            ["What changes when I sell internationally?", "The destination country, product and sales channel can affect VAT, GST and import duties."],
+            ["Do I have to switch accounting software?", "We first check whether your current software supports payout reconciliation and inventory records, then evaluate whether a change would help."],
+        ],
+        related: "Explore bookkeeping for your online store",
+    };
+}
 
-export default function EcommerceIndustryClient() {
-    const t = useTranslations("Header");
+export default function EcommerceIndustryClient({ locale }: { locale: string }) {
+    const copy = getIndustryCopy(locale);
     return (
-        <div className="bg-white overflow-x-hidden">
-            <IndustryHero 
-                breadcrumb={<Breadcrumbs variant="dark" items={[
-                    { label: t("industries"), href: "/industries" },
-                    { label: t("breadcrumbEcommerce"), href: "/industries/e-commerce" },
-                ]} />}
-                eyebrow="Digital-First Scale"
-                eyebrowIcon={Zap}
-                title="Scale with"
-                highlight="Certainty."
-                subtitle="High-growth brands often outpace their accounting. We provide the institutional-grade financial leadership required to handle multi-state nexus and multi-channel scale."
-                ctaText="Book Growth Audit"
-                ctaUrl="/intake"
-                stats={[
-                    { label: "Compliance Rate", value: "99.9%", icon: ShieldCheck, subValue: "Automated Nexus Guard" },
-                    { label: "Profit Retained", value: "+12%", icon: TrendingUp, subValue: "Through margin optimization" },
-                    { label: "Audit Risk", value: "Minimal", icon: Lock, subValue: "Verified settlement data" }
-                ]}
-            />
-
+        <div className="bg-white">
+            <IndustryHero industry="e-commerce" locale={locale} {...copy.hero} />
             <IndustryExpertise industryId="e-commerce" />
-
-            <IndustryBento 
-                eyebrow="The Digital-First Gap"
-                title="Why most brands"
-                highlight="choke on success."
-                subtitle="Generalist CPAs don&apos;t understand Wayfair thresholds or Shopify/Amazon settlement reports. You need a partner who speaks the language of high-velocity digital trade."
-                items={ECOMMERCE_CHALLENGES}
-            />
-
-            <ComparisonTable 
-                title="Digital Force vs. Standard Prep."
-                subtitle="We don&apos;t just keep books. We install the financial infrastructure required for multi-channel expansion."
-                rows={ECOMMERCE_COMPARISON}
-            />
-
-            <section className="py-32 px-6 lg:px-8 bg-brand-950 text-white relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-full bg-[url('/images/pattern-grid.svg')] bg-repeat opacity-[0.02] pointer-events-none" />
-                
-                <div className="max-w-7xl mx-auto">
-                    <div className="grid lg:grid-cols-2 gap-24 items-center">
-                        <RevealOnScroll>
-                            <div className="space-y-10">
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-400/20 text-gold-400 text-[10px] font-bold uppercase tracking-widest">
-                                    Margin Mastery
-                                </div>
-                                <h2 className="text-4xl md:text-7xl font-bold font-heading tracking-tighter leading-[0.95]">
-                                    Scalable <br />
-                                    <span className="text-gold-500 italic">Profit.</span>
-                                </h2>
-                                <p className="text-xl text-slate-300 font-light leading-relaxed">
-                                    In e-commerce, complexity is the enemy of profit. We simplify your financial engine so you can focus on product, marketing, and customer acquisition.
-                                </p>
-                                
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-8">
-                                    {[
-                                        { title: "Nexus Guard", text: "Proactive management of economic and physical nexus thresholds across all states." },
-                                        { title: "Inventory Alpha", text: "Optimized inventory tax strategies to minimize year-end tax liabilities." },
-                                        { title: "Settlement Clarity", text: "Crystal-clear visibility into net margins after referral fees and shipping costs." },
-                                        { title: "Exit Readiness", text: "Institutional-grade financial cleanup to maximize your valuation for a future exit." }
-                                    ].map((benefit, i) => (
-                                        <div key={i} className="space-y-4 group">
-                                            <div className="flex items-center gap-3 text-gold-500 group-hover:text-white transition-colors">
-                                                <CheckCircle2 size={18} />
-                                                <span className="font-bold uppercase tracking-widest text-[10px]">{benefit.title}</span>
-                                            </div>
-                                            <p className="text-slate-400 text-sm leading-relaxed font-light">{benefit.text}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </RevealOnScroll>
-
-                        <div className="relative">
-                            <RevealOnScroll delay={300}>
-                                <div className="relative rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl group">
-                                    <Image 
-                                        src="/images/ecommerce-cfo.jpg" 
-                                        alt="Brand Review"
-                                        width={800}
-                                        height={1000}
-                                        className="w-full aspect-[4/5] object-cover transition-transform duration-1000 group-hover:scale-105"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-brand-950 via-transparent to-transparent opacity-60" />
-                                    
-                                    <div className="absolute bottom-10 left-10 right-10 p-8 bg-brand-900/80 backdrop-blur-xl rounded-3xl border border-white/10">
-                                        <div className="flex items-center gap-4 mb-4">
-                                            <div className="w-12 h-12 rounded-xl bg-gold-500 flex items-center justify-center text-brand-950">
-                                                <Layers size={24} />
-                                            </div>
-                                            <div>
-                                                <div className="text-white font-bold font-heading">Margin Visibility</div>
-                                                <div className="text-gold-500 text-xs font-bold uppercase tracking-widest">Digital Hub</div>
-                                            </div>
-                                        </div>
-                                        <div className="space-y-3">
-                                            <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                                                <div className="h-full w-[94%] bg-gold-500" />
-                                            </div>
-                                            <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                                <span>Settlement Accuracy</span>
-                                                <span className="text-white">94%</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </RevealOnScroll>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section className="py-24 px-6 lg:px-8 bg-slate-50">
-                <div className="max-w-4xl mx-auto">
-                    <RevealOnScroll className="text-center mb-16">
-                        <h2 className="text-4xl md:text-5xl font-bold font-heading text-brand-950 tracking-tighter mb-4">
-                            Brand Scaling FAQs
-                        </h2>
-                        <p className="text-slate-500 font-light">
-                            Common questions from high-growth digital brand founders.
-                        </p>
-                    </RevealOnScroll>
-                    <FAQAccordion items={FAQ_ITEMS} />
-                </div>
-            </section>
-
+            <IndustryBento title={copy.topicsHeading} items={copy.topics.map(([title, description], index) => ({
+                title, description, icon: icons[index],
+            }))} />
+            <ComparisonTable locale={locale} rows={copy.documents} />
+            <div className="bg-brand-950 px-5 py-8 text-center">
+                <Link href="/strategic-bookkeeping" className="inline-flex min-h-12 items-center font-bold text-gold-400 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                    {copy.related}
+                </Link>
+            </div>
+            <FAQAccordion className="bg-slate-50" title={copy.questionsHeading}
+                items={copy.questions.map(([question, answer]) => ({ question, answer }))} />
             <div className="homepage-rhythm"><FinalBookingCTA id="service-next-step" placement="ecommerce_final_cta" /></div>
         </div>
     );

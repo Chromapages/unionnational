@@ -126,7 +126,7 @@ export const LandingTrustSignals = ({
                         return (
                             <RevealOnScroll key={i} delay={i * 100}>
                                 <div className={cn(
-                                    "group relative h-full rounded-[2rem] p-10 transition-all duration-700 overflow-hidden",
+                                    "group relative h-full rounded-[2rem] p-6 xl:p-9 wrap-anywhere transition-all duration-700 overflow-hidden",
                                     variant === "dark"
                                         ? "glass-premium border-white/5 hover:border-gold-500/30 hover:shadow-premium"
                                         : "bg-white border border-slate-200 shadow-sm hover:border-gold-500/40 hover:shadow-2xl hover:-translate-y-3"
@@ -143,12 +143,12 @@ export const LandingTrustSignals = ({
                                     )}>
                                         {item.title}
                                     </h3>
-                                    <p className="text-[11px] font-black text-gold-600 uppercase tracking-[0.3em] mb-8 font-sans">
+                                    <p className="text-[11px] font-black text-gold-300 uppercase tracking-[0.3em] mb-8 font-sans">
                                         {item.subtitle}
                                     </p>
                                     <p className={cn(
                                         "text-base leading-relaxed font-body font-light",
-                                        variant === "dark" ? "text-brand-100/60" : "text-slate-600"
+                                        variant === "dark" ? "text-brand-100/80" : "text-slate-600"
                                     )}>
                                         {item.description}
                                     </p>

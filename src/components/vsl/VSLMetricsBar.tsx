@@ -11,14 +11,8 @@ interface VSLMetricsBarProps {
 }
 
 export function VSLMetricsBar({ stats }: VSLMetricsBarProps) {
-    const defaultStats: StatItem[] = [
-        { value: "$847M+", label: "Tax Debt Resolved" },
-        { value: "12,400+", label: "Clients Helped" },
-        { value: "97%", label: "Success Rate" },
-        { value: "4.9★", label: "Average Rating" },
-    ];
-
-    const items = stats && stats.length > 0 ? stats : defaultStats;
+    if (!stats?.length) return null;
+    const items = stats;
 
     return (
         <div className="w-full bg-[#0D1526] border-y border-white/5 py-12 md:py-20 relative overflow-hidden">

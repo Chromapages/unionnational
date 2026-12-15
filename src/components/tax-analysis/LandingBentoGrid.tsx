@@ -118,7 +118,7 @@ export const LandingBentoGrid = ({
                 <div className="text-center mb-16">
                     {eyebrow && (
                         <RevealOnScroll>
-                            <span className="text-xs font-bold uppercase tracking-widest text-gold-600 mb-4 inline-block">
+                            <span className="text-xs font-bold uppercase tracking-widest text-gold-300 mb-4 inline-block">
                                 {eyebrow}
                             </span>
                         </RevealOnScroll>
@@ -156,7 +156,7 @@ export const LandingBentoGrid = ({
                             )}>
                                 {/* Card Body */}
                                 <div className={cn(
-                                    "h-full w-full rounded-[2.5rem] p-10 transition-all duration-700 overflow-hidden relative",
+                                    "h-full w-full rounded-[2.5rem] p-6 xl:p-9 wrap-anywhere transition-all duration-700 overflow-hidden relative",
                                     "group-hover:rotate-x-[3deg] group-hover:rotate-y-[2deg]",
                                     variant === "dark" 
                                         ? "glass-premium border-white/5 group-hover:border-gold-500/40 group-hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.6),0_0_20px_rgba(212,175,55,0.15)]" 
@@ -190,7 +190,7 @@ export const LandingBentoGrid = ({
                                     </h3>
                                     <p className={cn(
                                         "text-base lg:text-lg leading-relaxed font-body font-light",
-                                        variant === "dark" ? "text-brand-100/60" : "text-slate-600"
+                                        variant === "dark" ? "text-brand-100/80" : "text-slate-600"
                                     )}>
                                         {item.description}
                                     </p>

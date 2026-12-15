@@ -1,3 +1,4 @@
+import { IndustryListSchema } from "@/components/hub/GuideDirectory";
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { Metadata } from "next";
@@ -23,6 +24,7 @@ export default async function IndustriesHubPage({ params }: { params: Promise<{ 
             <HeaderWrapper />
 
             <main id="main-content" tabIndex={-1} className="flex-1">
+                <IndustryListSchema locale={locale} />
                 <IndustriesDesktopExperience />
             </main>
 

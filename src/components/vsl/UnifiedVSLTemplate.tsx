@@ -1,13 +1,11 @@
 "use client";
 
-import React from "react";
+import { campaignCopy, type Campaign } from "./campaigns";
 import { useLocale } from "next-intl";
 import { applicationUrl, applicationLabel, isGenericApplication } from "@/lib/application-link";
 import { VSLHero } from "./VSLHero";
 import { VSLMetricsBar } from "./VSLMetricsBar";
-import { VSLProblemStatement } from "./VSLProblemStatement";
 import { VSLHowItWorks } from "./VSLHowItWorks";
-import { VSLClientResults } from "./VSLClientResults";
 import { VSLTestimonial } from "./VSLTestimonial";
 import { VSLFaq } from "./VSLFaq";
 import { VSLFinalCta } from "./VSLFinalCta";
@@ -25,6 +23,7 @@ export interface VSLTemplateData {
       url?: string;
     };
   };
+  videoPoster?: { asset?: { url?: string } };
   announcementText?: string;
   trustStats?: { value: string; label: string }[];
   painPoints?: { text: string }[];
@@ -51,7 +50,7 @@ export interface VSLTemplateData {
 
 interface UnifiedVSLTemplateProps {
   data: VSLTemplateData;
-  industry: "construction" | "restaurants" | "real-estate" | "tax-resolution";
+  industry: Campaign;
   primaryAction?: { href: string; label: string };
 }
 
@@ -62,52 +61,35 @@ export function UnifiedVSLTemplate({ data, industry, primaryAction }: UnifiedVSL
   const heroUrl = primaryAction?.href ?? (generic ? applicationUrl(locale) : data?.heroCtaUrl);
   const heroLabel = primaryAction?.label ?? (generic ? applyLabel : data?.heroCtaText);
 
-  // Ensure we have current month for dynamic elements
-  const [currentMonth, setCurrentMonth] = React.useState("This Month");
-  React.useEffect(() => {
-    setCurrentMonth(new Date().toLocaleString("default", { month: "long", year: "numeric" }));
-  }, []);
+  const copy = campaignCopy(industry, locale);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#050A14]">
-      {/* 1. Hero Section */}
       <VSLHero
         badge={data?.heroBadge || data?.badge}
-        headline={data?.heroHeadline}
-        subheadline={data?.heroSubheadline}
+        headline={data?.heroHeadline || copy.headline}
+        subheadline={data?.heroSubheadline || copy.description}
         videoUrl={data?.videoFile?.asset?.url}
         ctaText={heroLabel}
         ctaUrl={heroUrl}
-        month={currentMonth}
+        videoPoster={data?.videoPoster?.asset?.url}
       />
 
-      {/* 2. Metrics / Trust Bar */}
-      <VSLMetricsBar stats={data?.trustStats} />
+      {data?.trustStats?.length ? <VSLMetricsBar stats={data.trustStats} /> : null}
+      {data?.howItWorks?.length ? <VSLHowItWorks steps={data.howItWorks} /> : null}
+      {data?.testimonial?.quote ? <VSLTestimonial testimonial={data.testimonial} /> : null}
 
-      {/* 3. Problem / Pain Points */}
-      <VSLProblemStatement industry={industry} />
+      <VSLFaq
+        faqs={data?.faqs?.length ? data.faqs : copy.faqs}
+        related={{ href: copy.path, label: copy.link }}
+      />
 
-      {/* 4. How It Works */}
-      <VSLHowItWorks steps={data?.howItWorks} />
-
-      {/* 5. Proven Results Grid */}
-      <VSLClientResults />
-
-      {/* 6. Featured Testimonial */}
-      <VSLTestimonial testimonial={data?.testimonial} />
-
-      {/* 7. FAQ Section */}
-      <VSLFaq faqs={data?.faqs} />
-
-      {/* 8. Final CTA Section */}
       <VSLFinalCta
         headline={data?.finalCtaHeadline}
         subtext={data?.finalCtaSubtext}
-        industry={industry}
         primaryAction={primaryAction}
       />
 
-      {/* 10. Footer Mobile Sticky CTA */}
       <VSLMobileStickyBar
         ctaText={heroUrl ? heroLabel || (locale === "es" ? "Comenzar" : "Get Started") : applyLabel}
         ctaUrl={heroUrl || applicationUrl(locale)}

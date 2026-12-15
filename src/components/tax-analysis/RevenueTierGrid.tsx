@@ -14,6 +14,7 @@ interface RevenueTier {
 interface RevenueTierGridProps {
     title: string;
     subtitle?: string;
+    locale: string;
     tiers: RevenueTier[];
     className?: string;
 }
@@ -21,6 +22,7 @@ interface RevenueTierGridProps {
 export const RevenueTierGrid = ({
     title,
     subtitle,
+    locale,
     tiers,
     className,
 }: RevenueTierGridProps) => {
@@ -42,12 +44,12 @@ export const RevenueTierGrid = ({
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10">
                     {tiers.map((tier, i) => (
                         <RevealOnScroll key={i} delay={i * 100} className="group relative">
                             {/* Glass Card with 3D Tilt and Shine */}
                             <div className={cn(
-                                "relative overflow-hidden h-full rounded-[2.5rem] p-12 transition-all duration-700",
+                                "relative overflow-hidden h-full rounded-[2.5rem] p-6 xl:p-9 transition-all duration-700",
                                 "glass-premium border-white/5",
                                 "group-hover:-translate-y-6 group-hover:shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8),0_0_30px_rgba(212,175,55,0.15)]",
                                 "group-hover:border-gold-500/40",
@@ -73,8 +75,8 @@ export const RevenueTierGrid = ({
                                     </div>
                                     
                                     <div className="mb-10">
-                                        <div className="text-[10px] font-black uppercase tracking-[0.4em] text-white/30 mb-2">Estimated Annual Savings</div>
-                                        <h3 className="text-5xl lg:text-6xl font-display font-black text-white tracking-[-0.03em] leading-none group-hover:text-gold-100 transition-colors">
+                                        <div className="text-[10px] font-black uppercase tracking-[0.4em] text-white/80 mb-2">{locale === "es" ? "Ejemplo de ahorro anual" : "Illustrative annual savings"}</div>
+                                        <h3 className="text-3xl lg:text-4xl wrap-anywhere font-display font-black text-white tracking-[-0.03em] leading-none group-hover:text-gold-100 transition-colors">
                                             {tier.savings}
                                         </h3>
                                     </div>
@@ -83,9 +85,9 @@ export const RevenueTierGrid = ({
                                         <p className="text-brand-100/60 text-base lg:text-lg font-light leading-relaxed font-body">
                                             {tier.deductions}
                                         </p>
-                                        <div className="flex items-center gap-3 text-[10px] font-black text-gold-500/40 uppercase tracking-[0.2em] group-hover:text-gold-500/80 transition-colors">
-                                            <div className="w-2 h-2 rounded-full bg-gold-500 animate-pulse" />
-                                            Active Strategy Review
+                                        <div className="flex items-center gap-3 text-[10px] font-black text-gold-300 uppercase tracking-[0.2em] group-hover:text-gold-500/80 transition-colors">
+                                            <div className="w-2 h-2 rounded-full bg-gold-500 motion-safe:animate-pulse" />
+                                            {locale === "es" ? "Ejemplo hipotético" : "Hypothetical example"}
                                         </div>
                                     </div>
                                 </div>
@@ -99,12 +101,6 @@ export const RevenueTierGrid = ({
                         </RevealOnScroll>
                     ))}
                 </div>
-                
-                {/* Decorative Elements */}
-                <div 
-                    className="absolute inset-0 pointer-events-none opacity-[0.02]"
-                    style={{ backgroundImage: `url('https://grainy-gradients.vercel.app/noise.svg')` }}
-                />
             </div>
         </section>
     );
