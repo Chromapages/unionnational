@@ -1,4 +1,5 @@
 import "server-only";
+import { isSelectableLeadPage } from "./meta-lead-pages";
 
 import {
     isMetaPageKey,
@@ -13,7 +14,8 @@ import {
 export type MetaClientConfig = MetaPagePolicy & {
     pixelId: string;
     contactLeadEnabled?: true;
-    independentLeads?: "contact" | "all";
+    independentLeads?: "contact" | "selected" | "all";
+    independentPaths?: string[];
     publicFormLeads?: true;
     bookViews?: true;
     bookCart?: true;
@@ -114,6 +116,16 @@ export function getMetaClientConfig(env: MetaEnvironment = process.env): MetaCli
             client.independentLeads = env.META_INDEPENDENT_LEADS;
         }
         if (env.META_PUBLIC_FORM_LEADS_ENABLED === "true") client.publicFormLeads = true;
+        if (env.META_INDEPENDENT_LEADS === "selected") {
+            // Keep the Contact pilot on malformed input. Never partially accept a list.
+            client.independentLeads = "contact";
+            const paths = env.META_INDEPENDENT_PATHS?.split(",").map(path => path.trim());
+            if (client.publicFormLeads && paths?.length && new Set(paths).size === paths.length &&
+                paths.every(isSelectableLeadPage)) {
+                client.independentLeads = "selected";
+                client.independentPaths = paths;
+            }
+        }
         if (env.META_CONTACT_CLICKS_ENABLED === "true") client.contactClicks = true;
     }
     return client;

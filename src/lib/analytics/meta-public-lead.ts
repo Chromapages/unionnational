@@ -1,4 +1,4 @@
-import { isPublicLeadPage } from "./meta-lead-pages";
+import { isPublicLeadPage, usesIndependentLead } from "./meta-lead-pages";
 import { isMetaContactPath } from "./meta-page-policy";
 import { beginIndependentClaim } from "./meta-independent-claim";
 import { getMetaFormGrant, getMetaLeadGrant } from "./meta-consent";
@@ -24,7 +24,7 @@ export function beginPublicLead(contactGrant?: string) {
     if (!grant) return;
 
     const contact = isMetaContactPath(path);
-    const independent = config.independentLeads === "all" || (contact && config.independentLeads === "contact");
+    const independent = usesIndependentLead(config, path);
     const eligible = () => config === active && window.location.origin === config.origin &&
         window.location.pathname === path && grant === getMetaFormGrant() &&
         (!contactGrant || contactGrant === getMetaLeadGrant());

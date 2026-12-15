@@ -278,6 +278,67 @@ it.each(cases)("$path ($kind) authorizes once before the receiver replies", asyn
     }
 });
 
+const heldKinds = new Set([
+    "/api/submit-application", "/api/submit-restaurant-application", "/api/survey",
+    "CONSTRUCTION_PROFITABILITY_ASSESSMENT", "BLUEPRINT_MORE_INFO", "CONSTRUCTION_PROFIT_LEAK_CHECKLIST",
+]);
+const candidates = cases.filter(c => c.kind !== "contact" && !heldKinds.has(c.kind));
+
+it.each(cases)("stages $path ($kind) without switching held forms off receipts", async entry => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    vi.stubEnv("META_INDEPENDENT_LEADS", "selected");
+    vi.stubEnv("META_INDEPENDENT_PATHS", candidates.map(c => c.path).join(","));
+    const config = getMetaClientConfig();
+    expect(config?.independentPaths).toHaveLength(27);
+    registerPublicForms(config);
+    window.history.replaceState({}, "", entry.path);
+    const submit = submitFor(entry);
+    deliver.mockReset().mockImplementation(async () => new Response("OK"));
+    expect(setMetaConsent(true, true, false, true)).toBe("saved");
+    const id = crypto.randomUUID();
+    expect(await submit(id)).toBe(true);
+    await vi.advanceTimersByTimeAsync(8_000);
+    const held = heldKinds.has(entry.kind);
+    expect(images).toHaveLength(held ? 0 : 1);
+    expect(await submit(id)).toBe(true);
+    await vi.advanceTimersByTimeAsync(8_000);
+    expect(images).toHaveLength(held ? 0 : 1);
+    expect(deliver).toHaveBeenCalledTimes(1);
+    deliver.mockResolvedValueOnce(Response.json({ success: true }));
+    expect(await submit(crypto.randomUUID())).toBe(true);
+    await vi.advanceTimersByTimeAsync(8_000);
+    expect(images).toHaveLength(held ? 1 : 2);
+});
+
+it.each(["", "/en/intake,", "/en/intake,/en/intake", "/en/intake,/es/private-intake",
+    "/en/intake?x=1", "*", ...cases.filter(c => heldKinds.has(c.kind)).map(c => c.path)])(
+    "keeps only the Contact pilot for an invalid selection %s", paths => {
+        vi.stubEnv("META_INDEPENDENT_LEADS", "selected");
+        vi.stubEnv("META_INDEPENDENT_PATHS", paths);
+        expect(getMetaClientConfig()?.independentLeads).toBe("contact");
+        expect(getMetaClientConfig()?.independentPaths).toBeUndefined();
+    },
+);
+
+it("checks exact language and current selection on the server before granting and claiming", async () => {
+    vi.stubEnv("META_INDEPENDENT_LEADS", "selected");
+    vi.stubEnv("META_INDEPENDENT_PATHS", "/es/intake");
+    for (const path of ["/en/intake", "/es/intake"]) {
+        const attempt = crypto.randomUUID();
+        const grant = crypto.randomUUID() + "." + (Date.now() + 90_000);
+        const h = headers({ [META_FORM_GRANT_HEADER]: grant, [META_ATTEMPT_HEADER]: attempt, [META_PATH_HEADER]: path });
+        h.set("cookie", META_FORM_COOKIE + "=" + grant);
+        const req = new Request(origin + "/api/ghl/intake", { method: "POST", headers: h });
+        await independentAttempt(req, path)?.("synthetic-reservation");
+        expect(permits.size).toBe(path === "/es/intake" ? 1 : 0);
+        if (path === "/es/intake") vi.stubEnv("META_INDEPENDENT_PATHS", "/en/intake");
+        const result = await claim(new Request(origin + "/api/analytics/meta/lead/claim", {
+            method: "POST", headers: h, body: JSON.stringify({ attempt, path }),
+        }));
+        expect(result.status).toBe(403);
+    }
+});
+
 it.each(["off", "contact", "bad path", "private", "withdrawn", "expired", "altered", "rollback", "other origin"])(
     "withholds independent permission on %s", async scenario => {
         const path = scenario === "private" ? "/en/private-intake" : "/en/health-check";

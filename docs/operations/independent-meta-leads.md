@@ -10,9 +10,20 @@ Only change Hostinger with separate release approval. Keep all existing dataset,
 | --- | --- |
 | Missing, off or unknown | Existing receipt-based measurement |
 | contact | Pilot only on /en/contact and /es/contact |
+| selected | Contact pilot plus individually approved paths in META_INDEPENDENT_PATHS |
 | all | All 43 reviewed combinations, subject to existing permissions |
 
-Use the pilot before considering all. Do not select all if any form family lacks clearance. There is no intermediate per-family switch. Keep private intake, estimator calculations, bookings and purchases outside this feature. Check current Meta financial restrictions, consent wording in both languages, CRM-side duplicate senders and the pre-existing readiness warning before release.
+Use the pilot before considering expansion. Do not select all if any form family lacks clearance. Keep private intake, estimator calculations, bookings and purchases outside this feature. Check current Meta financial restrictions, consent wording in both languages, CRM-side duplicate senders and the pre-existing readiness warning before release.
+
+## Staged release
+
+Deploy the code with the current contact setting unchanged. The website must have one confirmed sender per Lead. The expanded browser pixel has no shared event ID for matching a second server event. Do not assume the website's one-time claim suppresses sends by other systems.
+
+After separate approval, set META_INDEPENDENT_LEADS to selected and META_INDEPENDENT_PATHS to a comma-separated list of exact approved public paths. For example, `/en/intake,/es/intake` selects just those two additional pages. Each language requires its own entry. Contact stays on independently. Do not include Contact, full URLs, wildcards, query strings or private data. Unselected forms keep their current receipt requirement.
+
+The selectable list covers 27 candidates on the general route. This is a technical limit, not evidence of delivery or clearance. Both applications, both surveys, the nested construction profitability assessment and both blueprint actions are excluded in both languages pending destination verification. Never substitute the general route for a missing destination. A missing, duplicate or unsupported entry keeps the entire selection on Contact only. The server checks current eligibility again when a claim is redeemed.
+
+After rebuild, confirm the exact selected paths on fresh pages, verify unselected pages still require receipts, and compare health and readiness with baseline. Confirm an authorized event is processed exactly once before adding another path. Revert the mode to contact and rebuild to stop expansion without disabling the pilot.
 
 ## What to verify privately
 

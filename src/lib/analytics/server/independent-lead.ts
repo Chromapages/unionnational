@@ -10,7 +10,7 @@ import {
     META_ATTEMPT_HEADER, META_PATH_HEADER, META_FORM_COOKIE, META_FORM_GRANT_HEADER,
     META_LEAD_COOKIE, META_LEAD_GRANT_HEADER,
 } from "../meta-lead-grant";
-import { isPublicLeadPage } from "../meta-lead-pages";
+import { isPublicLeadPage, usesIndependentLead } from "../meta-lead-pages";
 import { isMetaContactPath } from "../meta-page-policy";
 import { readMetaRequestGrant } from "./meta-request-grant";
 
@@ -26,7 +26,7 @@ function capability(request: Request, attempt: string, path: string) {
         !z.uuidv4().safeParse(attempt).success || !isPublicLeadPage(path)) return;
     const config = getMetaClientConfig();
     const contact = isMetaContactPath(path);
-    if (!config?.independentLeads || (config.independentLeads === "contact" && !contact) ||
+    if (!config || !usesIndependentLead(config, path) ||
         request.headers.get("origin") !== config.origin) return;
     const lead = contact ? readMetaRequestGrant(request, META_LEAD_COOKIE, META_LEAD_GRANT_HEADER) : undefined;
     if (contact && !lead) return;
