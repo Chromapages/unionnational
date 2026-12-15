@@ -44,6 +44,29 @@ async function fill(nextStep: string) {
     expect(screen.getByRole("button", { name: "Submit Assessment" })).toBeDisabled();
     for (const choice of ["Immediate (This month)", "Yes, ready to invest in strategy", nextStep]) fireEvent.click(screen.getByText(choice));
 }
+async function fillSpanish(preference: string) {
+    async function advance(name: string) {
+        fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+        await screen.findByRole("heading", { name });
+    }
+    for (const [label, value] of [
+        ["Nombre", "María"], ["Apellido", "López"], ["Nombre legal de la empresa", "Ejemplo LLC"],
+        ["Correo electrónico de trabajo", "fixture@example.test"], ["Teléfono", "5551234567"],
+    ]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    await advance("Su negocio");
+    await userEvent.selectOptions(screen.getByLabelText("Sector principal"), "Construcción");
+    fireEvent.change(screen.getByLabelText("Estado donde opera"), { target: { value: "Utah" } });
+    for (const label of ["Servicios", "$1M-$3M"]) fireEvent.click(screen.getByText(label));
+    await advance("Situación financiera");
+    for (const label of ["S-Corp", "Tengo un contador", "No lo sé"]) fireEvent.click(screen.getByText(label));
+    await advance("Sus prioridades");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Flujo de efectivo" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Dirección financiera a tiempo parcial/ }));
+    await advance("Próximos pasos");
+    for (const label of ["Este mes", "Sí, quiero invertir en asesoría", preference]) fireEvent.click(screen.getByText(label));
+    await userEvent.click(screen.getByRole("button", { name: "Enviar evaluación" }));
+}
+
 describe("strategy intake", () => {
     it.each(["Receive Email Summary", "Wait for callback"])("acknowledges %s without claiming an appointment", async preference => {
         render(<StrategyIntakeForm />);
@@ -80,18 +103,36 @@ describe("strategy intake", () => {
         await next("Strategic Priorities");
         expect(mocks.submit).not.toHaveBeenCalled();
     });
+    it.each(["Recibir un resumen por correo electrónico", "Esperar una llamada"])("confirms %s in Spanish without booking", async preference => {
+        mocks.locale = "es";
+        render(<StrategyIntakeForm />);
+        fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+        expect(await screen.findByText("Escriba un correo electrónico válido.")).toBeVisible();
+        expect(screen.getByLabelText("Nombre")).toHaveAccessibleDescription(/Escriba su nombre/);
+        await fillSpanish(preference);
+        expect(await screen.findByRole("heading", { name: "Evaluación recibida" })).toBeVisible();
+        expect(screen.getByText(/Aún no ha reservado una cita/)).toBeVisible();
+        expect(mocks.submit).toHaveBeenCalledWith(expect.objectContaining({
+            business: expect.objectContaining({ industry: "CONSTRUCTION", business_type: "Service-Based" }),
+            intent: expect.objectContaining({ services_of_interest: ["Fractional CFO Strategy"], pain_points: ["Flujo de efectivo"] }),
+            answers: expect.objectContaining({ has_accountant: "Yes, I have an accountant", books_status: "I don&apos;t know" }),
+            meta: expect.objectContaining({ locale: "es", source_page: "/intake" }),
+        }));
+        expect(mocks.push).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByText("Volver al inicio"));
+        expect(mocks.push).toHaveBeenCalledWith("/es");
+    });
     it("navigates to the localized booking page only after acknowledged delivery and keeps retry identity", async () => {
         mocks.locale = "es";
         let finish!: (result: { success: boolean; message: string }) => void;
         mocks.submit.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
         render(<StrategyIntakeForm />);
-        await fill("Book Strategy Call Now");
-        await userEvent.click(screen.getByRole("button", { name: "Submit Assessment" }));
+        await fillSpanish("Reservar una llamada");
         expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled();
         expect(mocks.push).not.toHaveBeenCalled();
         await act(async () => finish({ success: false, message: "Delivery unavailable" }));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Delivery unavailable");
-        await userEvent.click(screen.getByRole("button", { name: "Retry Submission" }));
+        expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos enviar la evaluación");
+        await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
         await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/es/book"));
         expect(mocks.submit.mock.calls[1][0].meta.submission_id).toBe(mocks.submit.mock.calls[0][0].meta.submission_id);
         expect(mocks.submit.mock.calls[1][0].meta.locale).toBe("es");

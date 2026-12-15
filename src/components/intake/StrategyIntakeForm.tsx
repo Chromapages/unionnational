@@ -63,6 +63,44 @@ const intakeSchema = z.object({
 
 type IntakeData = z.infer<typeof intakeSchema>;
 
+// Only translate labels. The intake contract uses the original option values.
+const spanishChoices: Record<string, string> = {
+    "Service-Based": "Servicios",
+    "Product/E-commerce": "Productos o comercio electrónico",
+    "Brick & Mortar": "Local físico",
+    "High-Growth Tech": "Tecnología de rápido crecimiento",
+    "Other": "Otra",
+    "Sole Proprietorship": "Empresa individual",
+    "LLC (Single)": "LLC de un solo miembro",
+    "LLC (Multi)": "LLC de varios miembros",
+    "Yes, I have an accountant": "Tengo un contador",
+    "I do it myself": "La llevo yo",
+    "I have a bookkeeper only": "Solo tengo apoyo para registrar las cuentas",
+    "No professional help": "No recibo ayuda profesional",
+    "Books are current": "Están al día",
+    "Somewhat behind": "Hay algunos atrasos",
+    "Major cleanup needed": "Necesitan una revisión completa",
+    "I don&apos;t know": "No lo sé",
+    "S-Corp Advantage": "Ventajas de una S-Corp",
+    "Fractional CFO Strategy": "Dirección financiera a tiempo parcial",
+    "Proactive Tax Planning": "Planificación fiscal anticipada",
+    "Strategic Visibility/Books": "Contabilidad e informes financieros",
+    "Premium Tax Filing": "Preparación de declaraciones de impuestos",
+    "Immediate (This month)": "Este mes",
+    "1-3 Months": "En 1 a 3 meses",
+    "Looking for next year": "El próximo año",
+    "Just researching": "Solo busco información",
+    "Yes, ready to invest in strategy": "Sí, quiero invertir en asesoría",
+    "Maybe, depending on ROI": "Tal vez, según el beneficio esperado",
+    "Mostly looking for free advice": "Busco principalmente orientación gratuita",
+    "Book Strategy Call Now": "Reservar una llamada",
+    "Receive Email Summary": "Recibir un resumen por correo electrónico",
+    "Wait for callback": "Esperar una llamada",
+    "Schedule your preliminary review on our calendar today.": "Elija una fecha y hora en nuestro calendario.",
+    "Get a strategy profile delivered to your inbox first.": "Prefiero recibir primero un resumen de mi evaluación.",
+    "Have an advisor reach out to you via phone.": "Prefiero que un asesor me llame."
+};
+
 export const StrategyIntakeForm = () => {
     const submissionId = useRef(crypto.randomUUID());
     const [step, setStep] = useState(1);
@@ -71,6 +109,10 @@ export const StrategyIntakeForm = () => {
     const [submitError, setSubmitError] = useState<string | null>(null);
     const router = useRouter();
     const locale = useLocale();
+    const es = locale === "es";
+    const choice = (value: string) => es ? spanishChoices[value] ?? value : value.replace("&apos;", "'");
+    const progress = useRef<HTMLSpanElement>(null);
+    const [stepError, setStepError] = useState(false);
 
     const {
         register,
@@ -106,14 +148,19 @@ export const StrategyIntakeForm = () => {
         if (step === 4) fieldsToValidate = ['primaryPainPoint', 'servicesOfInterest'];
         if (step === 5) fieldsToValidate = ['urgency', 'investmentWillingness', 'preferredNextStep'];
         
-        const isStepValid = await trigger(fieldsToValidate);
+        const isStepValid = await trigger(fieldsToValidate, { shouldFocus: true });
+        setStepError(!isStepValid);
         if (isStepValid) {
+            progress.current?.focus();
             setDirection(1);
             setStep(s => s + 1);
         }
     };
 
     const handleBack = () => {
+        setStepError(false);
+        setSubmitError(null);
+        progress.current?.focus();
         setDirection(-1);
         setStep(s => s - 1);
     };
@@ -161,7 +208,10 @@ export const StrategyIntakeForm = () => {
 
         const result = await submitGhlLead(payload);
         if (!result.success) {
-            setSubmitError(result.message);
+            if (!es) setSubmitError(result.message);
+            else if (result.message.startsWith("Too many attempts")) setSubmitError("Espere un minuto antes de volver a intentarlo.");
+            else if (result.message.startsWith("Please review")) setSubmitError("Revise sus respuestas y vuelva a intentarlo.");
+            else setSubmitError("No pudimos enviar la evaluación. Sus respuestas siguen aquí. Vuelva a intentarlo.");
             return;
         }
 
@@ -177,26 +227,26 @@ export const StrategyIntakeForm = () => {
 
     if (isComplete) {
         return (
-            <div className="bg-white rounded-[2rem] p-12 lg:p-20 text-center border-2 border-slate-100 shadow-3xl max-w-2xl mx-auto">
+            <div role="status" className="bg-white rounded-[2rem] p-5 sm:p-12 lg:p-20 text-center border-2 border-slate-100 shadow-3xl max-w-2xl mx-auto">
                 <div className="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-10 shadow-inner">
                     <CheckCircle2 className="w-12 h-12 text-emerald-600" />
                 </div>
-                <h2 className="text-4xl font-bold text-brand-900 font-heading mb-6 tracking-tighter uppercase">Assessment Received</h2>
-                <p className="text-xl text-brand-900/60 mb-12 leading-relaxed font-light">
-                    Your assessment and preferred next step were received. No appointment has been scheduled yet; you can book a time now if you prefer.
+                <h2 className="text-2xl sm:text-4xl font-bold text-brand-900 font-heading mb-6 tracking-tighter uppercase">{es ? "Evaluación recibida" : "Assessment Received"}</h2>
+                <p className="text-xl text-brand-900/80 mb-12 leading-relaxed font-light">
+                    {es ? "Recibimos su evaluación y su preferencia de contacto. Aún no ha reservado una cita. Si lo desea, puede hacerlo ahora." : "Your assessment and preferred next step were received. No appointment has been scheduled yet; you can book a time now if you prefer."}
                 </p>
                 <div className="flex flex-col gap-4">
                     <Button unstyled type="submit"
                         onClick={() => router.push(`/${locale}/book`)}
-                        className="bg-brand-900 text-white font-black px-10 py-5 rounded-2xl hover:bg-gold-500 hover:text-brand-900 transition-all text-xl shadow-xl shadow-brand-900/20"
+                        className="bg-brand-900 text-white font-black px-4 sm:px-10 py-5 rounded-2xl hover:bg-gold-500 hover:text-brand-900 transition-all text-xl shadow-xl shadow-brand-900/20"
                     >
-                        Schedule Strategy Call Now
+                        {es ? "Reservar una llamada" : "Schedule Strategy Call Now"}
                     </Button>
                     <Button unstyled type="submit"
                         onClick={() => router.push(`/${locale}`)}
-                        className="text-slate-400 font-bold hover:text-brand-900 transition-colors uppercase tracking-widest text-xs"
+                        className="min-h-11 text-slate-600 font-bold hover:text-brand-900 transition-colors uppercase tracking-widest text-xs"
                     >
-                        Return to Homepage
+                        {es ? "Volver al inicio" : "Return to Homepage"}
                     </Button>
                 </div>
             </div>
@@ -207,9 +257,9 @@ export const StrategyIntakeForm = () => {
         <div className="max-w-4xl mx-auto">
             <div className="bg-white rounded-[2.5rem] shadow-[0_32px_80px_rgba(0,0,0,0.06)] border border-slate-100 overflow-hidden relative">
                 {/* Progress Header */}
-                <div className="bg-slate-50/50 border-b border-slate-100 px-10 py-8">
+                <div className="bg-slate-50/50 border-b border-slate-100 px-4 py-5 sm:px-10 sm:py-8">
                     <div className="flex justify-between items-center mb-6">
-                        <span className="text-[10px] font-black text-brand-900/40 uppercase tracking-[0.3em]">Lifecycle Stage: Intake ({step}/5)</span>
+                        <span ref={progress} tabIndex={-1} aria-live="polite" className="scroll-mt-32 text-[10px] font-black text-brand-900/80 uppercase tracking-[0.3em]">{es ? `Paso ${step} de 5` : `Lifecycle Stage: Intake (${step}/5)`}</span>
                         <div className="flex gap-1.5">
                             {[1, 2, 3, 4, 5].map(s => (
                                 <div 
@@ -224,7 +274,7 @@ export const StrategyIntakeForm = () => {
                     </div>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} className="px-10 py-12 lg:px-16 lg:py-16">
+                <form noValidate onSubmit={handleSubmit(onSubmit, () => setStepError(true))} className="px-4 py-7 sm:px-10 sm:py-12 lg:px-16 lg:py-16">
                     <AnimatePresence mode="wait" custom={direction}>
                         <motion.div
                             key={step}
@@ -240,40 +290,40 @@ export const StrategyIntakeForm = () => {
                             {step === 1 && (
                                 <div className="space-y-8 text-center sm:text-left">
                                     <div className="space-y-3">
-                                        <h2 className="text-4xl font-bold text-brand-900 font-heading tracking-tighter uppercase underline decoration-gold-500/30 underline-offset-8">Core Profile</h2>
-                                        <p className="text-brand-900/60 text-lg font-light leading-relaxed">Let&apos;s verify your identity and business context.</p>
+                                        <h2 className="text-2xl sm:text-4xl font-bold text-brand-900 font-heading tracking-tighter uppercase underline decoration-gold-500/30 underline-offset-8">{es ? "Datos de contacto" : "Core Profile"}</h2>
+                                        <p className="text-brand-900/80 text-lg font-light leading-relaxed">{es ? "Indique su nombre y cómo podemos comunicarnos con usted." : "Let&apos;s verify your identity and business context."}</p>
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                         <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">First Name</label>
-                                            <Input unstyled {...register("firstName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="e.g. Michael" />
-                                            {errors.firstName && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.firstName.message}</p>}
+                                            <label htmlFor="intake-firstName" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Nombre" : "First Name"}</label>
+                                            <Input unstyled id="intake-firstName" aria-invalid={!!errors.firstName} aria-describedby={errors.firstName ? "error-firstName" : undefined} {...register("firstName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder={es ? "Ej. María" : "e.g. Michael"} />
+                                            {errors.firstName && <p id="error-firstName" role="alert" className="text-rose-700 text-xs mt-1 font-bold">{es ? "Escriba su nombre con al menos dos caracteres." : errors.firstName.message}</p>}
                                         </div>
                                         <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Last Name</label>
-                                            <Input unstyled {...register("lastName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="e.g. Ross" />
-                                            {errors.lastName && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.lastName.message}</p>}
+                                            <label htmlFor="intake-lastName" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Apellido" : "Last Name"}</label>
+                                            <Input unstyled id="intake-lastName" aria-invalid={!!errors.lastName} aria-describedby={errors.lastName ? "error-lastName" : undefined} {...register("lastName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder={es ? "Ej. López" : "e.g. Ross"} />
+                                            {errors.lastName && <p id="error-lastName" role="alert" className="text-rose-700 text-xs mt-1 font-bold">{es ? "Escriba su apellido con al menos dos caracteres." : errors.lastName.message}</p>}
                                         </div>
                                     </div>
                                     <div className="space-y-6">
                                         <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Company Legal Name</label>
+                                            <label htmlFor="intake-companyName" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Nombre legal de la empresa" : "Company Legal Name"}</label>
                                             <div className="relative">
-                                                <Building2 className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-gold-500 transition-colors" size={20} />
-                                                <Input unstyled {...register("companyName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl pl-14 pr-6 py-4 transition-all shadow-sm italic font-bold" placeholder="Union National Ventures LLC" />
+                                                <Building2 className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-gold-500 transition-colors" size={20} />
+                                                <Input unstyled id="intake-companyName" aria-invalid={!!errors.companyName} aria-describedby={errors.companyName ? "error-companyName" : undefined} {...register("companyName")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl pl-14 pr-6 py-4 transition-all shadow-sm italic font-bold" placeholder={es ? "Ej. Servicios del Valle LLC" : "Union National Ventures LLC"} />
                                             </div>
-                                            {errors.companyName && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.companyName.message}</p>}
+                                            {errors.companyName && <p id="error-companyName" role="alert" className="text-rose-700 text-xs mt-1 font-bold">{es ? "Escriba el nombre legal de su empresa." : errors.companyName.message}</p>}
                                         </div>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                             <div className="space-y-3">
-                                                <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Business Email</label>
-                                                <Input unstyled {...register("email")} type="email" className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="michael@domain.com" />
-                                                {errors.email && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.email.message}</p>}
+                                                <label htmlFor="intake-email" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Correo electrónico de trabajo" : "Business Email"}</label>
+                                                <Input unstyled id="intake-email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "error-email" : undefined} {...register("email")} type="email" className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder={es ? "maria@example.com" : "michael@domain.com"} />
+                                                {errors.email && <p id="error-email" role="alert" className="text-rose-700 text-xs mt-1 font-bold">{es ? "Escriba un correo electrónico válido." : errors.email.message}</p>}
                                             </div>
                                             <div className="space-y-3">
-                                                <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Direct Phone</label>
-                                                <Input unstyled {...register("phone")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="(555) 000-0000" />
-                                                {errors.phone && <p className="text-rose-500 text-xs mt-1 font-bold">{errors.phone.message}</p>}
+                                                <label htmlFor="intake-phone" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Teléfono" : "Direct Phone"}</label>
+                                                <Input unstyled id="intake-phone" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "error-phone" : undefined} {...register("phone")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="(555) 000-0000" />
+                                                {errors.phone && <p id="error-phone" role="alert" className="text-rose-700 text-xs mt-1 font-bold">{es ? "Escriba un teléfono de al menos diez dígitos." : errors.phone.message}</p>}
                                             </div>
                                         </div>
                                     </div>
@@ -284,31 +334,31 @@ export const StrategyIntakeForm = () => {
                             {step === 2 && (
                                 <div className="space-y-8">
                                     <div className="space-y-3">
-                                        <h2 className="text-4xl font-bold text-brand-900 font-heading tracking-tighter uppercase underline decoration-gold-500/30 underline-offset-8">Operating Scale</h2>
-                                        <p className="text-brand-900/60 text-lg font-light">We specialize in specific operating footprints.</p>
+                                        <h2 className="text-2xl sm:text-4xl font-bold text-brand-900 font-heading tracking-tighter uppercase underline decoration-gold-500/30 underline-offset-8">{es ? "Su negocio" : "Operating Scale"}</h2>
+                                        <p className="text-brand-900/80 text-lg font-light">{es ? "Cuéntenos a qué se dedica su empresa y dónde opera." : "We specialize in specific operating footprints."}</p>
                                     </div>
                                     
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                         <div className="space-y-3">
-                                            <label htmlFor="intake-industry" className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Primary Industry</label>
-                                            <NativeSelect unstyled id="intake-industry" {...register("industry")} className="bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-2xl px-6 py-4 transition-all cursor-pointer font-bold italic">
-                                                <option value="">Select Industry...</option>
-                                                <option value="Construction">Construction</option>
-                                                <option value="Restaurant">Restaurant / Hospitality</option>
-                                                <option value="Real Estate">Real Estate / Dev</option>
-                                                <option value="Professional Services">Professional Services</option>
-                                                <option value="E-commerce">Retail / E-commerce</option>
-                                                <option value="Other">Other Specialized</option>
+                                            <label htmlFor="intake-industry" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Sector principal" : "Primary Industry"}</label>
+                                            <NativeSelect unstyled id="intake-industry" {...register("industry")} className="w-full min-w-0 bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white rounded-2xl px-3 py-4 transition-all cursor-pointer font-bold italic">
+                                                <option value="">{es ? "Seleccione un sector" : "Select Industry..."}</option>
+                                                <option value="Construction">{es ? "Construcción" : "Construction"}</option>
+                                                <option value="Restaurant">{es ? "Restaurantes y hotelería" : "Restaurant / Hospitality"}</option>
+                                                <option value="Real Estate">{es ? "Bienes raíces y desarrollo inmobiliario" : "Real Estate / Dev"}</option>
+                                                <option value="Professional Services">{es ? "Servicios profesionales" : "Professional Services"}</option>
+                                                <option value="E-commerce">{es ? "Comercio minorista y electrónico" : "Retail / E-commerce"}</option>
+                                                <option value="Other">{es ? "Otro sector" : "Other Specialized"}</option>
                                             </NativeSelect>
                                         </div>
                                         <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Operating State</label>
-                                            <Input unstyled {...register("state")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder="e.g. Florida" />
+                                            <label htmlFor="intake-state" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Estado donde opera" : "Operating State"}</label>
+                                            <Input unstyled id="intake-state" {...register("state")} className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 focus:bg-white outline-none rounded-2xl px-6 py-4 transition-all shadow-sm italic" placeholder={es ? "Ej. Utah" : "e.g. Florida"} />
                                         </div>
                                     </div>
 
                                     <div className="space-y-4">
-                                        <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Model Type</label>
+                                        <label className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Modelo de negocio" : "Model Type"}</label>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                             {['Service-Based', 'Product/E-commerce', 'Brick & Mortar', 'High-Growth Tech'].map((type) => (
                                                 <Button unstyled
@@ -318,17 +368,17 @@ export const StrategyIntakeForm = () => {
                                                     onClick={() => setValue("businessType", type as IntakeData['businessType'])}
                                                     className={cn(
                                                         "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold text-center text-xs tracking-tighter w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
-                                                        currentBusType === type ? "border-gold-500 bg-gold-500/5 text-brand-900 shadow-sm" : "border-slate-100 bg-white text-slate-400 hover:border-gold-500/30"
+                                                        currentBusType === type ? "border-gold-500 bg-gold-500/5 text-brand-900 shadow-sm" : "border-slate-100 bg-white text-slate-600 hover:border-gold-500/30"
                                                     )}
                                                 >
-                                                    {type}
+                                                    {choice(type)}
                                                 </Button>
                                             ))}
                                         </div>
                                     </div>
 
                                     <div className="space-y-4 pt-4 border-t border-slate-100">
-                                        <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1 block mb-6">Gross Annual Revenue (High Fit Signal)</label>
+                                        <label className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1 block mb-6">{es ? "Ingresos brutos anuales" : "Gross Annual Revenue (High Fit Signal)"}</label>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                             {['$0-$100k', '$100k-$500k', '$500k-$1M', '$1M-$3M', '$3M-$5M', '$5M+'].map((range) => (
                                                 <Button unstyled
@@ -338,7 +388,7 @@ export const StrategyIntakeForm = () => {
                                                     onClick={() => setValue("revenueRange", range as IntakeData['revenueRange'])}
                                                     className={cn(
                                                         "p-5 rounded-2xl border-2 transition-all cursor-pointer font-black text-center text-sm w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
-                                                        currentRevenue === range ? "border-brand-950 bg-brand-950 text-gold-500 shadow-xl" : "border-slate-100 bg-slate-50 text-slate-400 hover:border-gold-500/30"
+                                                        currentRevenue === range ? "border-brand-950 bg-brand-950 text-gold-500 shadow-xl" : "border-slate-100 bg-slate-50 text-slate-600 hover:border-gold-500/30"
                                                     )}
                                                 >
                                                     {range}
@@ -353,13 +403,13 @@ export const StrategyIntakeForm = () => {
                             {step === 3 && (
                                 <div className="space-y-8">
                                     <div className="space-y-3 text-left">
-                                        <h2 className="text-4xl font-bold text-brand-900 font-heading tracking-tighter uppercase underline decoration-gold-500/30 underline-offset-8">Financial Health</h2>
-                                        <p className="text-brand-900/60 text-lg font-light">Structure determines your maximum savings ceiling.</p>
+                                        <h2 className="text-2xl sm:text-4xl font-bold text-brand-900 font-heading tracking-tighter uppercase underline decoration-gold-500/30 underline-offset-8">{es ? "Situación financiera" : "Financial Health"}</h2>
+                                        <p className="text-brand-900/80 text-lg font-light">{es ? "La estructura de su empresa puede influir en los impuestos que paga." : "Structure determines your maximum savings ceiling."}</p>
                                     </div>
 
                                     <div className="grid grid-cols-1 gap-10">
                                         <div className="space-y-4">
-                                            <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Current Entity Selection</label>
+                                            <label className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Estructura legal actual" : "Current Entity Selection"}</label>
                                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                                 {['Sole Proprietorship', 'LLC (Single)', 'LLC (Multi)', 'S-Corp', 'C-Corp', 'Other'].map((entity) => (
                                                     <Button unstyled
@@ -369,10 +419,10 @@ export const StrategyIntakeForm = () => {
                                                         onClick={() => setValue("entityType", entity as IntakeData['entityType'])}
                                                         className={cn(
                                                             "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold text-center text-[11px] leading-tight w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
-                                                            currentEntity === entity ? "border-brand-900 bg-brand-900 text-white shadow-lg" : "border-slate-100 bg-slate-50 text-slate-400 hover:border-gold-500/30"
+                                                            currentEntity === entity ? "border-brand-900 bg-brand-900 text-white shadow-lg" : "border-slate-100 bg-slate-50 text-slate-600 hover:border-gold-500/30"
                                                         )}
                                                     >
-                                                        {entity}
+                                                        {choice(entity)}
                                                     </Button>
                                                 ))}
                                             </div>
@@ -380,7 +430,7 @@ export const StrategyIntakeForm = () => {
 
                                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-6 border-t border-slate-100">
                                             <div className="space-y-4">
-                                                <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Accounting Support</label>
+                                                <label className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "¿Quién lleva su contabilidad?" : "Accounting Support"}</label>
                                                 <div className="space-y-2">
                                                     {['Yes, I have an accountant', 'I do it myself', 'I have a bookkeeper only', 'No professional help'].map(opt => (
                                                         <Button unstyled
@@ -390,17 +440,17 @@ export const StrategyIntakeForm = () => {
                                                             onClick={() => setValue("hasAccountant", opt as IntakeData['hasAccountant'])}
                                                             className={cn(
                                                                 "px-6 py-3 rounded-xl border-2 transition-all cursor-pointer text-sm font-bold flex justify-between items-center group w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
-                                                                currentAccountant === opt ? "border-gold-500 bg-gold-50 text-brand-900" : "border-slate-50 bg-slate-50 text-slate-400 hover:border-gold-500/20"
+                                                                currentAccountant === opt ? "border-gold-500 bg-gold-50 text-brand-900" : "border-slate-50 bg-slate-50 text-slate-600 hover:border-gold-500/20"
                                                             )}
                                                         >
-                                                            {opt}
+                                                            {choice(opt)}
                                                             <span className={cn("w-2 h-2 rounded-full", currentAccountant === opt ? "bg-gold-500" : "bg-slate-200")} />
                                                         </Button>
                                                     ))}
                                                 </div>
                                             </div>
                                             <div className="space-y-4">
-                                                <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Current Book Accuracy</label>
+                                                <label className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "¿Están al día sus registros contables?" : "Current Book Accuracy"}</label>
                                                 <div className="space-y-2">
                                                     {['Books are current', 'Somewhat behind', 'Major cleanup needed', 'I don&apos;t know'].map(opt => (
                                                         <Button unstyled
@@ -410,10 +460,10 @@ export const StrategyIntakeForm = () => {
                                                             onClick={() => setValue("booksStatus", opt as IntakeData['booksStatus'])}
                                                             className={cn(
                                                                 "px-6 py-3 rounded-xl border-2 transition-all cursor-pointer text-sm font-bold flex justify-between items-center w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
-                                                                currentBooks === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 text-slate-400 hover:border-gold-500/20"
+                                                                currentBooks === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 text-slate-600 hover:border-gold-500/20"
                                                             )}
                                                         >
-                                                            {opt.replace("&apos;", "'")}
+                                                            {choice(opt)}
                                                             <span className={cn("w-2 h-2 rounded-full", currentBooks === opt ? "bg-gold-500 shadow-[0_0_8px_gold]" : "bg-slate-200")} />
                                                         </Button>
                                                     ))}
@@ -428,21 +478,21 @@ export const StrategyIntakeForm = () => {
                             {step === 4 && (
                                 <div className="space-y-8">
                                     <div className="space-y-3">
-                                        <h2 className="text-4xl font-bold text-brand-900 font-heading tracking-tighter uppercase underline decoration-gold-500/30 underline-offset-8">Strategic Priorities</h2>
-                                        <p className="text-brand-900/60 text-lg font-light leading-relaxed">What part of the &quot;Growth OS&quot; is broken?</p>
+                                        <h2 className="text-2xl sm:text-4xl font-bold text-brand-900 font-heading tracking-tighter uppercase underline decoration-gold-500/30 underline-offset-8">{es ? "Sus prioridades" : "Strategic Priorities"}</h2>
+                                        <p className="text-brand-900/80 text-lg font-light leading-relaxed">{es ? "Indique qué le gustaría resolver primero." : "What part of the \"Growth OS\" is broken?"}</p>
                                     </div>
 
                                     <div className="space-y-4">
-                                        <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Your Primary Financial Friction Point?</label>
+                                        <label htmlFor="intake-primaryPainPoint" className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "¿Cuál es su principal dificultad financiera?" : "Your Primary Financial Friction Point?"}</label>
                                         <Textarea unstyled
-                                            {...register("primaryPainPoint")} 
+                                            id="intake-primaryPainPoint" {...register("primaryPainPoint")}
                                             className="w-full bg-slate-50 border-2 border-transparent focus:border-gold-500/50 outline-none rounded-2xl px-8 py-6 transition-all h-36 resize-none italic text-lg leading-relaxed"
-                                            placeholder="e.g. I&apos;m making great revenue but my bank account is empty, or I&apos;m terrified of my next tax bill..."
+                                            placeholder={es ? "Ej. Las ventas aumentan, pero me cuesta cubrir los gastos del mes." : "e.g. I'm making great revenue but my bank account is empty, or I'm terrified of my next tax bill..."}
                                         />
                                     </div>
 
                                     <div className="space-y-4 pt-6">
-                                        <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1 block mb-4">Advisory Pillars of Interest</label>
+                                        <label className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1 block mb-4">{es ? "¿Qué servicios le interesan?" : "Advisory Pillars of Interest"}</label>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {[
                                                 { id: 'scorp', label: 'S-Corp Advantage', icon: TrendingUp },
@@ -464,8 +514,8 @@ export const StrategyIntakeForm = () => {
                                                         </div>
                                                     </div>
                                                     <div className="flex flex-col">
-                                                        <span className="font-black text-brand-900 text-[11px] uppercase tracking-widest leading-none mb-1">{item.label}</span>
-                                                        <span className="text-[10px] text-slate-400 font-light italic">Available advisory route</span>
+                                                        <span className="font-black text-brand-900 text-[11px] uppercase tracking-widest leading-none mb-1">{choice(item.label)}</span>
+                                                        <span className="text-[10px] text-slate-600 font-light italic">{es ? "Servicio de asesoría" : "Available advisory route"}</span>
                                                     </div>
                                                 </label>
                                             ))}
@@ -478,14 +528,14 @@ export const StrategyIntakeForm = () => {
                             {step === 5 && (
                                 <div className="space-y-10">
                                     <div className="space-y-3">
-                                        <h2 className="text-4xl font-bold text-brand-900 font-heading tracking-tighter uppercase underline decoration-gold-500/30 underline-offset-8">Deployment Urgency</h2>
-                                        <p className="text-brand-900/60 text-lg font-light leading-relaxed">How fast do we need to implement these changes?</p>
+                                        <h2 className="text-2xl sm:text-4xl font-bold text-brand-900 font-heading tracking-tighter uppercase underline decoration-gold-500/30 underline-offset-8">{es ? "Próximos pasos" : "Deployment Urgency"}</h2>
+                                        <p className="text-brand-900/80 text-lg font-light leading-relaxed">{es ? "¿Cuándo le gustaría empezar?" : "How fast do we need to implement these changes?"}</p>
                                     </div>
 
                                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
                                         <div className="space-y-6">
                                             <div className="space-y-3">
-                                                <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Timeline</label>
+                                                <label className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "Plazo" : "Timeline"}</label>
                                                 <div className="space-y-2">
                                                     {['Immediate (This month)', '1-3 Months', 'Looking for next year', 'Just researching'].map(t => (
                                                         <Button unstyled
@@ -495,17 +545,17 @@ export const StrategyIntakeForm = () => {
                                                             onClick={() => setValue("urgency", t as IntakeData['urgency'])}
                                                             className={cn(
                                                                 "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold flex justify-between items-center text-sm w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
-                                                                currentUrgency === t ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 text-slate-400 hover:border-gold-500/30"
+                                                                currentUrgency === t ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 text-slate-600 hover:border-gold-500/30"
                                                             )}
                                                         >
-                                                            {t}
+                                                            {choice(t)}
                                                             <CheckCircle2 className={cn("w-5 h-5", currentUrgency === t ? "text-gold-500" : "text-transparent")} />
                                                         </Button>
                                                     ))}
                                                 </div>
                                             </div>
                                             <div className="space-y-3">
-                                                <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Investment Readiness</label>
+                                                <label className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "¿Está dispuesto a invertir en asesoría?" : "Investment Readiness"}</label>
                                                 <div className="space-y-2">
                                                     {['Yes, ready to invest in strategy', 'Maybe, depending on ROI', 'Mostly looking for free advice'].map(opt => (
                                                         <Button unstyled
@@ -515,10 +565,10 @@ export const StrategyIntakeForm = () => {
                                                             onClick={() => setValue("investmentWillingness", opt as IntakeData['investmentWillingness'])}
                                                             className={cn(
                                                                 "p-4 rounded-xl border-2 transition-all cursor-pointer font-bold flex justify-between items-center text-sm w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
-                                                                currentInvest === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 text-slate-400 hover:border-gold-500/30"
+                                                                currentInvest === opt ? "border-brand-900 bg-brand-900 text-white" : "border-slate-50 bg-slate-50 text-slate-600 hover:border-gold-500/30"
                                                             )}
                                                         >
-                                                            {opt}
+                                                            {choice(opt)}
                                                             <Zap className={cn("w-5 h-5", currentInvest === opt ? "text-gold-500" : "text-transparent")} />
                                                         </Button>
                                                     ))}
@@ -528,7 +578,7 @@ export const StrategyIntakeForm = () => {
 
                                         <div className="space-y-6">
                                             <div className="space-y-3">
-                                                <label className="text-[10px] font-black text-brand-900/50 uppercase tracking-[0.2em] ml-1">Preferred Next Step</label>
+                                                <label className="text-[10px] font-black text-brand-900/80 uppercase tracking-[0.2em] ml-1">{es ? "¿Cómo prefiere continuar?" : "Preferred Next Step"}</label>
                                                 <div className="space-y-4">
                                                     {[
                                                         { id: 'Book Strategy Call Now', icon: Calendar, desc: 'Schedule your preliminary review on our calendar today.' },
@@ -542,14 +592,14 @@ export const StrategyIntakeForm = () => {
                                                             onClick={() => setValue("preferredNextStep", opt.id as IntakeData['preferredNextStep'])}
                                                             className={cn(
                                                                 "p-6 rounded-2xl border-2 transition-all cursor-pointer flex flex-col gap-2 group relative overflow-hidden w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900",
-                                                                currentNextStep === opt.id ? "border-gold-500 bg-gold-500/5 text-brand-900" : "border-slate-50 bg-slate-50 text-slate-400 hover:border-gold-500/20"
+                                                                currentNextStep === opt.id ? "border-gold-500 bg-gold-500/5 text-brand-900" : "border-slate-50 bg-slate-50 text-slate-600 hover:border-gold-500/20"
                                                             )}
                                                         >
                                                             <span className="flex justify-between items-center">
-                                                                <span className="font-black uppercase tracking-widest text-[11px]">{opt.id}</span>
+                                                                <span className="font-black uppercase tracking-widest text-[11px]">{choice(opt.id)}</span>
                                                                 <opt.icon className={cn("w-5 h-5 transition-transform group-hover:scale-110", currentNextStep === opt.id ? "text-gold-600" : "text-slate-300")} />
                                                             </span>
-                                                            <span className={cn("text-[10px] leading-relaxed italic", currentNextStep === opt.id ? "text-slate-600" : "text-slate-400")}>{opt.desc}</span>
+                                                            <span className="text-xs leading-relaxed italic text-slate-600">{choice(opt.desc)}</span>
                                                         </Button>
                                                     ))}
                                                 </div>
@@ -561,21 +611,31 @@ export const StrategyIntakeForm = () => {
                         </motion.div>
                     </AnimatePresence>
 
+                    {stepError && step > 1 && (
+                        <Alert variant="destructive" className="mt-6">
+                            <AlertDescription>{es ? [
+                                "", "", "Indique su sector, estado, modelo de negocio e ingresos anuales.",
+                                "Seleccione la estructura legal, el apoyo contable y el estado de sus registros.",
+                                "Describa su dificultad financiera y seleccione al menos un servicio.",
+                                "Elija un plazo, su disposición a invertir y cómo prefiere continuar.",
+                            ][step] : "Complete all required fields and choices in this step."}</AlertDescription>
+                        </Alert>
+                    )}
                     {submitError && <Alert variant="destructive" className="mt-8"><AlertDescription>{submitError}</AlertDescription></Alert>}
 
                     {/* Footer Controls (Institutional Style) */}
-                    <div className="flex justify-between items-center mt-20 pt-10 border-t border-slate-100 italic">
+                    <div className="flex flex-col-reverse sm:flex-row gap-5 justify-between items-center mt-10 pt-10 border-t border-slate-100 italic">
                         {step > 1 ? (
                             <Button unstyled
                                 type="button" 
                                 onClick={handleBack}
-                                className="flex items-center gap-3 text-slate-400 font-bold hover:text-brand-900 transition-colors uppercase tracking-[0.2em] text-[10px]"
+                                className="flex items-center gap-3 min-h-11 text-slate-600 font-bold hover:text-brand-900 transition-colors uppercase tracking-[0.2em] text-[10px]"
                             >
-                                <ArrowLeft className="w-5 h-5" /> Roll Back Step
+                                <ArrowLeft className="w-5 h-5" /> {es ? "Atrás" : "Roll Back Step"}
                             </Button>
                         ) : (
-                            <div className="flex items-center gap-3 text-slate-300 pointer-events-none uppercase tracking-[0.2em] text-[10px]">
-                                <Scale size={18} /> Qualified Business Intake
+                            <div className="flex items-center gap-3 text-slate-600 pointer-events-none uppercase tracking-[0.2em] text-[10px]">
+                                <Scale size={18} /> {es ? "Datos de la empresa" : "Qualified Business Intake"}
                             </div>
                         )}
 
@@ -583,18 +643,18 @@ export const StrategyIntakeForm = () => {
                             <Button unstyled
                                 type="button" 
                                 onClick={handleNext}
-                                className="bg-brand-900 text-white font-black px-12 py-5 rounded-2xl flex items-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all shadow-[0_10px_30px_rgba(0,0,0,0.1)] group text-sm uppercase tracking-widest"
+                                className="bg-brand-900 text-white font-black px-5 sm:px-12 py-5 rounded-2xl flex items-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all shadow-[0_10px_30px_rgba(0,0,0,0.1)] group text-sm uppercase tracking-widest"
                             >
-                                Continue Path <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                                {es ? "Continuar" : "Continue Path"} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                             </Button>
                         ) : (
                             <Button unstyled
                                 type="submit"
                                 disabled={isSubmitting || !watch('preferredNextStep')}
                                 aria-label={isSubmitting ? (locale === "es" ? "Enviando…" : "Submitting…") : undefined}
-                                className="bg-brand-900 text-white font-black px-12 py-5 rounded-2xl flex items-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all shadow-[0_20px_50px_rgba(0,0,0,0.15)] motion-safe:enabled:animate-pulse disabled:opacity-50 text-sm uppercase tracking-widest"
+                                className="bg-brand-900 text-white font-black px-5 sm:px-12 py-5 rounded-2xl flex items-center gap-4 hover:bg-gold-500 hover:text-brand-900 transition-all shadow-[0_20px_50px_rgba(0,0,0,0.15)] disabled:opacity-50 text-sm uppercase tracking-widest"
                             >
-                                {isSubmitting ? <Spinner className="size-6" /> : submitError ? "Retry Submission" : "Submit Assessment"}
+                                {isSubmitting ? <Spinner className="size-6" /> : submitError ? (es ? "Reintentar" : "Retry Submission") : (es ? "Enviar evaluación" : "Submit Assessment")}
                             </Button>
                         )}
                     </div>
@@ -602,15 +662,15 @@ export const StrategyIntakeForm = () => {
             </div>
 
             {/* Credibility Footer */}
-            <div className="mt-16 flex flex-wrap justify-center items-center gap-12 opacity-30 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-1000">
+            <div className="mt-16 flex flex-wrap justify-center items-center gap-12 text-slate-700 transition-all duration-1000">
                 <div className="flex items-center gap-3 font-bold text-[10px] tracking-[0.2em] text-slate-500 uppercase">
-                    <ShieldCheck className="w-5 h-5 text-gold-600" /> Secure Data Protocol
+                    <ShieldCheck className="w-5 h-5 text-gold-600" /> {es ? "Protección de datos" : "Secure Data Protocol"}
                 </div>
                 <div className="flex items-center gap-3 font-bold text-[10px] tracking-[0.2em] text-slate-500 uppercase">
-                    <TrendingUp className="w-5 h-5 text-gold-600" /> Strategic Alignment
+                    <TrendingUp className="w-5 h-5 text-gold-600" /> {es ? "Estrategia empresarial" : "Strategic Alignment"}
                 </div>
                 <div className="flex items-center gap-3 font-bold text-[10px] tracking-[0.2em] text-slate-500 uppercase">
-                    <Scale className="w-5 h-5 text-gold-600" /> Regulatory Compliance
+                    <Scale className="w-5 h-5 text-gold-600" /> {es ? "Cumplimiento normativo" : "Regulatory Compliance"}
                 </div>
             </div>
         </div>
