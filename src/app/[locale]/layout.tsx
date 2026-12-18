@@ -107,6 +107,9 @@ export default async function RootLayout(props: {
 
   return (
     <html lang={locale} className="scroll-smooth" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <meta name="facebook-domain-verification" content="acir8cv7c8bn7yqmfh3h7zw2tph8e1" />
+      </head>
       <body
         className={`${inter.variable} ${outfit.variable} font-body antialiased selection:bg-gold-500 selection:text-white overflow-x-clip`}
         suppressHydrationWarning
