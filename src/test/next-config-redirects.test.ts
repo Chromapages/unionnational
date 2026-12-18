@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import nextConfig from "../../next.config.ts";
-
-vi.mock("next-intl/plugin", () => ({ default: () => (config: unknown) => config }));
+import { describe, expect, it } from "vitest";
+import { getCanonicalRedirects } from "../lib/seo/canonical-redirects";
 
 describe("canonical service redirects in Next config", () => {
     it.each([
@@ -9,14 +7,14 @@ describe("canonical service redirects in Next config", () => {
         ["/en/services/tax-filing-and-preparation-services", "/en/tax-preparation-and-filing"],
         ["/es/services/tax-filing-and-preparation-services", "/es/tax-preparation-and-filing"],
     ])("sends %s directly to %s", async (source, destination) => {
-        const redirects = await nextConfig.redirects?.();
+        const redirects = await getCanonicalRedirects();
         expect(redirects).toContainEqual({ source, destination, permanent: true });
     });
 });
 
 describe("canonical host redirects in Next config", () => {
     it("puts host redirects first with fixed HTTPS destinations, including the root slash", async () => {
-        const [directRoot, direct, forwardedRoot, forwarded] = (await nextConfig.redirects?.()) ?? [];
+        const [directRoot, direct, forwardedRoot, forwarded] = (await getCanonicalRedirects()) ?? [];
         const redirect = { source: "/:path*", destination: "https://unionnationaltax.com/:path*", statusCode: 301 };
         const root = { source: "/", destination: "https://unionnationaltax.com/", statusCode: 301 };
         const directHas = [{ type: "host", value: "www\\.unionnationaltax\\.com" }];
