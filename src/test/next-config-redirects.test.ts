@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import nextConfig from "../../next.config";
+import nextConfig from "../../next.config.ts";
 
 vi.mock("next-intl/plugin", () => ({ default: () => (config: unknown) => config }));
 
