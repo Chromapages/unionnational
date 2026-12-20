@@ -29,7 +29,7 @@ interface AboutDesktopExperienceProps {
 const tagsFor = (member: AboutDesktopMember) => [...new Set(
   (member.credentials ? member.credentials.split(/,|\//) : member.certifications || [])
     .map(tag => tag.trim())
-    .filter(tag => tag && tag.toLowerCase() !== member.role.trim().toLowerCase()),
+    .filter(tag => tag && !member.role?.toLowerCase().split(/\s*,\s*/).includes(tag.toLowerCase())),
 )];
 
 async function PersonCard({ member }: { member?: AboutDesktopMember }) {
@@ -42,7 +42,7 @@ async function PersonCard({ member }: { member?: AboutDesktopMember }) {
   const bio = member?.bioShort?.trim() || member?.description?.trim();
   return <Card asChild className="@container/person min-w-0 rounded-2xl p-2.5 shadow-sm @min-[64rem]/team:min-h-[19rem]"><article data-about-person={member?._id || "pending"}>
     <div className="grid h-full min-w-0 gap-5 @min-[32rem]/person:grid-cols-[minmax(0,.5fr)_minmax(0,1fr)] @min-[32rem]/person:gap-5">
-    <div data-person-photo className="relative mx-auto aspect-[4/5] min-h-60 w-full max-w-[13.5rem] overflow-hidden rounded-xl bg-[#e8eeec] @min-[32rem]/person:mx-0 @min-[32rem]/person:aspect-auto @min-[32rem]/person:max-w-none">
+    <div data-person-photo className="relative mx-auto aspect-[4/5] w-full max-w-[13.5rem] overflow-hidden rounded-xl bg-[#e8eeec] @min-[32rem]/person:mx-0 self-start @min-[32rem]/person:max-w-none">
       {member?.image?.asset?.url ? <Image src={member.image.asset.url} alt={role ? name + ", " + role : name + (tags.length ? ", " + tags.join(", ") : "")} fill sizes="(min-width: 1280px) 240px, (min-width: 768px) 32vw, 90vw" className="object-cover object-top" /> : <p className="flex h-full items-center justify-center px-4 text-center text-sm leading-relaxed text-slate-700">{t("photoPending")}</p>}
     </div>
     <div className="flex min-w-0 flex-col px-2 py-2.5 sm:py-3">
@@ -67,8 +67,9 @@ export async function AboutDesktopExperience({ members, founder, featuredMembers
   const founderName = founder?.name.trim().split(",")[0] || review("memberPending");
   const founderTitle = approvedFounderTitle?.trim() || directory("founderRole");
   const founderTags = founder ? tagsFor(founder) : [];
-  const eligible = featuredMembers.filter(member => member && members.some(rosterMember => rosterMember._id === member._id));
-  const featured = [...eligible, ...members.filter(member => !eligible.some(item => item._id === member._id))];
+  const byId = new Map(members.map(person => [person._id, person]));
+  const order = new Set([...featuredMembers.map(person => person?._id), ...byId.keys()]);
+  const featured = [...order].flatMap(id => byId.get(id) ?? []);
   return <div className="bg-white text-brand-950">
     <section id="about-hero" aria-labelledby="about-heading" className="relative isolate overflow-hidden bg-white">
       <div className="@container relative z-10 mx-auto w-full max-w-[94rem] px-4 py-10 sm:px-6 lg:px-8 lg:py-12">

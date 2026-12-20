@@ -1,3 +1,4 @@
+import { localizeStaff } from "@/components/team/localizeStaff";
 import type { Metadata } from "next";
 import type { TeamMember } from "@/types/sanity";
 import { getTranslations } from "next-intl/server";
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function TeamPage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
-    const [directory, metadata, header, { data: founder }, { data: members }, { data: about }, { data: siteSettings }] = await Promise.all([
+    const [directory, metadata, header, { data: founder }, { data: publishedMembers }, { data: about }, { data: siteSettings }] = await Promise.all([
         getTranslations({ locale, namespace: "TeamPage.directory" }),
         getTranslations({ locale, namespace: "TeamPage.metadata" }),
         getTranslations({ locale, namespace: "Header" }),
@@ -45,6 +46,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
         sanityFetch({ query: ABOUT_PAGE_QUERY, params: { locale } }),
         sanityFetch({ query: SITE_SETTINGS_QUERY, params: { locale } }),
     ]);
+    const members = localizeStaff<TeamMember>(publishedMembers || [], locale);
     const directoryMembers = founder
         ? [{ ...founder, isFounder: true, role: directory("founderRole") }, ...(members || []).filter((member: TeamMember) => member._id !== founder._id)]
         : members || [];

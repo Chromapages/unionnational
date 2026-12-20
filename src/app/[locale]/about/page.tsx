@@ -1,3 +1,4 @@
+import { localizeStaff } from "@/components/team/localizeStaff";
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
@@ -34,7 +35,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   ]);
   const body = <div className="min-h-dvh flex flex-col bg-white font-sans text-brand-950 antialiased selection:bg-gold-500 selection:text-white">
     <HeaderWrapper />
-    <main id="main-content" tabIndex={-1}><AboutDesktopExperience members={(members || []) as AboutDesktopMember[]} founder={founder as AboutDesktopMember | undefined} featuredMembers={(page?.approvedFeaturedMembers || []) as AboutDesktopMember[]} approvedFounderTitle={typeof page?.approvedFounderTitle === "string" ? page.approvedFounderTitle : undefined} /></main>
+    <main id="main-content" tabIndex={-1}><AboutDesktopExperience members={localizeStaff((members || []) as AboutDesktopMember[], locale)} founder={founder as AboutDesktopMember | undefined} featuredMembers={(page?.approvedFeaturedMembers || []) as AboutDesktopMember[]} approvedFounderTitle={typeof page?.approvedFounderTitle === "string" ? page.approvedFounderTitle : undefined} /></main>
     <Footer bookingCta />
   </div>;
   return (

@@ -42,7 +42,7 @@ export function TeamMemberModal({ officeEmail, member, isOpen, onClose }: TeamMe
                 <div className="flex-1 overflow-y-auto">
                     <div className="flex flex-col md:flex-row">
                         {/* Image Side */}
-                        <div className="w-full md:w-5/12 aspect-[4/5] md:aspect-auto relative bg-brand-50">
+                        <div className="w-full md:w-5/12 aspect-[4/5] self-start relative bg-brand-50">
                             {member.image ? (
                                 <img
                                     src={urlFor(member.image).width(600).url()}

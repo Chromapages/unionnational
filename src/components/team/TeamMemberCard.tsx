@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 export const memberCredentials = (member: TeamMember) => [...new Set(
     (member.credentials ? member.credentials.split(/,|\//) : member.certifications || [])
         .map(tag => tag.trim())
-        .filter(tag => tag && tag.toLowerCase() !== member.role?.trim().toLowerCase()),
+        .filter(tag => tag && !member.role?.toLowerCase().split(/\s*,\s*/).includes(tag.toLowerCase())),
 )];
 
 export function TeamMemberCard({ member, onClick }: { member: TeamMember; onClick: () => void }) {
@@ -21,7 +21,7 @@ export function TeamMemberCard({ member, onClick }: { member: TeamMember; onClic
         .filter(tag => !credentials.some(credential => credential.toLowerCase() === tag.toLowerCase())).slice(0, 3);
     return <Card asChild className="min-w-0 scroll-mt-28 p-2.5"><article id={"team-member-" + member._id} tabIndex={-1}>
         <div className="grid h-full min-w-0 grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-4">
-            <div className="relative min-h-48 overflow-hidden rounded-lg bg-brand-50/60">
+            <div className="relative w-full aspect-[4/5] self-start overflow-hidden rounded-lg bg-brand-50/60">
                 {member.image ? <img src={urlFor(member.image).width(400).url()} alt={role ? name + ", " + role : name} loading="lazy" width={224} height={280} className="absolute inset-0 h-full w-full object-cover object-top" /> : <p className="flex h-full items-center justify-center p-3 text-center text-sm text-slate-700">{t("photoMissing")}</p>}
             </div>
             <div className="flex min-w-0 flex-col py-2 pr-1">
