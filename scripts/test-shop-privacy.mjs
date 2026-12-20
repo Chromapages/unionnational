@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 
 const arg = process.argv[2];
+const checkout = arg === "--checkout";
 const mode = arg?.startsWith("--meta-pixel=") ? arg.slice("--meta-pixel=".length) : null;
 if (mode !== null && !["enabled", "disabled", "lead", "expansion"].includes(mode)) throw new Error("Expected --meta-pixel=enabled, disabled, lead or expansion");
 const httpsMode = process.argv[3] === "--https";
@@ -253,17 +254,25 @@ for (const transport of [http, https]) {
     app.once("exit", code => ready.reject(new Error(`Fixture Next exited ${code}: ${output}`)));
     const timeout = setTimeout(() => ready.reject(new Error(`Fixture startup timed out: ${output}`)), 60_000);
     const origin = await ready.promise.finally(() => clearTimeout(timeout));
-    const specs = mode === "lead" ? ["meta-contact-lead.spec.ts"]
+    if (checkout) {
+        // Compile storefront pages before concurrent browser navigation triggers dev reloads.
+        for (const path of ["/en/shop", "/en/shop/cart", "/en/shop/success"]) {
+            const response = await fetch(origin + path, { redirect: "error", signal: AbortSignal.timeout(90000) });
+            if (!response.ok) throw new Error("Checkout fixture failed to load " + path);
+            await response.text();
+        }
+    }
+    const specs = checkout ? ["/checkout.spec.ts"] : mode === "lead" ? ["meta-contact-lead.spec.ts"]
         : mode === "expansion" ? ["meta-expansion.spec.ts"]
         : mode === "disabled" ? ["meta-pixel.spec.ts"]
         : mode === "enabled" ? ["meta-pixel.spec.ts", "shop-privacy.spec.ts"]
         : ["shop-privacy.spec.ts", "plan-a-checkout.spec.ts"];
-    const filter = mode === null && arg ? ["--grep", arg]
+    const filter = mode === null && arg && !checkout ? ["--grep", arg]
         : process.env.PLAYWRIGHT_FIXTURE_GREP ? ["--grep", process.env.PLAYWRIGHT_FIXTURE_GREP] : [];
-    const runner = spawn(process.execPath, [resolve("node_modules/@playwright/test/cli.js"), "test", ...specs, ...filter, "--project=chromium", "--workers=1", "--reporter=line", `--output=${join(scratch, "results")}`], {
+    const runner = spawn(process.execPath, [resolve("node_modules/@playwright/test/cli.js"), "test", ...specs, ...filter, ...(checkout ? ["--workers=3"] : ["--project=chromium", "--workers=1"]), "--reporter=line", `--output=${join(scratch, "results")}`], {
         cwd: scratch,
         env: { ...system, PLAYWRIGHT_EXTERNAL_SERVER: "true", PLAYWRIGHT_BASE_URL: origin, PLAYWRIGHT_CHANNEL: "chrome", PLAN_A_RECEIPT_FIXTURE_KEY: receiptKey,
-            PLAYWRIGHT_META_FIXTURE_MODE: mode ?? "enabled", PLAYWRIGHT_LOCAL_TLS_PIN: tlsPin,
+            PLAYWRIGHT_TEST_CHECKOUT: checkout ? "true" : "", PLAYWRIGHT_META_FIXTURE_MODE: checkout ? "" : mode ?? "enabled", PLAYWRIGHT_LOCAL_TLS_PIN: tlsPin,
             PLAYWRIGHT_LOCAL_META_SDK: process.env.PLAYWRIGHT_LOCAL_META_SDK && resolve(process.env.PLAYWRIGHT_LOCAL_META_SDK) },
         stdio: "inherit",
     });
