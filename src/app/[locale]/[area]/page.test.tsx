@@ -57,7 +57,7 @@ describe("localized service areas", () => {
         expect(screen.getByRole("heading", { name: spanish ? "Conoce a Jason Astwood, EA" : "Meet Jason Astwood, EA" })).toBeVisible();
         expect(screen.getByRole("img", { name: "Jason Astwood" })).toHaveAttribute("src", expect.stringContaining("a04e33f"));
         expect(screen.getByRole("link", { name: /Evergreen Awards.*2025/ })).toHaveAttribute("href", expect.stringContaining("evergreenawards.com/awards/"));
-        expect(screen.getByRole("link", { name: /Google.*100/ })).toHaveAttribute("href", expect.stringContaining("query_place_id="));
+        expect(screen.getByRole("link", { name: /Google.*107/ })).toHaveAttribute("href", expect.stringContaining("query_place_id="));
         expect(screen.getByText("Translation")).toHaveAttribute("href", spanish ? languages.en : languages.es);
         expect(container.querySelector(`a[href="/${area.locale}/book"]`)).toHaveTextContent(spanish ? "Reserva una llamada de estrategia" : "Book a strategy call");
         expect(container.querySelector('a[href="/en/tax-services-provo"]') !== null).toBe(!spanish);

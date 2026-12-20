@@ -9,11 +9,13 @@ import { StickyBuyBar } from "@/components/ui/StickyBuyBar";
 import { ProductOfferSelector } from "./ProductOfferSelector";
 import { BookBundlePrice } from "./BookBundlePrice";
 import { Link } from "@/i18n/navigation";
-import { CONSTRUCTION_BLUEPRINT_SLUG, SCORP_PLAYBOOK_SLUG, normalizeProductEdition, getDefaultProductEdition, formatProductPrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
+import { normalizeProductEdition, getDefaultProductEdition, formatProductPrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
 import { extractString, cn } from "@/lib/utils";
 import { buildCartItemKey } from "@/lib/shop/types";
 import { useCartStore } from "@/store/useCartStore";
 import { ConstructionBookSalesSection } from "@/components/construction/profit-blueprint/ConstructionBookSalesSection";
+import { storefrontOffer } from "@/lib/shop/storefront";
+import { BookCheckoutLink } from "./BookCheckoutLink";
 import { Button } from "@/components/ui/Button";
 
 export interface ProductEdition {
@@ -44,11 +46,11 @@ interface ProductHeroProps {
     publishDate?: string;
     isbn?: string;
     editions?: ProductEdition[] | null;
+    bundleCheckout?: { productId: string; editionId: string; editionLanguage?: "en" | "es" };
     bundlePrice?: number;
     videoUrl?: string;
     videoFileUrl?: string;
     videoThumbnail?: { url?: string; alt?: string };
-    bundleCheckout?: { productId: string; editionId: string; editionLanguage?: "en" | "es" };
 }
 
 const formatOrder = { digital: 0, audio: 1, physical: 2, bundle: 3, service: 4, unknown: 5 };
@@ -64,21 +66,20 @@ const bookHighlightIcons: Record<string, LucideIcon[]> = {
 
 export function ProductHero({
     id, slug, title, subtitle, image, imageMetadata, samplePages = [], category, author,
-    editions: initialEditions = [], bundlePrice, videoUrl, videoFileUrl, videoThumbnail,
-    bundleCheckout,
+    editions: initialEditions = [], bundleCheckout, bundlePrice, videoUrl, videoFileUrl, videoThumbnail,
 }: ProductHeroProps) {
     const locale = useLocale();
     const t = useTranslations("Shop.ProductHero");
     const bundle = useTranslations("Shop.Bundle");
     const page = useTranslations("Shop.ProductPage");
     const bookKey = storefrontBookCopyKeys[slug] || "general";
-    const isBlueprint = slug === CONSTRUCTION_BLUEPRINT_SLUG;
+    const offer = storefrontOffer(slug);
     const highlightGroup = bookHighlightIcons[bookKey] ? bookKey : "general";
     const highlightPrefix = highlightGroup === "growth" ? "growthHighlights" : "bookHighlights." + highlightGroup;
     const addItem = useCartStore(state => state.addItem);
     const setCartOpen = useCartStore(state => state.setIsOpen);
     const editions = useMemo(() => {
-        if (isBlueprint) return [];
+        if (offer) return [];
         return (initialEditions ?? []).filter(edition => Number.isFinite(edition.price) && edition.price > 0 && edition.stripePriceId && edition.stripeProductId).map(edition => {
             const normalized = normalizeProductEdition(id, edition);
             const name = extractString(edition.name, locale);
@@ -88,7 +89,7 @@ export function ProductHero({
             if (normalized.fulfillmentType === "digital" && /pdf/i.test(name)) description = page("contents.pdf");
             return { ...normalized, name, description, language: edition.language, format: extractString(edition.format, locale) };
         });
-    }, [isBlueprint, initialEditions, id, locale, page]);
+    }, [offer, initialEditions, id, locale, page]);
     const defaultEdition = getDefaultProductEdition(editions);
     const [selectedId, setSelectedId] = useState(defaultEdition?.id || "");
     const selectedEdition = editions.find(edition => edition.id === selectedId) || defaultEdition;
@@ -143,7 +144,11 @@ export function ProductHero({
                 {subtitle && <p className="mt-5 text-lg leading-[1.45] text-slate-700 sm:text-xl">{subtitle}</p>}
                 {author?.name && <p className="mt-4 text-sm text-slate-700">{t("author")}: {author.name}</p>}
                 <div id="product-purchase" className="mt-6 scroll-mt-28 border-t border-slate-200 pt-5">
-                    {isBlueprint || slug === SCORP_PLAYBOOK_SLUG ? <ConstructionBookSalesSection slug={slug} checkout={bundleCheckout} /> : <>
+                    {bundleCheckout ? <ConstructionBookSalesSection slug={slug} checkout={bundleCheckout} /> : offer ? <div className="space-y-2">
+                        <BookBundlePrice price={offer.price} className="font-data text-2xl font-bold tabular-nums text-brand-900 sm:text-3xl" />
+                        <p className="text-base text-slate-700">{bundle(offer.audio ? "contents" : "printContents")}</p>
+                        {offer.checkout ? <BookCheckoutLink slug={slug} title={title} /> : <p className="text-sm text-slate-700">{page("purchaseUnavailable")}</p>}
+                    </div> : <>
                     {!selectedEdition && bundlePrice !== undefined && <div className="space-y-2">
                         <BookBundlePrice price={bundlePrice} className="font-data text-2xl font-bold tabular-nums text-brand-900 sm:text-3xl" />
                         <p className="text-sm leading-relaxed text-slate-700">{bundle("contents")}</p>

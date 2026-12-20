@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { sanityFetch } from "@/sanity/lib/live";
 import { urlFor } from "@/sanity/lib/image";
+import { storefrontCover, storefrontTitle } from "@/lib/shop/storefront";
 import { ShopDesktopExperience, type ShopDesktopProduct } from "@/components/shop/ShopDesktopExperience";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
@@ -79,8 +80,9 @@ export default async function ShopPage(props: { params: Promise<{ locale: string
     ]);
     const termsSlug = legalPages?.find((page) => page.pageType === "terms")?.slug;
     function project(product: ShopDesktopProduct): ShopDesktopProduct {
-        const { _id, title, slug, imageUrl, imageMetadata, shortDescription, format, price, isFeatured, category, badge, rating } = product;
-        return { _id, title, slug, imageUrl, imageMetadata, shortDescription, format, price, isFeatured, category, badge, rating };
+        const { _id, slug, imageUrl, imageMetadata, shortDescription, format, price, isFeatured, category, badge, rating } = product;
+        const cover = storefrontCover(slug);
+        return { _id, title: storefrontTitle(product), slug, imageUrl: cover ?? imageUrl, imageMetadata: cover ? undefined : imageMetadata, shortDescription, format, price, isFeatured, category, badge, rating };
     }
     const typedProducts: ShopDesktopProduct[] = (products || [])
         .filter((product: ShopDesktopProduct) => product.slug !== "the-retirement-crisis-in-america").map(project);
@@ -96,6 +98,7 @@ export default async function ShopPage(props: { params: Promise<{ locale: string
 
             <main id="main-content" tabIndex={-1}>
                 <ShopDesktopExperience
+                    internalPayments={enabled}
                     products={typedProducts}
                     featuredProduct={featured && featured.slug !== "the-retirement-crisis-in-america" ? project(featured) : undefined}
                     faqItems={faqItems}

@@ -158,7 +158,8 @@ for (const width of [1536, 1664]) {
         await settleHeader(page);
         await checkFullNavigation(page, "es");
         const booking = page.locator("header .strategy-booking-cta");
-        await expect(booking).toContainText(messages.es.requestCall);
+        await expect(booking).toHaveText("Solicitar una llamada");
+        await expect(booking).toHaveAccessibleName(messages.es.requestCall);
         await expect(booking).toHaveAttribute("href", "/es/contact");
         await expect(booking).toHaveCSS("white-space", "nowrap");
         expect(await booking.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);

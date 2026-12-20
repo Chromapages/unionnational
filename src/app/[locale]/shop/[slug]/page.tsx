@@ -13,8 +13,9 @@ import { BookOverview } from "@/components/shop/BookOverview";
 import { Link } from "@/i18n/navigation";
 import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
-import { BOOK_BUNDLE_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, SCORP_PLAYBOOK_SLUG, hasPublishedProductDescription, publicBookBundlePrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
+import { BOOK_BUNDLE_PRICE, hasPublishedProductDescription, publicBookBundlePrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
 import { bundleCheckoutOffer } from "@/lib/shop/blueprint-checkout";
+import { storefrontCover, storefrontOffer, storefrontTitle } from "@/lib/shop/storefront";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
 import { Button } from "@/components/ui/Button";
 
@@ -45,17 +46,17 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     const key = storefrontBookCopyKeys[slug];
     const copy = key ? catalog("books." + key + ".description") : product.shortDescription;
     const description = hasPublishedProductDescription(copy) ? copy : product.shortDescription;
-    const image = product.seo?.openGraphImage ? urlFor(product.seo.openGraphImage).width(1200).height(630).url() : product.imageUrl;
+    const image = storefrontCover(slug) ?? (product.seo?.openGraphImage ? urlFor(product.seo.openGraphImage).width(1200).height(630).url() : product.imageUrl);
     const alternates = localizedAlternates(locale, "/shop/" + slug);
     const languages = Object.fromEntries((["en", "es"] as const)
         .filter((language) => hasPublishedProductDescription(product.shopDescriptions?.[language]))
         .map((language) => [language, `https://unionnationaltax.com/${language}/shop/${slug}`]));
     return {
-        title: product.title, description,
+        title: storefrontTitle(product), description,
         alternates: { ...alternates, languages },
         ...(product.seo?.noIndex ? { robots: { index: false, follow: false } } : {}),
-        openGraph: { title: product.title, description, images: image ? [image] : undefined },
-        twitter: { title: product.title, description, images: image ? [image] : undefined },
+        openGraph: { title: storefrontTitle(product), description, images: image ? [image] : undefined },
+        twitter: { title: storefrontTitle(product), description, images: image ? [image] : undefined },
     };
 }
 
@@ -83,9 +84,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ).filter((book: RelatedProductCardData, index: number, books: RelatedProductCardData[]) =>
         books.findIndex(other => other._id === book._id) === index,
     ).slice(0, 2);
-    const isBundle = slug === CONSTRUCTION_BLUEPRINT_SLUG || slug === SCORP_PLAYBOOK_SLUG;
-    const bundleCheckout = isBundle && product.slug === slug ? await bundleCheckoutOffer(product, locale) : undefined;
-    const bundle = isBundle ? await getTranslations({ locale, namespace: "ConstructionBlueprint" }) : null;
+    const bundleCheckout = paymentsEnabled() && product.slug === slug && storefrontOffer(slug)?.checkout
+        ? await bundleCheckoutOffer(product, locale) : undefined;
+    const cover = storefrontCover(slug);
+    const bundle = bundleCheckout ? await getTranslations({ locale, namespace: "ConstructionBlueprint" }) : null;
     const offers = bundle ? [{
         "@type": "Offer", name: bundle("offerFormat"), priceCurrency: "USD", price: BOOK_BUNDLE_PRICE,
         availability: bundleCheckout ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -93,9 +95,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     }] : [];
     const productJsonLd = {
         "@context": "https://schema.org", "@type": "Product",
-        name: product.title, description: promise, image: product.imageUrl, sku: product._id,
+        name: storefrontTitle(product), description: promise, image: cover ? "https://unionnationaltax.com" + cover : product.imageUrl, sku: product._id,
         brand: { "@type": "Brand", name: "Union National Tax" },
-        ...(paymentsEnabled() && offers.length ? { offers } : {}),
+        ...(offers.length ? { offers } : {}),
     };
 
     const body = <div className="min-h-dvh bg-white font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-brand-950">
@@ -105,11 +107,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <div className="mx-auto w-full max-w-[94rem] px-4 py-4 sm:px-6 lg:px-8">
                 <Link href="/shop" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-heading text-sm font-semibold text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700"><ChevronLeft className="size-5" aria-hidden="true" />{copy("backToShop")}</Link>
             </div>
-            <ProductHero key={product._id} id={product._id} slug={product.slug} title={product.title} subtitle={promise}
-                image={product.imageUrl} imageMetadata={product.imageMetadata} samplePages={product.samplePages || []}
+            <ProductHero bundleCheckout={bundleCheckout} key={product._id} id={product._id} slug={product.slug} title={storefrontTitle(product)} subtitle={promise}
+                image={cover ?? product.imageUrl} imageMetadata={cover ? undefined : product.imageMetadata} samplePages={product.samplePages || []}
                 category={key ? catalog("books." + key + ".category") : product.category}
                 author={product.author} editions={[]} bundlePrice={publicBookBundlePrice(product)}
-                bundleCheckout={bundleCheckout}
                 videoUrl={product.videoUrl} videoFileUrl={product.videoFileUrl} videoThumbnail={product.videoThumbnail} />
             <BookOverview growthGuide={slug === "the-3m-s-to-freedom"} features={constructionOverview?.features ?? product.features} learningObjectives={constructionOverview?.learningObjectives ?? product.learningObjectives}
                 summaryBullets={slug === "the-3m-s-to-freedom" ? [0, 1, 2].map(index => copy("growthBullets." + index)) : undefined} />
@@ -123,9 +124,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                             {related.map((book: RelatedProductCardData) => {
                                 const relatedKey = storefrontBookCopyKeys[book.slug];
                                 const description = relatedKey ? catalog("books." + relatedKey + ".description") : book.shortDescription;
-                                return <ProductCard key={book._id} title={book.title} slug={book.slug} imageUrl={book.imageUrl} imageMetadata={book.imageMetadata}
+                                return <ProductCard key={book._id} title={storefrontTitle(book)} slug={book.slug} imageUrl={storefrontCover(book.slug) ?? book.imageUrl} imageMetadata={storefrontCover(book.slug) ? undefined : book.imageMetadata}
                                     badge={book.badge} rating={book.rating} layout="related"
-                                    bundlePrice={publicBookBundlePrice(book)}
+                                    bundlePrice={storefrontOffer(book.slug)?.price ?? publicBookBundlePrice(book)}
                                     category={relatedKey ? catalog("books." + relatedKey + ".category") : book.category}
                                     shortDescription={hasPublishedProductDescription(description) ? description : book.shortDescription} />;
                             })}
@@ -164,7 +165,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     return (
         <MetaReviewedPage pathname={`/${locale}/shop/${slug}`}
             content={{ product, promise, constructionOverview, related, offers }}
-            cart={paymentsEnabled() && Boolean(offers.length)} excluded={Boolean(product.seo?.noIndex) || !product.hasMetaLocalizedCopy}>
+            cart={Boolean(bundleCheckout)} excluded={Boolean(product.seo?.noIndex) || !product.hasMetaLocalizedCopy}>
             {body}
         </MetaReviewedPage>
     );

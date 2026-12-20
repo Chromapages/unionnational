@@ -47,8 +47,8 @@ it.each(["en", "es"] as const)("uses manuscript topic callouts for construction 
     }
     expect(strip).not.toMatch(/depreciation|depreciación|Tax planning|Planificación fiscal/);
     const text = new DOMParser().parseFromString(html, "text/html").body.textContent;
-    expect(text).toContain(translated.ConstructionBlueprint.offerLine.replace("{price}", "29"));
-    expect(text).toContain(translated.ConstructionBlueprint.offerUnavailable);
+    expect(text).toContain(translated.Shop.Bundle.contents);
+    expect(text).not.toContain(translated.ConstructionBlueprint.offerUnavailable);
     expect(text).not.toContain("$27");
     expect(html).not.toContain("product-add-to-cart");
 });
@@ -57,14 +57,29 @@ it.each(["en", "es"] as const)("shows the full checkout amount on both bundle of
     const translated = locale === "es" ? spanishMessages : messages;
     for (const slug of ["the-s-corp-playbook", "the-money-making-blueprint-for-construction-companies"]) {
         const html = renderToStaticMarkup(<NextIntlClientProvider locale={locale} timeZone="America/Denver" messages={translated}>
-            <ProductHero id="book" slug={slug} title="Book" subtitle="Description" image=""
-                bundleCheckout={{ productId: "book", editionId: "bundle", editionLanguage: "en" }} />
+            <ProductHero id="book" slug={slug} title="Book" subtitle="Description" image="" />
         </NextIntlClientProvider>);
         const document = new DOMParser().parseFromString(html, "text/html");
         const offer = document.querySelector("#product-purchase")!;
         expect(offer.textContent).toContain("$29");
         expect(offer.textContent).toContain("$5");
-        expect(offer.textContent).toContain(translated.ConstructionBlueprint.offerTotal.replace("{total}", "34"));
-        expect(offer.querySelector("button")?.textContent).toContain(translated.ConstructionBlueprint.offerBuy.replace("{price}", "34"));
+        const checkout = slug === "the-s-corp-playbook" ? "s-corp-playbook-checkout" : "blueprint-checkout";
+        expect(offer.querySelector("a")?.href).toBe("https://unionnationaltaxsolution.com/" + checkout);
+        expect(offer.querySelector("a")?.textContent).toContain(translated.ConstructionBlueprint.offerBuy.replace("{price}", "34"));
+    }
+});
+
+it.each(["en", "es"] as const)("keeps print and PDF titles off checkout in %s", locale => {
+    const translated = locale === "es" ? spanishMessages : messages;
+    for (const slug of ["the-3m-s-to-freedom", "the-proactive-cfo-solution", "the-restaurant-profit-blueprint", "why-the-rich-dont-pay-taxes"]) {
+        const html = renderToStaticMarkup(<NextIntlClientProvider locale={locale} timeZone="America/Denver" messages={translated}>
+            <ProductHero id="book" slug={slug} title="Book" subtitle="Description" image="" />
+        </NextIntlClientProvider>);
+        const offer = new DOMParser().parseFromString(html, "text/html").querySelector("#product-purchase")!;
+        expect(offer.textContent).toContain("$19");
+        expect(offer.textContent).toContain("$5");
+        expect(offer.textContent).toContain(translated.Shop.Bundle.printContents);
+        expect(offer.textContent).not.toMatch(/audio/i);
+        expect(offer.querySelector("a,button")).toBeNull();
     }
 });

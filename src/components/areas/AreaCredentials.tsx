@@ -41,8 +41,11 @@ export function AreaCredentials({ locale }: { locale: Area["locale"] }) {
                         </p>
                         <a href={reviews} className="mt-2 inline-flex min-h-11 flex-wrap items-center gap-x-2 rounded font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
                             <Star aria-hidden="true" className="size-5 fill-gold-400 text-gold-700" />
-                            {es ? "Google · 5,0 de 5 · Más de 100 reseñas" : "Google · 5.0 out of 5 · 100+ reviews"}
+                            {es ? "Google · 5,0 de 5 · 107 reseñas" : "Google · 5.0 out of 5 · 107 reviews"}
                         </a>
+                        <p className="text-sm text-slate-600">
+                            {es ? "Datos de diciembre de 2026 según Union National Tax." : "Reported by Union National Tax in December 2026."}
+                        </p>
                     </div>
                 </div>
                 <a href={award} className="group flex items-center justify-center gap-2 rounded-2xl bg-brand-900 px-3 py-6 text-center text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-900">

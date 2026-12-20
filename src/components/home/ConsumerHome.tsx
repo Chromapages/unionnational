@@ -1,3 +1,4 @@
+import { applicationLabel, applicationUrl } from "@/lib/application-link";
 import Image from "next/image";
 import {
     ArrowRight,
@@ -68,14 +69,11 @@ export async function ConsumerHome({ heroVideoSrc, heroVideoPoster, clientLogos 
                         </h1>
                         <p className="mt-5 max-w-[52ch] font-body text-lg leading-relaxed text-slate-100 sm:text-xl">{t("hero.subtitle")}</p>
                         <div className="mt-8 w-full max-w-[19rem] sm:w-[18rem]">
-                            <BookingCtaLink
-                                href={BOOKING_ROUTE}
-                                label={t("hero.primaryCta")}
-                                openingLabel={cta("openingSchedulingCalendar")}
-                                externalLabel={cta("opensInNewTab")}
-                                placement="homepage_hero"
-                                viewTargetId="hero-heading"
-                            />
+                            <Button asChild variant="accent" className="min-h-14 w-full rounded-full px-6 text-lg font-bold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                                <a href={applicationUrl(locale)} referrerPolicy="no-referrer">
+                                    {applicationLabel(locale)} <ArrowUpRight aria-hidden="true" className="size-5" />
+                                </a>
+                            </Button>
                         </div>
                         <p className="mt-5 font-body text-sm text-slate-200">{t("hero.microproof")}</p>
                     </div>

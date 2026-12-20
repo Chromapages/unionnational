@@ -56,7 +56,7 @@ for (const locale of ["en", "es"] as const) {
     });
 }
 
-test("a book view and a real cart addition use only the approved public book code", async ({ page, baseURL }) => {
+test("a book view uses its approved code and direct checkout never reports a cart addition", async ({ page, baseURL }) => {
     const pixels = await intercept(page);
     const slug = "the-s-corp-playbook";
     const path = `/en/shop/${slug}`;
@@ -65,10 +65,19 @@ test("a book view and a real cart addition use only the approved public book cod
     await allow(page, "en");
     await expect.poll(() => pixels).toEqual([{ name: "ViewContent", source: `${baseURL}${path}`, value: null, currency: null, referer: undefined }]);
     await expect.poll(() => metaCommands(page)).toContainEqual([path, "init", pixelId]);
-    await page.getByRole("button", { name: /^add to cart$/i }).first().click();
-    await expect.poll(async () => (await metaCommands(page))?.filter(command => command[3] === "AddToCart")).toEqual([
-        [path, "trackSingle", pixelId, "AddToCart", { content_type: "product", content_ids: [slug] }],
-    ]);
+    // This bundle goes straight to checkout. Only an actual cart addition may emit AddToCart.
+    const add = page.getByRole("button", { name: /^add to cart$/i });
+    if (await add.count()) {
+        await add.first().click();
+        await expect.poll(async () => (await metaCommands(page))?.filter(command => command[3] === "AddToCart")).toEqual([
+            [path, "trackSingle", pixelId, "AddToCart", { content_type: "product", content_ids: [slug] }],
+        ]);
+        return;
+    }
+    await page.route("**/api/shop/checkout", route => route.fulfill({ status: 503, json: { success: false, code: "CHECKOUT_ERROR" } }));
+    await page.getByRole("button", { name: /Continue to checkout/ }).click();
+    await expect(page.getByRole("alert").filter({ hasText: en.ConstructionBlueprint.offerCheckoutError })).toBeVisible();
+    expect((await metaCommands(page))?.filter(command => command[3] === "AddToCart" || command[3] === "Purchase")).toEqual([]);
 });
 
 test("a paid receipt sends Purchase through an isolated document without exposing the receipt", async ({ page, baseURL, context }) => {

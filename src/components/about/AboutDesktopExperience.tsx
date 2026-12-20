@@ -59,15 +59,16 @@ async function PersonCard({ member }: { member?: AboutDesktopMember }) {
 
 export async function AboutDesktopExperience({ members, founder, featuredMembers = [], approvedFounderTitle }: AboutDesktopExperienceProps) {
   const t = await getTranslations("AboutPage.Desktop");
+  const directory = await getTranslations("TeamPage.directory");
   const review = await getTranslations("AboutPage.Simplified");
   const header = await getTranslations("Header");
   const profile = await getTranslations("AboutPage.FounderProfile");
   const team = await getTranslations("AboutPage.TeamOverview");
   const founderName = founder?.name.trim().split(",")[0] || review("memberPending");
-  const founderTitle = approvedFounderTitle?.trim() || review("titlePending");
+  const founderTitle = approvedFounderTitle?.trim() || directory("founderRole");
   const founderTags = founder ? tagsFor(founder) : [];
-  const eligible = featuredMembers.filter(member => member && members.some(rosterMember => rosterMember._id === member._id)).slice(0, 4);
-  const featured = eligible.length ? eligible : members.slice(0, 4);
+  const eligible = featuredMembers.filter(member => member && members.some(rosterMember => rosterMember._id === member._id));
+  const featured = [...eligible, ...members.filter(member => !eligible.some(item => item._id === member._id))];
   return <div className="bg-white text-brand-950">
     <section id="about-hero" aria-labelledby="about-heading" className="relative isolate overflow-hidden bg-white">
       <div className="@container relative z-10 mx-auto w-full max-w-[94rem] px-4 py-10 sm:px-6 lg:px-8 lg:py-12">

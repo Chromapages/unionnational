@@ -74,12 +74,12 @@ describe.each(["en", "es"] as const)("construction manuscript copy (%s)", locale
         expect(html).not.toMatch(/Section 179|1099|Old tax planning/);
         expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({
             id: product._id, slug, title: product.title, subtitle: description,
-            image: product.imageUrl, author: product.author, editions: [], bundleCheckout: undefined,
+            image: product.imageUrl, author: product.author, editions: [],
         }));
         await expect(mocks.live.mock.results[0].value).resolves.toEqual({ data: product });
     });
 
-    it("withholds structured offers while disabled and publishes only the inquiry bundle after activation", async () => {
+    it("does not infer external stock from local payment settings", async () => {
         const metadata = await generateMetadata(props());
         const description = messages.Shop.Desktop.books.construction.description;
         expect(metadata).toMatchObject({ title: product.title, description, openGraph: { description }, twitter: { description } });
@@ -91,10 +91,7 @@ describe.each(["en", "es"] as const)("construction manuscript copy (%s)", locale
         vi.stubEnv("SHOP_PAYMENTS_ENABLED", "true");
         const enabledHtml = await renderPage();
         const enabledSchema = JSON.parse(enabledHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
-        expect(enabledSchema.offers).toEqual([{
-            "@type": "Offer", name: messages.ConstructionBlueprint.offerFormat, price: 29, priceCurrency: "USD",
-            availability: "https://schema.org/OutOfStock", url: `https://unionnationaltax.com/${locale}/shop/${slug}`,
-        }]);
+        expect(enabledSchema).not.toHaveProperty("offers");
     });
 
     it("keeps other books on CMS overview copy and uses the construction description in related cards", async () => {

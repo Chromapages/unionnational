@@ -67,6 +67,18 @@ export default function proxy(request: NextRequest) {
         redirect.headers.set("Content-Security-Policy", policy);
         return redirect;
     }
+    // next-intl preserves encoded ASCII. Normalize only the public shop segment,
+    // keeping the original browser URL and the same nonce and privacy headers.
+    const shop = pathname.match(/^\/(en|es)\/((?:s|%73)(?:h|%68)(?:o|%6[fF])(?:p|%70))(\/[-a-z0-9]+)?$/);
+    if (shop && shop[2] !== "shop") {
+        const target = request.nextUrl.clone();
+        target.pathname = "/" + shop[1] + "/shop" + (shop[3] ?? "");
+        requestHeaders.set("X-NEXT-INTL-LOCALE", shop[1]);
+        const response = NextResponse.rewrite(target, { request: { headers: requestHeaders } });
+        response.headers.set("Content-Security-Policy", policy);
+        response.headers.set("Cache-Control", "private, no-store, max-age=0");
+        return response;
+    }
     const standalone = portalPath || /^\/(?:hq|analytics|healthz|readyz|scorp-advantage|scorp-estimator)(?:\/|$)/.test(pathname);
     const response = standalone ? NextResponse.next({ request: { headers: requestHeaders } }) : localeMiddleware(forwardedRequest);
     response.headers.set("Content-Security-Policy", policy);

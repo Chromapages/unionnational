@@ -629,4 +629,475 @@ export const areaDrafts: Area[] = [
       url: "https://www.saltlakecounty.gov/business-licenses-permitting/",
     },
   },
+  {
+    key: "davis-county",
+    locale: "es",
+    slug: "servicios-de-impuestos-davis-county",
+    kind: "county",
+    name: "Condado de Davis",
+    county: "Condado de Davis",
+    title: "Impuestos para negocios en el condado de Davis",
+    description: "Compara las ventas en tienda y en línea con servicios de contabilidad y planificación fiscal para comercios independientes del condado de Davis.",
+    heading: "Servicios de impuestos para negocios del condado de Davis",
+    intro: "Si vendes en persona y en línea, el depósito bancario rara vez coincide con el total de tus ventas. Te ayudamos a identificar las ventas, comisiones y devoluciones que explican cada depósito.",
+    localHeading: "Compara las ventas en tienda con los pedidos en línea",
+    localText: "Una tienda de Layton puede vender un artículo en línea para recogerlo en el local y luego aceptar la devolución en el mostrador. Anota el número del pedido original en ambos registros para que el reembolso aparezca en el informe de ventas correcto.",
+    cities: [
+      "Layton"
+    ],
+    nearby: [
+      "salt-lake-county",
+      "layton"
+    ],
+    faqs: [
+      {
+        question: "¿Cómo evito contar dos veces los pedidos que se recogen en la tienda?",
+        answer: "Compara los números de los pedidos en línea con los recibos de la caja. Marca los pagos que aparecen en ambos sistemas antes de combinar los informes."
+      },
+      {
+        question: "¿Qué hago si guardo mercancía en otra dirección del condado de Davis?",
+        answer: "Lleva un inventario por ubicación y anota cada traslado de mercancía entre locales. Así podrás distinguir una venta de un traslado."
+      }
+    ],
+    industry: {
+      label: "Contabilidad para comercio electrónico",
+      path: "/industries/e-commerce"
+    }
+  },
+  {
+    key: "draper",
+    locale: "es",
+    slug: "servicios-de-impuestos-draper",
+    kind: "city",
+    name: "Draper",
+    county: "Condado de Salt Lake",
+    title: "Impuestos para negocios en Draper",
+    description: "Organiza las direcciones de tus locales y obras, junto con los registros que necesitas para la preparación de impuestos en los dos condados de Draper.",
+    heading: "Servicios de impuestos para negocios de Draper",
+    intro: "Draper se extiende por los condados de Salt Lake y Utah. Te ayudamos a identificar en qué condado se hizo cada trabajo, aunque todas las direcciones indiquen la misma ciudad.",
+    localHeading: "Empieza por la dirección exacta",
+    localText: "Si eres contratista en Draper, puedes tener la oficina en un condado y la obra en el otro. Guarda juntos la dirección de la obra, la dirección de facturación y los documentos de los permisos. Marca las facturas cuyos datos no coincidan con esos registros.",
+    cities: [],
+    nearby: [
+      "salt-lake-county",
+      "utah-county",
+      "sandy",
+      "lehi"
+    ],
+    faqs: [
+      {
+        question: "¿Qué dirección debo llevar a la consulta sobre mis impuestos?",
+        answer: "Trae el contrato y las direcciones de la oficina, de la obra y del lugar de entrega. La dirección que corresponde usar depende de la operación que revisemos."
+      },
+      {
+        question: "¿Basta con que la dirección postal diga Draper para saber el condado?",
+        answer: "El nombre de la ciudad por sí solo no basta. Consulta con la oficina municipal o del condado correspondiente para confirmar a qué condado pertenece la propiedad."
+      }
+    ],
+    industry: {
+      label: "Planificación fiscal para contratistas",
+      path: "/industries/construction"
+    },
+    resource: {
+      label: "Licencias comerciales de Draper (en inglés)",
+      url: "https://www.draperutah.gov/business-development/business-licenses/"
+    }
+  },
+  {
+    key: "eagle-mountain",
+    locale: "es",
+    slug: "servicios-de-impuestos-eagle-mountain",
+    kind: "city",
+    name: "Eagle Mountain",
+    county: "Condado de Utah",
+    title: "Impuestos para negocios en Eagle Mountain",
+    description: "Planifica la compra de equipo y calcula los costos de cada obra con servicios de contabilidad e impuestos para contratistas de Eagle Mountain.",
+    heading: "Servicios de impuestos para negocios de Eagle Mountain",
+    intro: "Si eres contratista en Eagle Mountain, te ayudamos a comparar cuánto te costaría comprar o alquilar equipo para los trabajos que ya tienes programados.",
+    localHeading: "Cuenta los traslados entre obras",
+    localText: "Si tienes obras en City Center y The Ranches, anota los cargos de entrega y los días de uso del equipo en cada obra. Antes de comprar, compara las cotizaciones de alquiler con los costos de financiamiento, mantenimiento, almacenamiento y transporte.",
+    cities: [],
+    nearby: [
+      "utah-county",
+      "saratoga-springs",
+      "lehi"
+    ],
+    faqs: [
+      {
+        question: "¿Qué datos debe incluir la cotización del proveedor?",
+        answer: "Pide el precio de contado, los cargos adicionales, las condiciones de financiamiento y la fecha prevista de entrega. Si vas a entregar equipo usado como parte del pago, incluye también ese acuerdo."
+      },
+      {
+        question: "¿La fecha del pedido indica cuándo estuvo listo el equipo para usarse?",
+        answer: "No necesariamente. Guarda también los comprobantes de entrega e instalación. Te ayudan a determinar cuándo estuvo listo el equipo para trabajar."
+      }
+    ],
+    industry: {
+      label: "Contabilidad para la construcción",
+      path: "/industries/construction"
+    },
+    resource: {
+      label: "Licencias comerciales de Eagle Mountain (en inglés)",
+      url: "https://eaglemountain.gov/eagle-mountain-economic-development/business-licensing/"
+    }
+  },
+  {
+    key: "herriman",
+    locale: "es",
+    slug: "servicios-de-impuestos-herriman",
+    kind: "city",
+    name: "Herriman",
+    county: "Condado de Salt Lake",
+    title: "Impuestos para negocios en Herriman",
+    description: "Planifica tus impuestos y calcula cuánto efectivo necesitas para trasladar tu negocio de casa a tu primer local comercial en Herriman.",
+    heading: "Servicios de impuestos para negocios de Herriman",
+    intro: "¿Trabajas desde casa y piensas alquilar un local en Herriman? Te ayudamos a estimar cómo cambiarán tus gastos mensuales y a incorporar la mudanza en tu planificación fiscal.",
+    localHeading: "Calcula el costo de la mudanza antes de firmar",
+    localText: "Compara lo que gastas hoy en tu espacio de trabajo con la renta, los servicios públicos y el seguro del nuevo local. Anota por separado el depósito de garantía, las instalaciones fijas y las obras de adaptación para saber cuánto efectivo necesitas antes de abrir.",
+    cities: [],
+    nearby: [
+      "salt-lake-county",
+      "riverton",
+      "south-jordan"
+    ],
+    faqs: [
+      {
+        question: "¿Qué hago si uso los dos espacios durante la mudanza?",
+        answer: "Anota cuándo empezaste y dejaste de usar cada espacio, guarda las facturas y describe qué actividades realizaste en cada lugar. Podemos revisar contigo el período en que usaste ambos."
+      },
+      {
+        question: "¿Dónde puedo averiguar si tengo que actualizar mi licencia?",
+        answer: "Antes de comprometerte a alquilar el local, consulta con la ciudad de Herriman. Indica la dirección del local y el tipo de trabajo que harás allí."
+      }
+    ],
+    resource: {
+      label: "Licencias comerciales de Herriman (en inglés)",
+      url: "https://www.herriman.gov/licenses"
+    }
+  },
+  {
+    key: "highland-alpine",
+    locale: "es",
+    slug: "servicios-de-impuestos-highland-alpine",
+    kind: "combined",
+    name: "Highland y Alpine",
+    county: "Condado de Utah",
+    title: "Impuestos para negocios en Highland y Alpine",
+    description: "Organiza los costos de remodelación, las facturas de subcontratistas y los pagos por avance de obra en Highland y Alpine, Utah.",
+    heading: "Servicios de impuestos para negocios de Highland y Alpine",
+    intro: "Si haces remodelaciones en Highland y Alpine, te ayudamos a comparar el presupuesto inicial de cada obra con las facturas y los pagos que recibes después.",
+    localHeading: "Registra los cambios en la obra que corresponda",
+    localText: "Si compras los gabinetes para una cocina en Highland y una ampliación en Alpine al mismo proveedor, separa los pedidos por dirección. Guarda la aprobación del propietario para cada mejora antes de comparar las facturas del proveedor con los pagos por avance de obra.",
+    cities: [],
+    nearby: [
+      "utah-county",
+      "lehi"
+    ],
+    faqs: [
+      {
+        question: "¿Debo guardar juntos los documentos de los permisos de ambas ciudades?",
+        answer: "Organiza los documentos de cada obra por dirección. Consulta los requisitos del proyecto directamente con la ciudad de Highland o la de Alpine, según corresponda."
+      },
+      {
+        question: "¿Cómo registro las mejoras que el propietario aprueba después de firmar?",
+        answer: "Guarda una orden de cambio con el detalle de cada mejora junto al presupuesto original. Anota cuánto facturaste, cuánto te pagaron y qué saldo queda pendiente."
+      }
+    ],
+    industry: {
+      label: "Planificación fiscal para la construcción",
+      path: "/industries/construction"
+    }
+  },
+  {
+    key: "layton",
+    locale: "es",
+    slug: "servicios-de-impuestos-layton",
+    kind: "city",
+    name: "Layton",
+    county: "Condado de Davis",
+    title: "Impuestos para negocios en Layton",
+    description: "Revisa los márgenes de ganancia y el inventario de fin de año de tu tienda en Layton. Te ayudamos con la contabilidad y la preparación de impuestos.",
+    heading: "Servicios de impuestos para negocios de Layton",
+    intro: "Te ayudamos a comparar lo que compraste para tu tienda en Layton con lo que vendiste y lo que aún tienes en los estantes.",
+    localHeading: "Revisa las devoluciones después de la temporada alta",
+    localText: "Si tienes una tienda cerca de Layton Hills Mall, una venta navideña y su devolución en enero pueden aparecer en informes distintos. Guarda el recibo original y anota si el artículo volvió al inventario o si lo diste de baja por daños.",
+    cities: [],
+    nearby: [
+      "davis-county",
+      "salt-lake-county"
+    ],
+    faqs: [
+      {
+        question: "¿Cómo me preparo para el conteo físico del inventario?",
+        answer: "Fija una hora de corte, guarda el informe de la caja registradora y anota las entregas y los retiros de mercancía durante el conteo. Lleva una lista aparte de los artículos dañados."
+      },
+      {
+        question: "¿Qué hago si un artículo devuelto sigue apareciendo como vendido en mi tienda en línea?",
+        answer: "Usa el número de pedido para localizar el reembolso y el ajuste de inventario en ambos sistemas antes de registrar otro movimiento."
+      }
+    ],
+    industry: {
+      label: "Contabilidad para el comercio electrónico",
+      path: "/industries/e-commerce"
+    },
+    resource: {
+      label: "Licencias comerciales de Layton (en inglés)",
+      url: "https://www.laytoncityutah.gov/LC/BusinessLicensing"
+    }
+  },
+  {
+    key: "lehi",
+    locale: "es",
+    slug: "servicios-de-impuestos-lehi",
+    kind: "city",
+    name: "Lehi",
+    county: "Condado de Utah",
+    title: "Impuestos para negocios en Lehi",
+    description: "Revisa los ingresos por suscripciones, los contratos anuales y los pagos de impuestos estimados de tu empresa de software o consultoría en Lehi.",
+    heading: "Servicios de impuestos para negocios de Lehi",
+    intro: "Si fundaste una empresa en Lehi y tus clientes pagan por adelantado un año de servicio, te ayudamos con la planificación fiscal.",
+    localHeading: "Prepara un presupuesto para los meses posteriores a la renovación",
+    localText: "Una empresa de software cerca de Thanksgiving Point puede cobrar una suma importante por una renovación en enero y pagar al equipo de soporte durante todo el año. Revisa las fechas del contrato, las condiciones de reembolso y la nómina mensual para saber cuánto dinero tienes para contratar personal.",
+    cities: [],
+    nearby: [
+      "utah-county",
+      "saratoga-springs",
+      "highland-alpine"
+    ],
+    faqs: [
+      {
+        question: "¿Qué hago si un cliente cambia de plan a mitad de año?",
+        answer: "Guarda el contrato original, la modificación y cualquier nota de crédito en el mismo expediente. Así podrás identificar el motivo del cambio en la facturación."
+      },
+      {
+        question: "¿Llevo el informe de suscripciones o el estado de cuenta bancario?",
+        answer: "Conviene llevar ambos. El informe detalla las renovaciones y cancelaciones. El estado de cuenta muestra cuándo se hicieron efectivos los pagos."
+      }
+    ],
+    resource: {
+      label: "Licencias comerciales de Lehi (en inglés)",
+      url: "https://www.lehi-ut.gov/business-development/business-licensing/"
+    }
+  },
+  {
+    key: "provo",
+    locale: "es",
+    slug: "servicios-de-impuestos-provo",
+    kind: "city",
+    name: "Provo",
+    county: "Condado de Utah",
+    title: "Impuestos para negocios en Provo",
+    description: "Prepara los impuestos de tus propiedades de alquiler en Provo. Organiza los depósitos, los cobros y los gastos por cambio de inquilino en cada unidad.",
+    heading: "Servicios de impuestos para negocios de Provo",
+    intro: "Si alquilas propiedades en Provo, te ayudamos a organizar tus registros cuando cambian los contratos y las reparaciones coinciden con las mudanzas.",
+    localHeading: "Separa los gastos del cambio de inquilino de los pagos del nuevo contrato",
+    localText: "Si alquilas una vivienda cerca del campus, puedes recibir el último pago del inquilino anterior y el depósito del nuevo en la misma semana. Anota a qué unidad y contrato corresponde cada pago y por qué lo recibiste. Guarda las facturas de limpieza y reparación con los documentos de salida del inquilino anterior.",
+    cities: [],
+    nearby: [
+      "utah-county",
+      "lehi",
+      "highland-alpine"
+    ],
+    faqs: [
+      {
+        question: "¿Qué documentos debo guardar cuando se muda un inquilino?",
+        answer: "Conserva el contrato de alquiler, el estado de cuenta de salida, el desglose del depósito y los recibos de los trabajos realizados. Anota los montos que sigan en disputa."
+      },
+      {
+        question: "¿Qué hago si un contratista trabaja en varias unidades?",
+        answer: "Pídele un desglose por unidad o edificio. Registra por separado los trabajos que benefician a varias unidades para poder explicar cómo repartiste cada costo."
+      }
+    ],
+    industry: {
+      label: "Contabilidad para bienes raíces",
+      path: "/industries/real-estate"
+    }
+  },
+  {
+    key: "riverton",
+    locale: "es",
+    slug: "servicios-de-impuestos-riverton",
+    kind: "city",
+    name: "Riverton",
+    county: "Condado de Salt Lake",
+    title: "Impuestos para negocios en Riverton",
+    description: "¿Ofreces jardinería o servicios para el hogar en Riverton? Revisa los contratos prepagados y planifica el flujo de efectivo para la temporada baja.",
+    heading: "Servicios de impuestos para negocios de Riverton",
+    intro: "Si tus clientes de Riverton pagan por adelantado toda la temporada, te ayudamos a planificar los gastos de los meses con menos trabajo.",
+    localHeading: "Lleva la cuenta de las visitas que incluye cada contrato",
+    localText: "Si un cliente de Riverton paga por adelantado la limpieza de primavera y el corte de césped del verano, anota las visitas que incluye el contrato y registra los trabajos adicionales por separado. Mantén el calendario al día para saber cuántas visitas te quedan por hacer una vez que recibas el pago.",
+    cities: [],
+    nearby: [
+      "salt-lake-county",
+      "herriman",
+      "south-jordan"
+    ],
+    faqs: [
+      {
+        question: "¿Qué hago si un cliente agrega un trabajo por única vez?",
+        answer: "Prepara un presupuesto o una orden de trabajo por separado. Anota si el cliente pagó aparte o usó un saldo a favor."
+      },
+      {
+        question: "¿Cuánto dinero debo reservar para la temporada baja?",
+        answer: "Haz una lista de tus pagos mensuales, la nómina y los ingresos que esperas recibir en invierno. Podemos comparar lo que te falte para cubrir los gastos con tus pagos de impuestos estimados."
+      }
+    ],
+    resource: {
+      label: "Licencias comerciales de Riverton (en inglés)",
+      url: "https://www.rivertonutah.gov/business/licensing/index.php"
+    }
+  },
+  {
+    key: "sandy",
+    locale: "es",
+    slug: "servicios-de-impuestos-sandy",
+    kind: "city",
+    name: "Sandy",
+    county: "Condado de Salt Lake",
+    title: "Impuestos para negocios en Sandy",
+    description: "Prepara tu restaurante para los fines de semana con eventos en Sandy. Te ayudamos con la contabilidad, la conciliación de depósitos y la planificación fiscal.",
+    heading: "Servicios de impuestos para negocios de Sandy",
+    intro: "Te ayudamos a calcular cuánto ganó tu restaurante en Sandy durante un fin de semana de mucha actividad después de pagar los gastos de personal, alimentos y entregas.",
+    localHeading: "¿Cuánto ganas cuando se llena el restaurante?",
+    localText: "Si hay un evento cerca del estadio, compara las ventas en el restaurante y los pedidos a domicilio de esa noche con los de un turno normal. Para saber si valió la pena ampliar el horario, compara las ventas después de los descuentos con los gastos adicionales de personal y alimentos.",
+    cities: [],
+    nearby: [
+      "salt-lake-county",
+      "draper",
+      "south-jordan"
+    ],
+    faqs: [
+      {
+        question: "¿Por qué la plataforma de entregas me depositó menos de lo que indica el informe de pedidos?",
+        answer: "Revisa el desglose del depósito, las comisiones y los créditos a favor de los clientes. Compara las fechas de corte para identificar qué pedidos se incluyeron en el siguiente pago."
+      },
+      {
+        question: "¿Cómo puedo comparar las noches con eventos en condiciones similares?",
+        answer: "Siempre que puedas, elige el mismo día de la semana y el mismo horario de servicio. Anota las promociones y cualquier cambio en la cantidad de personal para tenerlos en cuenta al comparar las ventas."
+      }
+    ],
+    industry: {
+      label: "Contabilidad para restaurantes",
+      path: "/industries/restaurants"
+    }
+  },
+  {
+    key: "saratoga-springs",
+    locale: "es",
+    slug: "servicios-de-impuestos-saratoga-springs",
+    kind: "city",
+    name: "Saratoga Springs",
+    county: "Condado de Utah",
+    title: "Impuestos para negocios en Saratoga Springs",
+    description: "Si tu tienda en línea hace envíos desde Saratoga Springs, planifica las compras de inventario y los pagos de impuestos estimados.",
+    heading: "Servicios de impuestos para negocios de Saratoga Springs",
+    intro: "Antes de hacer otro pedido, te ayudamos a calcular cuánto dinero tienes invertido en el inventario de tu negocio en Saratoga Springs.",
+    localHeading: "Incluye el costo de recibir la mercancía",
+    localText: "Por cada envío que recibas en tu lugar de trabajo en Saratoga Springs, guarda el comprobante del flete junto con la factura del proveedor. Para cada artículo vendido, suma el costo de compra y la parte del flete que le corresponde. Compara ese total con lo que pagó el cliente después de aplicar los descuentos y créditos.",
+    cities: [],
+    nearby: [
+      "utah-county",
+      "eagle-mountain",
+      "lehi"
+    ],
+    faqs: [
+      {
+        question: "¿Puedo sumar las ventas de mi propia tienda y las de una plataforma de comercio electrónico?",
+        answer: "Guarda un informe de pagos por cada canal de venta. Compara cada informe con los depósitos correspondientes antes de sumar las ventas."
+      },
+      {
+        question: "¿Cómo registro los productos que envío como muestras?",
+        answer: "Anota cuántas unidades enviaste, en qué fechas y con qué propósito. Así podrás explicar la diferencia entre los pedidos y las existencias que te quedan."
+      }
+    ],
+    industry: {
+      label: "Contabilidad para tiendas en línea",
+      path: "/industries/e-commerce"
+    },
+    resource: {
+      label: "Recursos para negocios de Saratoga Springs (en inglés)",
+      url: "https://www.saratogasprings-ut.gov/35/Business"
+    }
+  },
+  {
+    key: "south-jordan",
+    locale: "es",
+    slug: "servicios-de-impuestos-south-jordan",
+    kind: "city",
+    name: "South Jordan",
+    county: "Condado de Salt Lake",
+    title: "Impuestos para negocios en South Jordan",
+    description: "Antes de presentar tu declaración, revisa los ingresos por alquiler, las reparaciones y los gastos de cada una de tus propiedades en South Jordan.",
+    heading: "Servicios de impuestos para negocios de South Jordan",
+    intro: "Te ayudamos a calcular cuánto ganas con cada propiedad que alquilas en South Jordan y a organizar tus documentos para la preparación de impuestos.",
+    localHeading: "Lleva un registro por separado para cada propiedad",
+    localText: "Si alquilas una vivienda en Daybreak, guarda los estados de cuenta de la asociación de propietarios junto con los recibos de alquiler, los informes de administración y las facturas de las obras. Anota qué hizo cada contratista para que podamos revisar cómo declarar esos gastos al preparar tus impuestos.",
+    cities: [],
+    nearby: [
+      "salt-lake-county",
+      "west-jordan",
+      "riverton"
+    ],
+    faqs: [
+      {
+        question: "El administrador me envía un solo depósito por varias propiedades. ¿Por dónde empiezo?",
+        answer: "Pídele un estado de cuenta por cada propiedad. Comprueba que la suma de los alquileres, descontando los honorarios de administración y los gastos de reparación, coincida con el depósito."
+      },
+      {
+        question: "¿Cómo documento una remodelación?",
+        answer: "Guarda la descripción de los trabajos y las facturas detalladas. Anota las fechas en que la vivienda estuvo disponible para alquilar. Así podremos revisar el proyecto en su conjunto."
+      }
+    ],
+    industry: {
+      label: "Planificación fiscal para bienes raíces",
+      path: "/industries/real-estate"
+    },
+    resource: {
+      label: "Licencias comerciales de South Jordan (en inglés)",
+      url: "https://www.sjc.utah.gov/280/Business-Licenses"
+    }
+  },
+  {
+    key: "utah-county",
+    locale: "es",
+    slug: "servicios-de-impuestos-utah-county",
+    kind: "county",
+    name: "Condado de Utah",
+    county: "Condado de Utah",
+    title: "Impuestos para negocios en el condado de Utah",
+    description: "Planifica los impuestos de tu negocio en el condado de Utah. Desde Orem te ayudamos a organizar anticipos, pagos a contratistas y facturas pendientes.",
+    heading: "Servicios de impuestos para negocios del condado de Utah",
+    intro: "Aunque tengas mucho trabajo, si tus clientes se atrasan en los pagos, quizá te falte dinero para los impuestos. Te ayudamos a comparar las ganancias de tu negocio con el efectivo que tienes disponible.",
+    localHeading: "Del anticipo al último pago",
+    localText: "Un cliente de Lehi te da un anticipo mientras aún esperas el pago de una obra en Provo. Anota el precio acordado, los cobros, las facturas de proveedores y el trabajo pendiente de cada obra. Así sabrás qué proyectos necesitarán fondos antes de que llegue el próximo pago.",
+    cities: [
+      "Orem",
+      "Lehi",
+      "Saratoga Springs",
+      "Eagle Mountain",
+      "Highland",
+      "Alpine",
+      "Provo",
+      "Draper"
+    ],
+    nearby: [
+      "salt-lake-county",
+      "lehi",
+      "provo"
+    ],
+    faqs: [
+      {
+        question: "¿Incluyo las obras sin terminar en la llamada de planificación fiscal?",
+        answer: "Sí. Prepara una lista de las obras en curso, los anticipos y las fechas previstas de entrega. Así podremos tener en cuenta los gastos y los cobros que correspondan a períodos distintos."
+      },
+      {
+        question: "¿Podemos reunirnos en persona en el condado de Utah?",
+        answer: "Nuestra oficina está en Orem. Si prefieres una cita en la oficina, avísanos al programar la llamada para que podamos confirmar la disponibilidad."
+      }
+    ],
+    industry: {
+      label: "Cálculo de costos por obra de construcción",
+      path: "/industries/construction"
+    }
+  },
 ];

@@ -62,9 +62,16 @@ describe("Service area publication", () => {
         expect(areas).toContainEqual(expect.objectContaining({ key: pilot.key, locale: "es" }));
     });
 
-    it("keeps all 20 drafts and the extra Spanish fixture private", () => {
+    it("pairs all 17 private English and Spanish previews without publishing them", () => {
         expect(eligibleAreas(areaDrafts)).toEqual([]);
-        expect(eligibleAreas(areaDrafts, true)).toHaveLength(21);
+        const preview = eligibleAreas(areaDrafts, true);
+        expect(preview).toHaveLength(34);
+        for (const { key } of preview) {
+            expect(areaLanguages(preview, key)).toEqual({
+                en: `/en/tax-services-${key}`,
+                es: `/es/servicios-de-impuestos-${key}`,
+            });
+        }
         expect(areaLanguages(areaDrafts, pilot.key)).toEqual({
             en: "/en/tax-services-salt-lake-county", es: "/es/servicios-de-impuestos-salt-lake-county",
         });

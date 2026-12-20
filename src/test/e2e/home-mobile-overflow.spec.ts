@@ -42,7 +42,7 @@ test.describe("homepage mobile viewport", () => {
                 const selectors = [
                     "#hero-heading",
                     "#hero-heading + p",
-                    'section[aria-labelledby="hero-heading"] a[data-analytics="strategy_call_cta"]',
+                    'section[aria-labelledby="hero-heading"] a[href*="unionnationaltaxsolution.com/application-"]',
                     '#hero-heading ~ p:last-child',
                     "header button",
                 ];

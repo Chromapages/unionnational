@@ -39,21 +39,22 @@ describe("about team editorial selection", () => {
         expect(within(person).queryByText("Long description")).not.toBeInTheDocument();
         expect(within(person).getByRole("link")).toHaveAttribute("href", "/team#team-member-fixture");
     });
-    it("filters featured records against the current roster and falls back to the first four", async () => {
+    it("puts current featured staff first and shows the entire roster", async () => {
         const roster = Array.from({ length: 5 }, (_, index) => ({ ...member, _id: `person-${index}`, name: `Person${index}`, credentials: undefined, certifications: ["EA"], role: "Trusted expert", image: undefined, bioShort: undefined }));
         const view = render(await resolveServerChildren(await AboutDesktopExperience({ members: roster, featuredMembers: [member, roster[2]] })));
-        expect(document.querySelectorAll("#about-team article")).toHaveLength(1);
+        expect(document.querySelectorAll("#about-team article")).toHaveLength(5);
+        expect(document.querySelector("#about-team article")).toHaveTextContent("Person2");
         expect(screen.getByRole("heading", { name: "Person2" })).toBeVisible();
         expect(screen.queryByText("Trusted expert")).not.toBeInTheDocument();
-        expect(screen.getByText("Long description")).toBeVisible();
+        expect(screen.getAllByText("Long description")).toHaveLength(5);
         view.unmount();
         render(await resolveServerChildren(await AboutDesktopExperience({ members: roster, featuredMembers: [member] })));
-        expect(document.querySelectorAll("#about-team article")).toHaveLength(4);
-        expect(screen.queryByRole("heading", { name: "Person4" })).not.toBeInTheDocument();
+        expect(document.querySelectorAll("#about-team article")).toHaveLength(5);
+        expect(screen.getByRole("heading", { name: "Person4" })).toBeVisible();
     });
     it("keeps incomplete profiles clearly pending instead of inventing claims", async () => {
         render(await resolveServerChildren(await AboutDesktopExperience({ members: [] })));
-        expect(screen.getByText("titlePending")).toBeVisible();
+        expect(screen.getByText("founderRole")).toBeVisible();
         expect(screen.getByText("selectionPending")).toBeVisible();
         expect(screen.getAllByText("photoPending")).toHaveLength(5);
         expect(screen.getAllByText("profilePending")).toHaveLength(4);

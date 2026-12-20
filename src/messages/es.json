@@ -2053,7 +2053,7 @@
             "aboutLink": "Acerca de Union National Tax",
             "founderLink": "Más sobre nuestro fundador",
             "founderStory": "Conozca la historia de Jason",
-            "founderRole": "Fundador, Union National Tax",
+            "founderRole": "Agente inscrito ante el IRS | Estratega fiscal | Director financiero externo",
             "founderPerspective": {
                 "heading": "Perspectiva del fundador",
                 "quote": "La estrategia fiscal no se trata solo de lo que declara. Se trata del futuro que construye.",
@@ -2121,7 +2121,8 @@
         "Bundle": {
             "price": "Paquete de {price} + {shipping} de envío",
             "shipping": "+ {shipping} de envío",
-            "contents": "Libro impreso, PDF y audiolibro"
+            "contents": "Libro impreso, PDF y audiolibro",
+            "printContents": "Libro impreso y PDF"
         },
         "Page": {
             "fallbackHeroTitle": "Explore nuestros recursos",
@@ -2302,7 +2303,7 @@
                 "items": [
                     {
                         "question": "¿Qué incluye cada paquete?",
-                        "answer": "Cada paquete incluye el libro impreso, un PDF y un audiolibro."
+                        "answer": "Los seis libros incluyen una copia impresa y un PDF. The S-Corp Playbook y el Blueprint para empresas de construcción también incluyen el audiolibro. El envío cuesta $5 por libro."
                     },
                     {
                         "question": "¿Con qué libro debo empezar?",
@@ -2891,7 +2892,7 @@
             "titleAccent": "Cámbiela ahora.",
             "subtitle": "En Union National Tax revisamos su estructura societaria, compensación como propietario y cifras, construyendo el plan proactivo con el que se presentará su próxima declaración.",
             "primaryCta": "Reserve una llamada estratégica",
-            "microproof": "Llamada estratégica de 30 minutos · Traiga lo que tenga · Sin compromiso"
+            "microproof": "Cuéntenos sobre su negocio para que podamos evaluar sus necesidades de planificación fiscal."
         },
         "proof": {
             "label": "Por qué los empresarios confían en Union National Tax",

@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { ArrowRight, BarChart3, BookOpen, Check, Coins, Instagram, LayoutGrid, Leaf, Lightbulb, Linkedin, ShieldCheck, Target, TrendingUp, UsersRound, Youtube } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { hasPublishedProductDescription, publicBookBundlePrice, storefrontBookCopyKeys as bookCopy } from "@/lib/shop/commerce";
+import { storefrontOffer } from "@/lib/shop/storefront";
+import { BookCheckoutLink } from "./BookCheckoutLink";
 import { BookBundlePrice } from "./BookBundlePrice";
 import { ShopFAQ } from "./ShopFAQ";
 import { FinalBookingCTA } from "@/components/home/FinalBookingCTA";
@@ -33,6 +35,7 @@ export interface ShopDesktopProduct {
 }
 
 interface ShopDesktopExperienceProps {
+  internalPayments?: boolean;
   products: ShopDesktopProduct[];
   featuredProduct?: ShopDesktopProduct | null;
   faqItems?: Array<{ question: string; answer: string }>;
@@ -50,14 +53,14 @@ const goals = [
 ] as const;
 const container = "mx-auto w-full shop-content-width max-w-[94rem] px-4 sm:px-6 lg:px-8";
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700";
-export function ShopDesktopExperience({ products, featuredProduct, faqItems = [], socialLinks, termsHref, logoUrl }: ShopDesktopExperienceProps) {
+export function ShopDesktopExperience({ internalPayments, products, featuredProduct, faqItems = [], socialLinks, termsHref, logoUrl }: ShopDesktopExperienceProps) {
   const t = useTranslations("Shop.Desktop");
   const bundle = useTranslations("Shop.Bundle");
   const header = useTranslations("Header");
   const [goal, setGoal] = useState<string | null>(null);
   const publishedProducts = products.filter(product => hasPublishedProductDescription(product.shortDescription));
   const featured = featuredProduct && hasPublishedProductDescription(featuredProduct.shortDescription) ? featuredProduct : publishedProducts.find(product => product.isFeatured) || publishedProducts[0];
-  const featuredPrice = featured ? publicBookBundlePrice(featured) : undefined;
+  const featuredPrice = featured ? storefrontOffer(featured.slug)?.price ?? publicBookBundlePrice(featured) : undefined;
   const catalogOrder = Object.keys(bookCopy);
   const gridProducts = publishedProducts
     .filter((product, index) => product._id !== featured?._id && publishedProducts.findIndex((other) => other._id === product._id) === index)
@@ -104,7 +107,8 @@ export function ShopDesktopExperience({ products, featuredProduct, faqItems = []
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-white lg:text-lg">{description(featured)}</p>
               {featuredPrice !== undefined && <div className="mt-6 w-full space-y-2 border-t border-white/25 pt-5">
                 <BookBundlePrice price={featuredPrice} className="font-data text-xl font-bold tabular-nums sm:text-2xl" />
-                <p className="text-sm leading-relaxed text-white">{bundle("contents")}</p>
+                <p className="text-sm leading-relaxed text-white">{bundle(storefrontOffer(featured.slug)?.audio === false ? "printContents" : "contents")}</p>
+                {!internalPayments && <BookCheckoutLink slug={featured.slug} title={featured.title} />}
               </div>}
               <Button asChild unstyled><Link href={`/shop/${featured.slug}`} className="mt-5 inline-flex min-h-14 w-full max-w-xs items-center justify-center gap-5 rounded-xl bg-gold-300 px-6 py-3 text-lg font-semibold text-brand-950 hover:bg-gold-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">{t("actions.viewBook")}<ArrowRight className="h-6 w-6" aria-hidden="true" /></Link></Button>
             </div>
@@ -137,7 +141,7 @@ export function ShopDesktopExperience({ products, featuredProduct, faqItems = []
         </div>
         <div id="shop-book-grid" className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {visibleProducts.map((product) => {
-            const price = publicBookBundlePrice(product);
+            const price = storefrontOffer(product.slug)?.price ?? publicBookBundlePrice(product);
             return (
             <Card asChild key={product._id} className="grid min-w-0 grid-cols-[6.25rem_minmax(0,1fr)] gap-4 rounded-md p-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-5 xl:grid-cols-[9rem_minmax(0,1fr)] xl:gap-5"><article>
               <div className="relative min-h-56 self-stretch">
@@ -150,7 +154,8 @@ export function ShopDesktopExperience({ products, featuredProduct, faqItems = []
                 <div className="mt-auto pt-5">
                   {price !== undefined && <div className="space-y-1 border-t border-slate-200 pt-3">
                     <BookBundlePrice price={price} className="font-data text-base font-bold tabular-nums" />
-                    <p className="text-sm leading-relaxed text-slate-700">{bundle("contents")}</p>
+                    <p className="text-sm leading-relaxed text-slate-700">{bundle(storefrontOffer(product.slug)?.audio === false ? "printContents" : "contents")}</p>
+                    {!internalPayments && <BookCheckoutLink slug={product.slug} title={product.title} />}
                   </div>}
                 </div>
                 <div className="mt-3">

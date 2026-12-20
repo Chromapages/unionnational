@@ -11,8 +11,8 @@ import { AreaCredentials } from "./AreaCredentials";
 import { ServiceAreaMap } from "./ServiceAreaMap";
 
 const services = [
-    ["tax-planning", "Tax planning", "Planificación fiscal", "Plan for taxes before year-end.", "Planifica tus impuestos antes del cierre del año."],
-    ["strategic-bookkeeping", "Bookkeeping", "Contabilidad", "Keep income and expenses up to date.", "Mant\u00e9n al día tus ingresos y gastos."],
+    ["tax-planning", "Tax planning for small business owners", "Planificación fiscal", "Estimate quarterly payments before they come due.", "Calcula tus pagos trimestrales antes de que venzan."],
+    ["strategic-bookkeeping", "Small business bookkeeping", "Contabilidad para pequeños negocios", "Keep income and expenses up to date.", "Mantén al día tus ingresos y gastos."],
     ["fractional-cfo", "Fractional CFO", "Dirección financiera externa", "Forecast cash flow and compare budgets.", "Proyecta el flujo de efectivo y compara presupuestos."],
     ["tax-preparation-and-filing", "Tax preparation and filing", "Preparación y presentación de impuestos", "Get your records ready to file.", "Organiza tus documentos para presentar tu declaración."],
 ];
@@ -94,7 +94,11 @@ export function AreaDetail({ area, areas, office }: { area: Area; areas: Area[];
             />
             <AreaCredentials locale={area.locale} />
             <ServicePageContainer className="py-12 sm:py-16">
-                <h2 className={heading}>{es ? "Servicios para tu negocio" : "Services for your business"}</h2>
+                <h2 className={heading}>{es ? `Servicios de impuestos en ${area.kind === "county" ? "el " : ""}${area.name}, Utah` : `Tax services in ${area.name}, Utah`}</h2>
+                <p className="mt-3 max-w-2xl leading-relaxed text-slate-700">
+                    {es ? "¿Dónde encuentro ayuda con la preparación de impuestos cerca de mí? En nuestra oficina de Orem puedes hablar con un contador en español y revisar las cuentas de tu negocio."
+                        : "Not sure where to start? A small business tax accountant can review your records with you and help you plan for your next tax payment."}
+                </p>
                 <ul className="mt-6 grid gap-4 md:grid-cols-2">
                     {services.map(([path, enLabel, esLabel, enText, esText]) => (
                         <li key={path}>

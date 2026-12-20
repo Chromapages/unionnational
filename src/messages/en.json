@@ -2045,7 +2045,7 @@
             "aboutLink": "About Union National Tax",
             "founderLink": "More about our founder",
             "founderStory": "Read Jason’s story",
-            "founderRole": "Founder, Union National Tax",
+            "founderRole": "Enrolled Agent | Tax Strategist | Fractional CFO",
             "founderPerspective": {
                 "heading": "Founder perspective",
                 "quote": "Tax strategy isn’t just about what you file. It’s about the future you build.",
@@ -2113,7 +2113,8 @@
         "Bundle": {
             "price": "{price} bundle + {shipping} shipping",
             "shipping": "+ {shipping} shipping",
-            "contents": "Printed book, PDF, and audiobook"
+            "contents": "Printed book, PDF, and audiobook",
+            "printContents": "Printed book and PDF"
         },
         "Page": {
             "fallbackHeroTitle": "Shop Our Resources",
@@ -2294,7 +2295,7 @@
                 "items": [
                     {
                         "question": "What comes with each bundle?",
-                        "answer": "Each bundle includes the printed book, PDF, and audiobook."
+                        "answer": "All six books include a printed copy and a PDF. The S-Corp Playbook and the construction Blueprint also include the audiobook. Shipping is $5 per book."
                     },
                     {
                         "question": "Which book should I start with?",
@@ -2915,7 +2916,7 @@
             "titleAccent": "Change it now.",
             "subtitle": "Union National Tax reviews your entity structure, owner compensation, and numbers — then builds the proactive plan your next tax return gets filed on.",
             "primaryCta": "Book a Strategy Call",
-            "microproof": "30-minute strategy call · Bring what you have · No obligation"
+            "microproof": "Tell us about your business so we can review your tax planning needs."
         },
         "proof": {
             "label": "Why business owners trust Union National Tax",

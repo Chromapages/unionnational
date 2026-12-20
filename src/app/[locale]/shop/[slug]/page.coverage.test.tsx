@@ -61,15 +61,15 @@ describe("published product route contracts", () => {
         mocks.live.mockResolvedValue({ data: { ...product, imageUrl: "https://cdn.example.test/book.png" } });
         const metadata = await generateMetadata(params("the-s-corp-playbook"));
         expect(metadata.description).toBe(product.shortDescription);
-        expect(metadata.twitter).toMatchObject({ images: ["https://cdn.example.test/book.png"] });
+        expect(metadata.twitter).toMatchObject({ images: ["/images/scorp-playbook.jpg"] });
         const html = renderToStaticMarkup(await Page(params("the-s-corp-playbook")));
         expect(html).toContain("Shop.ProductPage.applyHelp");
         expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({ subtitle: product.shortDescription, samplePages: [] }));
     });
-    it("uses approved translated known-book copy without fabricating an image", async () => {
+    it("uses approved translated known-book copy with the approved S-Corp cover", async () => {
         const metadata = await generateMetadata(params("the-s-corp-playbook"));
         expect(metadata.description).toBe(mocks.copy);
-        expect(metadata.openGraph).toMatchObject({ images: undefined });
+        expect(metadata.openGraph).toMatchObject({ images: ["/images/scorp-playbook.jpg"] });
         renderToStaticMarkup(await Page(params("the-s-corp-playbook")));
         expect(mocks.hero).toHaveBeenCalledWith(expect.objectContaining({ category: "Shop.Desktop.books.scorp.category", subtitle: mocks.copy }));
     });
