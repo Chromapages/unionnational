@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, BarChart3, BookOpen, Check, Coins, Instagram, LayoutGrid, Leaf, Lightbulb, Linkedin, ShieldCheck, Target, TrendingUp, UsersRound, Youtube } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { hasPublishedProductDescription, publicBookBundlePrice, storefrontBookCopyKeys as bookCopy } from "@/lib/shop/commerce";
@@ -54,6 +54,7 @@ const goals = [
 const container = "mx-auto w-full shop-content-width max-w-[94rem] px-4 sm:px-6 lg:px-8";
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-700";
 export function ShopDesktopExperience({ internalPayments, products, featuredProduct, faqItems = [], socialLinks, termsHref, logoUrl }: ShopDesktopExperienceProps) {
+  const locale = useLocale();
   const t = useTranslations("Shop.Desktop");
   const bundle = useTranslations("Shop.Bundle");
   const header = useTranslations("Header");
@@ -141,24 +142,28 @@ export function ShopDesktopExperience({ internalPayments, products, featuredProd
         </div>
         <div id="shop-book-grid" className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {visibleProducts.map((product) => {
-            const price = storefrontOffer(product.slug)?.price ?? publicBookBundlePrice(product);
+            const offer = storefrontOffer(product.slug);
+            const price = offer?.price ?? publicBookBundlePrice(product);
+            const stackActions = locale === "es" && offer?.audio === false && !internalPayments;
             return (
             <Card asChild key={product._id} className="grid min-w-0 grid-cols-[6.25rem_minmax(0,1fr)] gap-4 rounded-md p-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-5 xl:grid-cols-[9rem_minmax(0,1fr)] xl:gap-5"><article>
               <div className="relative min-h-56 self-stretch">
                 {product.imageUrl ? <Image src={product.imageUrl} alt={product.title} fill sizes="(min-width: 1280px) 144px, (min-width: 640px) 120px, 100px" className="object-contain object-top drop-shadow-[4px_8px_5px_rgba(0,0,0,.18)]" /> : <BookOpen className="absolute left-0 right-0 top-8 mx-auto h-12 w-12 text-gold-800" aria-hidden="true" />}
               </div>
-              <div className="flex min-w-0 flex-col">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-gold-900">{category(product)}</p>
-                <h3 className="mt-2 font-heading text-xl font-semibold leading-tight xl:text-[1.375rem]">{product.title}</h3>
-                <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-slate-600">{description(product)}</p>
-                <div className="mt-auto pt-5">
+              <div className={stackActions ? "flex min-w-0 flex-col max-[420px]:contents" : "flex min-w-0 flex-col"}>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-gold-900">{category(product)}</p>
+                  <h3 className="mt-2 font-heading text-xl font-semibold leading-tight xl:text-[1.375rem]">{product.title}</h3>
+                  <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-slate-600">{description(product)}</p>
+                </div>
+                <div className="col-span-full mt-auto pt-5">
                   {price !== undefined && <div className="space-y-1 border-t border-slate-200 pt-3">
                     <BookBundlePrice price={price} className="font-data text-base font-bold tabular-nums" />
-                    <p className="text-sm leading-relaxed text-slate-700">{bundle(storefrontOffer(product.slug)?.audio === false ? "printContents" : "contents")}</p>
+                    <p className="text-sm leading-relaxed text-slate-700">{bundle(offer?.audio === false ? "printContents" : "contents")}</p>
                     {!internalPayments && <BookCheckoutLink slug={product.slug} title={product.title} />}
                   </div>}
                 </div>
-                <div className="mt-3">
+                <div className="col-span-full mt-3">
                   <Link href={`/shop/${product.slug}`} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded px-1 text-sm font-semibold text-brand-900 hover:text-gold-900 ${focus}`}>{t("actions.viewBook")}<ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Link>
                 </div>
               </div>

@@ -7,10 +7,10 @@ const printAndPdf = { price: 19, audio: false };
 const offers = new Map<string, BookOffer>([
     [SCORP_PLAYBOOK_SLUG, { price: BOOK_BUNDLE_PRICE, audio: true, checkout: "https://unionnationaltaxsolution.com/s-corp-playbook-checkout" }],
     [CONSTRUCTION_BLUEPRINT_SLUG, { price: BOOK_BUNDLE_PRICE, audio: true, checkout: "https://unionnationaltaxsolution.com/blueprint-checkout" }],
-    ["the-3m-s-to-freedom", printAndPdf],
-    ["the-proactive-cfo-solution", printAndPdf],
-    ["the-restaurant-profit-blueprint", printAndPdf],
-    ["why-the-rich-dont-pay-taxes", printAndPdf],
+    ["the-3m-s-to-freedom", { ...printAndPdf, checkout: "https://unionnationaltaxsolution.com/3ms-to-freedom-checkout" }],
+    ["the-proactive-cfo-solution", { ...printAndPdf, checkout: "https://unionnationaltaxsolution.com/proactive-cfo-checkout" }],
+    ["the-restaurant-profit-blueprint", { ...printAndPdf, checkout: "https://unionnationaltaxsolution.com/restaurant-profit-checkout" }],
+    ["why-the-rich-dont-pay-taxes", { ...printAndPdf, checkout: "https://unionnationaltaxsolution.com/why-the-rich-checkout" }],
 ]);
 
 export function storefrontOffer(slug: string) {

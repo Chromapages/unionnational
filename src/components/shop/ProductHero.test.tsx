@@ -69,9 +69,14 @@ it.each(["en", "es"] as const)("shows the full checkout amount on both bundle of
     }
 });
 
-it.each(["en", "es"] as const)("keeps print and PDF titles off checkout in %s", locale => {
+it.each(["en", "es"] as const)("links print and PDF titles to English checkout in %s", locale => {
     const translated = locale === "es" ? spanishMessages : messages;
-    for (const slug of ["the-3m-s-to-freedom", "the-proactive-cfo-solution", "the-restaurant-profit-blueprint", "why-the-rich-dont-pay-taxes"]) {
+    for (const [slug, path] of [
+        ["the-3m-s-to-freedom", "3ms-to-freedom-checkout"],
+        ["the-proactive-cfo-solution", "proactive-cfo-checkout"],
+        ["the-restaurant-profit-blueprint", "restaurant-profit-checkout"],
+        ["why-the-rich-dont-pay-taxes", "why-the-rich-checkout"],
+    ] as const) {
         const html = renderToStaticMarkup(<NextIntlClientProvider locale={locale} timeZone="America/Denver" messages={translated}>
             <ProductHero id="book" slug={slug} title="Book" subtitle="Description" image="" />
         </NextIntlClientProvider>);
@@ -80,6 +85,9 @@ it.each(["en", "es"] as const)("keeps print and PDF titles off checkout in %s", 
         expect(offer.textContent).toContain("$5");
         expect(offer.textContent).toContain(translated.Shop.Bundle.printContents);
         expect(offer.textContent).not.toMatch(/audio/i);
-        expect(offer.querySelector("a,button")).toBeNull();
+        const link = offer.querySelector("a");
+        expect(link?.getAttribute("href")).toBe(`https://unionnationaltaxsolution.com/${path}`);
+        expect(link?.textContent).toContain("$24");
+        expect(link?.textContent?.includes("Pago en inglés")).toBe(locale === "es");
     }
 });
