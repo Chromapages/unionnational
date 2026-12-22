@@ -79,7 +79,7 @@ const FALLBACK_PRODUCT = {
     },
 };
 
-const FALLBACK_VIDEO_URL = "https://assets.cdn.filesafe.space/N5KQjySifAxlxhrrvY8g/media/69dae49fa4e6aa34cbdfcede.mp4";
+const FALLBACK_VIDEO_URL = "https://cdn.sanity.io/files/22h4uolq/production/0d2a45ebd796bc8a259da45d0ebffb650f1d5c2f.mp4";
 
 type Locale = "en" | "es";
 

@@ -59,8 +59,7 @@ export function BlueprintAuthorBio({ author }: BlueprintAuthorBioProps) {
                         </RevealOnScroll>
 
                         <RevealOnScroll className="w-full" delay={100}>
-                            {/* Portrait Photo with Coral/Red Border */}
-                            <div className="relative w-full mx-auto max-w-[200px] xs:max-w-[240px] aspect-[3/4] overflow-hidden border-t-0 border-r-0 border-b-0 border-l-4 border-rose-500 pl-1 bg-slate-900 rounded-none shadow-2xl mb-6 lg:mx-0 lg:max-w-[320px] lg:aspect-[4/5] lg:border-[3px] lg:border-rose-500/80 lg:pl-0">
+                            <div className="relative w-full mx-auto max-w-[200px] xs:max-w-[240px] aspect-square overflow-hidden rounded-full border-[3px] border-rose-500/80 shadow-2xl mb-6 lg:mx-0 lg:max-w-[320px]">
                                 <img
                                     src={author?.imageUrl || "/images/jason_astwood.png"}
                                     alt="Jason Astwood"
