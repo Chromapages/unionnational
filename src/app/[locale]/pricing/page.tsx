@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HeaderWrapper } from "@/components/layout/HeaderWrapper";
 import { Footer } from "@/components/layout/Footer";
 import { PricingSection } from "@/components/pricing/PricingSection";
+import { AdvisoryPricingCards } from "@/components/pricing/AdvisoryPricingCards";
 import { PricingDraftNotice } from "@/components/pricing/PricingDraftNotice";
 import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { getPricingContent } from "@/lib/pricing/data";
@@ -40,6 +41,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
     const { page, tiers, preview } = await getPricingContent(locale);
     const faqItems = (page?.faq?.items || []).filter(item => item.question?.trim() && item.answer?.trim());
     const closing = page?.closing;
+    const [promise, ...factors] = closing?.description?.split("\n").filter(Boolean) || [];
 
     const body = (
         <div className="min-h-screen bg-surface flex flex-col font-sans text-brand-900 antialiased selection:bg-gold-500 selection:text-white">
@@ -57,7 +59,12 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
                     </p>
                 </section>
 
-                <PricingSection tiers={tiers} locale={locale} />
+                {tiers.length ? (
+                    <section className="mx-auto max-w-7xl px-6 pt-10">
+                        <AdvisoryPricingCards tiers={tiers} locale={locale} />
+                        {promise && <p className="mt-8 rounded-xl bg-brand-900 px-6 py-5 text-center text-lg font-semibold text-white">{promise}</p>}
+                    </section>
+                ) : <PricingSection tiers={tiers} locale={locale} />}
 
                 {!!faqItems.length && (
                     <section className="mx-auto max-w-4xl px-6 py-12 md:py-16">
@@ -88,10 +95,14 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
                 )}
 
                 {closing?.heading && (
-                    <section className="mx-auto max-w-7xl px-6 py-12 md:py-16">
+                    <section className="mx-auto w-full max-w-7xl px-6 py-10">
                         <div className="border-t border-brand-100 pt-10">
                             <h2 className="max-w-3xl text-3xl font-bold font-heading">{closing.heading}</h2>
-                            {closing.description && <p className="mt-4 max-w-2xl text-lg leading-relaxed">{closing.description}</p>}
+                            {factors.length > 0 && (
+                                <ul className="mt-5 grid list-disc gap-3 pl-5 text-lg marker:text-brand-700 sm:grid-cols-2 lg:grid-cols-4">
+                                    {factors.map(factor => <li key={factor}>{factor}</li>)}
+                                </ul>
+                            )}
                             <Button asChild unstyled><Link href={localePricingHref(closing.href, locale)} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-900 px-6 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700">
                                 {closing.label || (locale === "es" ? "Consultar" : "Inquire")}
                             </Link></Button>
