@@ -15,7 +15,7 @@ import { MetaReviewedPage } from "@/components/seo/MetaReviewedPage";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 import { BOOK_BUNDLE_PRICE, hasPublishedProductDescription, publicBookBundlePrice, storefrontBookCopyKeys } from "@/lib/shop/commerce";
 import { bundleCheckoutOffer } from "@/lib/shop/blueprint-checkout";
-import { storefrontCover, storefrontOffer, storefrontTitle } from "@/lib/shop/storefront";
+import { SHOP_CONTENT_CACHE_TAG, storefrontCover, storefrontOffer, storefrontTitle } from "@/lib/shop/storefront";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
 import { Button } from "@/components/ui/Button";
 
@@ -39,7 +39,7 @@ interface RelatedProductCardData {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
     const { slug, locale } = await params;
     const [{ data: product }, catalog] = await Promise.all([
-        sanityFetch({ query: PRODUCT_DETAIL_QUERY, params: { slug, locale } }),
+        sanityFetch({ query: PRODUCT_DETAIL_QUERY, params: { slug, locale }, tags: [SHOP_CONTENT_CACHE_TAG] }),
         getTranslations({ locale, namespace: "Shop.Desktop" }),
     ]);
     if (!product || !hasPublishedProductDescription(product.shortDescription)) return { robots: { index: false, follow: false } };
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ProductDetailPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
     const { slug, locale } = await params;
     const [{ data: product }, catalog, copy, header, homepage] = await Promise.all([
-        sanityFetch({ query: PRODUCT_DETAIL_QUERY, params: { slug, locale } }),
+        sanityFetch({ query: PRODUCT_DETAIL_QUERY, params: { slug, locale }, tags: [SHOP_CONTENT_CACHE_TAG] }),
         getTranslations({ locale, namespace: "Shop.Desktop" }),
         getTranslations({ locale, namespace: "Shop.ProductPage" }),
         getTranslations({ locale, namespace: "Header" }),

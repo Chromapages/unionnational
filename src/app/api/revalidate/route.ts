@@ -6,6 +6,7 @@ import { getEnv } from "@/lib/config/env";
 import { getTraceId, logger } from "@/lib/observability/logger";
 import { checkRateLimit } from "@/lib/security/rate-limiter";
 import { readWebhookBody } from "@/lib/shop/payment-security";
+import { SHOP_CONTENT_CACHE_TAG } from "@/lib/shop/storefront";
 import { claimRevalidation, revalidationReplayKey } from "@/sanity/lib/revalidation-replay";
 
 export const runtime = "nodejs";
@@ -37,6 +38,7 @@ function invalidatePublicContent(type: typeof PUBLIC_TYPES[number]) {
         }
     }
     revalidatePath("/sitemap.xml");
+    if (type === "product" || type === "shopSettings") revalidateTag(SHOP_CONTENT_CACHE_TAG, { expire: 0 });
     if (type === "serviceArea") revalidateTag("service-areas", { expire: 0 });
     if (type === "siteSettings" || type === "legalPage") revalidateTag("site-settings", { expire: 0 });
 }

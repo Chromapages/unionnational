@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { sanityFetch } from "@/sanity/lib/live";
 import { urlFor } from "@/sanity/lib/image";
-import { storefrontCover, storefrontTitle } from "@/lib/shop/storefront";
+import { SHOP_CONTENT_CACHE_TAG, storefrontCover, storefrontTitle } from "@/lib/shop/storefront";
 import { ShopDesktopExperience, type ShopDesktopProduct } from "@/components/shop/ShopDesktopExperience";
 import { localizedAlternates } from "@/lib/seo/localizedAlternates";
 import { paymentsEnabled } from "@/lib/shop/payments-enabled.mjs";
@@ -17,7 +17,7 @@ export const revalidate = 60; // Revalidate every minute
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const params = await props.params;
     const locale = params.locale;
-    const { data: shopSettings } = await sanityFetch({ query: SHOP_PAGE_QUERY, params: { locale } }).catch(() => ({ data: null }));
+    const { data: shopSettings } = await sanityFetch({ query: SHOP_PAGE_QUERY, params: { locale }, tags: [SHOP_CONTENT_CACHE_TAG] }).catch(() => ({ data: null }));
     const seo = shopSettings?.seo;
     const alternates = localizedAlternates(locale, "/shop");
     const t = await getTranslations({ locale, namespace: "Shop.Page" });
@@ -73,8 +73,8 @@ export default async function ShopPage(props: { params: Promise<{ locale: string
         { data: siteSettings },
         legalPages,
     ] = await Promise.all([
-        sanityFetch({ query: SHOP_PAGE_QUERY, params: { locale } }).catch(() => ({ data: null })),
-        sanityFetch({ query: ALL_PRODUCTS_QUERY, params: { locale } }).catch(() => ({ data: [] })),
+        sanityFetch({ query: SHOP_PAGE_QUERY, params: { locale }, tags: [SHOP_CONTENT_CACHE_TAG] }).catch(() => ({ data: null })),
+        sanityFetch({ query: ALL_PRODUCTS_QUERY, params: { locale }, tags: [SHOP_CONTENT_CACHE_TAG] }).catch(() => ({ data: [] })),
         sanityFetch({ query: SITE_SETTINGS_QUERY, params: { locale } }).catch(() => ({ data: null })),
         getCachedLegalPages(locale as "en" | "es").catch(() => []),
     ]);

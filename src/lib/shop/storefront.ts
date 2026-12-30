@@ -1,5 +1,7 @@
 import { BOOK_BUNDLE_PRICE, CONSTRUCTION_BLUEPRINT_SLUG, SCORP_PLAYBOOK_SLUG } from "./commerce";
 
+export const SHOP_CONTENT_CACHE_TAG = "shop-content";
+
 type BookOffer = { price: number; audio: boolean; checkout?: string };
 const printAndPdf = { price: 19, audio: false };
 
@@ -25,5 +27,4 @@ export function storefrontTitle(book: { slug: string; title: string }) {
 
 export function storefrontCover(slug: string) {
     if (slug === SCORP_PLAYBOOK_SLUG) return "/images/scorp-playbook.jpg";
-    if (slug === "why-the-rich-dont-pay-taxes") return "/images/why-the-rich.png";
 }
