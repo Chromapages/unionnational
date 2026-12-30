@@ -31,6 +31,7 @@ const scopes = [
     ["blogPost", ["blog", "hub"]],
     ["siteSettings", null],
     ["product", ["shop", "books"]],
+    ["shopSettings", ["shop", "books"]],
     ["legalPage", null],
     ["industryVertical", ["industries", "hub"]],
     ["playbook", ["hub"]],
@@ -59,7 +60,8 @@ describe("Sanity public revalidation contracts", () => {
             }
         }
         expect(revalidatePath).toHaveBeenCalledWith("/sitemap.xml");
-        if (_type === "siteSettings" || _type === "legalPage") expect(revalidateTag).toHaveBeenCalledWith("site-settings", { expire: 0 });
+        if (_type === "product" || _type === "shopSettings") expect(revalidateTag).toHaveBeenCalledWith("shop-content", { expire: 0 });
+        else if (_type === "siteSettings" || _type === "legalPage") expect(revalidateTag).toHaveBeenCalledWith("site-settings", { expire: 0 });
         else expect(revalidateTag).not.toHaveBeenCalled();
     });
 
